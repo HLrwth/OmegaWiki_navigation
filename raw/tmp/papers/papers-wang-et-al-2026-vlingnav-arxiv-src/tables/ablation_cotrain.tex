@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Ablation study on open-world video co-training.}
+    \label{tab:ablation_cotrain}
+    
+    \scalebox{1}{
+        \setlength{\tabcolsep}{10pt}
+        \begin{tabular}{l cc ccc cc}
+            \toprule
+            \multirow{2}{*}{\textbf{Training Data}} & \multicolumn{2}{c}{\textbf{ObjNav}} & \multicolumn{3}{c}{\textbf{Track}} & \multicolumn{2}{c}{\textbf{ImageNav}} \\
+            \cmidrule(lr){2-3} \cmidrule(lr){4-6} \cmidrule(lr){7-8}
+             & SR$\uparrow$ & SPL$\uparrow$ & SR$\uparrow$ & TR$\uparrow$ & CR$\downarrow$ & SR$\uparrow$ & SPL$\uparrow$ \\
+            \midrule
+            
+            w/o Co-training & 43.1 & 20.6 & 66.5 & 70.2 & 7.62 & 50.2 & 32.7 \\
+            
+            \rowcolor{gray!20}
+            \textbf{w/ Co-training} & \textbf{50.1} & \textbf{24.6} & \textbf{67.6} & \textbf{73.5} & \textbf{5.51} & \textbf{60.8} & \textbf{37.4} \\
+            \bottomrule
+        \end{tabular}
+    }
+\end{table}

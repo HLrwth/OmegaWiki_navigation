@@ -1,0 +1,26 @@
+\section{Concurrent Work}
+\label{sec:related_work}
+
+
+
+
+
+
+
+
+
+We briefly review recent and unpublished pre-prints that are exploring themes related to open-vocabulary object-based factorization of 3D scenes. 
+Concurrently to us, \cite{takmaz2023openmask3d, lu2023ovir3d} have explored open-vocabulary object-based factorization of 3D scenes.
+Where~\cite{takmaz2023openmask3d} assumes a pre-built point cloud map of the scene, \cite{lu2023ovir3d} builds a map on the go.
+Both approaches associate CLIP descriptors to the reconstruction, resulting in performance comparable to our system's CLIP variant, which struggles with queries involving complex affordances and negation, as shown in Table \ref{tab:objret}.
+OGSV~\cite{chang2023ogsv} is closer to our setting, building an open-vocabulary 3D scene graph from RGB-D images.
+However,~\cite{chang2023ogsv} relies on a (closed-set) graph neural network to predict object relationships; whereas \coolname{} relies on the capabilities of modern LLMs, eliminating the need to train an object relation model.
+
+
+
+
+
+
+
+
+

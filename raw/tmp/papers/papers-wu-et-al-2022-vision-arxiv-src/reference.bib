@@ -1,0 +1,2524 @@
+
+IEEEexample.bib 
+V1.12 (2007/01/11)
+Copyright (c) 2002-2007 by Michael Shell
+See: http://www.michaelshell.org/
+for current contact information.
+
+This is an example BibTeX database for the official IEEEtran.bst
+BibTeX style file.
+
+Some entries call strings that are defined in the IEEEabrv.bib file.
+Therefore, IEEEabrv.bib should be loaded prior to this file. 
+Usage: 
+
+\bibliographystyle{./IEEEtran}
+\bibliography{./IEEEabrv,./IEEEexample}
+
+
+Support sites:
+http://www.michaelshell.org/tex/ieeetran/
+http://www.ctan.org/tex-archive/macros/latex/contrib/IEEEtran/
+and/or
+http://www.ieee.org/
+
+*************************************************************************
+Legal Notice:
+This code is offered as-is without any warranty either expressed or
+implied; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE! 
+User assumes all risk.
+In no event shall IEEE or any contributor to this code be liable for
+any damages or losses, including, but not limited to, incidental,
+consequential, or any other damages, resulting from the use or misuse
+of any information contained here.
+
+All comments are the opinions of their respective authors and are not
+necessarily endorsed by the IEEE.
+
+This work is distributed under the LaTeX Project Public License (LPPL)
+( http://www.latex-project.org/ ) version 1.3, and may be freely used,
+distributed and modified. A copy of the LPPL, version 1.3, is included
+in the base LaTeX documentation of all distributions of LaTeX released
+2003/12/01 or later.
+Retain all contribution notices and credits.
+** Modified files should be clearly indicated as such, including  **
+** renaming them and changing author support contact information. **
+
+File list of work: IEEEabrv.bib, IEEEfull.bib, IEEEexample.bib,
+                   IEEEtran.bst, IEEEtranS.bst, IEEEtranSA.bst,
+                   IEEEtranN.bst, IEEEtranSN.bst, IEEEtran_bst_HOWTO.pdf
+*************************************************************************
+
+
+Note that, because the example references were taken from actual IEEE
+publications, these examples do not always contain the full amount
+of information that may be desirable (for use with other BibTeX styles).
+In particular, full names (not abbreviated with initials) should be
+entered whenever possible as some (non-IEEE) bibliography styles use
+full names. IEEEtran.bst will automatically abbreviate when it encounters
+full names.
+
+@article{russell2002artificial,
+	title={Artificial intelligence: a modern approach},
+	author={Russell, Stuart and Norvig, Peter},
+	year={2002}
+}
+
+@inproceedings{DBLP:conf/cvpr/HeZRS16,
+  author    = {Kaiming He and
+               Xiangyu Zhang and
+               Shaoqing Ren and
+               Jian Sun},
+  title     = {Deep Residual Learning for Image Recognition},
+  booktitle = {2016 {IEEE} Conference on Computer Vision and Pattern Recognition,
+               {CVPR} 2016, Las Vegas, NV, USA, June 27-30, 2016},
+  pages     = {770--778},
+  publisher = {{IEEE} Computer Society},
+  year      = {2016}
+}
+
+@inproceedings{DBLP:conf/cvpr/RedmonF17,
+  author    = {Joseph Redmon and
+               Ali Farhadi},
+  title     = {{YOLO9000:} Better, Faster, Stronger},
+  booktitle = {2017 {IEEE} Conference on Computer Vision and Pattern Recognition,
+               {CVPR} 2017, Honolulu, HI, USA, July 21-26, 2017},
+  pages     = {6517--6525},
+  publisher = {{IEEE} Computer Society},
+  year      = {2017}
+}
+
+@article{DBLP:journals/pami/HeGDG20,
+  author    = {Kaiming He and
+               Georgia Gkioxari and
+               Piotr Doll{\'{a}}r and
+               Ross B. Girshick},
+  title     = {Mask {R-CNN}},
+  journal   = {{IEEE} Trans. Pattern Anal. Mach. Intell.},
+  volume    = {42},
+  number    = {2},
+  pages     = {386--397},
+  year      = {2020}
+}
+
+@article{DBLP:journals/corr/abs-1902-06162,
+  author    = {Longlong Jing and
+               Yingli Tian},
+  title     = {Self-supervised Visual Feature Learning with Deep Neural Networks:
+               {A} Survey},
+  journal   = {CoRR},
+  volume    = {abs/1902.06162},
+  year      = {2019}
+}
+
+@article{DBLP:journals/scirobotics/LeeDBTKH19,
+  author    = {Joonho Lee and
+               Alexey Dosovitskiy and
+               Dario Bellicoso and
+               Vassilios Tsounis and
+               Vladlen Koltun and
+               Marco Hutter},
+  title     = {Learning agile and dynamic motor skills for legged robots},
+  journal   = {Sci. Robotics},
+  volume    = {4},
+  number    = {26},
+  year      = {2019}
+}
+
+@inproceedings{DBLP:conf/naacl/DevlinCLT19,
+  author    = {Jacob Devlin and
+               Ming{-}Wei Chang and
+               Kenton Lee and
+               Kristina Toutanova},
+  editor    = {Jill Burstein and
+               Christy Doran and
+               Thamar Solorio},
+  title     = {{BERT:} Pre-training of Deep Bidirectional Transformers for Language
+               Understanding},
+  booktitle = {Proceedings of the 2019 Conference of the North American Chapter of
+               the Association for Computational Linguistics: Human Language Technologies,
+               {NAACL-HLT} 2019, Minneapolis, MN, USA, June 2-7, 2019, Volume 1 (Long
+               and Short Papers)},
+  pages     = {4171--4186},
+  publisher = {Association for Computational Linguistics},
+  year      = {2019}
+}
+
+@inproceedings{DBLP:conf/nips/ConneauL19,
+  author    = {Alexis Conneau and
+               Guillaume Lample},
+  editor    = {Hanna M. Wallach and
+               Hugo Larochelle and
+               Alina Beygelzimer and
+               Florence d'Alch{\'{e}}{-}Buc and
+               Emily B. Fox and
+               Roman Garnett},
+  title     = {Cross-lingual Language Model Pretraining},
+  booktitle = {Advances in Neural Information Processing Systems 32: Annual Conference
+               on Neural Information Processing Systems 2019, NeurIPS 2019, December
+               8-14, 2019, Vancouver, BC, Canada},
+  pages     = {7057--7067},
+  year      = {2019}
+}
+
+@inproceedings{DBLP:conf/cvpr/AndersonWTB0S0G18,
+  author    = {Peter Anderson and
+               Qi Wu and
+               Damien Teney and
+               Jake Bruce and
+               Mark Johnson and
+               Niko S{\"{u}}nderhauf and
+               Ian D. Reid and
+               Stephen Gould and
+               Anton van den Hengel},
+  title     = {Vision-and-Language Navigation: Interpreting Visually-Grounded Navigation
+               Instructions in Real Environments},
+  booktitle = {2018 {IEEE} Conference on Computer Vision and Pattern Recognition,
+               {CVPR} 2018, Salt Lake City, UT, USA, June 18-22, 2018},
+  pages     = {3674--3683},
+  publisher = {{IEEE} Computer Society},
+  year      = {2018}
+}
+
+@inproceedings{DBLP:conf/cvpr/ShridharTGBHMZF20,
+  author    = {Mohit Shridhar and
+               Jesse Thomason and
+               Daniel Gordon and
+               Yonatan Bisk and
+               Winson Han and
+               Roozbeh Mottaghi and
+               Luke Zettlemoyer and
+               Dieter Fox},
+  title     = {{ALFRED:} {A} Benchmark for Interpreting Grounded Instructions for
+               Everyday Tasks},
+  booktitle = {2020 {IEEE/CVF} Conference on Computer Vision and Pattern Recognition,
+               {CVPR} 2020, Seattle, WA, USA, June 13-19, 2020},
+  pages     = {10737--10746},
+  publisher = {{IEEE}},
+  year      = {2020}
+}
+
+@inproceedings{DBLP:conf/aaai/MacMahonSK06,
+  author    = {Matt MacMahon and
+               Brian Stankiewicz and
+               Benjamin Kuipers},
+  title     = {Walk the Talk: Connecting Language, Knowledge, and Action in Route
+               Instructions},
+  booktitle = {Proceedings, The Twenty-First National Conference on Artificial Intelligence
+               and the Eighteenth Innovative Applications of Artificial Intelligence
+               Conference, July 16-20, 2006, Boston, Massachusetts, {USA}},
+  pages     = {1475--1482},
+  publisher = {{AAAI} Press},
+  year      = {2006}
+}
+
+@article{DBLP:journals/aim/SimmonsGGMRSUSAAABCMPHZKWMM03,
+  author    = {Reid G. Simmons and
+               Dani Goldberg and
+               Adam Goode and
+               Michael Montemerlo and
+               Nicholas Roy and
+               Brennan Sellner and
+               Chris Urmson and
+               Alan C. Schultz and
+               Myriam Abramson and
+               William Adams and
+               Amin Atrash and
+               Magdalena D. Bugajska and
+               Michael J. Coblenz and
+               Matt MacMahon and
+               Dennis Perzanowski and
+               Ian Horswill and
+               Robert Zubek and
+               David Kortenkamp and
+               Bryn Wolfe and
+               Tod Milam and
+               Bruce A. Maxwell},
+  title     = {{GRACE:} An Autonomous Robot for the {AAAI} Robot Challenge},
+  journal   = {{AI} Mag.},
+  volume    = {24},
+  number    = {2},
+  pages     = {51--72},
+  year      = {2003}
+}
+
+@inproceedings{DBLP:conf/aaai/ChenM11,
+  author    = {David L. Chen and
+               Raymond J. Mooney},
+  editor    = {Wolfram Burgard and
+               Dan Roth},
+  title     = {Learning to Interpret Natural Language Navigation Instructions from
+               Observations},
+  booktitle = {Proceedings of the Twenty-Fifth {AAAI} Conference on Artificial Intelligence,
+               {AAAI} 2011, San Francisco, California, USA, August 7-11, 2011},
+  publisher = {{AAAI} Press},
+  year      = {2011}
+}
+
+@article{DBLP:journals/ral/DevoCV20,
+  author    = {Alessandro Devo and
+               Gabriele Costante and
+               Paolo Valigi},
+  title     = {Deep Reinforcement Learning for Instruction Following Visual Navigation
+               in 3D Maze-Like Environments},
+  journal   = {{IEEE} Robotics Autom. Lett.},
+  volume    = {5},
+  number    = {2},
+  pages     = {1175--1182},
+  year      = {2020}
+}
+
+@inproceedings{DBLP:conf/corl/RohPPFF19,
+  author    = {Junha Roh and
+               Chris Paxton and
+               Andrzej Pronobis and
+               Ali Farhadi and
+               Dieter Fox},
+  editor    = {Leslie Pack Kaelbling and
+               Danica Kragic and
+               Komei Sugiura},
+  title     = {Conditional Driving from Natural Language Instructions},
+  booktitle = {3rd Annual Conference on Robot Learning, CoRL 2019, Osaka, Japan,
+               October 30 - November 1, 2019, Proceedings},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {100},
+  pages     = {540--551},
+  publisher = {{PMLR}},
+  year      = {2019}
+}
+
+@article{DBLP:journals/corr/abs-2101-07140,
+  author    = {Pradyumna Tambwekar and
+               Andrew Silva and
+               Nakul Gopalan and
+               Matthew C. Gombolay},
+  title     = {Interpretable Policy Specification and Synthesis through Natural Language
+               and {RL}},
+  journal   = {CoRR},
+  volume    = {abs/2101.07140},
+  year      = {2021}
+}
+
+@article{DBLP:journals/jair/ThomasonPSWJYHS20,
+  author    = {Jesse Thomason and
+               Aishwarya Padmakumar and
+               Jivko Sinapov and
+               Nick Walker and
+               Yuqian Jiang and
+               Harel Yedidsion and
+               Justin W. Hart and
+               Peter Stone and
+               Raymond J. Mooney},
+  title     = {Jointly Improving Parsing and Perception for Natural Language Commands
+               through Human-Robot Dialog},
+  journal   = {J. Artif. Intell. Res.},
+  volume    = {67},
+  pages     = {327--374},
+  year      = {2020}
+}
+
+@inproceedings{DBLP:conf/aaai/MeiBW16,
+  author    = {Hongyuan Mei and
+               Mohit Bansal and
+               Matthew R. Walter},
+  editor    = {Dale Schuurmans and
+               Michael P. Wellman},
+  title     = {Listen, Attend, and Walk: Neural Mapping of Navigational Instructions
+               to Action Sequences},
+  booktitle = {Proceedings of the Thirtieth {AAAI} Conference on Artificial Intelligence,
+               February 12-17, 2016, Phoenix, Arizona, {USA}},
+  pages     = {2772--2778},
+  publisher = {{AAAI} Press},
+  year      = {2016}
+}
+
+
+
+
+@article{fried2018speaker,
+	author    = {Daniel Fried and
+               Ronghang Hu and
+               Volkan Cirik and
+               Anna Rohrbach and
+               Jacob Andreas and
+               Louis{-}Philippe Morency and
+               Taylor Berg{-}Kirkpatrick and
+               Kate Saenko and
+               Dan Klein and
+               Trevor Darrell},
+  title     = {Speaker-Follower Models for Vision-and-Language Navigation},
+  booktitle = {NeurIPS},
+  pages     = {3318--3329},
+  year      = {2018}
+}
+
+@article{wang2021structured,
+	author    = {Hanqing Wang and
+               Wenguan Wang and
+               Wei Liang and
+               Caiming Xiong and
+               Jianbing Shen},
+  title     = {Structured Scene Memory for Vision-Language Navigation},
+  journal   = {CoRR},
+  volume    = {abs/2103.03454},
+  year      = {2021}
+}
+
+@article{hong2020sub,
+	author    = {Yicong Hong and
+               Cristian Rodriguez Opazo and
+               Qi Wu and
+               Stephen Gould},
+  title     = {Sub-Instruction Aware Vision-and-Language Navigation},
+  booktitle = {{EMNLP} {(1)}},
+  pages     = {3360--3376},
+  publisher = {Association for Computational Linguistics},
+  year      = {2020}
+}
+
+@inproceedings{ke2019tactical,
+	title={Tactical rewind: Self-correction via backtracking in vision-and-language navigation},
+	author={Ke, Liyiming and Li, Xiujun and Bisk, Yonatan and Holtzman, Ari and Gan, Zhe and Liu, Jingjing and Gao, Jianfeng and Choi, Yejin and Srinivasa, Siddhartha},
+	booktitle={Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+	pages={6741--6749},
+	year={2019}
+}
+
+@inproceedings{yu2020take,
+	title={Take the scenic route: Improving generalization in vision-and-language navigation},
+	author={Yu, Felix and Deng, Zhiwei and Narasimhan, Karthik and Russakovsky, Olga},
+	booktitle={Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops},
+	pages={920--921},
+	year={2020}
+}
+
+@inproceedings{ma2019regretful,
+	title={The regretful agent: Heuristic-aided navigation through progress estimation},
+	author={Ma, Chih-Yao and Wu, Zuxuan and AlRegib, Ghassan and Xiong, Caiming and Kira, Zsolt},
+	booktitle={Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+	pages={6732--6740},
+	year={2019}
+}
+
+@inproceedings{huang2019transferable,
+	title={Transferable representation learning in vision-and-language navigation},
+	author={Huang, Haoshuo and Jain, Vihan and Mehta, Harsh and Ku, Alexander and Magalhaes, Gabriel and Baldridge, Jason and Ie, Eugene},
+	booktitle={Proceedings of the IEEE/CVF International Conference on Computer Vision},
+	pages={7404--7413},
+	year={2019}
+}
+
+@inproceedings{mao2020vision,
+	title={Vision and Language Navigation using Multi-head Attention Mechanism},
+	author={Mao, Sai and Wu, Junmin and Hong, Siqi},
+	booktitle={2020 6th International Conference on Big Data and Information Analytics (BigDIA)},
+	pages={74--79},
+	year={2020},
+	organization={IEEE}
+}
+
+@inproceedings{zhu2020vision,
+	title={Vision-language navigation with self-supervised auxiliary reasoning tasks},
+	author={Zhu, Fengda and Zhu, Yi and Chang, Xiaojun and Liang, Xiaodan},
+	booktitle={Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+	pages={10012--10022},
+	year={2020}
+}
+
+@inproceedings{agarwal2019visual,
+	title={Visual Landmark Selection for Generating Grounded and Interpretable Navigation Instructions},
+	author={Agarwal, Sanyam and Parikh, Devi and Batra, Dhruv and Anderson, Peter and Lee, Stefan},
+	booktitle={CVPR workshop on Deep Learning for Semantic Visual Navigation},
+	year={2019}
+}
+@article{huang2019multi,
+	author    = {Haoshuo Huang and
+               Vihan Jain and
+               Harsh Mehta and
+               Jason Baldridge and
+               Eugene Ie},
+    title     = {Multi-modal Discriminative Model for Vision-and-Language Navigation},
+    journal   = {CoRR},
+    volume    = {abs/1905.13358},
+    year      = {2019}
+}
+
+@article{xia2020multi,
+	author    = {Qiaolin Xia and
+               Xiujun Li and
+               Chunyuan Li and
+               Yonatan Bisk and
+               Zhifang Sui and
+               Jianfeng Gao and
+               Yejin Choi and
+               Noah A. Smith},
+  title     = {Multi-View Learning for Vision-and-Language Navigation},
+  journal   = {CoRR},
+  volume    = {abs/2003.00857},
+  year      = {2020}
+}
+
+@inproceedings{qi2020object,
+	title={Object-and-action aware model for visual language navigation},
+	author={Qi, Yuankai and Pan, Zizheng and Zhang, Shengping and van den Hengel, Anton and Wu, Qi},
+	booktitle={Proceedings of the European Conference on Computer Vision (ECCV), Glasgow, Scotland},
+	pages={23--28},
+	year={2020},
+	organization={Springer}
+}
+
+@article{landi2019perceive,
+	 author    = {Federico Landi and
+               Lorenzo Baraldi and
+               Marcella Cornia and
+               Massimiliano Corsini and
+               Rita Cucchiara},
+  title     = {Perceive, Transform, and Act: Multi-Modal Attention Networks for Vision-and-Language
+               Navigation},
+  journal   = {CoRR},
+  volume    = {abs/1911.12377},
+  year      = {2019}
+}
+
+@inproceedings{huang2020real,
+	title={Real-time Vision-Language-Navigation based on a Lite Pre-training Model},
+	author={Huang, Jitao and Huang, Bo and Zhu, Liangqi and Ma, Liyuan and Liu, Jin and Zeng, Guohui and Shi, Zhicai},
+	booktitle={2020 International Conferences on Internet of Things (iThings) and IEEE Green Computing and Communications (GreenCom) and IEEE Cyber, Physical and Social Computing (CPSCom) and IEEE Smart Data (SmartData) and IEEE Congress on Cybermatics (Cybermatics)},
+	pages={399--404},
+	year={2020},
+	organization={IEEE}
+}
+
+@inproceedings{wang2019reinforced,
+	title={Reinforced cross-modal matching and self-supervised imitation learning for vision-language navigation},
+	author={Wang, Xin and Huang, Qiuyuan and Celikyilmaz, Asli and Gao, Jianfeng and Shen, Dinghan and Wang, Yuan-Fang and Wang, William Yang and Zhang, Lei},
+	booktitle={Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+	pages={6629--6638},
+	year={2019}
+}
+
+@article{li2019robust,
+	author    = {Xiujun Li and
+               Chunyuan Li and
+               Qiaolin Xia and
+               Yonatan Bisk and
+               Asli Celikyilmaz and
+               Jianfeng Gao and
+               Noah A. Smith and
+               Yejin Choi},
+  title     = {Robust Navigation with Language Pretraining and Stochastic Sampling},
+  booktitle = {{EMNLP/IJCNLP} {(1)}},
+  pages     = {1494--1499},
+  publisher = {Association for Computational Linguistics},
+  year      = {2019}
+}
+
+@article{ma2019self,
+	author    = {Chih{-}Yao Ma and
+               Jiasen Lu and
+               Zuxuan Wu and
+               Ghassan AlRegib and
+               Zsolt Kira and
+               Richard Socher and
+               Caiming Xiong},
+  title     = {Self-Monitoring Navigation Agent via Auxiliary Progress Estimation},
+  booktitle = {{ICLR} (Poster)},
+  publisher = {OpenReview.net},
+  year      = {2019}
+}
+
+@article{anderson2020sim,
+	author    = {Peter Anderson and
+               Ayush Shrivastava and
+               Joanne Truong and
+               Arjun Majumdar and
+               Devi Parikh and
+               Dhruv Batra and
+               Stefan Lee},
+  title     = {Sim-to-Real Transfer for Vision-and-Language Navigation},
+  journal   = {CoRR},
+  volume    = {abs/2011.03807},
+  year      = {2020}
+}
+
+@article{wang2020soft,
+  author    = {Hu Wang and
+               Qi Wu and
+               Chunhua Shen},
+  title     = {Soft Expert Reward Learning for Vision-and-Language Navigation},
+  booktitle = {{ECCV} {(9)}},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {12354},
+  pages     = {126--141},
+  publisher = {Springer},
+  year      = {2020}
+}
+@article{zhu2021diagnosing,
+	title={Diagnosing Vision-and-Language Navigation: What Really Matters},
+	author={Zhu, Wanrong and Qi, Yuankai and Narayana, Pradyumna and Sone, Kazoo and Basu, Sugato and Wang, Xin Eric and Wu, Qi and Eckstein, Miguel and Wang, William Yang},
+	journal={arXiv preprint arXiv:2103.16561},
+	year={2021}
+}
+
+@article{deng2020evolving,
+    author    = {Zhiwei Deng and
+               Karthik Narasimhan and
+               Olga Russakovsky},
+  title     = {Evolving Graphical Planner: Contextual Global Planning for Vision-and-Language
+               Navigation},
+  journal   = {CoRR},
+  volume    = {abs/2007.05655},
+  year      = {2020}
+}
+
+@article{kurita2020generative,
+	author    = {Shuhei Kurita and
+               Kyunghyun Cho},
+  title     = {Generative Language-Grounded Policy in Vision-and-Language Navigation
+               with Bayes' Rule},
+  journal   = {CoRR},
+  volume    = {abs/2009.07783},
+  year      = {2020}
+}
+
+@article{wu2021improved,
+	title={Improved Speaker and Navigator for Vision-and-Language Navigation},
+	author={Wu, Zongkai and Liu, Zihan and Wang, Ting and Wang, Donglin},
+	journal={IEEE MultiMedia},
+	year={2021},
+	publisher={IEEE}
+}
+
+@article{zhou2020inverse,
+	author    = {Li Zhou and
+               Kevin Small},
+  title     = {Inverse Reinforcement Learning with Natural Language Goals},
+  journal   = {CoRR},
+  volume    = {abs/2008.06924},
+  year      = {2020}
+}
+
+@inproceedings{chi2020just,
+	title={Just ask: An interactive learning framework for vision and language navigation},
+	author={Chi, Ta-Chung and Shen, Minmin and Eric, Mihail and Kim, Seokhwan and Hakkani-tur, Dilek},
+	booktitle={Proceedings of the AAAI Conference on Artificial Intelligence},
+	volume={34},
+	number={03},
+	pages={2459--2466},
+	year={2020}
+}
+
+@article{hong2020language,
+	author    = {Yicong Hong and
+               Cristian Rodriguez Opazo and
+               Yuankai Qi and
+               Qi Wu and
+               Stephen Gould},
+  title     = {Language and Visual Entity Relationship Graph for Agent Navigation},
+  booktitle = {NeurIPS},
+  year      = {2020}
+}
+
+@article{zhang2020language,
+	title={Language-guided Navigation via Cross-Modal Grounding and Alternate Adversarial Learning},
+	author={Zhang, Weixia and Ma, Chao and Wu, Qi and Yang, Xiaokang},
+	journal={IEEE Transactions on Circuits and Systems for Video Technology},
+	year={2020},
+	publisher={IEEE}
+}
+
+@article{tan2019learning,
+	author    = {Hao Tan and
+               Licheng Yu and
+               Mohit Bansal},
+  title     = {Learning to Navigate Unseen Environments: Back Translation with Environmental
+               Dropout},
+  booktitle = {{NAACL-HLT} {(1)}},
+  pages     = {2610--2621},
+  publisher = {Association for Computational Linguistics},
+  year      = {2019}
+}
+
+@inproceedings{wang2018look,
+	title={Look before you leap: Bridging model-free and model-based reinforcement learning for planned-ahead vision-and-language navigation},
+	author={Wang, Xin and Xiong, Wenhan and Wang, Hongmin and Wang, William Yang},
+	booktitle={Proceedings of the European Conference on Computer Vision (ECCV)},
+	pages={37--53},
+	year={2018}
+}
+@inproceedings{wang2020active,
+	title={Active Visual Information Gathering for Vision-Language Navigation},
+	author={Wang, Hanqing and Wang, Wenguan and Shu, Tianmin and Liang, Wei and Shen, Jianbing},
+	booktitle={European Conference on Computer Vision},
+	pages={307--322},
+	year={2020},
+	organization={Springer}
+}
+
+@article{hu2019you,
+    author    = {Ronghang Hu and
+               Daniel Fried and
+               Anna Rohrbach and
+               Dan Klein and
+               Trevor Darrell and
+               Kate Saenko},
+  title     = {Are You Looking? Grounding to Multiple Modalities in Vision-and-Language
+               Navigation},
+  booktitle = {{ACL} {(1)}},
+  pages     = {6551--6557},
+  publisher = {Association for Computational Linguistics},
+  year      = {2019}
+}
+
+@article{anderson2019chasing,
+	title={Chasing ghosts: Instruction following as bayesian state tracking},
+	author={Anderson, Peter and Shrivastava, Ayush and Parikh, Devi and Batra, Dhruv and Lee, Stefan},
+	journal={arXiv preprint arXiv:1907.02022},
+	year={2019}
+}
+
+@inproceedings{fu2020counterfactual,
+	title={Counterfactual vision-and-language navigation via adversarial path sampler},
+	author={Fu, Tsu-Jui and Wang, Xin Eric and Peterson, Matthew F and Grafton, Scott T and Eckstein, Miguel P and Wang, William Yang},
+	booktitle={European Conference on Computer Vision},
+	pages={71--86},
+	year={2020},
+	organization={Springer}
+}
+
+@article{parvaneh2020counterfactual,
+	title={Counterfactual Vision-and-Language Navigation: Unravelling the Unseen},
+	author={Parvaneh, Amin and Abbasnejad, Ehsan and Teney, Damien and Shi, Qinfeng and van den Hengel, Anton},
+	journal={Advances in Neural Information Processing Systems},
+	volume={33},
+	year={2020}
+}
+
+@article{magassouba2021crossmap,
+	title={CrossMap Transformer: A Crossmodal Masked Path Transformer Using Double Back-Translation for Vision-and-Language Navigation},
+	author={Magassouba, Aly and Sugiura, Komei and Kawai, Hisashi},
+	journal={arXiv preprint arXiv:2103.00852},
+	year={2021}
+}
+
+@inproceedings{majumdar2020improving,
+	title={Improving vision-and-language navigation with image-text pairs from the web},
+	author={Majumdar, Arjun and Shrivastava, Ayush and Lee, Stefan and Anderson, Peter and Parikh, Devi and Batra, Dhruv},
+	booktitle={European Conference on Computer Vision},
+	pages={259--274},
+	year={2020},
+	organization={Springer}
+}
+
+@inproceedings{li2020oscar,
+	title={Oscar: Object-semantics aligned pre-training for vision-language tasks},
+	author={Li, Xiujun and Yin, Xi and Li, Chunyuan and Zhang, Pengchuan and Hu, Xiaowei and Zhang, Lei and Wang, Lijuan and Hu, Houdong and Dong, Li and Wei, Furu and others},
+	booktitle={European Conference on Computer Vision},
+	pages={121--137},
+	year={2020},
+	organization={Springer}
+}
+
+@inproceedings{hao2020towards,
+	title={Towards learning a generic agent for vision-and-language navigation via pre-training},
+	author={Hao, Weituo and Li, Chunyuan and Li, Xiujun and Carin, Lawrence and Gao, Jianfeng},
+	booktitle={Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+	pages={13137--13146},
+	year={2020}
+}
+
+@article{lu2019vilbert,
+    author    = {Jiasen Lu and
+               Dhruv Batra and
+               Devi Parikh and
+               Stefan Lee},
+  title     = {ViLBERT: Pretraining Task-Agnostic Visiolinguistic Representations
+               for Vision-and-Language Tasks},
+  booktitle = {NeurIPS},
+  pages     = {13--23},
+  year      = {2019}
+}
+
+@article{hong2020recurrent,
+	author    = {Yicong Hong and
+               Qi Wu and
+               Yuankai Qi and
+               Cristian Rodriguez Opazo and
+               Stephen Gould},
+  title     = {A Recurrent Vision-and-Language {BERT} for Navigation},
+  journal   = {CoRR},
+  volume    = {abs/2011.13922},
+  year      = {2020}
+}
+@article{zhao2021evaluation,
+	author    = {Ming Zhao and
+               Peter Anderson and
+               Vihan Jain and
+               Su Wang and
+               Alexander Ku and
+               Jason Baldridge and
+               Eugene Ie},
+  title     = {On the Evaluation of Vision-and-Language Navigation Instructions},
+  booktitle = {{EACL}},
+  pages     = {1302--1316},
+  publisher = {Association for Computational Linguistics},
+  year      = {2021}
+}
+
+@article{ilharco2019general,
+	author    = {Gabriel Ilharco and
+               Vihan Jain and
+               Alexander Ku and
+               Eugene Ie and
+               Jason Baldridge},
+  title     = {General Evaluation for Instruction Conditioned Navigation using Dynamic
+               Time Warping},
+  booktitle = {ViGIL@NeurIPS},
+  year      = {2019}
+}
+@article{lansing2019valan,
+	author    = {Larry Lansing and
+               Vihan Jain and
+               Harsh Mehta and
+               Haoshuo Huang and
+               Eugene Ie},
+  title     = {{VALAN:} Vision and Language Agent Navigation},
+  journal   = {CoRR},
+  volume    = {abs/1912.03241},
+  year      = {2019}
+}
+
+@article{DBLP:journals/corr/abs-2002-11310,
+  author    = {Xin Ye and
+               Yezhou Yang},
+  title     = {From Seeing to Moving: {A} Survey on Learning for Visual Indoor Navigation
+               {(VIN)}},
+  journal   = {CoRR},
+  volume    = {abs/2002.11310},
+  year      = {2020}
+}
+
+@inproceedings{DBLP:conf/emnlp/MisraBBNSA18,
+  author    = {Dipendra Kumar Misra and
+               Andrew Bennett and
+               Valts Blukis and
+               Eyvind Niklasson and
+               Max Shatkhin and
+               Yoav Artzi},
+  editor    = {Ellen Riloff and
+               David Chiang and
+               Julia Hockenmaier and
+               Jun'ichi Tsujii},
+  title     = {Mapping Instructions to Actions in 3D Environments with Visual Goal
+               Prediction},
+  booktitle = {Proceedings of the 2018 Conference on Empirical Methods in Natural
+               Language Processing, Brussels, Belgium, October 31 - November 4, 2018},
+  pages     = {2667--2678},
+  publisher = {Association for Computational Linguistics},
+  year      = {2018}
+}
+
+@inproceedings{DBLP:conf/rss/BlukisBBKA18,
+  author    = {Valts Blukis and
+               Nataly Brukhim and
+               Andrew Bennett and
+               Ross A. Knepper and
+               Yoav Artzi},
+  editor    = {Hadas Kress{-}Gazit and
+               Siddhartha S. Srinivasa and
+               Tom Howard and
+               Nikolay Atanasov},
+  title     = {Following High-level Navigation Instructions on a Simulated Quadcopter
+               with Imitation Learning},
+  booktitle = {Robotics: Science and Systems XIV, Carnegie Mellon University, Pittsburgh,
+               Pennsylvania, USA, June 26-30, 2018},
+  year      = {2018}
+}
+
+@inproceedings{DBLP:conf/corl/BlukisTNKA19,
+  author    = {Valts Blukis and
+               Yannick Terme and
+               Eyvind Niklasson and
+               Ross A. Knepper and
+               Yoav Artzi},
+  editor    = {Leslie Pack Kaelbling and
+               Danica Kragic and
+               Komei Sugiura},
+  title     = {Learning to Map Natural Language Instructions to Physical Quadcopter
+               Control using Simulated Flight},
+  booktitle = {3rd Annual Conference on Robot Learning, CoRL 2019, Osaka, Japan,
+               October 30 - November 1, 2019, Proceedings},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {100},
+  pages     = {1415--1438},
+  publisher = {{PMLR}},
+  year      = {2019}
+}
+
+@inproceedings{DBLP:conf/corl/BlukisMKA18,
+  author    = {Valts Blukis and
+               Dipendra Kumar Misra and
+               Ross A. Knepper and
+               Yoav Artzi},
+  title     = {Mapping Navigation Instructions to Continuous Control Actions with
+               Position-Visitation Prediction},
+  booktitle = {2nd Annual Conference on Robot Learning, CoRL 2018, Z{\"{u}}rich,
+               Switzerland, 29-31 October 2018, Proceedings},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {87},
+  pages     = {505--518},
+  publisher = {{PMLR}},
+  year      = {2018}
+}
+
+@inproceedings{DBLP:conf/fsr/ShahDLK17,
+  author    = {Shital Shah and
+               Debadeepta Dey and
+               Chris Lovett and
+               Ashish Kapoor},
+  editor    = {Marco Hutter and
+               Roland Siegwart},
+  title     = {AirSim: High-Fidelity Visual and Physical Simulation for Autonomous
+               Vehicles},
+  booktitle = {Field and Service Robotics, Results of the 11th International Conference,
+               {FSR} 2017, Zurich, Switzerland, 12-15 September 2017},
+  series    = {Springer Proceedings in Advanced Robotics},
+  volume    = {5},
+  pages     = {621--635},
+  publisher = {Springer},
+  year      = {2017}
+}
+
+@article{DBLP:journals/corr/abs-2011-07384,
+  author    = {Valts Blukis and
+               Ross A. Knepper and
+               Yoav Artzi},
+  title     = {Few-shot Object Grounding and Mapping for Natural Language Robot Instruction
+               Following},
+  journal   = {CoRR},
+  volume    = {abs/2011.07384},
+  year      = {2020}
+}
+
+@article{DBLP:journals/corr/abs-1712-05474,
+  author    = {Eric Kolve and
+               Roozbeh Mottaghi and
+               Daniel Gordon and
+               Yuke Zhu and
+               Abhinav Gupta and
+               Ali Farhadi},
+  title     = {{AI2-THOR:} An Interactive 3D Environment for Visual {AI}},
+  journal   = {CoRR},
+  volume    = {abs/1712.05474},
+  year      = {2017}
+}
+
+@article{DBLP:journals/corr/abs-2101-03431,
+  author    = {Shane Storks and
+               Qiaozi Gao and
+               Govind Thattai and
+               G{\"{o}}khan T{\"{u}}r},
+  title     = {Are We There Yet? Learning to Localize in Embodied Instruction Following},
+  journal   = {CoRR},
+  volume    = {abs/2101.03431},
+  year      = {2021}
+}
+
+@article{DBLP:journals/corr/abs-1807-06757,
+  author    = {Peter Anderson and
+               Angel X. Chang and
+               Devendra Singh Chaplot and
+               Alexey Dosovitskiy and
+               Saurabh Gupta and
+               Vladlen Koltun and
+               Jana Kosecka and
+               Jitendra Malik and
+               Roozbeh Mottaghi and
+               Manolis Savva and
+               Amir Roshan Zamir},
+  title     = {On Evaluation of Embodied Navigation Agents},
+  journal   = {CoRR},
+  volume    = {abs/1807.06757},
+  year      = {2018}
+}
+
+
+
+@article{DBLP:journals/corr/abs-2012-03208,
+  author    = {Kunal Pratap Singh and
+               Suvaansh Bhambri and
+               Byeonghwi Kim and
+               Roozbeh Mottaghi and
+               Jonghyun Choi},
+  title     = {{MOCA:} {A} Modular Object-Centric Approach for Interactive Instruction
+               Following},
+  journal   = {CoRR},
+  volume    = {abs/2012.03208},
+  year      = {2020}
+}
+
+@inproceedings{DBLP:conf/emnlp/DeruyttereVGGM19,
+  author    = {Thierry Deruyttere and
+               Simon Vandenhende and
+               Dusan Grujicic and
+               Luc Van Gool and
+               Marie{-}Francine Moens},
+  editor    = {Kentaro Inui and
+               Jing Jiang and
+               Vincent Ng and
+               Xiaojun Wan},
+  title     = {Talk2Car: Taking Control of Your Self-Driving Car},
+  booktitle = {Proceedings of the 2019 Conference on Empirical Methods in Natural
+               Language Processing and the 9th International Joint Conference on
+               Natural Language Processing, {EMNLP-IJCNLP} 2019, Hong Kong, China,
+               November 3-7, 2019},
+  pages     = {2088--2098}
+}
+
+@inproceedings{DBLP:conf/aaai/ChaplotSPRS18,
+  author    = {Devendra Singh Chaplot and
+               Kanthashree Mysore Sathyendra and
+               Rama Kumar Pasumarthi and
+               Dheeraj Rajagopal and
+               Ruslan Salakhutdinov},
+  editor    = {Sheila A. McIlraith and
+               Kilian Q. Weinberger},
+  title     = {Gated-Attention Architectures for Task-Oriented Language Grounding},
+  booktitle = {Proceedings of the Thirty-Second {AAAI} Conference on Artificial Intelligence,
+               (AAAI-18), the 30th innovative Applications of Artificial Intelligence
+               (IAAI-18), and the 8th {AAAI} Symposium on Educational Advances in
+               Artificial Intelligence (EAAI-18), New Orleans, Louisiana, USA, February
+               2-7, 2018},
+  pages     = {2819--2826},
+  publisher = {{AAAI} Press},
+  year      = {2018}
+}
+
+@inproceedings{DBLP:conf/corl/YuLZX18,
+  author    = {Haonan Yu and
+               Xiaochen Lian and
+               Haichao Zhang and
+               Wei Xu},
+  title     = {Guided Feature Transformation {(GFT):} {A} Neural Language Grounding
+               Module for Embodied Agents},
+  booktitle = {2nd Annual Conference on Robot Learning, CoRL 2018, Z{\"{u}}rich,
+               Switzerland, 29-31 October 2018, Proceedings},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {87},
+  pages     = {81--98},
+  publisher = {{PMLR}},
+  year      = {2018}
+}
+
+@inproceedings{DBLP:conf/iclr/YangWFGM19,
+  author    = {Wei Yang and
+               Xiaolong Wang and
+               Ali Farhadi and
+               Abhinav Gupta and
+               Roozbeh Mottaghi},
+  title     = {Visual Semantic Navigation using Scene Priors},
+  booktitle = {7th International Conference on Learning Representations, {ICLR} 2019,
+               New Orleans, LA, USA, May 6-9, 2019},
+  publisher = {OpenReview.net},
+  year      = {2019}
+}
+
+@inproceedings{DBLP:conf/cvpr/CaesarBLVLXKPBB20,
+  author    = {Holger Caesar and
+               Varun Bankiti and
+               Alex H. Lang and
+               Sourabh Vora and
+               Venice Erin Liong and
+               Qiang Xu and
+               Anush Krishnan and
+               Yu Pan and
+               Giancarlo Baldan and
+               Oscar Beijbom},
+  title     = {nuScenes: {A} Multimodal Dataset for Autonomous Driving},
+  booktitle = {2020 {IEEE/CVF} Conference on Computer Vision and Pattern Recognition,
+               {CVPR} 2020, Seattle, WA, USA, June 13-19, 2020},
+  pages     = {11618--11628},
+  publisher = {{IEEE}},
+  year      = {2020}
+}
+
+@inproceedings{DBLP:conf/cig/KempkaWRTJ16,
+  author    = {Michal Kempka and
+               Marek Wydmuch and
+               Grzegorz Runc and
+               Jakub Toczek and
+               Wojciech Jaskowski},
+  title     = {ViZDoom: {A} Doom-based {AI} research platform for visual reinforcement
+               learning},
+  booktitle = {{IEEE} Conference on Computational Intelligence and Games, {CIG} 2016,
+               Santorini, Greece, September 20-23, 2016},
+  pages     = {1--8},
+  publisher = {{IEEE}},
+  year      = {2016}
+}
+
+@inproceedings{DBLP:conf/iclr/YuZX18,
+  author    = {Haonan Yu and
+               Haichao Zhang and
+               Wei Xu},
+  title     = {Interactive Grounded Language Acquisition and Generalization in a
+               2D World},
+  booktitle = {6th International Conference on Learning Representations, {ICLR} 2018,
+               Vancouver, BC, Canada, April 30 - May 3, 2018, Conference Track Proceedings},
+  publisher = {OpenReview.net},
+  year      = {2018}
+}
+
+@article{prim1957shortest,
+  title={Shortest connection networks and some generalizations},
+  author={Prim, Robert Clay},
+  journal={The Bell System Technical Journal},
+  volume={36},
+  number={6},
+  pages={1389--1401},
+  year={1957},
+  publisher={Nokia Bell Labs}
+}
+
+@inproceedings{DBLP:conf/iclr/KipfW17,
+  author    = {Thomas N. Kipf and
+               Max Welling},
+  title     = {Semi-Supervised Classification with Graph Convolutional Networks},
+  booktitle = {5th International Conference on Learning Representations, {ICLR} 2017,
+               Toulon, France, April 24-26, 2017, Conference Track Proceedings},
+  publisher = {OpenReview.net},
+  year      = {2017}
+}
+
+@inproceedings{DBLP:conf/icml/MnihBMGLHSK16,
+  author    = {Volodymyr Mnih and
+               Adri{\`{a}} Puigdom{\`{e}}nech Badia and
+               Mehdi Mirza and
+               Alex Graves and
+               Timothy P. Lillicrap and
+               Tim Harley and
+               David Silver and
+               Koray Kavukcuoglu},
+  editor    = {Maria{-}Florina Balcan and
+               Kilian Q. Weinberger},
+  title     = {Asynchronous Methods for Deep Reinforcement Learning},
+  booktitle = {Proceedings of the 33nd International Conference on Machine Learning,
+               {ICML} 2016, New York City, NY, USA, June 19-24, 2016},
+  series    = {{JMLR} Workshop and Conference Proceedings},
+  volume    = {48},
+  pages     = {1928--1937},
+  publisher = {JMLR.org},
+  year      = {2016}
+}
+
+@inproceedings{DBLP:conf/cvpr/DasDGLPB18,
+  author    = {Abhishek Das and
+               Samyak Datta and
+               Georgia Gkioxari and
+               Stefan Lee and
+               Devi Parikh and
+               Dhruv Batra},
+  title     = {Embodied Question Answering},
+  booktitle = {2018 {IEEE} Conference on Computer Vision and Pattern Recognition,
+               {CVPR} 2018, Salt Lake City, UT, USA, June 18-22, 2018},
+  pages     = {1--10},
+  publisher = {{IEEE} Computer Society},
+  year      = {2018}
+}
+
+@inproceedings{DBLP:conf/iclr/WuWGT18,
+  author    = {Yi Wu and
+               Yuxin Wu and
+               Georgia Gkioxari and
+               Yuandong Tian},
+  title     = {Building Generalizable Agents with a Realistic and Rich 3D Environment},
+  booktitle = {6th International Conference on Learning Representations, {ICLR} 2018,
+               Vancouver, BC, Canada, April 30 - May 3, 2018, Workshop Track Proceedings},
+  publisher = {OpenReview.net},
+  year      = {2018}
+}
+
+@inproceedings{DBLP:conf/cvpr/SongYZCSF17,
+  author    = {Shuran Song and
+               Fisher Yu and
+               Andy Zeng and
+               Angel X. Chang and
+               Manolis Savva and
+               Thomas A. Funkhouser},
+  title     = {Semantic Scene Completion from a Single Depth Image},
+  booktitle = {2017 {IEEE} Conference on Computer Vision and Pattern Recognition,
+               {CVPR} 2017, Honolulu, HI, USA, July 21-26, 2017},
+  pages     = {190--198},
+  publisher = {{IEEE} Computer Society},
+  year      = {2017}
+}
+@inproceedings{DBLP:conf/emnlp/KuAPIB20,
+  author    = {Alexander Ku and
+               Peter Anderson and
+               Roma Patel and
+               Eugene Ie and
+               Jason Baldridge},
+  title     = {Room-Across-Room: Multilingual Vision-and-Language Navigation with
+               Dense Spatiotemporal Grounding},
+  booktitle = {{EMNLP} {(1)}},
+  pages     = {4392--4412},
+  publisher = {Association for Computational Linguistics},
+  year      = {2020}
+}
+@inproceedings{zhu2020babywalk,
+  title={BabyWalk: Going Farther in Vision-and-Language Navigation by Taking Baby Steps},
+  author={Zhu, Wang and Hu, Hexiang and Chen, Jiacheng and Deng, Zhiwei and Jain, Vihan and Ie, Eugene and Sha, Fei},
+  booktitle={Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics},
+  pages={2539--2556},
+  year={2020}
+}
+@inproceedings{DBLP:conf/acl/JainMKVIB19,
+  author    = {Vihan Jain and
+               Gabriel Magalh{\~{a}}es and
+               Alexander Ku and
+               Ashish Vaswani and
+               Eugene Ie and
+               Jason Baldridge},
+  title     = {Stay on the Path: Instruction Fidelity in Vision-and-Language Navigation},
+  booktitle = {{ACL} {(1)}},
+  pages     = {1862--1872},
+  publisher = {Association for Computational Linguistics},
+  year      = {2019}
+}
+@inproceedings{DBLP:conf/eccv/KrantzWMBL20,
+  author    = {Jacob Krantz and
+               Erik Wijmans and
+               Arjun Majumdar and
+               Dhruv Batra and
+               Stefan Lee},
+  title     = {Beyond the Nav-Graph: Vision-and-Language Navigation in Continuous
+               Environments},
+  booktitle = {{ECCV} {(28)}},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {12373},
+  pages     = {104--120},
+  publisher = {Springer},
+  year      = {2020}
+}
+@article{DBLP:journals/corr/abs-2012-05292,
+  author    = {Kevin Chen and
+               Junshen K. Chen and
+               Jo Chuang and
+               Marynel V{\'{a}}zquez and
+               Silvio Savarese},
+  title     = {Topological Planning with Transformers for Vision-and-Language Navigation},
+  journal   = {CoRR},
+  volume    = {abs/2012.05292},
+  year      = {2020}
+}
+@article{DBLP:journals/corr/abs-2012-05446,
+  author    = {Ting Wang and
+               Zongkai Wu and
+               Donglin Wang},
+  title     = {Visual Perception Generalization for Vision-and-Language Navigation
+               via Meta-Learning},
+  journal   = {CoRR},
+  volume    = {abs/2012.05446},
+  year      = {2020}
+}
+@article{DBLP:journals/corr/abs-1910-11301,
+  author    = {An Yan and
+               Xin Wang and
+               Jiangtao Feng and
+               Lei Li and
+               William Yang Wang},
+  title     = {Cross-Lingual Vision-Language Navigation},
+  journal   = {CoRR},
+  volume    = {abs/1910.11301},
+  year      = {2019}
+}
+
+@inproceedings{moghaddam2021optimistic,
+  title={Optimistic Agent: Accurate Graph-Based Value Estimation for More Successful Visual Navigation},
+  author={Moghaddam, Mahdi Kazemi and Wu, Qi and Abbasnejad, Ehsan and Shi, Javen},
+  booktitle={Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision},
+  pages={3733--3742},
+  year={2021}
+}
+@article{DBLP:journals/corr/abs-1810-06543,
+  author    = {Wei Yang and
+               Xiaolong Wang and
+               Ali Farhadi and
+               Abhinav Gupta and
+               Roozbeh Mottaghi},
+  title     = {Visual Semantic Navigation using Scene Priors},
+  journal   = {CoRR},
+  volume    = {abs/1810.06543},
+  year      = {2018}
+}
+@article{DBLP:journals/corr/abs-1811-12354,
+  author    = {Howard Chen and
+               Alane Suhr and
+               Dipendra Kumar Misra and
+               Noah Snavely and
+               Yoav Artzi},
+  title     = {Touchdown: Natural Language Navigation and Spatial Reasoning in Visual
+               Street Environments},
+  journal   = {CoRR},
+  volume    = {abs/1811.12354},
+  year      = {2018}
+}
+@article{DBLP:journals/corr/abs-2009-13112,
+  author    = {Jiannan Xiang and
+               Xin Eric Wang and
+               William Yang Wang},
+  title     = {Learning to Stop: {A} Simple yet Effective Approach to Urban Vision-Language
+               Navigation},
+  journal   = {CoRR},
+  volume    = {abs/2009.13112},
+  year      = {2020}
+}
+@article{DBLP:journals/corr/abs-2007-00229,
+  author    = {Wanrong Zhu and
+               Xin Wang and
+               Tsu{-}Jui Fu and
+               An Yan and
+               Pradyumna Narayana and
+               Kazoo Sone and
+               Sugato Basu and
+               William Yang Wang},
+  title     = {Multimodal Text Style Transfer for Outdoor Vision-and-Language Navigation},
+  journal   = {CoRR},
+  volume    = {abs/2007.00229},
+  year      = {2020}
+}
+@inproceedings{DBLP:conf/emnlp/Paz-ArgamanT19,
+  author    = {Tzuf Paz{-}Argaman and
+               Reut Tsarfaty},
+  title     = {{RUN} through the Streets: {A} New Dataset and Baseline Models for
+               Realistic Urban Navigation},
+  booktitle = {{EMNLP/IJCNLP} {(1)}},
+  pages     = {6448--6454},
+  publisher = {Association for Computational Linguistics},
+  year      = {2019}
+}
+@inproceedings{DBLP:conf/aaai/HermannMMBAH20,
+  author    = {Karl Moritz Hermann and
+               Mateusz Malinowski and
+               Piotr Mirowski and
+               Andras Banki{-}Horvath and
+               Keith Anderson and
+               Raia Hadsell},
+  title     = {Learning to Follow Directions in Street View},
+  booktitle = {{AAAI}},
+  pages     = {11773--11781},
+  publisher = {{AAAI} Press},
+  year      = {2020}
+}
+@article{DBLP:journals/ijcv/VasudevanDG21,
+  author    = {Arun Balajee Vasudevan and
+               Dengxin Dai and
+               Luc Van Gool},
+  title     = {Talk2Nav: Long-Range Vision-and-Language Navigation with Dual Attention
+               and Spatial Memory},
+  journal   = {Int. J. Comput. Vis.},
+  volume    = {129},
+  number    = {1},
+  pages     = {246--266},
+  year      = {2021}
+}
+@inproceedings{cirik2018following,
+  title={Following formulaic map instructions in a street simulation environment},
+  author={Cirik, Volkan and Zhang, Yuan and Baldridge, Jason},
+  booktitle={2018 NeurIPS Workshop on Visually Grounded Interaction and Language},
+  volume={1},
+  year={2018}
+}
+@inproceedings{DBLP:conf/emnlp/KimZBTB20,
+  author    = {Hyounghun Kim and
+               Abhaysinh Zala and
+               Graham Burri and
+               Hao Tan and
+               Mohit Bansal},
+  title     = {ArraMon: {A} Joint Navigation-Assembly Instruction Interpretation
+               Task in Dynamic Environments},
+  booktitle = {{EMNLP} (Findings)},
+  pages     = {3910--3927},
+  publisher = {Association for Computational Linguistics},
+  year      = {2020}
+}
+@article{DBLP:journals/corr/abs-1805-06150,
+  author    = {Pararth Shah and
+               Marek Fiser and
+               Aleksandra Faust and
+               J. Chase Kew and
+               Dilek Hakkani{-}T{\"{u}}r},
+  title     = {FollowNet: Robot Navigation by Following Natural Language Directions
+               with Deep Reinforcement Learning},
+  journal   = {CoRR},
+  volume    = {abs/1805.06150},
+  year      = {2018}
+}
+
+@inproceedings{DBLP:conf/nips/ParvanehATSH20,
+  author    = {Amin Parvaneh and
+               Ehsan Abbasnejad and
+               Damien Teney and
+               Qinfeng Shi and
+               Anton van den Hengel},
+  editor    = {Hugo Larochelle and
+               Marc'Aurelio Ranzato and
+               Raia Hadsell and
+               Maria{-}Florina Balcan and
+               Hsuan{-}Tien Lin},
+  title     = {Counterfactual Vision-and-Language Navigation: Unravelling the Unseen},
+  booktitle = {Advances in Neural Information Processing Systems 33: Annual Conference
+               on Neural Information Processing Systems 2020, NeurIPS 2020, December
+               6-12, 2020, virtual},
+  year      = {2020}
+}
+
+@inproceedings{DBLP:conf/corl/DasGLPB18,
+  author    = {Abhishek Das and
+               Georgia Gkioxari and
+               Stefan Lee and
+               Devi Parikh and
+               Dhruv Batra},
+  title     = {Neural Modular Control for Embodied Question Answering},
+  booktitle = {2nd Annual Conference on Robot Learning, CoRL 2018, Z{\"{u}}rich,
+               Switzerland, 29-31 October 2018, Proceedings},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {87},
+  pages     = {53--62},
+  publisher = {{PMLR}},
+  year      = {2018}
+}
+
+@inproceedings{DBLP:conf/cvpr/WijmansDMDGLEPB19,
+  author    = {Erik Wijmans and
+               Samyak Datta and
+               Oleksandr Maksymets and
+               Abhishek Das and
+               Georgia Gkioxari and
+               Stefan Lee and
+               Irfan Essa and
+               Devi Parikh and
+               Dhruv Batra},
+  title     = {Embodied Question Answering in Photorealistic Environments With Point
+               Cloud Perception},
+  booktitle = {{IEEE} Conference on Computer Vision and Pattern Recognition, {CVPR}
+               2019, Long Beach, CA, USA, June 16-20, 2019},
+  pages     = {6659--6668},
+  publisher = {Computer Vision Foundation / {IEEE}},
+  year      = {2019}
+}
+
+@inproceedings{DBLP:conf/3dim/ChangDFHNSSZZ17,
+  author    = {Angel X. Chang and
+               Angela Dai and
+               Thomas A. Funkhouser and
+               Maciej Halber and
+               Matthias Nie{\ss}ner and
+               Manolis Savva and
+               Shuran Song and
+               Andy Zeng and
+               Yinda Zhang},
+  title     = {Matterport3D: Learning from {RGB-D} Data in Indoor Environments},
+  booktitle = {2017 International Conference on 3D Vision, 3DV 2017, Qingdao, China,
+               October 10-12, 2017},
+  pages     = {667--676},
+  publisher = {{IEEE} Computer Society},
+  year      = {2017}
+}
+
+@article{DBLP:journals/corr/abs-1811-05013,
+  author    = {Ankesh Anand and
+               Eugene Belilovsky and
+               Kyle Kastner and
+               Hugo Larochelle and
+               Aaron C. Courville},
+  title     = {Blindfold Baselines for Embodied {QA}},
+  journal   = {CoRR},
+  volume    = {abs/1811.05013},
+  year      = {2018}
+}
+
+@article{DBLP:journals/tip/WuJY20,
+  author    = {Yu Wu and
+               Lu Jiang and
+               Yi Yang},
+  title     = {Revisiting EmbodiedQA: {A} Simple Baseline and Beyond},
+  journal   = {{IEEE} Trans. Image Process.},
+  volume    = {29},
+  pages     = {3984--3992},
+  year      = {2020}
+}
+
+@inproceedings{DBLP:conf/cvpr/YuCGBBB19,
+  author    = {Licheng Yu and
+               Xinlei Chen and
+               Georgia Gkioxari and
+               Mohit Bansal and
+               Tamara L. Berg and
+               Dhruv Batra},
+  title     = {Multi-Target Embodied Question Answering},
+  booktitle = {{IEEE} Conference on Computer Vision and Pattern Recognition, {CVPR}
+               2019, Long Beach, CA, USA, June 16-20, 2019},
+  pages     = {6309--6318},
+  publisher = {Computer Vision Foundation / {IEEE}},
+  year      = {2019}
+}
+
+@inproceedings{DBLP:conf/nips/LoweWTHAM17,
+  author    = {Ryan Lowe and
+               Yi Wu and
+               Aviv Tamar and
+               Jean Harb and
+               Pieter Abbeel and
+               Igor Mordatch},
+  editor    = {Isabelle Guyon and
+               Ulrike von Luxburg and
+               Samy Bengio and
+               Hanna M. Wallach and
+               Rob Fergus and
+               S. V. N. Vishwanathan and
+               Roman Garnett},
+  title     = {Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments},
+  booktitle = {Advances in Neural Information Processing Systems 30: Annual Conference
+               on Neural Information Processing Systems 2017, December 4-9, 2017,
+               Long Beach, CA, {USA}},
+  pages     = {6379--6390},
+  year      = {2017}
+}
+
+@inproceedings{DBLP:journals/corr/LillicrapHPHETS15,
+  author    = {Timothy P. Lillicrap and
+               Jonathan J. Hunt and
+               Alexander Pritzel and
+               Nicolas Heess and
+               Tom Erez and
+               Yuval Tassa and
+               David Silver and
+               Daan Wierstra},
+  editor    = {Yoshua Bengio and
+               Yann LeCun},
+  title     = {Continuous control with deep reinforcement learning},
+  booktitle = {4th International Conference on Learning Representations, {ICLR} 2016,
+               San Juan, Puerto Rico, May 2-4, 2016, Conference Track Proceedings},
+  year      = {2016}
+}
+
+@inproceedings{DBLP:conf/iccv/WuWTRGT19,
+  author    = {Yi Wu and
+               Yuxin Wu and
+               Aviv Tamar and
+               Stuart J. Russell and
+               Georgia Gkioxari and
+               Yuandong Tian},
+  title     = {Bayesian Relational Memory for Semantic Visual Navigation},
+  booktitle = {2019 {IEEE/CVF} International Conference on Computer Vision, {ICCV}
+               2019, Seoul, Korea (South), October 27 - November 2, 2019},
+  pages     = {2769--2779},
+  publisher = {{IEEE}},
+  year      = {2019}
+}
+
+@inproceedings{DBLP:conf/cvpr/QiW0WWSH20,
+  author    = {Yuankai Qi and
+               Qi Wu and
+               Peter Anderson and
+               Xin Wang and
+               William Yang Wang and
+               Chunhua Shen and
+               Anton van den Hengel},
+  title     = {{REVERIE:} Remote Embodied Visual Referring Expression in Real Indoor
+               Environments},
+  booktitle = {2020 {IEEE/CVF} Conference on Computer Vision and Pattern Recognition,
+               {CVPR} 2020, Seattle, WA, USA, June 13-19, 2020},
+  pages     = {9979--9988},
+  publisher = {{IEEE}},
+  year      = {2020}
+}
+@inproceedings{DBLP:conf/emnlp/SuhrYSYKMZA19,
+  author    = {Alane Suhr and
+               Claudia Yan and
+               Jacob Schluger and
+               Stanley Yu and
+               Hadi Khader and
+               Marwa Mouallem and
+               Iris Zhang and
+               Yoav Artzi},
+  editor    = {Kentaro Inui and
+               Jing Jiang and
+               Vincent Ng and
+               Xiaojun Wan},
+  title     = {Executing Instructions in Situated Collaborative Interactions},
+  booktitle = {Proceedings of the 2019 Conference on Empirical Methods in Natural
+               Language Processing and the 9th International Joint Conference on
+               Natural Language Processing, {EMNLP-IJCNLP} 2019, Hong Kong, China,
+               November 3-7, 2019},
+  pages     = {2119--2130},
+  publisher = {Association for Computational Linguistics},
+  year      = {2019}
+}
+@inproceedings{DBLP:conf/emnlp/NguyenD19,
+  author    = {Khanh Nguyen and
+               Hal Daum{\'{e}} III},
+  editor    = {Kentaro Inui and
+               Jing Jiang and
+               Vincent Ng and
+               Xiaojun Wan},
+  title     = {Help, Anna! Visual Navigation with Natural Multimodal Assistance via
+               Retrospective Curiosity-Encouraging Imitation Learning},
+  booktitle = {Proceedings of the 2019 Conference on Empirical Methods in Natural
+               Language Processing and the 9th International Joint Conference on
+               Natural Language Processing, {EMNLP-IJCNLP} 2019, Hong Kong, China,
+               November 3-7, 2019},
+  pages     = {684--695},
+  publisher = {Association for Computational Linguistics},
+  year      = {2019}
+}
+@inproceedings{DBLP:conf/cvpr/NguyenDBD19,
+  author    = {Khanh Nguyen and
+               Debadeepta Dey and
+               Chris Brockett and
+               Bill Dolan},
+  title     = {Vision-Based Navigation With Language-Based Assistance via Imitation
+               Learning With Indirect Intervention},
+  booktitle = {{IEEE} Conference on Computer Vision and Pattern Recognition, {CVPR}
+               2019, Long Beach, CA, USA, June 16-20, 2019},
+  pages     = {12527--12537},
+  publisher = {Computer Vision Foundation / {IEEE}},
+  year      = {2019}
+}
+@article{DBLP:journals/corr/abs-1807-03367,
+  author    = {Harm de Vries and
+               Kurt Shuster and
+               Dhruv Batra and
+               Devi Parikh and
+               Jason Weston and
+               Douwe Kiela},
+  title     = {Talk the Walk: Navigating New York City through Grounded Dialogue},
+  journal   = {CoRR},
+  volume    = {abs/1807.03367},
+  year      = {2018}
+}
+@inproceedings{DBLP:conf/corl/ThomasonMCZ19,
+  author    = {Jesse Thomason and
+               Michael Murray and
+               Maya Cakmak and
+               Luke Zettlemoyer},
+  editor    = {Leslie Pack Kaelbling and
+               Danica Kragic and
+               Komei Sugiura},
+  title     = {Vision-and-Dialog Navigation},
+  booktitle = {3rd Annual Conference on Robot Learning, CoRL 2019, Osaka, Japan,
+               October 30 - November 1, 2019, Proceedings},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {100},
+  pages     = {394--406},
+  publisher = {{PMLR}},
+  year      = {2019}
+}
+@inproceedings{DBLP:conf/cvpr/0004ZZLJCL20,
+  author    = {Yi Zhu and
+               Fengda Zhu and
+               Zhaohuan Zhan and
+               Bingqian Lin and
+               Jianbin Jiao and
+               Xiaojun Chang and
+               Xiaodan Liang},
+  title     = {Vision-Dialog Navigation by Exploring Cross-Modal Memory},
+  booktitle = {2020 {IEEE/CVF} Conference on Computer Vision and Pattern Recognition,
+               {CVPR} 2020, Seattle, WA, USA, June 13-19, 2020},
+  pages     = {10727--10736},
+  publisher = {{IEEE}},
+  year      = {2020}
+}
+@inproceedings{roman-roman-etal-2020-rmm,
+    title = "{RMM}: A Recursive Mental Model for Dialogue Navigation",
+    author = "Roman Roman, Homero  and
+      Bisk, Yonatan  and
+      Thomason, Jesse  and
+      Celikyilmaz, Asli  and
+      Gao, Jianfeng",
+    booktitle = "Findings of the Association for Computational Linguistics: EMNLP 2020",
+    month = nov,
+    year = "2020"
+}
+@article{DBLP:journals/corr/abs-2010-12639,
+  author    = {Shurjo Banerjee and
+               Jesse Thomason and
+               Jason J. Corso},
+  title     = {The RobotSlang Benchmark: Dialog-guided Robot Localization and Navigation},
+  journal   = {CoRR},
+  volume    = {abs/2010.12639},
+  year      = {2020}
+}
+
+@article{DBLP:journals/corr/abs-2103-12944,
+  author    = {Xiangru Lin and
+               Guanbin Li and
+               Yizhou Yu},
+  title     = {Scene-Intuitive Agent for Remote Embodied Visual Grounding},
+  journal   = {CoRR},
+  volume    = {abs/2103.12944},
+  year      = {2021}
+}
+
+@inproceedings{DBLP:conf/emnlp/ZangPVCNSS18,
+  author    = {Xiaoxue Zang and
+               Ashwini Pokle and
+               Marynel V{\'{a}}zquez and
+               Kevin Chen and
+               Juan Carlos Niebles and
+               Alvaro Soto and
+               Silvio Savarese},
+  editor    = {Ellen Riloff and
+               David Chiang and
+               Julia Hockenmaier and
+               Jun'ichi Tsujii},
+  title     = {Translating Navigation Instructions in Natural Language to a High-Level
+               Plan for Behavioral Robot Navigation},
+  booktitle = {Proceedings of the 2018 Conference on Empirical Methods in Natural
+               Language Processing, Brussels, Belgium, October 31 - November 4, 2018},
+  pages     = {2657--2666},
+  publisher = {Association for Computational Linguistics},
+  year      = {2018}
+}
+
+@inproceedings{DBLP:conf/iclr/FuKLG19,
+  author    = {Justin Fu and
+               Anoop Korattikara and
+               Sergey Levine and
+               Sergio Guadarrama},
+  title     = {From Language to Goals: Inverse Reinforcement Learning for Vision-Based
+               Instruction Following},
+  booktitle = {7th International Conference on Learning Representations, {ICLR} 2019,
+               New Orleans, LA, USA, May 6-9, 2019},
+  publisher = {OpenReview.net},
+  year      = {2019}
+}
+
+@inproceedings{DBLP:conf/icra/SepulvedaNS18,
+  author    = {Gabriel Sepulveda and
+               Juan Carlos Niebles and
+               Alvaro Soto},
+  title     = {A Deep Learning Based Behavioral Approach to Indoor Autonomous Navigation},
+  booktitle = {2018 {IEEE} International Conference on Robotics and Automation, {ICRA}
+               2018, Brisbane, Australia, May 21-25, 2018},
+  pages     = {4646--4653},
+  publisher = {{IEEE}},
+  year      = {2018}
+}
+
+
+@inproceedings{DBLP:conf/iccv/SavvaMPBKMZWJSL19,
+  author    = {Manolis Savva and
+               Jitendra Malik and
+               Devi Parikh and
+               Dhruv Batra and
+               Abhishek Kadian and
+               Oleksandr Maksymets and
+               Yili Zhao and
+               Erik Wijmans and
+               Bhavana Jain and
+               Julian Straub and
+               Jia Liu and
+               Vladlen Koltun},
+  title     = {Habitat: {A} Platform for Embodied {AI} Research},
+  booktitle = {2019 {IEEE/CVF} International Conference on Computer Vision, {ICCV}
+               2019, Seoul, Korea (South), October 27 - November 2, 2019},
+  pages     = {9338--9346},
+  publisher = {{IEEE}},
+  year      = {2019}
+}
+
+@article{DBLP:journals/corr/ArmeniSZS17,
+  author    = {Iro Armeni and
+               Sasha Sax and
+               Amir Roshan Zamir and
+               Silvio Savarese},
+  title     = {Joint 2D-3D-Semantic Data for Indoor Scene Understanding},
+  journal   = {CoRR},
+  volume    = {abs/1702.01105},
+  year      = {2017}
+}
+
+@inproceedings{DBLP:conf/cvpr/XiaZHSMS18,
+  author    = {Fei Xia and
+               Amir Roshan Zamir and
+               Zhi{-}Yang He and
+               Alexander Sax and
+               Jitendra Malik and
+               Silvio Savarese},
+  title     = {Gibson Env: Real-World Perception for Embodied Agents},
+  booktitle = {2018 {IEEE} Conference on Computer Vision and Pattern Recognition,
+               {CVPR} 2018, Salt Lake City, UT, USA, June 18-22, 2018},
+  pages     = {9068--9079},
+  publisher = {{IEEE} Computer Society},
+  year      = {2018}
+}
+
+
+@article{DBLP:journals/corr/abs-1906-05797,
+  author    = {Julian Straub and
+               Thomas Whelan and
+               Lingni Ma and
+               Yufan Chen and
+               Erik Wijmans and
+               Simon Green and
+               Jakob J. Engel and
+               Raul Mur{-}Artal and
+               Carl Ren and
+               Shobhit Verma and
+               Anton Clarkson and
+               Mingfei Yan and
+               Brian Budge and
+               Yajie Yan and
+               Xiaqing Pan and
+               June Yon and
+               Yuyang Zou and
+               Kimberly Leon and
+               Nigel Carter and
+               Jesus Briales and
+               Tyler Gillingham and
+               Elias Mueggler and
+               Luis Pesqueira and
+               Manolis Savva and
+               Dhruv Batra and
+               Hauke M. Strasdat and
+               Renzo De Nardi and
+               Michael Goesele and
+               Steven Lovegrove and
+               Richard A. Newcombe},
+  title     = {The Replica Dataset: {A} Digital Replica of Indoor Spaces},
+  journal   = {CoRR},
+  volume    = {abs/1906.05797},
+  year      = {2019}
+}
+
+@inproceedings{DBLP:conf/nips/MirowskiGMHATSK18,
+	author    = {Piotr Mirowski and
+	Matthew Koichi Grimes and
+	Mateusz Malinowski and
+	Karl Moritz Hermann and
+	Keith Anderson and
+	Denis Teplyashin and
+	Karen Simonyan and
+	Koray Kavukcuoglu and
+	Andrew Zisserman and
+	Raia Hadsell},
+	title     = {Learning to Navigate in Cities Without a Map},
+	booktitle = {NeurIPS},
+	pages     = {2424--2435},
+	year      = {2018}
+}
+
+@article{DBLP:journals/corr/abs-1903-01292,
+	author    = {Piotr Mirowski and
+	Andras Banki{-}Horvath and
+	Keith Anderson and
+	Denis Teplyashin and
+	Karl Moritz Hermann and
+	Mateusz Malinowski and
+	Matthew Koichi Grimes and
+	Karen Simonyan and
+	Koray Kavukcuoglu and
+	Andrew Zisserman and
+	Raia Hadsell},
+	title     = {The StreetLearn Environment and Dataset},
+	journal   = {CoRR},
+	volume    = {abs/1903.01292},
+	year      = {2019}
+}
+@inproceedings{2020Retouchdown,
+	title={Retouchdown: Releasing Touchdown on StreetLearn as a Public Resource for Language Grounding Tasks in Street View},
+	author={H Mehta and  Artzi, Y.  and  Baldridge, J.  and  Ie, E.  and  Mirowski, P. },
+	booktitle={Proceedings of the Third International Workshop on Spatial Language Understanding},
+	year={2020},
+}
+
+@inproceedings{DBLP:conf/emnlp/LiLXBCGSC19,
+  author    = {Xiujun Li and
+               Chunyuan Li and
+               Qiaolin Xia and
+               Yonatan Bisk and
+               ttsli Celikyilmaz and
+               Jianfeng Gao and
+               Noah A. Smith and
+               Yejin Choi},
+  editor    = {Kentaro Inui and
+               Jing Jiang and
+               Vincent Ng and
+               Xiaojun Wan},
+  title     = {Robust Navigation with Language Pretraining and Stochastic Sampling},
+  booktitle = {Proceedings of the 2019 Conference on Empirical Methods in Natural
+               Language Processing and the 9th International Joint Conference on
+               Natural Language Processing, {EMNLP-IJCNLP} 2019, Hong Kong, China,
+               November 3-7, 2019},
+  pages     = {1494--1499},
+  publisher = {Association for Computational Linguistics},
+  year      = {2019}
+}
+
+@inproceedings{DBLP:conf/nips/VaswaniSPUJGKP17,
+  author    = {Ashish Vaswani and
+               Noam Shazeer and
+               Niki Parmar and
+               Jakob Uszkoreit and
+               Llion Jones and
+               Aidan N. Gomez and
+               Lukasz Kaiser and
+               Illia Polosukhin},
+  editor    = {Isabelle Guyon and
+               Ulrike von Luxburg and
+               Samy Bengio and
+               Hanna M. Wallach and
+               Rob Fergus and
+               S. V. N. Vishwanathan and
+               Roman Garnett},
+  title     = {Attention is All you Need},
+  booktitle = {Advances in Neural Information Processing Systems 30: Annual Conference
+               on Neural Information Processing Systems 2017, December 4-9, 2017,
+               Long Beach, CA, {USA}},
+  pages     = {5998--6008},
+  year      = {2017}
+}
+
+@article{DBLP:journals/corr/abs-2003-08271,
+  author    = {Xipeng Qiu and
+               Tianxiang Sun and
+               Yige Xu and
+               Yunfan Shao and
+               Ning Dai and
+               Xuanjing Huang},
+  title     = {Pre-trained Models for Natural Language Processing: {A} Survey},
+  journal   = {CoRR},
+  volume    = {abs/2003.08271},
+  year      = {2020}
+}
+
+@inproceedings{DBLP:conf/cvpr/DengDSLL009,
+  author    = {Jia Deng and
+               Wei Dong and
+               Richard Socher and
+               Li{-}Jia Li and
+               Kai Li and
+               Fei{-}Fei Li},
+  title     = {ImageNet: {A} large-scale hierarchical image database},
+  booktitle = {2009 {IEEE} Computer Society Conference on Computer Vision and Pattern
+               Recognition {(CVPR} 2009), 20-25 June 2009, Miami, Florida, {USA}},
+  pages     = {248--255},
+  publisher = {{IEEE} Computer Society},
+  year      = {2009}
+}
+
+@inproceedings{DBLP:conf/iclr/SuZCLLWD20,
+  author    = {Weijie Su and
+               Xizhou Zhu and
+               Yue Cao and
+               Bin Li and
+               Lewei Lu and
+               Furu Wei and
+               Jifeng Dai},
+  title     = {{VL-BERT:} Pre-training of Generic Visual-Linguistic Representations},
+  booktitle = {8th International Conference on Learning Representations, {ICLR} 2020,
+               Addis Ababa, Ethiopia, April 26-30, 2020},
+  publisher = {OpenReview.net},
+  year      = {2020}
+}
+
+@inproceedings{DBLP:conf/cvpr/HaoLLCG20,
+  author    = {Weituo Hao and
+               Chunyuan Li and
+               Xiujun Li and
+               Lawrence Carin and
+               Jianfeng Gao},
+  title     = {Towards Learning a Generic Agent for Vision-and-Language Navigation
+               via Pre-Training},
+  booktitle = {2020 {IEEE/CVF} Conference on Computer Vision and Pattern Recognition,
+               {CVPR} 2020, Seattle, WA, USA, June 13-19, 2020},
+  pages     = {13134--13143},
+  publisher = {{IEEE}},
+  year      = {2020}
+}
+
+@inproceedings{DBLP:conf/nips/BrownMRSKDNSSAA20,
+  author    = {Tom B. Brown and
+               Benjamin Mann and
+               Nick Ryder and
+               Melanie Subbiah and
+               Jared Kaplan and
+               Prafulla Dhariwal and
+               Arvind Neelakantan and
+               Pranav Shyam and
+               Girish Sastry and
+               Amanda Askell and
+               Sandhini Agarwal and
+               Ariel Herbert{-}Voss and
+               Gretchen Krueger and
+               Tom Henighan and
+               Rewon Child and
+               Aditya Ramesh and
+               Daniel M. Ziegler and
+               Jeffrey Wu and
+               Clemens Winter and
+               Christopher Hesse and
+               Mark Chen and
+               Eric Sigler and
+               Mateusz Litwin and
+               Scott Gray and
+               Benjamin Chess and
+               Jack Clark and
+               Christopher Berner and
+               Sam McCandlish and
+               Alec Radford and
+               Ilya Sutskever and
+               Dario Amodei},
+  editor    = {Hugo Larochelle and
+               Marc'Aurelio Ranzato and
+               Raia Hadsell and
+               Maria{-}Florina Balcan and
+               Hsuan{-}Tien Lin},
+  title     = {Language Models are Few-Shot Learners},
+  booktitle = {Advances in Neural Information Processing Systems 33: Annual Conference
+               on Neural Information Processing Systems 2020, NeurIPS 2020, December
+               6-12, 2020, virtual},
+  year      = {2020}
+}
+
+@inproceedings{DBLP:conf/ithings/HuangHZMLZS20,
+  author    = {Jitao Huang and
+               Bo Huang and
+               Liangqi Zhu and
+               Liyuan Ma and
+               Jin Liu and
+               Guohui Zeng and
+               Zhicai Shi},
+  title     = {Real-time Vision-Language-Navigation based on a Lite Pre-training
+               Model},
+  booktitle = {2020 International Conferences on Internet of Things (iThings) and
+               {IEEE} Green Computing and Communications (GreenCom) and {IEEE} Cyber,
+               Physical and Social Computing (CPSCom) and {IEEE} Smart Data (SmartData)
+               and {IEEE} Congress on Cybermatics (Cybermatics), iThings/GreenCom/CPSCom/SmartData/Cybermatics
+               2020, Rhodes Island, Greece, November 2-6, 2020},
+  pages     = {399--404},
+  publisher = {{IEEE}},
+  year      = {2020}
+}
+
+@article{DBLP:journals/spm/TeneyWH17,
+  author    = {Damien Teney and
+               Qi Wu and
+               Anton van den Hengel},
+  title     = {Visual Question Answering: {A} Tutorial},
+  journal   = {{IEEE} Signal Process. Mag.},
+  volume    = {34},
+  number    = {6},
+  pages     = {63--75},
+  year      = {2017}
+}
+
+@article{DBLP:journals/tacl/YoungLHH14,
+  author    = {Peter Young and
+               Alice Lai and
+               Micah Hodosh and
+               Julia Hockenmaier},
+  title     = {From image descriptions to visual denotations: New similarity metrics
+               for semantic inference over event descriptions},
+  journal   = {Trans. Assoc. Comput. Linguistics},
+  volume    = {2},
+  pages     = {67--78},
+  year      = {2014}
+}
+
+@article{DBLP:journals/corr/ChenFLVGDZ15,
+  author    = {Xinlei Chen and
+               Hao Fang and
+               Tsung{-}Yi Lin and
+               Ramakrishna Vedantam and
+               Saurabh Gupta and
+               Piotr Doll{\'{a}}r and
+               C. Lawrence Zitnick},
+  title     = {Microsoft {COCO} Captions: Data Collection and Evaluation Server},
+  journal   = {CoRR},
+  volume    = {abs/1504.00325},
+  year      = {2015}
+}
+
+@inproceedings{DBLP:conf/acl/SoricutDSG18,
+  author    = {Piyush Sharma and
+               Nan Ding and
+               Sebastian Goodman and
+               Radu Soricut},
+  editor    = {Iryna Gurevych and
+               Yusuke Miyao},
+  title     = {Conceptual Captions: {A} Cleaned, Hypernymed, Image Alt-text Dataset
+               For Automatic Image Captioning},
+  booktitle = {Proceedings of the 56th Annual Meeting of the Association for Computational
+               Linguistics, {ACL} 2018, Melbourne, Australia, July 15-20, 2018, Volume
+               1: Long Papers},
+  pages     = {2556--2565},
+  publisher = {Association for Computational Linguistics},
+  year      = {2018}
+}
+
+@inproceedings{DBLP:conf/iccv/AntolALMBZP15,
+  author    = {Stanislaw Antol and
+               Aishwarya Agrawal and
+               Jiasen Lu and
+               Margaret Mitchell and
+               Dhruv Batra and
+               C. Lawrence Zitnick and
+               Devi Parikh},
+  title     = {{VQA:} Visual Question Answering},
+  booktitle = {2015 {IEEE} International Conference on Computer Vision, {ICCV} 2015,
+               Santiago, Chile, December 7-13, 2015},
+  pages     = {2425--2433},
+  publisher = {{IEEE} Computer Society},
+  year      = {2015}
+}
+
+@inproceedings{DBLP:conf/cvpr/JohnsonHMFZG17,
+  author    = {Justin Johnson and
+               Bharath Hariharan and
+               Laurens van der Maaten and
+               Li Fei{-}Fei and
+               C. Lawrence Zitnick and
+               Ross B. Girshick},
+  title     = {{CLEVR:} {A} Diagnostic Dataset for Compositional Language and Elementary
+               Visual Reasoning},
+  booktitle = {2017 {IEEE} Conference on Computer Vision and Pattern Recognition,
+               {CVPR} 2017, Honolulu, HI, USA, July 21-26, 2017},
+  pages     = {1988--1997},
+  publisher = {{IEEE} Computer Society},
+  year      = {2017}
+}
+
+@inproceedings{DBLP:conf/cvpr/GoyalKSBP17,
+  author    = {Yash Goyal and
+               Tejas Khot and
+               Douglas Summers{-}Stay and
+               Dhruv Batra and
+               Devi Parikh},
+  title     = {Making the {V} in {VQA} Matter: Elevating the Role of Image Understanding
+               in Visual Question Answering},
+  booktitle = {2017 {IEEE} Conference on Computer Vision and Pattern Recognition,
+               {CVPR} 2017, Honolulu, HI, USA, July 21-26, 2017},
+  pages     = {6325--6334},
+  publisher = {{IEEE} Computer Society},
+  year      = {2017}
+}
+
+@inproceedings{DBLP:conf/cvpr/HudsonM19,
+  author    = {Drew A. Hudson and
+               Christopher D. Manning},
+  title     = {{GQA:} {A} New Dataset for Real-World Visual Reasoning and Compositional
+               Question Answering},
+  booktitle = {{IEEE} Conference on Computer Vision and Pattern Recognition, {CVPR}
+               2019, Long Beach, CA, USA, June 16-20, 2019},
+  pages     = {6700--6709},
+  publisher = {Computer Vision Foundation / {IEEE}},
+  year      = {2019}
+}
+
+@inproceedings{DBLP:conf/cvpr/ZellersBFC19,
+  author    = {Rowan Zellers and
+               Yonatan Bisk and
+               Ali Farhadi and
+               Yejin Choi},
+  title     = {From Recognition to Cognition: Visual Commonsense Reasoning},
+  booktitle = {{IEEE} Conference on Computer Vision and Pattern Recognition, {CVPR}
+               2019, Long Beach, CA, USA, June 16-20, 2019},
+  pages     = {6720--6731},
+  publisher = {Computer Vision Foundation / {IEEE}},
+  year      = {2019}
+}
+
+@article{DBLP:journals/corr/abs-1908-02962,
+  author    = {Difei Gao and
+               Ruiping Wang and
+               Shiguang Shan and
+               Xilin Chen},
+  title     = {From Two Graphs to {N} Questions: {A} {VQA} Dataset for Compositional
+               Reasoning on Vision and Commonsense},
+  journal   = {CoRR},
+  volume    = {abs/1908.02962},
+  year      = {2019}
+}
+
+@article{DBLP:journals/nature/LeCunBH15,
+  author    = {Yann LeCun and
+               Yoshua Bengio and
+               Geoffrey E. Hinton},
+  title     = {Deep learning},
+  journal   = {Nat.},
+  volume    = {521},
+  number    = {7553},
+  pages     = {436--444},
+  year      = {2015}
+}
+
+@article{lecun1998gradient,
+  title={Gradient-based learning applied to document recognition},
+  author={LeCun, Yann and Bottou, L{\'e}on and Bengio, Yoshua and Haffner, Patrick},
+  journal={Proceedings of the IEEE},
+  volume={86},
+  number={11},
+  pages={2278--2324},
+  year={1998},
+  publisher={IEEE}
+}
+
+@article{DBLP:journals/neco/HochreiterS97,
+  author    = {Sepp Hochreiter and
+               J{\"{u}}rgen Schmidhuber},
+  title     = {Long Short-Term Memory},
+  journal   = {Neural Comput.},
+  volume    = {9},
+  number    = {8},
+  pages     = {1735--1780},
+  year      = {1997}
+}
+
+@inproceedings{DBLP:journals/corr/abs-1301-3781,
+  author    = {Tom{\'{a}}s Mikolov and
+               Kai Chen and
+               Greg Corrado and
+               Jeffrey Dean},
+  editor    = {Yoshua Bengio and
+               Yann LeCun},
+  title     = {Efficient Estimation of Word Representations in Vector Space},
+  booktitle = {1st International Conference on Learning Representations, {ICLR} 2013,
+               Scottsdale, Arizona, USA, May 2-4, 2013, Workshop Track Proceedings},
+  year      = {2013}
+}
+
+@inproceedings{DBLP:conf/icml/LeM14,
+  author    = {Quoc V. Le and
+               Tom{\'{a}}s Mikolov},
+  title     = {Distributed Representations of Sentences and Documents},
+  booktitle = {Proceedings of the 31th International Conference on Machine Learning,
+               {ICML} 2014, Beijing, China, 21-26 June 2014},
+  series    = {{JMLR} Workshop and Conference Proceedings},
+  volume    = {32},
+  pages     = {1188--1196},
+  publisher = {JMLR.org},
+  year      = {2014}
+}
+
+@inproceedings{DBLP:conf/icra/SinopoliMDK01,
+	author    = {Bruno Sinopoli and
+	Mario Micheli and
+	Gianluca Donato and
+	Tak{-}John Koo},
+	title     = {Vision Based Navigation for an Unmanned Aerial Vehicle},
+	booktitle = {Proceedings of the 2001 {IEEE} International Conference on Robotics
+	and Automation, {ICRA} 2001, May 21-26, 2001, Seoul, Korea},
+	pages     = {1757--1764},
+	publisher = {{IEEE}},
+	year      = {2001},
+
+}
+
+@inproceedings{DBLP:conf/icra/BloschWSS10,
+	author    = {Michael Bl{\"{o}}sch and
+	Stephan Weiss and
+	Davide Scaramuzza and
+	Roland Siegwart},
+	title     = {Vision based {MAV} navigation in unknown and unstructured environments},
+	booktitle = {{IEEE} International Conference on Robotics and Automation, {ICRA}
+	2010, Anchorage, Alaska, USA, 3-7 May 2010},
+	pages     = {21--28},
+	publisher = {{IEEE}},
+	year      = {2010},
+
+}
+
+}
+
+@inproceedings{DBLP:conf/acl/VogelJ10,
+	author    = {Adam Vogel and
+	Daniel Jurafsky},
+	editor    = {Jan Hajic and
+	Sandra Carberry and
+	Stephen Clark},
+	title     = {Learning to Follow Navigational Directions},
+	booktitle = {{ACL} 2010, Proceedings of the 48th Annual Meeting of the Association
+	for Computational Linguistics, July 11-16, 2010, Uppsala, Sweden},
+	pages     = {806--814},
+	publisher = {The Association for Computer Linguistics},
+	year      = {2010},
+
+}
+
+@article{DBLP:journals/corr/abs-2107-07201,
+	author    = {Dong An and
+	Yuankai Qi and
+	Yan Huang and
+	Qi Wu and
+	Liang Wang and
+	Tieniu Tan},
+	title     = {Neighbor-view Enhanced Model for Vision and Language Navigation},
+	journal   = {CoRR},
+	volume    = {abs/2107.07201},
+	year      = {2021},
+}
+
+@article{DBLP:journals/corr/abs-2106-07876,
+	author    = {Chong Liu and
+	Fengda Zhu and
+	Xiaojun Chang and
+	Xiaodan Liang and
+	Yi{-}Dong Shen},
+	title     = {Vision-Language Navigation with Random Environmental Mixup},
+	journal   = {CoRR},
+	volume    = {abs/2106.07876},
+	year      = {2021},
+
+}
+
+@article{DBLP:journals/corr/abs-2104-04167,
+	author    = {Yuankai Qi and
+	Zizheng Pan and
+	Yicong Hong and
+	Ming{-}Hsuan Yang and
+	Anton van den Hengel and
+	Qi Wu},
+	title     = {Know What and Know Where: An Object-and-Room Informed Sequential {BERT}
+	for Indoor Vision-Language Navigation},
+	journal   = {CoRR},
+	volume    = {abs/2104.04167},
+	year      = {2021},
+
+}
+
+@article{DBLP:journals/ral/LiuXS21,
+	author    = {Bo Liu and
+	Xuesu Xiao and
+	Peter Stone},
+	title     = {A Lifelong Learning Approach to Mobile Robot Navigation},
+	journal   = {{IEEE} Robotics Autom. Lett.},
+	volume    = {6},
+	number    = {2},
+	pages     = {1090--1096},
+	year      = {2021},
+}
+
+@inproceedings{sun2021depth,
+	title={Depth-Guided AdaIN and Shift Attention Network for Vision-And-Language Navigation},
+	author={Sun, Qiang and Zhuang, Yifeng and Chen, Zhengqing and Fu, Yanwei and Xue, Xiangyang},
+	booktitle={2021 IEEE International Conference on Multimedia and Expo (ICME)},
+	pages={1--6},
+	year={2021},
+	organization={IEEE}
+}
+
+@inproceedings{DBLP:conf/kse/NguyenNL19,
+	author    = {Tai{-}Long Nguyen and
+	Do{-}Van Nguyen and
+	Thanh{-}Ha Le},
+	title     = {Reinforcement Learning Based Navigation with Semantic Knowledge of
+	Indoor Environments},
+	booktitle = {11th International Conference on Knowledge and Systems Engineering,
+	{KSE} 2019, Da Nang, Vietnam, October 24-26, 2019},
+	pages     = {1--7},
+	publisher = {{IEEE}},
+	year      = {2019},
+}
+
+@inproceedings{DBLP:conf/cvpr/WortsmanERFM19,
+	author    = {Mitchell Wortsman and
+	Kiana Ehsani and
+	Mohammad Rastegari and
+	Ali Farhadi and
+	Roozbeh Mottaghi},
+	title     = {Learning to Learn How to Learn: Self-Adaptive Visual Navigation Using
+	Meta-Learning},
+	booktitle = {{IEEE} Conference on Computer Vision and Pattern Recognition, {CVPR}
+	2019, Long Beach, CA, USA, June 16-20, 2019},
+	pages     = {6750--6759},
+	publisher = {Computer Vision Foundation / {IEEE}},
+	year      = {2019},
+}
+
+@inproceedings{DBLP:conf/iclr/YuZX18,
+	author    = {Haonan Yu and
+	Haichao Zhang and
+	Wei Xu},
+	title     = {Interactive Grounded Language Acquisition and Generalization in a
+	2D World},
+	booktitle = {6th International Conference on Learning Representations, {ICLR} 2018,
+	Vancouver, BC, Canada, April 30 - May 3, 2018, Conference Track Proceedings},
+	publisher = {OpenReview.net},
+	year      = {2018},
+}
+
+@article{guilherme2002vision,
+	title={Vision for mobile robot navigation: A survey},
+	author={Guilherme, N Desonza and Avinash, C Kak},
+	journal={IEEE transactions on pattern analysis and machine intelligence},
+	volume={24},
+	number={2},
+	pages={237--267},
+	year={2002}
+}
+
+@article{kruse2013human,
+	title={Human-aware robot navigation: A survey},
+	author={Kruse, Thibault and Pandey, Amit Kumar and Alami, Rachid and Kirsch, Alexandra},
+	journal={Robotics and Autonomous Systems},
+	volume={61},
+	number={12},
+	pages={1726--1743},
+	year={2013},
+	publisher={Elsevier}
+}
+
+@incollection{pfeifer2004embodied,
+	title={Embodied artificial intelligence: Trends and challenges},
+	author={Pfeifer, Rolf and Iida, Fumiya},
+	booktitle={Embodied artificial intelligence},
+	pages={1--26},
+	year={2004},
+	publisher={Springer}
+}
+
+@book{pfeifer2006body,
+	title={How the body shapes the way we think: a new view of intelligence},
+	author={Pfeifer, Rolf and Bongard, Josh},
+	year={2006},
+	publisher={MIT press}
+}
+
+
+@article{duan2022survey,
+	title={A survey of embodied ai: From simulators to research tasks},
+	author={Duan, Jiafei and Yu, Samson and Tan, Hui Li and Zhu, Hongyuan and Tan, Cheston},
+	journal={IEEE Transactions on Emerging Topics in Computational Intelligence},
+	year={2022},
+	publisher={IEEE}
+}
+
+@article{uppal2022multimodal,
+	title={Multimodal research in vision and language: A review of current and emerging trends},
+	author={Uppal, Shagun and Bhagat, Sarthak and Hazarika, Devamanyu and Majumder, Navonil and Poria, Soujanya and Zimmermann, Roger and Zadeh, Amir},
+	journal={Information Fusion},
+	volume={77},
+	pages={149--171},
+	year={2022},
+	publisher={Elsevier}
+}
+
+@article{baltruvsaitis2018multimodal,
+	title={Multimodal machine learning: A survey and taxonomy},
+	author={Baltru{\v{s}}aitis, Tadas and Ahuja, Chaitanya and Morency, Louis-Philippe},
+	journal={IEEE transactions on pattern analysis and machine intelligence},
+	volume={41},
+	number={2},
+	pages={423--443},
+	year={2018},
+	publisher={IEEE}
+}
+
+@article{mikhail2001introduction,
+	title={Introduction to modern photogrammetry},
+	author={Mikhail, Edward M and Bethel, James S and McGlone, J Chris},
+	journal={New York},
+	volume={19},
+	year={2001}
+}
+
+@book{tadokoro2009rescue,
+	title={Rescue robotics: DDT project on robots and systems for urban search and rescue},
+	author={Tadokoro, Satoshi},
+	year={2009},
+	publisher={Springer Science \& Business Media}
+}
+
+@article{bhirangi2021reskin,
+	title={ReSkin: versatile, replaceable, lasting tactile skins},
+	author={Bhirangi, Raunaq and Hellebrekers, Tess and Majidi, Carmel and Gupta, Abhinav},
+	journal={arXiv preprint arXiv:2111.00071},
+	year={2021}
+}
+
+@article{smith2020constraining,
+	title={Constraining dense hand surface tracking with elasticity},
+	author={Smith, Breannan and Wu, Chenglei and Wen, He and Peluse, Patrick and Sheikh, Yaser and Hodgins, Jessica K and Shiratori, Takaaki},
+	journal={ACM Transactions on Graphics (TOG)},
+	volume={39},
+	number={6},
+	pages={1--14},
+	year={2020},
+	publisher={ACM New York, NY, USA}
+}
+
+@article{chen2019audio,
+	title={Audio-visual embodied navigation},
+	author={Chen, Changan and Jain, Unnat and Schissler, Carl and Gari, Sebastia Vicenc Amengual and Al-Halah, Ziad and Ithapu, Vamsi Krishna and Robinson, Philip and Grauman, Kristen},
+	journal={environment},
+	volume={97},
+	pages={103},
+	year={2019}
+}
+
+@article{hu2021vision,
+	title={Vision-Based Topological Mapping and Navigation With Self-Organizing Neural Networks},
+	author={Hu, Yue and Subagdja, Budhitama and Tan, Ah-Hwee and Yin, Quanjun},
+	journal={IEEE Transactions on Neural Networks and Learning Systems},
+	year={2021},
+	publisher={IEEE}
+}
+
+@article{yang2018visual,
+	title={Visual semantic navigation using scene priors},
+	author={Yang, Wei and Wang, Xiaolong and Farhadi, Ali and Gupta, Abhinav and Mottaghi, Roozbeh},
+	journal={arXiv preprint arXiv:1810.06543},
+	year={2018}
+}
+
+@article{yu2017deep,
+	title={A deep compositional framework for human-like language acquisition in virtual environment},
+	author={Yu, Haonan and Zhang, Haichao and Xu, Wei},
+	journal={arXiv preprint arXiv:1703.09831},
+	year={2017}
+}
+
+@inproceedings{papineni2002bleu,
+	title={Bleu: a method for automatic evaluation of machine translation},
+	author={Papineni, Kishore and Roukos, Salim and Ward, Todd and Zhu, Wei-Jing},
+	booktitle={Proceedings of the 40th annual meeting of the Association for Computational Linguistics},
+	pages={311--318},
+	year={2002}
+}
+
+@inproceedings{lin2004rouge,
+	title={Rouge: A package for automatic evaluation of summaries},
+	author={Lin, Chin-Yew},
+	booktitle={Text summarization branches out},
+	pages={74--81},
+	year={2004}
+}
+
+@inproceedings{denkowski2014meteor,
+	title={Meteor universal: Language specific translation evaluation for any target language},
+	author={Denkowski, Michael and Lavie, Alon},
+	booktitle={Proceedings of the ninth workshop on statistical machine translation},
+	pages={376--380},
+	year={2014}
+}
+
+@inproceedings{vedantam2015cider,
+	title={Cider: Consensus-based image description evaluation},
+	author={Vedantam, Ramakrishna and Lawrence Zitnick, C and Parikh, Devi},
+	booktitle={Proceedings of the IEEE conference on computer vision and pattern recognition},
+	pages={4566--4575},
+	year={2015}
+}
+
+@inproceedings{anderson2016spice,
+	title={Spice: Semantic propositional image caption evaluation},
+	author={Anderson, Peter and Fernando, Basura and Johnson, Mark and Gould, Stephen},
+	booktitle={European conference on computer vision},
+	pages={382--398},
+	year={2016},
+	organization={Springer}
+}

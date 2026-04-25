@@ -1,0 +1,211 @@
+\section{Method}
+
+An overview of our method is depicted in Fig. \ref{fig-Model_Overview}. 
+Our model $\mathbf{GRID}$ predicts a pair of action and object ID $\langle \hat{a}^{t}, \hat{o}^{t}\rangle$ for a given instruction, robot graph, and scene graph triad $\langle I, \mathbf{r} ^{t}, \mathbf{s} ^{t} \rangle$ at stage $t$:
+\vspace{-2pt}
+\begin{equation}
+    \langle \hat{a}^{t} , \hat{o}^{t}\rangle
+    = \mathbf{GRID}(\langle I, \mathbf{r} ^{t}, \mathbf{s} ^{t} \rangle)
+\end{equation}
+For clarity, the stage label $t$ will be omitted in the formulas in the subsequent discussions.
+
+GRID employs an encoder-decoder architecture. 
+The feature extractor comprises a shared-weight LLM and two GAT modules. 
+The instruction, robot graph, and scene graph all undergo processing by the LLM, serving as a text backbone for extracting raw semantic features. 
+Two GAT modules are utilized to extract structural features from the respective graphs (Sec. \ref{Sec-Feature_Extraction}). 
+The feature enhancer collectively reinforces the overlapping information of instructions and graphs (Sec. \ref{Sec-Feature_Enhancer}).
+The task decoder comprehensively analyzes the features and generates the predicted results (Sec. \ref{Sec-Task_Decoder}).
+
+\subsection{Feature Extractor}\label{Sec-Feature_Extraction}
+
+% LLM
+We employ a frozen pre-trained LLM named $INSTRUCTOR$ as a shared-weight text backbone. 
+Given a sentence of length $m$, it generates task-aware embeddings\cite{su_one_2023}. 
+These embeddings consist of a sequence of word tokens $ \mathbf{w} = (w_1, ..., w_m)$ and a sentence embedding $y$, which represents the features of the entire sentence. 
+Employing the same text backbone enables the features of instructions and graphs to be mapped into the same latent space without requiring additional alignment. 
+For instructions, we compute both word tokens $\mathbf{w}^{I} $ and sentence embedding $ y^{I} $:
+\vspace{-2pt}
+\begin{equation}
+    \langle \mathbf{w}^{I}, y^{I} \rangle = INSTRUCTOR(I)
+\end{equation}
+
+For both robot graphs and scene graphs, each node's attributes are treated as distinct sentences. 
+Only the sentence embedding for each node is considered, which is interpreted as a node token:
+\vspace{-2pt}
+\begin{equation}
+    \begin{aligned}
+        & \mathbf{nt}^{R} = INSTRUCTOR(\mathbf{n}^{R}) ,\\
+        & \mathbf{nt}^{S} = INSTRUCTOR(\mathbf{n}^{S}) ,
+    \end{aligned}
+\end{equation}
+where $\mathbf{nt}^{R}$
+% $\mathbf{nt}^{R} = (nt^{R}_1, ..., nt^{R}_{K})$ 
+denotes the sequence of node tokens from nodes in the robot graph, and 
+% $\mathbf{nt}^{S} = (nt^{S}_1, ..., nt^{S}_{M})$ 
+$\mathbf{nt}^{S}$
+denotes the sequence of node tokens from nodes in the scene graph.
+
+% GAT
+To incorporate instruction information when extracting graph features, we concatenate the sentence embedding of the instruction with every node token.
+Then, the node token, along with the edge information in each graph, is inputted to their respective graph attention network (GAT) modules \cite{velickovic_graph_2018}:
+\vspace{-2pt}
+\begin{equation}
+    \begin{aligned}
+        & \mathbf{y}^{R} = GAT_{robot}(concat(\mathbf{nt}^{R} , y^{I}), \mathbf{e}^{R}) ,\\
+        & \mathbf{y}^{S} = GAT_{scene}(concat(\mathbf{nt}^{S} , y^{I}), \mathbf{e}^{S}) ,
+    \end{aligned}
+\end{equation} 
+where $GAT_{robot}, GAT_{scene}$ denote GAT modules for the robot and scene graph respectively.
+% Each GAT module consists of two GAT blocks (GAT layer - swish function - dropout) and a linear layer. 
+
+% In various real-world scenarios, the number of nodes may not be identical. 
+% By padding the scene graph data, we have ensured that scene graphs of varying sizes can be processed in batches.
+
+\subsection{Feature Enhancer}\label{Sec-Feature_Enhancer}
+
+Inspired by Grounding DINO\cite{liu_grounding_2023}, we have designed a feature enhancer, as illustrated in Fig. \ref{fig-Feature_Enhancer}. 
+The feature enhancer utilizes a stack of parallel multi-head cross-attention layers $CA(Q; K; V)$.
+
+
+% At layer $l$, the word tokens from instructions $\mathbf{w}^{I}_{l-1}$ and the node tokens from graphs $\langle \mathbf{y}^{R}_{l-1}, \mathbf{y}^{S}_{l-1} \rangle$ act as queries or keys \& values separately in the parallel cross-attention layers:
+
+$ CA_{I}, CA_{g} $ denote instruction-to-graph and graph-to-instruction multi-head cross-attention layers with residual connections respectively. 
+At layer $l$, $CA_{I}$ takes the word tokens from instructions $\mathbf{w}^{I}_{l-1}$ as queries, and the node tokens from graphs $\langle \mathbf{y}^{R}_{l-1}, \mathbf{y}^{S}_{l-1} \rangle$ as keys and values. 
+Conversely, in $CA_{g}$, $\mathbf{w}^{I}_{l-1}$ serve as keys and values, while $\langle \mathbf{y}^{R}_{l-1}, \mathbf{y}^{S}_{l-1} \rangle$ functions as queries:
+\vspace{-2pt}
+\begin{equation}
+    \begin{aligned}
+        \mathbf{w}^{I}_{l} = CA_{I}(\mathbf{w}^{I}_{l-1}; \langle \mathbf{y}^{R}_{l-1}, \mathbf{y}^{S}_{l-1} \rangle; \langle \mathbf{y}^{R}_{l-1}, \mathbf{y}^{S}_{l-1} \rangle )  \\
+        \langle \mathbf{y}^{R}_{l}, \mathbf{y}^{S}_{l} \rangle = CA_{g}(\langle \mathbf{y}^{R}_{l-1}, \mathbf{y}^{S}_{l-1} \rangle; \mathbf{w}^{I}_{l-1}; \mathbf{w}^{I}_{l-1})
+    \end{aligned}
+\end{equation}
+% where $ CA_{I}, CA_{g} $ denote instruction-to-graph and graph-to-instruction multi-head cross-attention layers with residual connection separately.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.8\columnwidth]{figure/method/feature_enhancer.drawio.pdf}
+    \caption{
+        Vanilla instruction and graph features are fed into N layers of parallel cross-attention to enhance crossover information between instructions and graphs.
+    }
+    \vspace{-10pt}
+    \label{fig-Feature_Enhancer}
+\end{figure}
+
+These structures emphasize the crossover information between instructions and graphs, particularly when the same object appears in both. 
+After traversing the final layer of the feature enhancer, the tokens from the instruction act as fusion features $\mathbf{f}^I = \mathbf{w}^{I}_{last}$, and the tokens from graphs serve as graph queries $\langle \mathbf{q}^{R}, \mathbf{q}^{S} \rangle = \langle \mathbf{y}^{R}_{last}, \mathbf{y}^{S}_{last} \rangle$.
+Subsequently, they are inputted into the task decoder.
+
+\subsection{Task Decoder}\label{Sec-Task_Decoder}
+
+We develop a task decoder to integrate instruction and graph features for predicting the action and object of the subtask, as depicted in Fig. \ref{fig-Task_Decoder}. 
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.8\columnwidth]{figure/method/task_decoder.drawio.pdf}
+    \caption{
+        The enhanced tokens are segregated into fusion features and graph queries, which are input into the transformer encoder and decoder, respectively. 
+        The tokens from the robot graph are mapped to scores for each action, and each token from the scene graph is converted to the score for the corresponding node.
+    }
+    \vspace{-10pt}
+    \label{fig-Task_Decoder}
+\end{figure}
+
+Different from treating the subtask as an integral sentence in previous works, we divide it into \texttt{<action>} and \texttt{<object>} as two parts. 
+This division enables diverse combinations of robot "atomic" skills with objects in the scene, without being limited by the types of objects like SayCan\cite{ahn_as_2022} (which covers 551 subtasks spanning only 17 objects) or requiring enumeration of a large number of subtasks like in LAVA\cite{lynch_interactive_2022} (87K subtasks). 
+We use IDs from the scene graph to uniquely identify objects instead of relying on textual descriptions, thus avoiding ambiguities for downstream modules\cite{driess_palm-e_2023, chalvatzaki_learning_2023, dorbala_can_2023}.
+
+Fusion features are fed into a transformer encoder $Enc(src)$. 
+Graph queries are fed into a transformer decoder $Dec(tgt, src)$. The output embeddings enter the action branch and object branch respectively: 
+\begin{equation}
+    \langle \mathbf{f}^{R}, \mathbf{f}^{S} \rangle = Dec(\langle \mathbf{q}^{R}, \mathbf{q}^{S} \rangle, Enc(\mathbf{f}^I)),
+\end{equation}
+where $\mathbf{f}^{R}$ denotes the output embeddings of the transformer decoder from queries $\mathbf{q}^{R}$, and $\mathbf{f}^{S}$ from queries $\mathbf{q}^{S}$.
+
+% $K$ embeddings $\mathbf{f}^{R} = (f^{R}_1,...,f^{R}_{K})$ 
+Given the close relationship between the current state of the robot and the subsequent action, the output embeddings from the robot graph $\mathbf{f}^{S}$ are fed into an MLP (Multi-Layer Perceptron) after concatenation to yield $N_{act}$ scores. 
+The action associated with the highest score will be selected as the action to be executed: 
+\vspace{-2pt}
+\begin{equation}
+    \hat{a} = softmax(MLP_{act}(concat(\mathbf{f}^{R}))) 
+\end{equation}
+
+% The $M$ embeddings $\mathbf{f}^{S} = (f^{S}_1,...,f^{S}_{M})$ 
+The output embeddings $\mathbf{f}^{S}$ from each node in the scene graph undergo individual processing through an MLP to derive node-specific scores.
+These scores indicate the probabilities of each object becoming the operated object:
+\vspace{-2pt}
+\begin{equation}
+    \hat{o} = softmax(MLP_{obj}(\mathbf{f}^{S}))
+\end{equation}
+
+
+
+\begin{table}[t]
+    \centering
+    \begin{tabular}{ll}
+        \hline
+        \textbf{Subtask Type}      & \textbf{Count} \\ \hline
+        \texttt{<move> - <object>}                 & 18347 \\
+        \texttt{<pick> - <object>}             & 11811 \\
+        \texttt{<place to> - <object>}             & 17924 \\
+        \texttt{<revolute open> - <object>}        & 3456  \\
+        \texttt{<revolute close> - <object>}       & 3456  \\
+        \texttt{<longitudinal open> - <object>}    & 3503  \\
+        \texttt{<longitudinal close> - <object>}   & 3503  \\
+        \texttt{<finish> - <object>}               & 19981 \\ \hline
+        \textbf{Total}                & \textbf{81981} \\ \hline
+    \end{tabular}
+    \caption{The list of subtask types in the 70-object dataset, along with their respective counts.
+    Subtasks are classified into different types based on their actions, as each is associated with a unique action.
+    }
+    \vspace{-10pt}
+    \label{tab-Subtask_Action_Count}
+\end{table}
+
+
+\begin{table*}[t]
+    \centering
+    \begin{tabular}{|p{0.95\textwidth}|}
+        \hline
+        \#Role: You are an instruction planning model for a mobile grasping robot, you aim to break down high-level instruction into subtasks for the robot to execute. 
+        \\\#Output Restriction:  Your output is in a form of \textless action\textgreater \textless operating object name\textgreater \textless operating object id\textgreater , where \textless action\textgreater is one of the actions in 
+        ['move', 'pick', ...], 
+        The meaning of the actions: move: controls the robot's movement. pick: ...\quad The \textless operating object name\textgreater  \textless operating object id\textgreater are the object and ids given in the prompt \#Scene ...
+        \\\#Scene: The current scene has objects with ids: \textless \texttt{scene graph nodes description}\textgreater. 
+        The relationships between objects in the scenes are: \textless \texttt{scene graph edges description}\textgreater 
+        \\\#Robot: ...\quad \#Instruction: \textless \texttt{instruction}\textgreater 
+        \\\#Task: Please tell me what the current subtask the robot should perform according to the scene and robot status. Write down your thought process.        
+        \\\#Example1:
+        \\\quad input: 
+            \\\quad\quad\#Scene: The current scene has objects with IDs: floor 0, dining room 1, black dining table 2, purple display shelves 3, ... \quad The relationships between objects in the scenes are: dining room 1 is on floor 0, ...
+            \\\quad\quad\#Robot: The objects and object IDs around the robot: robot 0, brown pen 2. \quad The relationships between objects around the robot are: pen 2 is grasped by robot 0.
+            \\\quad\quad\#Instruction:
+            Your goal is to get the object to the purple display shelves.
+            \\\quad\quad\#Task: Please tell me ...
+        \\\quad output:
+            \\\quad\quad\#Think: Because I do not know where I am, so I should first move to purple display shelves... So output: move purple display shelves 3.
+        \\\#Example2:
+        ...
+        % \\
+        % \hline
+        % \textbf{Output Example}
+        % @Xiaoxin
+        \\
+        \hline
+    \end{tabular}
+    \caption{A summarized version of the input prompt settings example of LLM-As-Planner. For the complete and detailed prompt settings example, please refer to the project page \href{https://jackyzengl.github.io/GRID.github.io/}{https://jackyzengl.github.io/GRID.github.io/}.}
+    \vspace{-5pt}
+    \label{tab-GPT_Prompt}
+\end{table*}
+
+\subsection{Loss Function}\label{Sec-Loss_Function}
+
+We utilize the standard categorical cross-entropy loss for both the action branch $\mathcal{L}_{act}$ and the object branch $\mathcal{L}_{obj}$. 
+The total loss function employed to train the complete model is defined as a weighted combination of these two losses with $L_1$ and $L_2$ regularization terms:
+\vspace{-2pt}
+\begin{equation}
+\mathcal{L} = \alpha \mathcal{L}_{act} + \beta \mathcal{L}_{obj} + \gamma \sum_i |w_i| + \frac{\delta}{2} \sum_i w^2_i ,
+\end{equation}
+
+where $\mathcal{L}_{act} = \mathbf{CE} (\hat{a}^t , a^t_{gt}), \mathcal{L}_{obj} = \mathbf{CE} (\hat{o}^t , o^t_{gt})$, with the ground-truth action id $a^t_{gt}$ and object id $o^t_{gt}$. 
+$\alpha, \beta$ denote loss weights, $\gamma, \delta$ denote $L_1$ and $L_2$ regularization strengths respectively, and $w_i$ denotes trainable weights in the network.
+

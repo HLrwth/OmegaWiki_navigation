@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\caption{\textbf{Closed-loop planning results on NAVSIM v2 \texttt{navtest} split}.}
+\vspace{-4mm}
+\label{tab:navsimv2}
+\centering
+\resizebox{1.0\textwidth}{!}{
+\begin{tabular}{l|cccccccccc}
+    \toprule
+    Method & NC $\uparrow$ & DAC $\uparrow$ & DDC $\uparrow$ & TL $\uparrow$ & EP $\uparrow$ & TTC $\uparrow$ & LK $\uparrow$ & HC $\uparrow$ & EC $\uparrow$ & \cellcolor{gray!30}EPDMS $\uparrow$ \\
+    \midrule
+    Ego Status MLP & 93.1 & 77.9 & 92.7 & 99.6 & 86.0 & 91.5 & 89.4 & 98.3 & 85.4 & \cellcolor{gray!30}64.0 \\
+    Transfuser~\cite{transfuser} & 96.9 & 89.9 & 97.8 & 99.7 & 87.1 & 95.4 & 92.7 & 98.3 & 87.2 & \cellcolor{gray!30}76.7 \\
+    Hydra-MDP++~\cite{hydra-mdp++} & 97.2 & 97.5 & 99.4 & 99.6 & 83.1 & 96.5 & 94.4 & 98.2 & 70.9 & \cellcolor{gray!30}81.4 \\
+    DriveSuprim~\cite{drivesuprim} & 97.5 & 96.5 & 99.4 & 99.6 & 88.4 & 96.6 & 95.5 & 98.3 & 77.0 & \cellcolor{gray!30}83.1 \\
+    ARTEMIS~\cite{artemis} & 98.3 & 95.1 & 98.6 & 99.8 & 81.5 & 97.4 & 96.5 & 98.3 & - & \cellcolor{gray!30}83.1 \\
+    DiffusionDrive~\cite{diffusiondrive} & 98.2 & 95.9 & 99.4 & 99.8 & 87.5 & 97.3 & 96.8 & 98.3 & 87.7 & \cellcolor{gray!30}84.5 \\
+    DriveVLA-W0~\cite{drivevla-w0} & 98.5 & 99.1 & 98.0 & 99.7 & 86.4 & 98.1 & 93.2 & 97.9 & 58.9 & \cellcolor{gray!30}86.1 \\
+    \midrule
+    \model & 97.8 & 97.2 & 99.6 & 99.9 & 88.4 & 97.3 & 98.1 & 98.2 & 83.2 & \cellcolor{gray!30}\underline{88.9} \\
+    \textbf{DVGT-2-NAVSIM} & 98.7 & 97.9 & 99.7 & 99.9 & 87.9 & 98.0 & 98.2 & 98.2 & 77.0 & \cellcolor{gray!30}\textbf{89.6} \\
+    \bottomrule
+\end{tabular}%
+}
+\vspace{-7mm}
+\label{tab:navsimv2}
+\end{table*}

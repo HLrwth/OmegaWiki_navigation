@@ -1,0 +1,124 @@
+%!TEX root = ../main.tex
+
+\newcommand{\envvspace}{2cm}
+\newcommand{\fpvspace}{0.4}  % 0.48 for blind openreview version, 0.45 for author version
+
+\section{Experimental Setup} %Limitations}
+\label{sec:appendix_setup}
+
+\textbf{Evaluation Procedure.}
+We run evaluation as detailed in Section 4.1 of the main paper.
+During evaluation, we fix random seeds to keep relevant variables (\ie initial robot pose, target locations) constant across episodes.
+Confidence intervals are estimated via the Bootstrap Method~\cite{bootstrap}, a resampling method that provides upper and lower performance bounds with 95\% confidence.
+Note that we learn stochastic policies, thus during evaluation actions are sampled from the predicted action distribution.
+
+\highlight{
+	\textbf{Robot Description.}
+	The robot in our setup is equipped with sensors that provide ground truth RGB imagery, 2D semantic segmentation, depth, and inertial data.
+	The robot can execute one of three actions at each step: move forward 0.5\,m, turn left 8 degrees, or turn right 8 degrees.
+	Finally, we model collisions with the environment using a capsule collider.
+	The capsule has a height of 0.5\,m and a radius of 0.125\,m, and hovers above the ground with a 0.25\,m ground clearance.
+}
+
+\textbf{Visualization of Environments.}
+Figure~\ref{fig:fpv} provides images taken from the robot's onboard RGB camera.
+% Figure~\ref{fig:topdown1} and Figure~\ref{fig:topdown2} provide top-down visualizations of the train and test environments.
+% For each environment, we list its area in square meters.
+Figure~\ref{fig:topdown1} and Figure~\ref{fig:topdown2} provide top-down visualizations of the environments, their areas in square meters, and the train-test split.
+Figure~\ref{fig:dsg_topdown1} and Figure~\ref{fig:dsg_topdown2} show the corresponding DSGs.
+% DSGs of the corresponding environments are visualized in Figure~\ref{fig:dsg_topdown1} and Figure~\ref{fig:dsg_topdown2}.
+
+\begin{figure}[h]
+	\begin{minipage}{\textwidth}
+		\centering
+		{\includegraphics[width=\fpvspace\textwidth]{./includes_supplemental/fpv1.png}}
+		\hfill
+		{\includegraphics[width=\fpvspace\textwidth]{./includes_supplemental/fpv2.png}}
+		\\
+		{(a) \hspace{0.55\textwidth} (b)}
+		\\
+		\vspace{0.1in}
+		{\includegraphics[width=\fpvspace\textwidth]{./includes_supplemental/fpv3.png}}
+		\hfill
+		{\includegraphics[width=\fpvspace\textwidth]{./includes_supplemental/fpv4.png}}
+		\\
+		{(c) \hspace{0.55\textwidth} (d)}
+		\caption{Images taken from the robot's onboard RGB camera.}
+		\label{fig:fpv}
+	\end{minipage}
+\end{figure}
+
+\newcommand{\envwidth}{0.7}
+
+\begin{figure*}[!ht]
+	\centering
+	\subfloat[Environment 1: 818\,m$^2$]
+	{\includegraphics[width=\envwidth\textwidth]{./includes_supplemental/side-views/Corridors1_ConCat.png}}
+	\\
+	\subfloat[Environment 2: 844\,m$^2$]
+	{\includegraphics[width=\envwidth\textwidth]{./includes_supplemental/side-views/Corridors2_ConCat.png}}
+	\\
+	\subfloat[Environment 3: 1167\,m$^2$]
+	{\includegraphics[width=\envwidth\textwidth]{./includes_supplemental/side-views/Corridors3_ConCat.png}}
+	\\
+	\subfloat[Environment 4: 1059\,m$^2$]
+	{\includegraphics[width=\envwidth\textwidth]{./includes_supplemental/side-views/Corridors4_ConCat.png}}
+	\caption{Photo-realistic simulation environments 1-4, which are used for training.
+		\highlight{Figures on the right-hand side highlight rooms where targets are randomly spawned.}}
+	\label{fig:topdown1}
+\end{figure*}
+
+\begin{figure*}[!ht]
+	\centering
+	\subfloat[Environment 5: 1407\,m$^2$]
+	{\includegraphics[width=\envwidth\textwidth]{./includes_supplemental/side-views/Corridors5_ConCat.png}}
+	\\
+	\subfloat[Environment 6: 1882\,m$^2$]
+	{\includegraphics[width=\envwidth\textwidth]{./includes_supplemental/side-views/Corridors6_ConCat.png}}
+	\\
+	\subfloat[Environment 7: 1567\,m$^2$]
+	{\includegraphics[width=\envwidth\textwidth]{./includes_supplemental/side-views/Corridors7_ConCat.png}}
+	\caption{Photo-realistic simulation environments 5-7, which are used for testing.
+		\highlight{Figures on the right-hand side highlight rooms where targets are randomly spawned.}}
+	\label{fig:topdown2}
+\end{figure*}
+
+\begin{figure*}[!ht]
+	\centering
+	\begin{minipage}{1.8\columnwidth}
+		\includegraphics[width=\textwidth, trim=0 100 0 0, clip]{./includes_supplemental/scene1_2_dsg_topdown} \\
+		\hspace*{0.15\columnwidth}(a) DSG of Environment 1\hspace{0.25\columnwidth}(b) DSG of Environment 2
+	\end{minipage}
+	\\
+	\vspace{\envvspace}
+	\begin{minipage}{1.8\columnwidth}
+		\includegraphics[width=\textwidth, trim=0 25 0 0, clip]{./includes_supplemental/scene3_4_dsg_topdown} \\
+		\hspace*{0.15\columnwidth}(c) DSG of Environment 3\hspace{0.25\columnwidth}(d) DSG of Environment 4
+	\end{minipage}
+	\caption{Top-down view of DSGs for Environments 1--4 showing the Room,\,Place,\,and\,Mesh\,layers. % (cf. Fig.~\ref{fig:dsg_topdown2}).
+		% hich describe the topology and geometry of the environments in Fig.~\ref{fig:dsg_topdown2}. 
+		% (a) E 1, (b) to
+		% Scene 2, (c) to Scene 3, and (d) to Scene 4. See~Fig.~\ref{fig:dsg_topdown2}
+		% for scenes 5--7.%
+		\label{fig:dsg_topdown1}}
+\end{figure*}
+
+\begin{figure*}[!ht]
+	\centering
+	\begin{minipage}{1.8\columnwidth}
+		\includegraphics[width=\textwidth, trim=0 80 0 0, clip]{./includes_supplemental/scene5_6_dsg_topdown} \\
+		\hspace*{0.15\columnwidth}(a) DSG of Environment 5\hspace{0.25\columnwidth}(b) DSG of Environment 6
+	\end{minipage}
+	\\
+	\vspace{\envvspace}
+	\begin{minipage}{2\columnwidth}
+		\centering
+		\includegraphics[height=3in, trim=0 0 550 0, clip, scale=2]{./includes_supplemental/scene7_dsg_topdown} \\
+		(c) DSG of Environment 7
+	\end{minipage}
+	\caption{Top-down view of DSGs for Environments 5--7 showing the Room,\,Place,\,and\,Mesh\,layers.
+		% Top-down view of the DSG for Scenes 5--7 showing the Rooms, Places, and Mesh layers
+		%     to focus on the topology of the environment. (a) corresponds to Scene 5, (b) to
+		%     Scene 6, and (c) to Scene 7. See~Fig.~\ref{fig:dsg_topdown1} for Scenes 1--\,4.%
+		\label{fig:dsg_topdown2}}
+\end{figure*}

@@ -1,0 +1,353 @@
+\section{Experiments}
+
+\begin{comment}
+    TODO:
+    （以下实验能做多少做多少，来不及就算了，尽量做，可以优先挑花时间少的做）
+    @晓心 @馨月 看完以后你们讨论看看你们怎么分任务或者选择做哪些，然后在相应项目后面写个ddl吧
+    
+    X act 数量（也可弄，seven的基础上减少act到4种，然后节点数量还是保持不变，scene不用那么多，20个差不多了）(晓心、馨月造新的数据集，倪喆实验)
+        期望数据集成果：act_4(seven_moves的基础上减少act的种类), act_6（比如只会开抽屉只会推拉开，不会旋转开，来不及就不做six，因为咱们对开关的表现不好）
+        期望结果：act越多点数越低
+    
+    ~ obj 数量 （可以在seven的基础减少obj数量）(晓心、馨月造新的数据集，倪喆实验)
+        期望数据集成果：obj_40, obj_60（具体obj数量晓心和馨月商量吧） （目前的seven_moves最大obj数量是87个，six是40左右）
+        期望结果：obj数量不是特别影响我们网络的结果，or  obj越多网络点数越低
+    
+    # subtask长度 （需要挑选一下，或者重新生成固定某几种模板的）(晓心、馨月造根据seven的设置，挑选出不同长度的instrcution然后分为不同长度的数据集，比如4move,5move,6move,7move,最后期望画个折线图或表，倪喆实验)
+        期望数据集成果：subtask_4, subtask_5, subtask_6, subtask_7 (注意这些数据集是只包含这么些长度的instruction，而不包含别的，点数可能比我们默认的seven_moves高，但我们的主要目的是探索子任务数量对我们效果的影响）
+        期望结果：subtask越长，点数越低
+    
+    unseen场景和物体（重要）   
+        X 1同一个场景训练，同一个场景测试 （nz正在做） 
+            期望数据集：one_scene（已完成，选的seven中的50号scene）
+            期望结果：点数非常高 （点数反而降了）
+        # 2不同场景训练，不同场景测试（我们现在的）（拿40-50scene预处理，然后测试已有的ckpt）（倪喆）
+        ~ 3没见过的物体测试（完全unseen）（需要搞个新的categories.py）(晓心、馨月造新的数据集，倪喆实验)
+            期望数据集：unseen_obj 9.4
+            期望结果：不掉点太多
+    
+    ablation model
+        gcn
+        addgcn
+        bicross
+        trans
+    
+    gpt
+    
+    在未来工作中探索不同LLM对效果的影响（需要人力，可以不做）（不做吧，来不及）
+    搞个整个方法的主页，包括方法和数据集，主要是申请个网页，内容可投稿后再填写。方法和数据集的github，可以同一个，先放部分数据集上去，可以单独申请个账号（名称是咱们网络名，网络名还没定所以可以先搁置） 邰聪
+    
+\end{comment}
+
+% \begin{table*}[t]
+%     \center
+%     \begin{tabular}{cccccc}
+%         \hline
+%         \textbf{Model}                            & \textbf{\#Params}  & \textbf{Action Accuracy} & \textbf{Object Accuracy} & \textbf{Subtask Accuracy} & \textbf{Task Accuracy} \\ \hline
+%         \textbf{GRID}                            & \textbf{2.3M+1.5B} & \textbf{84.8}            & \textbf{94.1}            & \textbf{83.0}             & \textbf{64.1}          \\
+%         GRID w/o Feature Enhancer                & 2.2M+1.5B          & 83.2                     & 93.1                     & 81.0                      & 56.2                   \\
+%         GRID w/o GAT modules                     & 314K+1.5B          & 83.1                     & 93.3                     & 80.2                      & 55.5                   \\
+%         GRID w/o GAT modules \& Feature Enhancer & 245K+1.5B          & 76.2                     & 92.0                     & 73.0                      & 28.4                   \\ \hline
+%     \end{tabular}
+%     \caption{Ablation studies of key modules. 
+%     The number of parameters is recorded as the number of trainable parameters + the number of parameters in frozen LLM (INSTRUCTOR).}
+%     \vspace{-10pt}
+%     \label{tab-Ablation}
+% \end{table*}
+
+
+
+In this section, we first describe the training details.
+Then we compare our model with GPT-4 and validate the effectiveness of two key modules through ablation studies.
+We also explore the generalization ability of the model with different datasets.
+Finally, we demonstrate our approach both in the simulation environment and the real world.
+
+% % TODO 本段可能全删
+% For training and evaluating our model, we generate a series of synthetic datasets through our dataset construction pipeline.
+% The dataset that is used for training, and its scenes with the highest number of nodes, is called the "Default Dataset".
+% The training details are shown in Appendix \ref{Sec-Training_Details}.
+
+\subsection{Training Details}\label{Sec-Training_Details}
+
+GRID is implemented on the PyTorch toolbox. 
+It is optimized using AdamW, with a peak learning rate of 1e-4 that decays according to a one-cycle learning rate schedule with a diversity factor of 10 and a final diversity factor of 1e-4.
+We utilize 80\% of the data from the 70-object dataset, which is the largest dataset in terms of scale, for training, while the remaining 20\%, along with all other datasets, is used for evaluation. 
+Our models are trained for 500 iterations with a total batch size of 240 on two NVIDIA RTX4090 GPUs. 
+The loss weights are set to $\alpha = 5$ and $\beta = 25$, while the $L_1$ and $L_2$ regularization strengths are $\gamma = 0.2$ and $\delta = 0.8$, respectively.
+
+\subsection{Evaluation}
+
+\textbf{Metrics.}
+To evaluate the performance of our method, we proposed four main accuracy metrics: action accuracy (Act. Acc.), object accuracy (Obj. Acc.), subtask accuracy (Sub. Acc.), and task accuracy (Task Acc.).
+Considering each subtask sample as an independent prediction, action accuracy, and object accuracy measure the model's precision in predicting actions and objects, respectively.
+Subtask accuracy records the probability of correctly predicting both action and object, while task accuracy represents the proportion of all subtasks being predicted sequentially and correctly.
+
+\textbf{Comparison with baseline.}
+Following Chalvatzaki \emph{et al.} \cite{chalvatzaki_learning_2023} and referring to SayPlan \cite{rana_sayplan_2023}, we evaluate the task planning performance of LLaMA2 and GPT-4 on our datasets.
+The baseline methods settings are similar to LLM-As-Planner in SayPlan \cite{rana_sayplan_2023}, where we utilize LLMs to generate the sequence of plans.
+Given that GPT-4 is one of the best-performing LLMs, its performance will surpass that of smaller-weight models like LLaMA2, Falcon, Vicuna, etc., making it a representative baseline.
+The prompt settings of LLM-As-Planner are shown in Tab. \ref{tab-GPT_Prompt}.
+We use the chain of thought (CoT) and examples to enhance performance because detailed prompting can elicit better results in LLMs.
+To focus on the task planning ability without being influenced by the accuracy of scene graph generation, the input graphs are set to be complete and accurate.
+The results, as shown in Tab. \ref{tab-Less_Obj}, demonstrate that in our 70-object dataset, our approach achieved 83.0\% subtask accuracy and 64.1\% task accuracy significantly outperforming GPT-4's 47.5\% and 8.0\% respectively.
+This may be because our model leverages structural information in the graphs using GAT. 
+Our model fuses and enhances the features of instructions and graphs repeatedly, allowing the model to focus on the objects mentioned in the instructions.
+Meanwhile, predicting actions and objects separately can effectively reduce the difficulty of predicting the entire subtask.
+Although GRID outperforms GPT-4 due to the benefits from trainable weights, it has significantly fewer parameters (2.3M+1.5B) and a shorter average inference time (0.11s) compared to GPT-4 (>1T, 2.52s) and LLaMA2 (7B, 3.10s; 70B4.87s). 
+This enables its offline deployment and real-time inference on edge devices such as robots.
+
+
+
+
+\textbf{Ablation studies.}
+We perform ablation studies on the 70-object dataset to analyze the importance of the GAT modules (together with concatenation) and the feature enhancer.
+The results shown in Tab. \ref{tab-Ablation} indicate that both the GAT modules and feature enhancer improve accuracy.
+The accuracy of the complete model is significantly improved compared to the simplified model.
+This may be because the full model both considers the relationships between objects in the graphs and sufficiently fuses the information from the instruction and graphs.
+
+% 场景大小泛化能力
+\textbf{Generalization to scenes of different sizes.}
+The results of evaluation on five datasets with different numbers of objects in each scene in Tab. \ref{tab-Less_Obj} show that subtask and task accuracy of GRID are only slightly affected by the number of objects in each scene.
+The subtask and task accuracy of GPT-4 decrease by 8.7\% as the number of objects in the scene increases, possibly because it is difficult for dialogue models to process long texts in larger scenes.
+In contrast, the task accuracy of GRID fluctuates within $62.2\% \pm 2\%$ indicating that our network can generalize well to scenes of different sizes (with different numbers of objects).
+
+% 未见场景泛化能力
+\textbf{Generalization to unseen scenes.}
+To evaluate the generalization ability of our model on unseen scenes, we separately constructed a dataset where all scenes had not appeared during model training.
+The results in Tab. \ref{tab-Unseen_Scene} show that, compared to the 70-object dataset, the subtask accuracy in the unseen scenes dataset only decreases by about 2\%, and the task accuracy decreases by about 3\%.
+This demonstrates that our model has relatively good generalization performance for different scenes without any additional training.
+\begin{table}[h]
+    \center
+    \begin{tabular}{ccccc}
+        \hline
+        \textbf{Dataset}      & \textbf{Act. Acc.} & \textbf{Obj. Acc.} & \textbf{Sub. Acc.} & \textbf{Task Acc.} \\ \hline
+        70-object      & 84.8                     & 94.1                     & 83.0                      & 64.1                   \\
+        Unseen Scenes & 84.1                     & 93.7                     & 81.9                      & 61.3                  \\ \hline
+    \end{tabular}
+    \caption{Generalization to unseen scenes.}
+    \vspace{-10pt}
+    \label{tab-Unseen_Scene}
+\end{table}
+
+\begin{comment}
+% task中subtask数量的影响
+\textbf{Impact of the number of subtasks in a task.}
+We also statistically analyzed the task accuracy of tasks containing different numbers of subtasks in the default dataset.
+As shown in Tab. \ref{tab-Task_Length}, the accuracy of tasks composed of 3-4 subtasks both reached 99\%, while the accuracy of tasks composed of 5-6 subtasks was below 50\%.
+This may be due to the class imbalance of the dataset generated based on actual situations.
+The frequency of "open/close" appearing in the dataset is relatively low, so the network has lower subtask accuracy for this action, as shown in Tab. \ref{tab-Subtask_Action_Count}.
+The actions "open/close" mainly appear in tasks composed of 5-6 subtasks, thus leading to lower task accuracy, as shown in Tab. \ref{tab-Task_Type_Count}.
+\begin{table}[h]
+    \center
+    \begin{tabular}{ccccc}
+        \hline
+        \textbf{\#Subtask in a Task} & 3 & 4 & 5 & 6 \\ \hline
+        \textbf{Task Accuracy} & 99.2 &99.2 &30.1 &48.6  \\ \hline
+    \end{tabular}
+    \caption{Task accuracy of the tasks composed of different numbers of subtasks.}
+    \vspace{-10pt}
+    \label{tab-Task_Length}
+\end{table}
+
+\end{comment}
+
+
+
+
+\subsection{Simulation Experiment}
+\textbf{System Setup.}
+ To validate the functionality of the GRID network, we developed a robot simulation platform using Unity to conduct simulation experiments. 
+The simulation system design is illustrated in Fig. \ref{fig-Simulation_Setup}. 
+GRID and the robot control algorithm are deployed in ROS2 and interact with the physics simulation environment in Unity through the ROS-TCP Connector communication framework.
+
+
+
+\textbf{Simulation Demonstration.}
+We deployed GRID on different types of robots (turtlebot, mobile robot, mobile-pick robot, etc.) and tested it in various scenarios (office, shop, home, etc.), as shown in Fig. \ref{fig-Simu_Robots}.
+Fig. \ref{fig-Mobile_Pick_Simulation_Proce} illustrates an exemplary scenario where a mobile-pick robot successfully executes a complete task within the simulation environment. 
+The provided language instruction for this example is as follows: "Please help me take the teacup from the dining table to the kitchen table." 
+Subfigures (a) to (f) demonstrate the step-by-step process of the robot's movement, starting from the living room, then proceeding to the dining room to retrieve the teacup, and finally advancing to the kitchen for its placement.
+This demonstration indicates that our approach can be deployed on a mobile-pick robot and perform robotic task planning based on a given human-language instruction.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\columnwidth]{figure/Simulation/simu_setup.pdf}
+    \caption{Experimental system design in simulation.}
+    \vspace{-10pt}
+    \label{fig-Simulation_Setup}
+    % \label{fig-First_Pic}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.32\columnwidth}
+        \centering
+        % \begin{minipage}{\linewidth}
+            \includegraphics[height=\linewidth]{figure/Simulation/Simu_turtlebot.png}
+            % \subcaption{turtlebot in ...}
+        % \end{minipage}
+    \end{subfigure}
+    \begin{subfigure}{0.32\columnwidth}
+        \centering
+        % \begin{minipage}{\linewidth}
+            \includegraphics[height=\linewidth]{figure/Simulation/Simu_mobile.png}
+            % \subcaption{mobile robot in ...}
+        % \end{minipage}
+    \end{subfigure}
+    \begin{subfigure}{0.32\columnwidth}
+        \centering
+        % \begin{minipage}{\linewidth}
+            \includegraphics[height=\linewidth]{figure/Simulation/Simu_mobile_pick.png}
+            % \subcaption{mobile-pick robot in ...}
+        % \end{minipage}
+    \end{subfigure}
+        
+    \caption{Simulation demonstration.}
+    \vspace{-10pt}
+    \label{fig-Simu_Robots}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.32\columnwidth}
+        \centering
+        \begin{minipage}{\linewidth}
+            \includegraphics[width=\linewidth]{figure/Simulation/sim_1.png}
+            \subcaption{Go to dining room}
+        \end{minipage}
+    \end{subfigure}
+    \begin{subfigure}{0.32\columnwidth}
+        \centering
+        \begin{minipage}{\linewidth}
+            \includegraphics[width=\linewidth]{figure/Simulation/sim_2.png}
+            \subcaption{Picking up teacup}
+        \end{minipage}
+    \end{subfigure}
+    \begin{subfigure}{0.32\columnwidth}
+        \centering
+        \begin{minipage}{\linewidth}
+            \includegraphics[width=\linewidth]{figure/Simulation/sim_3.png}
+            \subcaption{Picked up teacup}
+        \end{minipage}
+    \end{subfigure}
+
+    \begin{subfigure}{0.32\columnwidth}
+        \centering
+        \begin{minipage}{\linewidth}
+            \includegraphics[width=\linewidth]{figure/Simulation/sim_4.png}
+            \subcaption{Go to kitchen}
+        \end{minipage}
+    \end{subfigure}
+    \begin{subfigure}{0.32\columnwidth}
+        \centering
+        \begin{minipage}{\linewidth}
+            \includegraphics[width=\linewidth]{figure/Simulation/sim_5.png}
+            \subcaption{Placing teacup}
+        \end{minipage}
+    \end{subfigure}
+    \begin{subfigure}{0.32\columnwidth}
+        \centering
+        \begin{minipage}{\linewidth}
+            \includegraphics[width=\linewidth]{figure/Simulation/sim_6.png}
+            \subcaption{Done all subtask}
+        \end{minipage}
+    \end{subfigure}
+        
+    \caption{Mobile-pick simulation process.}
+    \vspace{-10pt}
+    \label{fig-Mobile_Pick_Simulation_Proce}
+\end{figure}
+
+
+
+
+\subsection{Real Deployment Experiment}
+\textbf{System Setup.}
+To validate the efficacy of our work in real robot motion planning and explore its potential for handling a wider range of tasks in the future, we devised a process for deploying the GRID network onto physical robots for experimental purposes. 
+The scene knowledge is constructed into a scene graph using scene graph generation methods\cite{armeni_3d_2019}, wherein the pose of objects can be obtained by a 6DoF pose estimation model \cite{zhu_hierarchical_2021}.
+The system structure is similar to the simulation experiment, as depicted in Fig. \ref{fig-Real_Setup}.
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\columnwidth]{figure/Real/real_setup.pdf}
+    \caption{Experimental system design in real world.}
+    \vspace{-10pt}
+    \label{fig-Real_Setup}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.29\columnwidth}
+        \centering
+        % \begin{minipage}{\linewidth}
+            \includegraphics[height=\linewidth]{figure/Real/Real_turtlebot.png}
+            % \subcaption{turtlebot in ...}
+        % \end{minipage}
+    \end{subfigure}
+    \begin{subfigure}{0.29\columnwidth}
+        \centering
+        % \begin{minipage}{\linewidth}
+            \includegraphics[height=\linewidth]{figure/Real/Real_mobile.png}
+            % \subcaption{mobile robot in ...}
+        % \end{minipage}
+    \end{subfigure}
+    \begin{subfigure}{0.29\columnwidth}
+        \centering
+        % \begin{minipage}{\linewidth}
+            \includegraphics[height=\linewidth]{figure/Real/Real_mobile_pick.png}
+            % \subcaption{mobile-pick robot in labotory}
+        % \end{minipage}
+    \end{subfigure}
+        
+    \caption{Real world demonstration.}
+    \vspace{-10pt}
+    \label{fig-Real_Robots}
+\end{figure}
+
+
+
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.29\columnwidth}
+        \centering
+        \begin{minipage}{\linewidth}
+            \centering
+            \includegraphics[width=\linewidth]{figure/Real/real_1.png}
+            \subcaption{Picking up box}
+        \end{minipage}
+    \end{subfigure}
+    \begin{subfigure}{0.29\columnwidth}
+        \centering
+        \begin{minipage}{\linewidth}
+            \centering
+            \includegraphics[width=\linewidth]{figure/Real/real_2.png}
+            \subcaption{Moving}
+        \end{minipage}
+    \end{subfigure}
+    \begin{subfigure}{0.29\columnwidth}
+        \centering
+        \begin{minipage}{\linewidth}
+            \centering
+            \includegraphics[width=\linewidth]{figure/Real/real_3.png}
+            \subcaption{Placing box}
+        \end{minipage}
+    \end{subfigure}
+        
+    \caption{The delivery task process.}
+    \vspace{-10pt}
+    \label{Mobile Service Process}
+\end{figure}
+
+
+\textbf{Real Robot Demonstration.}
+In real-world scenarios, GRID can be deployed to robots in various forms such as turtlebots, mobile robots, and mobile-pick robots, among others, as illustrated in Fig. \ref{fig-Real_Robots}. 
+Fig. \ref{Mobile Service Process} demonstrates a mobile-pick robot performing a delivery task in a campus scene.
+The specific language instruction: "Please bring the yellow box on the table in the laboratory to the table in the meeting room."
+
+The above demonstration suggests that our network, GRID, empowers robots of diverse configurations to plan instruction-driven tasks and execute subtasks in real-world scenarios. 
+We hope that our approach will inspire further exploration into utilizing scene graphs for instruction-driven robotic task planning. 

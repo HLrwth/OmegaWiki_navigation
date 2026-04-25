@@ -1,0 +1,33 @@
+% \vspace{-5pt}
+\section{Introduction}
+\label{sec:intro}
+
+% \vspace{-5pt}
+Efficient navigation following complex human instructions in completely unseen environments remains a formidable challenge for autonomous mobile robots. For example, consider a navigation task in the DARPA TIAMAT challenge \cite{noorani2025abstraction}: ``Today's weather report indicates rain. Help Rob find an umbrella, an appropriate jacket, and shoes.'' This marks a critical shift from naive command following vision-and-language navigaion \cite{gu2022vision} to reasoning-based vision-language navigation (VLN), where the robot must bridge massive logical gaps. The robot must first accurately understand the implicit semantics of the \textbf{abstract} instruction, reasoning out semantic inferences (e.g., ``rain'' implies waterproof gear) and performing object disambiguation to identify that the required targets are an umbrella, a rain jacket, and rain boots. This is essential to prevent the robot from looking for a normal jacket or sneakers as the target objects. Subsequently, it must efficiently explore the unknown environment to find all these required items within a limited task time. 
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1\linewidth]{images/head.pdf} 
+    % \vspace{-20pt}
+    \caption{Given the complex instruction, VL-Nav autonomously navigates a university building. Top: The generated 3D global map and robot trajectory (green line). The projected value map (rainbow squares on the floor) visualizes the NeSy scoring policy, which prioritizes task-relevant areas to guide efficient exploration. Bottom: Key reasoning milestones where the system (1) identifies stairs for floor transition, (2) grounds the target object using spatial relation (on black box), and (3) verifies the recipient based on visual attributes.}
+    \label{fig:head}
+    \vspace{-13pt}
+\end{figure}
+
+However, a significant gap remains in addressing such complex VLN. Classical semantic-free approaches \cite{elfes1989using,fennema1990experiments,yamauchi1997frontier} lack the linguistic reasoning necessary to comprehend abstract human instructions.
+Conversely, end-to-end learning methods, such as RL-based \cite{mirowski2016learning,savva2017minos,codevilla2018end} and VLA-based approaches \cite{zhang2024uni,cheng2024navila,zhang2025embodied}, are notoriously data-hungry and struggle with sim-to-real transfer. While recent foundation model-based modular architectures \cite{yokoyama2024vlfm, gadre2023cows, yin2025sg, zhang2025apexnav} integrate advanced VLMs for zero-shot single-object navigation, their tight coupling of target verification with exploration constrains inferential capabilities, frequently resulting in the identification of incorrect items (e.g., random shoes instead of rain boots). Furthermore, most of these methods over-rely on neural semantic cues while neglecting the potential of geometric frontiers, leading to aimless wandering within explored regions.
+Consequently, existing approaches fundamentally lack two critical capabilities: (1) \textit{Accurate Task Reasoning} to parse and decompose abstract multi-target instructions; and (2) \textit{Efficient Exploration Strategies} to rapidly locate multiple targets in large-scale environments. 
+
+To seamlessly bridge this gap, we propose a NeSy vision-language navigation system that fundamentally intertwines neural reasoning with symbolic guidance. Specifically, our VL-Nav architecture consists of two main modules:
+(1) \textbf{NeSy Task Planner:} This planner logically decomposes abstract, multi-target instructions into atomic subtasks, dynamically issuing either \textit{exploration} subtasks to gather information or \textit{go to} subtasks to navigate to and report target objects. Crucially, the planner grounds VLM's neural reasoning in a unified symbolic memory comprising a 3D scene graph and object-centric image memory, anchoring VLM decisions in precise spatial awareness and historical context.
+(2) \textbf{NeSy Exploration System:} Serving as the exploration backbone, this module couples neural semantic cues from lightweight VLMs with a symbolic heuristic function. This integration rapidly guides the robot through unknown environments to discover targets while minimizing unnecessary travel.
+
+We comprehensively validate our proposed VL-Nav system in both simulations and extensive real-world robot environments. When evaluated in the navigation tasks in the DARPA TIAMAT challenge, our system demonstrated remarkable performance, achieving an 83.4\% success rate (SR) in indoor settings and 75\% in outdoor environments. 
+Furthermore, real-world deployment across four diverse environments confirms the capability of generalizing from highly occluded, indoor domains to unstructured outdoor environments. Our real-world experiments achieved an 86.3\% success rate, covering challenging scenarios such as a 483-meter long-range trajectory. Additionally, we showcased a complex multi-floor demonstration as shown in \fref{fig:head}.
+
+Our main contributions are as follows:
+\begin{itemize}
+\item We introduce VL-Nav, a NeSy system designed to resolve reasoning-based VLN tasks by intertwining neural semantic understanding with symbolic guidance.
+\item We introduce a robust NeSy Task Planner to guide VLM reasoning and replanning within a unified symbolic memory. When coupled with our NeSy Exploration System, this approach facilitates rapid multi-target discovery and minimizes unnecessary travel.
+\item VL-Nav achieves \textbf{83.4\%} and \textbf{75\%} SR in the indoor and outdoor settings on the navigation tasks of the DARPA TIAMAT Challenge, respectively. In real-world experiments, it attains an \textbf{86.3\%} SR, including long-range runs of up to \textbf{483 meters} and demonstrations of complex tasks in \textbf{multi-floor} environments.
+\end{itemize}

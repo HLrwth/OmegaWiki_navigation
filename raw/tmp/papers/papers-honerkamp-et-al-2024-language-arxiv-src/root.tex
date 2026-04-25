@@ -1,0 +1,173 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%2345678901234567890123456789012345678901234567890123456789012345678901234567890
+%        1         2         3         4         5         6         7         8
+
+\documentclass[letterpaper, 10 pt, journal, twoside]{IEEEtran}  % Comment this line out if you need a4paper
+
+%\documentclass[a4paper, 10pt, conference]{ieeeconf}      % Use this line for a4 paper
+
+\IEEEoverridecommandlockouts                              % This command is only needed if 
+                                                          % you want to use the \thanks command
+
+%\overrideIEEEmargins                                      % Needed to meet printer requirements.
+
+%In case you encounter the following error:
+%Error 1010 The PDF file may be corrupt (unable to open PDF file) OR
+%Error 1000 An error occurred while parsing a contents stream. Unable to analyze the PDF file.
+%This is a known problem with pdfLaTeX conversion filter. The file cannot be opened with acrobat reader
+%Please use one of the alternatives below to circumvent this error by uncommenting one or the other
+%\pdfobjcompresslevel=0
+%\pdfminorversion=4
+
+% See the \addtolength command later in the file to balance the column lengths
+% on the last page of the document
+
+% The following packages can be found on http:\\www.ctan.org
+%\usepackage{graphics} % for pdf, bitmapped graphics files
+%\usepackage{epsfig} % for postscript graphics files
+%\usepackage{mathptmx} % assumes new font selection scheme installed
+%\usepackage{times} % assumes new font selection scheme installed
+\usepackage{amsmath} % assumes amsmath package installed
+\usepackage{amssymb}  % assumes amsmath package installed
+\usepackage{graphicx} % for pdf, bitmapped graphics files
+
+\usepackage{booktabs}
+% fix "labelindent already defined" error
+\let\labelindent\relax
+\usepackage{enumitem}
+
+\usepackage[breaklinks,colorlinks]{hyperref}
+\usepackage{siunitx}
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage{algorithmic}
+\usepackage{microtype}
+\usepackage{flushend}
+\usepackage[hang,flushmargin]{footmisc}
+
+\usepackage{url}
+\usepackage[table, dvipsnames]{xcolor}
+
+
+
+\makeatletter
+\g@addto@macro{\endtabular}{\rowfont{}}% Clear row font
+\makeatother
+\newcommand{\rowfonttype}{}% Current row font
+\newcommand{\rowfont}[1]{% Set current row font
+\gdef\rowfonttype{#1}#1\ignorespaces%
+}
+\makeatother
+\usepackage[export]{adjustbox}
+%\usepackage[compact]{titlesec}
+
+\usepackage{pifont}% http://ctan.org/pkg/pifont
+\newcommand{\cmark}{\ding{51}}%
+\newcommand{\xmark}{\ding{55}}%
+
+% \usepackage{capt-of}
+\usepackage{siunitx}
+\usepackage{cuted}
+\usepackage{threeparttable}
+\usepackage{multirow}
+\usepackage{cite}
+
+% efficiency plots
+\usepackage{tikz}
+\usepackage{pgfplots}
+
+\usepackage[resetlabels]{multibib}
+\newcites{S}{References}
+
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{Z}{>{\raggedleft\arraybackslash}X}
+
+\definecolor{dark-green}{RGB}{12,80,12}
+\newcommand{\comm}[1]{{\it \color{dark-green}{[{#1}]}}}
+\newcommand{\red}{\color[rgb]{0.6,0.0,0.0}}
+\newcommand{\todo}[1]{\textbf{\underline{\red TODO:} #1}}
+\newcommand{\mentioned}[1]{{\color{gray}{#1}}}
+\newcommand{\expnumber}[2]{{#1}\mathrm{e}{#2}}
+\newcommand{\secref}[1]{Sec.~\ref{#1}}
+\renewcommand{\eqref}[1]{Eq.~(\ref{#1})}
+\newcommand{\figref}[1]{Fig.~\ref{#1}}
+\newcommand{\tabref}[1]{Tab.~\ref{#1}}
+\newcommand{\algref}[1]{Alg.~\ref{#1}}
+\newcommand{\appref}[1]{Supplementary Sec.~\ref{#1}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+% for toyota\
+% \newcommand{\comm}[1]{{\it \color{dark-green}{{#1}}}}
+% \newcommand{\red}{\color{dark-green}}
+% \newcommand{\todo}[1]{{\it \color{dark-green}{{#1}}}}
+
+\newcommand{\para}[1]{\parskip=5pt\noindent\textit{#1}}
+\newcommand{\ours}{MoMa-LLM}
+\newcommand{\ourslong}{MoMa-LLM}
+\newcommand{\website}{\url{http://moma-llm.cs.uni-freiburg.de}}
+
+\newcommand{\myworries}[1]{\textcolor{black}{#1}}
+\newcommand{\myworriestable}{\color{black}} 
+
+\renewcommand{\baselinestretch}{0.985}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\title{Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation}
+
+
+\author{Daniel Honerkamp$^{1*}$, Martin Büchner$^{1*}$, Fabien Despinoy$^{2}$, Tim Welschehold$^{1}$, Abhinav Valada$^{1}$% <-this % stops a space
+% \thanks{Manuscript received: March 14, 2024; Revised June, 11, 2024; Accepted July, 22, 2024.} %Use only for final RAL version
+% \thanks{This paper was recommended for publication by
+% Editor Hanna Kurniawati upon evaluation of the Associate Editor and Reviewers’ comments.}
+\thanks{$^{*}$ Equal contribution.}%
+\thanks{$^{1}$ Department of Computer Science, University of Freiburg, Germany.}%
+\thanks{$^{2}$ Toyota Motor Europe (TME).}%
+% \thanks{This paper provides a supplementary at \url{https://arxiv.org/pdf/2403.08605.pdf}.}%
+\thanks{This work was funded by Toyota Motor Europe (TME) and an academic grant from NVIDIA. We thank Aron Distelzweig for his help in implementing the HIMOS model for this task.}% <-this % stops a space
+% \thanks{Digital Object Identifier (DOI): see top of this page.}%
+\thanks{© 2024 IEEE.  Personal use of this material is permitted.  Permission from IEEE must be obtained for all other uses, in any current or future media, including reprinting/republishing this material for advertising or promotional purposes, creating new collective works, for resale or redistribution to servers or lists, or reuse of any copyrighted component of this work in other works.}%
+}
+
+
+
+% Paper headers
+% \markboth{IEEE Robotics and Automation Letters. Preprint Version. July, 2024}
+% {Honerkamp \MakeLowercase{\textit{et al.}}: Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation}
+
+\begin{document}
+
+
+
+\maketitle
+% \thispagestyle{empty}
+% \pagestyle{empty}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{sections/0_abstract}
+% Keywords appear just beneath the abstract. Use only for final RAL version.
+\begin{IEEEkeywords}
+Scene graphs, decision making, object search.
+\end{IEEEkeywords}
+
+\input{sections/1_introduction}
+\input{sections/2_related_work}
+\input{sections/3_approach}
+\input{sections/4_experiments}
+\vspace{-0.2em}
+\input{sections/5_conclusion}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\footnotesize
+% \bibliographystyle{IEEEtranN}
+\vspace{-0.3em}
+\bibliographystyle{IEEEtran}
+\bibliography{bibliography.bib}
+
+% \appendix
+\input{sections/6_appendix}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\end{document}

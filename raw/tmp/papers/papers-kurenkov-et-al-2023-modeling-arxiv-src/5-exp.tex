@@ -1,0 +1,64 @@
+\section{Experimental Setup}
+\label{s:es}
+
+We design our experiments to test whether the proposed \model models can outperform alternative approaches across three downstream tasks that involve link prediction. 
+
+\subsection{Training Data Collection} 
+In order to train the model, we first collect data by having an agent gather observations in a variety of training environments. The agent's goal is to complete the same object search task that the SGM model is meant to help with, and can follow any policy during data collection, such as the heuristic baselines explained below. As the agent tries the complete the task, it gathers observations and constructs SGMs along the way. Besides the features described above, each query edge in the $SGM^i_t$ is also annotated with a label -- true or false -- which corresponds to whether this edge is actually present in the ground-truth scene graph. Each node is also labeled as being a query node or not. Once a variety of SGMs with labels have been collected, they can be aggregated into an offline dataset for model training. 
+
+% Our goal is to answer the following questions through these experiments:
+% \begin{enumerate}
+%     \item How well does our method perform as compared to different heuristics?
+%     \item How do features of our model and methodology, such as the model's access to priors and textual labels about the object, impact the model's performance?
+%     \item Lastly, can using different networks on top of a probabilistic scene graph improve performance?
+% \end{enumerate}
+
+\subsection{Tasks and Metrics}
+We define three tasks with associated metrics as the basis of our experiments. 
+
+
+\textbf{Predict Object Location:} At every timestep, the agent must predict the location (furniture node) of an object with a particular description.  The agent is then able to observe the node it has predicted and its associated object nodes, regardless of whether its output is correct. The metric for the task is accuracy -- whether the agent correctly predicted a furniture node that is connected to an object with the correct description. %We consider a prediction correct if the prediction has edges to at least one node with a description that matches the query object.
+This task is designed to evaluate how well an embodied agent may work in practice in an unknown environment; predicting the correct location of a given query object is essential for downstream tasks like household chores.  
+
+
+%Once the agent has received the observation, some objects are moved and the next step begins.
+
+\textbf{Predict Relative Location Likelihood:}
+At every timestep, the agent is queried for multiple objects and is required to predict the likelihood of each location that each object can be at. The metric for the task is the Normalized Discounted Cumulative Gain (NDCG), a popular method for measuring the quality of a set of search results\cite{jarvelin2002cumulated}. We choose this metric as we primarily care about the agent correctly predicting the ranking of the location options rather than the exact values in $T$. The agent is then able to observe the mostly likely nodes for each query node, as in the previous task. Compared to the previous task, this task and metric provide a more holistic evaluation of how well the agent models the entire environment at every timestep.
+
+\textbf{Find Object:}
+The prior two tasks involve a single prediction at each time step. This task has the same objective as predict location, but the agent is now allowed multiple sequential choices. After each location choice, the agent can observe the location and update its internal state before making the prediction for the next action. The environment is static during this, so exhaustive search will always succeed. The metric for this task is the number of actions it takes to pick a correct node.
+%This task is designed to most closely mirror something an agent would need to do in a real household environment.
+
+\subsection{Baselines} We compare our models with six heuristic-based models as well as the most highly relevant prior work. 
+
+These are the heuristic baselines: 
+\textbf{Random:} Randomly chooses an edge among all options.
+\textbf{Frequentist:} Records the number of times edges have been observed to be true and false, and chooses the option with the highest ratio of true observations to total observations. 
+\textbf{Priors:} Chooses the most likely option according to $P^{prior}$.
+\textbf{Myopic:} Always chooses the last location each object was observed at, or at random if the object has not been observed.
+\textbf{Bayesian:} Treats each edge in the SGM as having a distinct beta-binomial probability distribution. We create the distributions with a beta prior based on $P^{prior}$ and compute the posterior distribution by treating observations as a sequence of Bernoulli trials. More details in the Appendix (Sec. \ref{sa:task}).
+\textbf{Oracle:} Uses ground truth knowledge about the dynamics of the scene as well as memory of past observed object locations to make the best choice possible.
+
+Lastly, we also compare to the HMS model from \citeauthor{kurenkov2021semantic} This model was 
+also designed for link prediction in the context of scene graphs, but in the context of static scenes. Thus, it is a good point of comparison for our revised problem definition. Compared to our model, it does not use the SGM representation and uses a standard GCN neural net rather than the NEP.
+%\textbf{Oracle Upper Bound:} This model receives the location of all objects at the beginning of every scene and also has access to the likelihood with which objects can move in the scene. 
+
+
+
+% \begin{table*}
+% \centering
+% \caption{\label{tab:predict_location_ablations} Model ablations.}
+% \vspace{0.1cm}
+% \resizebox{\textwidth}{!}{
+%     \begin{tabular}{llllll}
+%         \toprule
+%         Model & Full Model & -Prior probabilities & -Temporal features & -Word vectors & -All \\
+%         \midrule
+%         PSG (MLP) & 0.241 & 0.206 & 0.254 & 0.250 & N/A \\
+%         PSG (GCN) & 0.204 & 0.210 & 0.223 & 0.226 & N/A \\
+%         PSG (HEAT) & 0.261 & 0.221 & 0.263 & 0.268 & N/A \\
+%         \midrule
+%     \end{tabular}
+% }
+% \end{table*}

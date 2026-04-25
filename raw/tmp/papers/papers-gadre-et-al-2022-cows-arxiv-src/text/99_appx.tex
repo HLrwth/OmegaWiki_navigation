@@ -1,0 +1,389 @@
+\appendix
+\tableofcontents
+
+\section{Depth-based Mapping Details}
+\label{appx:map}
+
+\mypara{Action failure checking.}
+For both learnable and heuristic explorers, actions may fail.
+For map based explorers, an obstacle might be below the field of view and hence not captured as occupied space.
+For learnable explorers, the output policy may heavily favor a failed action (e.g., \textsc{MoveAhead}), which could be executed repeatedly.
+
+To improve the action success of our CoWs, we employ a simple strategy.
+We compute the absolute difference between depth channels in the observations $\Delta_{i, i+1} = |D_i - D_{i+1}|$.
+We then compute the mean $\mu(\Delta_{i, i+1})$ and standard deviation $\sigma(\Delta_{i, i+1})$ as representative statistics.
+These quantities have interpretable meaning in meters.
+Since actions should move the agent forward by approximately a fixed distance or rotation, we can then set reasonable thresholds for $\mu$, $\sigma$ below which we can be confident actions failed.
+In our studies, we set these to $\mu = 0.1$m, $\sigma = 0.1$m.
+
+Note, that in modern robot navigation systems, on-board pose estimation and bumper sensors for obstacle avoidance are nearly ubiquitous.
+Hence, it is possible to implement action failure checking beyond visual inputs, even though in this paper \emph{we only consider vision-based failure checking}.
+
+\mypara{Formalization of registering new depth observations.}
+Recall, a CoW constructs a top-down map based on ego-centric depth observation and approximated poses deltas.
+We provide a formalization of this process.
+
+To create this map, we first estimate the pose of the CoW's coordinate frame.
+Let $C_i$ be the current local coordinate frame of a CoW at timestep $i$.
+Let $W$ denote a world frame.
+We would like to align observations from each local frame to $W$ to keep a single, consistent map.
+When a CoW is initialized, we set ${^{W}}\hat{T}_{C_{0}} = I$, where $I$ is the identity SE(3) transform and  ${^{W}}\hat{T}_{C_{0}}$ is a transform, which aligns frame $C_0$ to $W$.
+Since a CoW knows the intended consequences of its actions (e.g., \textsc{MoveForward} should result in a translation of 0.25m), each action can be represented as a delta transform,
+which models an action transition.
+By concatenating these transforms over time, we get pose estimates.
+To estimate pose at timestep $t+1$, we compute $^{W}\hat{T}_{C_{t+1}} = {^{W}}\hat{T}_{C_{t}} \boldsymbol{\cdot} ^{C_t}\hat{T}_{C_{t+1}}$.
+Due to sensor-noise and action failures, these estimates are sensitive to pose drift.
+We use the current estimated pose ${^W}T_{C_{t}}$, camera intrinsic matrix $K$, current depth observation $D_t$, standard back-projection of $D_t$, and pose concatenation to register new observations in frame $W$.
+
+Since navigation is mostly concerned with free v.s. occupied space, we do not keep the whole 3D map.
+Rather we project the map on the ground-plane using the known agent height and down gravity direction.
+Points already near the floor are considered free space, while other points are considered occupied as shown in.
+Additionally, we discretize the map, which additionally helps deal with sensor noise.
+
+\section{Exploration Details}
+\label{appx:exp}
+
+\mypara{Learnable exploration.}
+We use the AllenAct~\cite{Weihs2020AllenActAF} framework to conduct exploration agent training.
+Our DD-PPO hyperparameters are in Tab.~\ref{tab:ddppo_hparam}.
+We employ a simple state visitation count based reward.
+An agent receives a reward of 0.1 for visiting a previously unvisited voxel location (at 0.125m resolution), and a step penalty of -0.01. We train two agents, one on \robo and the other on \hab MP3D train sets, which are disjoint from the downstream validation sets we use for testing.
+\input{tables/ddppo_hparams.tex}
+
+\section{Localization Details}
+\label{appx:loc}
+
+Here we provide a review of the CLIP model~\cite{Radford2021LearningTV}, the concept of prompt ensembling as it relates to CLIP, the gradient saliency method introduced by Chefer \etal~\cite{Chefer2021TransformerIB}, MDETR~\cite{Kamath2021MDETRM}, and OWL-ViT~\cite{Minderer2022SimpleOO}.
+
+\mypara{CLIP overview.}
+Recent open-vocabulary models for zero-shot image classification include CLIP~\cite{Radford2021LearningTV},
+ALIGN~\cite{jia2021scaling}, and BASIC~\cite{pham2021scaling}.
+These methods pre-train contrastively on image-caption pairs from the internet.
+In the case of the original CLIP model, on 400M pairs.
+The key insight is that the image representation---extracted by a vision tower---and the caption representation---extracted by a text tower---should be similar.
+Hence, the contrastive objects encourages image and text representations for a positive pairs to be similar and for these representations to be dissimilar from other images and captions.
+
+More formally, CLIP jointly trains two encoders: a visual encoder $f_\theta$ and a language encoder $f_\lambda$.
+Given a dataset of image-text pairs $\mathcal{D} = \{..., (I_k, t_k), (I_{k+1}, t_{k+1}), ...\}$, which can be generated at massive scale by leveraging internet data.
+CLIP employs standard mini-batch style training.
+Given a batch of size $n$, with $n$ image-text pairs, the current functions $f_\theta$ and $f_\lambda$ are used to featurize the data, yielding \emph{L-2 normalized} embeddings for the batch: $\{(z^I_0, z^t_0), (z^I_1, z^t_1), ... (z^I_n, z^t_n),\}$.
+It is then possible to define a symmetric contrastive loss of the following form, for each sample in the batch:
+\begin{equation}
+    \mathcal{L}(z^I_i, z^t_i) = \frac{1}{2} \left( \frac{z^I_i \cdot z^t_i}{\sum_{j\neq i}z^I_i \cdot z^t_j} + 
+    \frac{z^I_i \cdot z^t_i}{\sum_{j\neq i}z^I_j \cdot z^t_i}
+    \right).
+\end{equation}
+By minimizing this loss, the representation for images and their corresponding captions are being pushed closer together, while these representations are being pushed farther from other images and text features in the batch, which are assumed to contain dissimilar concepts.
+
+After training, these models can be thought to match images and captions.
+Given a set of captions identifying concepts (e.g., ``a photo of an apple.", ``a photo of an orange", etc.) it is possible to construct a classification head by extracting text features, via $f_\lambda$, and L-2 normalizing each of them.
+Now given an image, say of an apple, we can extract a visual feature, via $f_\theta$, and again L-2 normalize.
+By dotting the visual feature with the text features, we can find the highest similarity score amongst the text captions and assign the image the corresponding label (e.g., "apple" from the caption ``a photo of an apple.").
+Because this downstream classifier has not been trained to specifically classify images (say apples), it is considered a zero-shot classifier.
+
+\mypara{CLIP prompt ensembling.}
+Radford~\etal~\cite{Radford2021LearningTV} find a simple strategy to boost performance of a CLIP zero-shot classifier. Instead of using one prompt for a class (e.g., ``a photo of a apple."), they instead compute many text features for a class (e.g., ``a photo of a apple.", ``a blurry photo of a apple.", etc.). By simply averaging all these text features, they find performance improves.
+For CLIP-Ref., CLIP-Patch, and CLIP-Grad. strategies we similarly use prompt ensembling using the set of 80 prompt templates used for ImageNet-1k evaluation.\footnote{\href{https://github.com/openai/CLIP/blob/e184f608c5d5e58165682f7c332c3a8b4c1545f2/notebooks/Prompt_Engineering_for_ImageNet.ipynb}{notebook exploring the effects of the 80 prompts on ImageNet-1k}}
+We present a prompt ablation in Appx.~\ref{appx:prompt_ablation}.
+
+\mypara{Grad-CAM~\cite{Selvaraju2019GradCAM} and Chefer \etal~\cite{Chefer2021TransformerIB} overview.}
+
+We begin by reviewing the Grad-CAM formulation, from which many gradient-based interpretability methods draw inspiration.
+Given a target class $c$, an input image $x$ and a model $f_\theta$, Grad-CAM produces a localization map $L_c$, capturing the importance of each pixel for the image to be classified as the target class. For standard convolutional neural networks, neuron importance weights $\alpha_k^c$ are obtained from average pooling the gradients of the activations $A^k$:
+
+\begin{equation}
+    \alpha_k^c = \textsf{AveragePool}_{i,j} \left(\frac{\partial y^c}{\partial A_{ij}^k}\right).
+    \label{eq:gradcam_alpha}
+\end{equation}
+
+The relevance map is then given by a linear combination of the activations, weighted by the importance from Eq.~\ref{eq:gradcam_alpha}:
+
+\begin{equation}
+    L_c = \textsf{ReLU} \left(\sum_{k} \alpha_k^cA^k\right),
+\end{equation}
+\noindent where ReLU denotes the rectified linear unit function, $\textsf{ReLU}(x) = \max(0, x)$.
+The final relevance map is obtained by resizing $L_c$ to the same size as the original image, using bilinear interpolation.
+
+
+For ViTs \cite{dosovitskiy2020image}, we follow the method of Chefer \etal~\cite{Chefer2021TransformerIB}. Specifically, given the attention maps $A^k$ for each transformer block $k$, and relevance scores $R^k$ \cite{montavon2017explaining}, the relevance map $L_c^{\textrm{ViT}}$ is given by:
+
+\begin{equation}
+    L_c^{\textrm{ViT}} = \prod_k \bar{A}^k,
+\end{equation}
+\begin{equation}
+    \bar{A}^k = I + \mathbb{E}_h\left[\textsf{ReLU}\left(\nabla A^k \odot R^k\right)\right],
+\end{equation}
+\noindent where $\mathbb{E}_h$ computes the mean over the attention heads and $\odot$ represents the element-wise product. In our case, we only look at attention maps from the final transformer block. Hence, $k=1$.
+
+\begin{figure}[tp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/pos_negative.pdf}
+    \caption{
+        \textbf{Gradient-based relevance visualization.}
+        The target object is a plant.
+        For our gradient-based strategy, derived from that of Chefer \etal~\cite{Chefer2021TransformerIB}, relevance is low when the object is not in the image and high otherwise.
+        In contrast the original method, produces spurious relevance when the target object is not in the frame due to the normalization it employs. Notice when the plant is in the frame, the relevance map is similar.
+    }
+    \label{fig:pos_negative}
+    \vspace{-3mm}
+\end{figure} 
+
+It is standard to use an interpretability method like those of Selvaraju \etal~\cite{Selvaraju2019GradCAM} or Chefer \etal~\cite{Chefer2021TransformerIB} to query for a class that is known to be in the image a priori. 
+Hence, it is common practice to normalize relevance maps by subtracting the minimum relevance and normalizing by the difference between the maximum and minimum relevance.
+This results in a max value of 1.0.
+As mentioned in Sec.~\ref{sec:localization} this is not a suitable strategy for object navigation because in many frames the object is \emph{not} in the image.
+Hence, in early experiments, we removed the normalization.
+Fig.~\ref{fig:pos_negative} makes the differences between these strategies apparent.
+We notice this simple modification gives signal not only for true positive detections, but---critically---also for true negatives.
+Notice that when the plant is not in view, relevance is qualitatively low.
+However, when the plant is in view, relevance spikes in the region of the plant. 
+
+\mypara{MDETR overview.}
+MDETR~\cite{Kamath2021MDETRM} utilizes an encoder-decoder scheme to associate tokens in an input prompt referring to parts of an input image, with output boxes.
+MDETR utilizes a vision tower and a pre-trained language tower to project an image, text pair into a joint embedding space (similar to CLIP as discussed above).
+Image and text features are concatenated and passed to a transformer decoder head, which outputs boxes.The model is trained on a dataset of 200,000 images annotated with captions, boxes, and correspondence between words and boxes.
+
+The model employs three losses during training. 
+(1) DETR bipartite matching loss without class information: Following DETR~\cite{Carion2020EndtoEndOD}, each ground truth box is matched with its most similar predicted box and an L1 loss is applied. Unlike DETR, MDETR does not use any class information for the matching step. 
+(2) A soft-token classification loss: when classifying a box, the target is a uniform distribution over all the tokens the box refers to and zero for other tokens. In this way the box is assigned to potentially many tokens depending on the ground truth.
+(3) A contrastive loss in the bottleneck embedding space: this is analogous to the CLIP loss discussed above.
+
+To fine-tune MDETR for segmentation, the original box model is fine-tuned in two stages on the PhraseCut dataset~\cite{Wu2020PhraseCutLI}.
+First the model is fine-tuned for box prediction discussed above on PhraseCut data, which contains referring expressions and corresponding regions in the image (masks and boxes).
+The weights are frozen and a new segmentation head is trained using Dice/F1 loss and focal loss.
+
+\mypara{OWL ViT overview.}
+OWL ViT~\cite{Minderer2022SimpleOO} employs a two-stage training procedure to create an open-vocabulary model.
+During the first stage they train a CLIP-like model.
+However, while the original CLIP model uses the feature corresponding to a ViT [CLS] token to construct its multi-modal embedding space, OWL ViT instead pools over patch tokens to obtain an image representation.
+Intuitively, this encourages the image global feature to encode more local information from each patch.
+During the second stage of training, the pooling layer is removed. The patch tokens are passed to a linear projection head where they are then dotted against text features to determine class probabilities.
+An MLP box-projection head is introduced that predicts a box for each projected patch token.
+Note this process and losses for box fine-tuning are similar to that used by DETR~\cite{Carion2020EndtoEndOD}.
+Stage 1 is trained using 3.6 billion image-text pairs from the dataset used in LiT~\cite{zhai2022lit}, using a standard CLIP loss. Stage 2 is fine-tuned using an agglomeration of existing box datasets with $\sim$2M images total.
+
+\mypara{Localization thresholds.}
+Each object localization method discussed in Sec.~\ref{sec:localization}, requires a confidence threshold, which is standard when using a detector.
+To tune this threshold, we render 500 images in \robo and 500 images in \hab MP3D with box annotations.
+Critically, we use the training rooms for these datasets, so none of the scenes overlap with those seen during downstream navigation testing.
+See Tab.~\ref{tab:loc_hparam} for thresholds, which are chosen to maximize an F1-score.
+Because \dataset is a test set, we do \emph{no} hyper-tuning on \dataset.
+Instead we use the hyper-parameters from \robo for \dataset evaluations.
+\input{tables/loc_hparams}
+
+Here we present more information on computing our F1-scores.
+For each image, there are some object categories $\mathcal{O}^+$ that appear in that image and other categories $\mathcal{O}^-$ that do not.
+We consider a predicted binary localization mask $M^{o^+}_\text{pred}$ a true positive (TP) if $\textsf{score}^+~=~\sum(M^{o^+}_\text{pred}~\odot~M^{o^+}_\text{GT})/\sum M^{o^+}_\text{pred}~> 0.5$, where $o^+ \in \mathcal{O}^+$, $M^{o^+}_\text{GT}$ is the ground truth mask, the summation is over all binary pixel values, and $\odot$ is an element-wise product that gives binary mask intersection.
+This is a more lenient measure than traditional jaccard index; however, also more applicable for our navigation setting where only part of the object needs to be identified correctly to provide a suitable navigation target.
+False positives (FP) arise when $0 < \textsf{score}^+ \leq 0.5$ or $\sum M^{o^-}_\text{pred} > 0$, where $o^- \in \mathcal{O}^-$.
+False negatives (FN) arise when $\sum M^{o^+} = 0$.
+F1 is computed in the standard way: ${\text{TP}} / {(\text{TP} + 0.5(\text{FP} + \text{FN}))}$.
+In each domain, F1 is computed per category and then averaged over the categories (i.e., macro F1).
+This yields F1$^H$ for \hab and F1$^R$ for \robo.
+
+\section{Additional Visualization}
+\label{appx:moreviz}
+To give a more qualitative perspective on our results, we additionally visualize some key aspects of the method and also evaluation trajectories.
+In Fig.~\ref{fig:project_viz}, we show back-projecting 2D object relevancy to 3D, which is a key part of the CoW pipeline.
+We provide success and failure sample trajectories in Fig.~\ref{fig:good_viz}.
+
+ \begin{figure}[tp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/project_viz.pdf}
+    \caption{
+        \textbf{Projection of object relevance.}
+        (a) Egocentric RGB. Note, a CoW also receives a depth image. (b) Raw CLIP-Grad. B/32 prediction for the image targeting the ``plant" class. (c) Back-projection of object relevance, aggregated over time, into a 3D map using agent pose estimates. Areas of high relevence make natural targets for navigation.
+    }
+    \label{fig:project_viz}
+    \vspace{-3mm}
+\end{figure} 
+
+ \begin{figure*}[tp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/good_viz.pdf}
+    \caption{
+        \textbf{Trajectory visualization.} Frames are egocentric views. Color indicates trajectory progress, where blue indicating trajectory start and white indicating trajectory end. Target objects are boxed in green, while distractor objects are boxed in red.
+    }
+    \label{fig:good_viz}
+    \vspace{-3mm}
+\end{figure*} 
+
+\section{Dataset Details}
+\label{appx:dataset}
+
+\mypara{\robo and \hab MP3D dataset details.}
+There are 11 \hab MP3D and 15 \robo test scenes, in the official validation sets, which we use as our test sets.
+\hab includes 2,195 evaluation episodes, while \robo has 1,800.
+We consider the following 21 categories in \hab: 
+\texttt{chair},
+\texttt{table},
+\texttt{picture},
+\texttt{cabinet},
+\texttt{cushion},
+\texttt{sofa},
+\texttt{bed},
+\texttt{chest\_of\_drawers},
+\texttt{plant},
+\texttt{sink},
+\texttt{toilet},
+\texttt{stool},
+\texttt{towel},
+\texttt{tv\_monitor},
+\texttt{shower},
+\texttt{bathtub},
+\texttt{counter},
+\texttt{fireplace},
+\texttt{gym\_equipment},
+\texttt{seating},
+\texttt{clothes}.
+We consider the following 12 categories in \robo:
+\texttt{AlarmClock},
+\texttt{Apple},
+\texttt{BaseballBat},
+\texttt{BasketBall},
+\texttt{Bowl},
+\texttt{GarbageCan},
+\texttt{HousePlant},
+\texttt{Laptop},
+\texttt{Mug},
+\texttt{SprayBottle},
+\texttt{Television},
+\texttt{Vase}.
+Both of these lists include all objects for the \hab and \robo CVPR 2021 object navigation challenges respectively.
+While the distribution of navigation episodes in \robo is equally split per category, this is not the case in \hab MP3D.
+We provide testing episode counts per category in Fig.~\ref{fig:splits}.
+
+\begin{figure*}[tp]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figs/splits.pdf}
+    \caption{
+        \textbf{\hab MP3D and \robo episode splits.} Distribution of episodes in each CVPR 2021 object navigation challenge validation set that we adopt as our test set.
+    }
+    \label{fig:splits}
+    \vspace{-3mm}
+\end{figure*} 
+
+\mypara{\dataset additional statistics.}
+ \begin{figure*}[tp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/more_stats.pdf}
+    \caption{
+        \textbf{Attribute distribution for \dataset.}
+        (a) Distribution of color and material attribute word frequency in the \dataset appearance captions.
+        (b) Distribution of on/in and near attributes by frequency in the \dataset spatial captions.
+        }
+    \label{fig:added_stats}
+\end{figure*} 
+In Fig.~\ref{fig:added_stats}, we show word counts for various color, material, and spatial attributes for the appearance and spatial class remapping.
+In Fig.~\ref{fig:hidden_freq}, we repeat similar analysis for hidden objects, reporting the word frequency for objects that contain the target objects.
+
+\begin{figure}[tp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/hidden_freq.pdf}
+    \caption{
+        \textbf{Hidden reference object distribution for \dataset.}
+        Word frequency of large objects that target objects are hidden ``in" or ``under" in the \dataset hidden object captions.
+        Names are based on minimal descriptions needed to identify the object in the room.
+        For example, ``brown sofa" vs. ``white sofa".
+        }
+    \label{fig:hidden_freq}
+\end{figure} 
+
+\mypara{\dataset uncommon object asset licensing.}
+We found the base instances for the \dataset uncommon object split from CGTrader, an online repository where CAD hobbyists, artists, and professionals host their models.
+We choosing our objects, we selected 12 instances that had a ``Royalty Free License" and were free to download at the time of dataset construction.
+We acknowledge all artists and provide links to their work:
+\begin{itemize}[leftmargin=3mm]
+    \item \href{https://www.cgtrader.com/free-3d-models/watercraft/other/surfboard-eadd6608-11e6-4e77-9ae9-74eb52114dad}{``tie-dye surfboard”} by \emph{adhil3dartist} and re-textured to be rainbow
+    \vspace{-2mm}
+    \item \href{https://www.cgtrader.com/free-3d-models/interior/interior-office/blank-white-board}{``whiteboard saying CVPR"} by \emph{w-stone-art} and re-textured to say CVPR
+    \vspace{-2mm}
+    \item \href{https://www.cgtrader.com/free-3d-models/household/other/llama-wicker-basket }{``llama wicker basket"} by \emph{eelh}
+    \vspace{-2mm}
+    \item \href{https://www.cgtrader.com/free-3d-models/household/other/plastic-box-7a6b0bc3-4a54-4744-976a-9097a4fb2677}{``green plastic crate"} by \emph{Snowdrop-2018} and modified to include only the green create
+    \vspace{-2mm}
+    \item \href{https://www.cgtrader.com/free-3d-models/household/kitchenware/cooker-02}{``rice cooker"} by \emph{fleigh} and re-textured
+    \vspace{-2mm}
+    \item \href{https://www.cgtrader.com/free-3d-models/food/beverage/argentinian-mate}{``mate gourd"} by \emph{mcgamescompany}
+    \vspace{-2mm}
+    \item \href{https://www.cgtrader.com/3d-models/vehicle/bicycle/children-bicycle-659a8f0f-99cc-4022-bf15-4aeb308448eb}{``red and blue tricycle"} by \emph{POLY1PROPS}
+    \vspace{-2mm}
+    \item \href{https://www.cgtrader.com/free-3d-models/electronics/audio/electric-guitar-747681e7-2cc3-4d90-99f7-cfb054c744b3}{``white electric guitar"} by \emph{demolitions2000}
+    \vspace{-2mm}
+    \item \href{https://www.cgtrader.com/free-3d-models/electronics/other/coffee-maker-2276adc2-c1c7-4054-bf06-1cf673c702ce}{``espresso machine"} by \emph{WolfgangNikolas}
+    \vspace{-2mm}
+    \item \href{https://www.cgtrader.com/free-3d-models/vehicle/other/free-wooden-airplane-toy}{``wooden toy airplane"} by \emph{fomenos}
+    \vspace{-2mm}
+    \item \href{https://www.cgtrader.com/free-3d-models/food/miscellaneous/christmas-gingerbread-house}{``gingerbread house"} by \emph{Empire-Assets}
+    \vspace{-2mm}
+    \item \href{https://www.cgtrader.com/free-3d-models/electronics/computer/rtx-3080ti}{``graphics card"} by \emph{Biggie-3D}
+\end{itemize}
+
+\mypara{\dataset sample prompts.}
+Here we provide some sample prompts for our appearance, spatial, and hidden object instance remapping.
+\begin{itemize}[leftmargin=3mm]
+    \item appearance remapping: from ``spray bottle" to ``small, green, plastic spray bottle"
+    \vspace{-1mm}
+    \item spatial remapping: from ``spray bottle" to ``spray bottle on a coffee table near a house plant"
+    \vspace{-1mm}
+    \item hidden remapping: from ``spray bottle" to ``spray bottle under the bed"
+    \vspace{-1mm}
+\end{itemize}
+
+\mypara{Retrieval of uncommon objects on LAION-5B~\cite{schuhmann2022laion}}
+We include sample data from CLIP retrieval for both \robo and \dataset uncommon objects in Fig.~\ref{fig:retrieval}.
+We included the results to show that CLIP is familiar with the concepts that we chose when creating the uncommon split of \dataset and that qualitative image results rival those of the more common \robo objects.
+
+\begin{figure*}[tp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/retrieval.pdf}
+    \caption{
+        \textbf{Qualitative CLIP retrieval.}
+        We conduct CLIP retrieval on LAION-5B~\cite{schuhmann2022laion} using the class names shown in quotes with the interface provided \href{https://rom1504.github.io/clip-retrieval/}{here}.
+        We show results for both \robo and \dataset uncommon objects.
+        While CLIP is not trained on LAION-5B, this figure is included to give an idea of the type of noisy internet image-text data is trained on.
+        Retrieval returns reasonable results for uncommon objects, suggesting CLIP is able to semantically distinguish these objects.
+        }
+    \label{fig:retrieval}
+\end{figure*} 
+
+\section{Prompt Ensemble Ablation}
+\label{appx:prompt_ablation}
+
+\input{tables/prompt_ablation}
+To verify the benefits of using the 80 prompt ensemble created by OpenAI---denoted as \emph{prompt ens.}---, we compare performance for two models on \robo.
+The competing approach uses a single prompt for each class ``a photo of a \{\}."---denoted as \emph{photo}.
+As we see in Tab.~\ref{tab:prompt}, prompt ens. boosts \textsc{SPL} by by 0.2 for the CLIP-Grad. model.
+These, results suggest that the two variations of prompting strategies have marginal influence on downstream performance.
+For all experiments in the main paper that use CLIP, we use the 80 prompt ensemble in conjunction with the class label specific for a task (e.g., ``spray bottle under the bed").
+
+\section{Category-level Results}
+\label{appx:cat}
+
+\input{tables/category_tables}
+
+For completeness we also include salient category-level results for an OWL (\textcolor{tab:cyan}{$\triangle$}) and CLIP-Grad. (\textcolor{tab:purple}{$\triangle$}) B/32 models with post-processing for \hab MP3D, \robo, and \dataset.
+For a comparison for the appearance (Appear.) and spatial (Space) \dataset splits, see Tab.~\ref{tab:category_attr}.
+For Appear. and Space with distractors (distract), see Tab.~\ref{tab:category_attr_dist}.
+For hidden object with and without distractors see Tab.~\ref{tab:category_hidden}.
+For uncommon objects see Tab.~\ref{tab:category_uncom}.
+For \robo see Tab.~\ref{tab:category_robo}.
+For \hab see Tab.~\ref{tab:category_hab}.
+
+\section{Additional Failure Analysis}
+\label{appx:fail}
+For addition failure analysis on CLIP-Ref., CLIP-Patch, and CLIP-Grad. see Fig.~\ref{fig:faul_plus_plus}.
+All models have a ViT-B/32 architecture and apply post-processing.
+We notice that that CLIP-Patch and CLIP-Grad. have a higher fraction of object localization failure when compared to OWL.
+For CLIP-Ref., where performance is in the very low success regime (e.g., $<3\%$), we notice less consistent patterns.
+
+ \begin{figure*}[tp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/fail_plus_plus.pdf}
+    \caption{
+        \textbf{Failure analysis for more models.}
+        (a, b, c) All show additional error analysis. When comparing CLIP-Patch and CLIP-Grad. to OWL shown in Fig.~\ref{fig:fail}, we notice that the former have a higher percentage of object localization failures and also lower success rate downstream on average.
+    }
+    \label{fig:faul_plus_plus}
+    \vspace{-3mm}
+\end{figure*} 

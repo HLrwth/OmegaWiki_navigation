@@ -1,0 +1,169 @@
+\input{tables/main_table}
+
+\section{Experiments}
+\label{sec:experiments}
+
+We first present our experimental setup, including the datasets, metrics, embodiment, and baselines considered in our study (Sec.~\ref{sec:experimental_setup}).
+Then we present results on \dataset, thereby elucidating the strengths and weakness of CoW baselines for L-ZSON (Sec.~\ref{sec:pasture_results}).
+Finally, we compare to prior ZSON art in \robo and \hab (MP3D) environments (Sec.~\ref{sec:e2e}).
+
+\subsection{Experimental setup}
+\label{sec:experimental_setup}
+
+\mypara{Environments.}
+We consider \dataset (Sec.~\ref{sec:pasture}), \robo~\cite{Deitke2020RoboTHOR}, and \hab (MP3D)~\cite{habitat19iccv} validation sets as our test sets.
+We utilize validation sets for testing because official test set ground-truth is not publicly available.
+Domains are setup with
+noise that is faithful to their original challenge settings.
+For \robo---and by extension \dataset---this means actuation noise but no depth noise.
+For \hab this means considerable depth noise and reconstruction artifacts, but no actuation noise.
+
+\mypara{Navigation Metrics.}
+We adopt standard object navigation metrics to measure performance:
+\begin{itemize}[leftmargin=3mm]
+    \vspace{-2mm}
+    \item \textsc{Success (SR)}: the fraction of episodes where the agent executes \textsc{Stop} within 1.0m of the target object.
+    \vspace{-2mm}
+    \item Success weighted by inverse path length (\textsc{SPL}): Success weighted by the oracle shortest path length and normalized by the actual path length~\cite{Batra2020ObjectNavRO}. This metric points to the success efficiency of the agent.
+    \vspace{-1mm}
+\end{itemize}
+In \robo and \dataset, the target must additionally be visible for the episode to be a success, which this is not the case in \hab---as specified in their 2021 challenge.
+
+\mypara{Embodiment.}
+The agent is a LoCoBot~\cite{Gupta2018RobotLI}.
+All agents have discrete actions: \textsc{\{MoveForward, RotateRight, RotateLeft, Stop\}}.
+The move action advances the agent by 0.25m, while rotation actions pivot the camera
+by 30$^\circ$.
+
+\mypara{CoW Baselines.}
+For exploration we consider policies presented in Sec.~\ref{sec:exploration}: FBE heuristic exploration, learnable exploration optimized on \hab (MP3D) train scenes, and learned exploration optimized on \robo train scenes.
+Learned exploration requires training in simulation---which is counter to our zero-shot goals; nonetheless, we ablate these explorers to contextualize their performance within the CoW framework.
+\emph{FBE is the default CoW exploration strategy.}
+
+For object localization, we consider:
+\begin{itemize}[leftmargin=3mm]
+    \vspace{-2mm}
+    \item CLIP with $k=9$ referring expressions (\textcolor{tab:pink}{CLIP-Ref.})
+    \vspace{-2mm}
+    \item CLIP with $k=9$ patches (\textcolor{tab:orange}{CLIP-Patch})
+    \vspace{-2mm}
+    \item CLIP with gradient relevance (\textcolor{tab:purple}{CLIP-Grad.})
+    \vspace{-2mm}
+    \item MDETR segmentation model (\textcolor{tab:green}{MDETR})
+    \vspace{-2mm}
+    \item OWL-ViT detector (\textcolor{tab:cyan}{OWL}) 
+    \vspace{-2mm}
+    
+\end{itemize}
+Descriptions of these models are in Sec.~\ref{sec:localization} and additional details are in Appx.~\ref{appx:loc}.
+All models are open-vocabulary. \emph{No models are fine-tuned on navigation}, and hence we consider their inference \emph{zero-shot} on our tasks.\footnote{The claim is not that these models have never seen any synthetic data in their large-scale training sets, only that they are not trained to navigate.}
+We also consider various backbone architectures:
+\begin{itemize}[leftmargin=3mm]
+    \vspace{-2mm}
+    \item A vision transformer~\cite{Dosovitskiy2021AnII}, ViT-B/32 ($\blacktriangle$ B/32)
+    \vspace{-2mm}
+    \item ViT-B/16 ($\blacksquare$ B/16), which uses a smaller patch size of 16x16 and hence more compute.
+    \vspace{-2mm}
+    \item EfficentNet B3 ($\blacklozenge$ B3), which is convolutional and similar in compute requirements to a ViT/B32.
+    \vspace{-2mm}
+\end{itemize}
+For every model we additionally evaluate with post-processing ($\triangle$, $\square$, $\lozenge$), where only the center pixel of detections is registered in the top-down CoW map.
+Recall, this is a sensible strategy as only some part of the object needs to be found for an episode to be successful.
+For details on hyperparameters, learned agents, object localization threshold tuning, and CLIP prompt-tuning, see Appx.~\ref{appx:loc},~\ref{appx:prompt_ablation}.
+
+\mypara{End-to-end learnable baselines.}
+We also compare against the following methods, which are trained in simulation for millions of steps:
+\begin{itemize}[leftmargin=3mm]
+    \item \emph{EmbCLIP-ZSON}~\cite{Khandelwal2021Simple}: trains a model on eight \robo categories, using CLIP language embeddings to specify the goal objects. At test time, the model is evaluated on four held-out object categories. The unseen target objects are specified with category names using CLIP language embeddings.
+    \vspace{-2mm}
+    \item \emph{SemanticNav-ZSON}~\cite{majumdar2022zson}: trains models separately---one for each dataset---for image goal navigation, where image goals are specified with CLIP visual embeddings. At test time image goals are switched with CLIP language embeddings for the object goals.
+    We compare to the MP3D trained model.
+    \vspace{-2mm}
+\end{itemize}
+Both EmbCLIP-ZSON and SemanticNav-ZSON leverage multi-modal CLIP visual and language embeddings in learnable frameworks that require simulation training.
+
+\begin{figure*}[tp]
+    \centering
+    \includegraphics[width=0.98\linewidth]{figs/pasture_splits.pdf} \vspace{-4mm}
+    \caption{\textbf{\dataset object navigation with descriptions.}
+    In general object navigation with descriptions is more challenging than the \robo object navigation task, as indicated by trend lines lying below the $y=x$ line. 
+    (a) Appearance descriptions are more helpful than spatial descriptions.
+    (b) Performance further drops when distractor objects are introduced to the environment. However, CoWs are still able to make better use of appearance description than spatial descriptions.
+    (c) Models in the lower success regime ($<$15\% \robo \textsc{Success}) perform comparably on finding hidden objects. However, this trend plateaus for higher success models.
+    (d) Trends are similar when distractor objects are introduced for hidden object navigation.
+    }
+    \vspace*{-3mm}
+    \label{fig:pasture_splits}
+\end{figure*}
+
+\subsection{CoWs on \textbf{\dataset}}
+\label{sec:pasture_results}
+
+Tab.~\ref{'tab:main'} shows the results of 18 CoWs evaluated on \dataset. 
+For category-level results see Appx.~\ref{appx:cat}.
+We now discuss several salient questions.
+
+
+\mypara{How well can CoWs find common objects vs. uncommon objects?}
+Comparing \robo and uncommon (Uncom.) \dataset success rate (\textsc{SR}) in Tab.~\ref{'tab:main'}---first and last columns---we notice that CoWs often find uncommon objects at higher rates than common \robo objects (e.g., by $\sim$6 percentage points \textsc{Success} for the OWL ViT-B/32 CoW with post-post processing (\textcolor{tab:cyan}{$\triangle$})).
+We hypothesize that though uncommon objects are less prevalent in daily life, they are still represented in open-vocabulary datasets and hence recognizable for the object localization modules.
+We further explore this hypothesis in Appx.~\ref{appx:dataset} by visualizing CLIP retrieval results on LAION-5B~\cite{schuhmann2022laion} for the uncommon object categories.
+The relatively high performance on uncommon objects speaks to the flexibility of CoW baselines and their ability to inherit desirable properties from the open-vocabulary models.
+
+\mypara{Can CoWs utilize appearance and spatial descriptions?}
+Looking at Fig.~\ref{fig:pasture_splits}~(a) we see that neither appearance nor spatial descriptions improve CoW performance compared to their \robo baseline performance (i.e., most points lie under the $y = x$ line).
+However, CoW is able to take better advantage of appearance descriptions than spatial descriptions.
+These results motivate future investigation on open-vocabulary object localization with a greater focus on textual object attributes. 
+
+\mypara{Can CoWs find visible objects in the presence of distractors?}
+In Fig.~\ref{fig:pasture_splits}~(b) we see that CoWs experience further performance degradation when compared to Fig.~\ref{fig:pasture_splits}~(a).
+We conclude that appearance and spatial attributes specified as natural language input are not sufficient to deal with the added complexity of distractors given current open-vocabulary models.
+
+\mypara{Can CoWs find hidden objects?}
+Looking at Fig.~\ref{fig:pasture_splits}~(c) we notice that models in the lower success regime (less that 15\% \textsc{Success} on \robo) are able to find hidden objects at about the same rate as \robo objects (i.e., they lie on the $y = x$ line).
+OWL models in the higher success regime ($>$15\%) do not continue this trend; however, they do achieve higher absolute accuracy as seen in Tab.~\ref{'tab:main'}.
+Dealing with occlusion is a longstanding problem in computer vision, and these results provide a foundation upon which future hidden object navigation work can improve.
+
+\mypara{Can CoWs find hidden objects in the presence of distractors?}
+Comparing Figs.~\ref{fig:pasture_splits}~(c) and~(d), we notice similar trends lines, with the best models performing worse with distractors.
+This suggests that distractors are less of a concern in the case of hidden objects than for visible object targets.
+In light of the fact that detection methods generally work better on larger objects, we hypothesize this effect is because distractor objects are smaller (e.g., apples, vases, basketballs) than objects used to conceal target categories (e.g., beds, sofas, etc.).
+
+\mypara{What exploration method performs best?}
+\input{tables/exploration_ablation}
+We ablate the decision to use FBE for most experiments by fixing an object localizer (OWL, B/32, with post-processing (\textcolor{tab:cyan}{$
+\triangle$})) and comparing against \robo learnable exploration and \hab learnable exploration in Tab.~\ref{tab:learn}.
+We notice that FBE performs best in all cases; however, learnable exploration still performs well suggesting that these models do learn useful strategies for the downstream tasks.
+Furthermore, the worse performance of the \hab learned model suggests that training on a certain domain can hurt in cases of inference in other domains (i.e., \hab~$\longrightarrow$~\robo or \hab~$\longrightarrow$~\dataset).
+Future work might re-consider learning-based algorithms for navigation that perform well out-of-distribution (i.e., ``sim2real" and ``sim2sim" exploration transfer as in~\cite{gordon2019splitnet}).
+
+\begin{figure}[tp]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figs/error_bad.pdf}
+    \vspace*{-2mm}
+    \caption{\textbf{Failure analysis for OWL, B/32, post-processing (\textcolor{tab:cyan}{$\triangle$}).}
+    Exploration and object localization errors occur at similar ratios, with increased localization failures in the presense of distractors.
+    }
+    \vspace*{-2mm}
+    \label{fig:fail}
+\end{figure}
+
+\mypara{How do CoWs fail?} We identify three high-level failure modes. (1) \emph{Exploration fail}: the target is never seen. (2) \emph{Object localization fail}: the target is seen but the localizer never fires. (3) \emph{Planning fail}: the target is seen and the localizer fires, but planning fails due to inaccuracy in the map representation (Sec.~\ref{sec:exploration}).
+Looking at Fig.~\ref{fig:fail}, we notice a large fraction of failures are due to exploration and object localization. This suggests CoWs may continue to improve as research in these fields progress.
+In Fig.~\ref{fig:fail} we additionally see that in cases where distractors are present a higher fraction of object localization failures occurs, supporting the claim that open-vocabulary models currently struggle to make full use of attribute prompts.
+See Appx.~\ref{appx:fail} for additional failure analysis.
+
+\subsection{Comparison to Prior Art}
+\label{sec:e2e}
+
+While our primary aim is to evaluate CoWs in general L-ZSON settings, we further evaluate CoWs in ZSON settings that prior work considers to establish CoW as a strong baseline for these tasks.
+Recall, ZSON can be seen as a special case of L-ZSON where only object goals are specified in language (no attributes).
+
+In Tab.~\ref{tab:e2e}, we see there exists a CoW that outperforms the end-to-end baselines in all cases except SemanticNav-ZSON \textsc{Success} on \hab (MP3D).
+For instance, the CLIP-Grad., B/32, with post-processing (\textcolor{tab:purple}{$\triangle$}) matches the SemanticNav-ZSON model on \hab (MP3D) \textsc{SPL}---4.9 for CoW v.s. 4.8 for the competitor, while also improving over EmbCLIP-ZSON \robo by 15.6 percentage points.
+To contextualize the significance of this result, we reiterate that this CoW is trained for \textbf{0} navigation steps, while SemanticNav-ZSON and EmbCLIP-ZSON train in the target evaluation simulators for 500M and 60M steps respectively.
+
+The superior performance of SemanticNav-ZSON in terms of MP3D \textsc{Success} indicates that there can be benefits to in-domain learning over CoW baselines.
+Future work may consider unifying the benefits of CoW-like models and fine-tuned models to get the best of both worlds.
+
+\input{tables/learning}

@@ -1,0 +1,91 @@
+\documentclass[runningheads]{llncs}
+
+ 
+
+\usepackage[mobile]{eccv}
+
+
+
+\usepackage{eccvabbrv}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{makecell}
+
+\usepackage[accsupp]{axessibility}  %
+
+
+
+
+\usepackage{hyperref}
+
+\usepackage{orcidlink}
+
+\newcommand{\model}{\textbf{DVGT-2}\xspace}
+
+
+\begin{document}
+
+
+\title{DVGT-2 Vision-Geometry-Action Model for Autonomous Driving at Scale}
+
+\titlerunning{DVGT-2}
+
+\author{Sicheng Zuo$^{1,*}$ \and
+Zixun Xie$^{1,2,4,*}$ \and
+Wenzhao Zheng$^{1,*}$ \and
+Shaoqing Xu$^{2}$ \and
+Fang Li$^{2}$ \and
+Hanbing Li$^{2}$ \and
+Long Chen$^{2}$ \and
+Zhi-Xin Yang$^{3}$ \and
+Jiwen Lu$^{1}$
+}
+
+\authorrunning{S. Zuo, Z. Xie, W. Zheng et al.}
+
+\institute{$^1$Tsinghua University \samelineand
+$^2$Xiaomi EV \samelineand
+$^3$University of Macau \samelineand
+$^4$Peking University \\
+Project Page: \url{https://wzzheng.net/DVGT-2}\\
+Large Driving Models: \url{https://github.com/wzzheng/LDM} \\
+}
+\newcommand{\samelineand}{\quad}
+
+\maketitle
+
+
+\begin{figure}[!h]
+\centering
+\vspace{-8mm}
+\includegraphics[width=0.9\textwidth]{figures/teaser.pdf}
+\vspace{-3.5mm}
+\caption{\textbf{\model is a streaming visual geometry transformer specifically designed for autonomous driving}. It inputs multi-view images and jointly predicts the 3D pointmaps, the ego poses, and future trajectory planning in an online manner.}
+\label{fig:teaser}
+\vspace{-12mm}
+\end{figure}
+
+\begingroup
+\renewcommand\thefootnote{}
+\footnotetext{
+  $^*$Equal contributions. 
+}
+\endgroup
+
+\input{sec/0_abstract}    
+\input{sec/1_introduction}  
+\input{sec/2_related_work}
+\input{sec/3_method}
+\input{sec/4_experiments}
+\input{sec/5_conclusion}
+
+
+\bibliographystyle{splncs04}
+\bibliography{main}
+\input{sec/X_suppl}
+\end{document}

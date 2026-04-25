@@ -1,0 +1,31 @@
+%!TEX root = ../main.tex
+
+
+\begin{abstract}
+    Representations are
+    %The choice of representations is
+    crucial for a robot to learn effective navigation policies.
+    Recent work has shown that mid-level perceptual abstractions, such as depth estimates or 2D semantic segmentation, lead to more effective policies when provided as observations in place of raw sensor data (\eg~RGB images).
+    However, such policies must still learn latent three-dimensional scene properties from mid-level abstractions.
+    In contrast, high-level, hierarchical % graphical 
+    representations such as \emph{3D scene graphs} explicitly provide a scene's geometry, topology, and semantics, making them compelling representations for navigation.
+    In this work, we present a reinforcement learning framework that leverages high-level hierarchical representations to learn navigation policies.
+    Towards this goal, we propose a graph neural network architecture and show how to embed a 3D scene graph into an agent-centric feature space,
+    which enables the robot to learn policies \highlight{that map 3D scene graphs to a platform-agnostic control space (\eg go straight, turn left).}
+    % low-level action \highlight{from graphical observations.}
+    For each node in the scene graph, our method uses features that capture occupancy and semantic content, while explicitly
+    retaining memory of the robot trajectory.
+    %maintaining memo trajectory history.
+    We demonstrate the effectiveness of our method against commonly used visuomotor policies in a challenging multi-object search task.
+    These experiments and supporting ablation studies show that our method leads to
+    % improved performance in search applications, 
+    more effective object search behaviors,
+    exhibits improved long-term memory,
+    and % effectively 
+    successfully leverages hierarchical information to guide its navigation objectives.
+    % \highlight{We also provide our code (\url{https://github.com/MIT-TESSE/dsg-rl})
+    % appendix (\url{https://arxiv.org/abs/2108.01176})
+    % and video (\url{https://youtu.be/x4LM-g3-uaY}).
+    % }
+\end{abstract}
+

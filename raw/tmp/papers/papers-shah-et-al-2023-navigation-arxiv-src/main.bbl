@@ -1,0 +1,303 @@
+\begin{thebibliography}{42}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[DeSouza and Kak(2002)]{desouza2002vision}
+G.~N. DeSouza and A.~C. Kak.
+\newblock Vision for mobile robot navigation: A survey.
+\newblock \emph{IEEE transactions on pattern analysis and machine
+  intelligence}, 24\penalty0 (2):\penalty0 237--267, 2002.
+
+\bibitem[Anderson et~al.(2018)Anderson, Wu, Teney, Bruce, Johnson,
+  S{\"u}nderhauf, Reid, Gould, and van~den Hengel]{anderson2018vision}
+P.~Anderson, Q.~Wu, D.~Teney, J.~Bruce, M.~Johnson, N.~S{\"u}nderhauf, I.~Reid,
+  S.~Gould, and A.~van~den Hengel.
+\newblock {Vision-and-language navigation: Interpreting visually-grounded
+  navigation instructions in real environments}.
+\newblock In \emph{IEEE Conference on Computer Vision and Pattern Recognition},
+  pages 3674--3683, 2018.
+
+\bibitem[Savinov et~al.(2018)Savinov, Dosovitskiy, and Koltun]{savinov2018semi}
+N.~Savinov, A.~Dosovitskiy, and V.~Koltun.
+\newblock Semi-parametric topological memory for navigation.
+\newblock \emph{arXiv preprint arXiv:1803.00653}, 2018.
+
+\bibitem[Hirose et~al.(2019)Hirose, Xia, Mart{\'\i}n-Mart{\'\i}n, Sadeghian,
+  and Savarese]{hirose2019deep}
+N.~Hirose, F.~Xia, R.~Mart{\'\i}n-Mart{\'\i}n, A.~Sadeghian, and S.~Savarese.
+\newblock {Deep visual MPC-policy learning for navigation}.
+\newblock \emph{IEEE Robotics and Automation Letters}, 2019.
+
+\bibitem[Shah et~al.(2022)Shah, Sridhar, Bhorkar, Hirose, and
+  Levine]{shah2022gnm}
+D.~Shah, A.~Sridhar, A.~Bhorkar, N.~Hirose, and S.~Levine.
+\newblock {GNM: A General Navigation Model to Drive Any Robot}.
+\newblock In \emph{arXiV}, 2022.
+
+\bibitem[Shah et~al.(2023)Shah, Sridhar, Dashora, Stachowicz, Black, Hirose,
+  and Levine]{shah2023vint}
+D.~Shah, A.~Sridhar, N.~Dashora, K.~Stachowicz, K.~Black, N.~Hirose, and
+  S.~Levine.
+\newblock {ViNT: A Foundation Model for Visual Navigation}.
+\newblock In \emph{7th Annual Conference on Robot Learning (CoRL)}, 2023.
+
+\bibitem[Ramakrishnan et~al.(2022)Ramakrishnan, Chaplot, Al-Halah, Malik, and
+  Grauman]{ramakrishnan2022poni}
+S.~K. Ramakrishnan, D.~S. Chaplot, Z.~Al-Halah, J.~Malik, and K.~Grauman.
+\newblock Poni: Potential functions for objectgoal navigation with
+  interaction-free learning.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pages 18890--18900, 2022.
+
+\bibitem[Chen et~al.(2022)Chen, Wang, Changpinyo, Piergiovanni, Padlewski,
+  Salz, Goodman, Grycner, Mustafa, Beyer, et~al.]{chen2022pali}
+X.~Chen, X.~Wang, S.~Changpinyo, A.~Piergiovanni, P.~Padlewski, D.~Salz,
+  S.~Goodman, A.~Grycner, B.~Mustafa, L.~Beyer, et~al.
+\newblock Pali: A jointly-scaled multilingual language-image model.
+\newblock \emph{arXiv preprint arXiv:2209.06794}, 2022.
+
+\bibitem[Radford et~al.(2021)Radford, Kim, Hallacy, Ramesh, Goh, Agarwal,
+  Sastry, Askell, Mishkin, Clark, et~al.]{radford2021learning}
+A.~Radford, J.~W. Kim, C.~Hallacy, A.~Ramesh, G.~Goh, S.~Agarwal, G.~Sastry,
+  A.~Askell, P.~Mishkin, J.~Clark, et~al.
+\newblock Learning transferable visual models from natural language
+  supervision.
+\newblock In \emph{International Conference on Machine Learning}, 2021.
+
+\bibitem[Majumdar et~al.(2020)Majumdar, Shrivastava, Lee, Anderson, Parikh, and
+  Batra]{majumdar2020improving}
+A.~Majumdar, A.~Shrivastava, S.~Lee, P.~Anderson, D.~Parikh, and D.~Batra.
+\newblock Improving vision-and-language navigation with image-text pairs from
+  the web.
+\newblock In \emph{Computer Vision--ECCV 2020: 16th European Conference,
+  Glasgow, UK, August 23--28, 2020, Proceedings, Part VI 16}, pages 259--274.
+  Springer, 2020.
+
+\bibitem[Majumdar et~al.(2022)Majumdar, Aggarwal, Devnani, Hoffman, and
+  Batra]{majumdar2022zson}
+A.~Majumdar, G.~Aggarwal, B.~Devnani, J.~Hoffman, and D.~Batra.
+\newblock Zson: Zero-shot object-goal navigation using multimodal goal
+  embeddings.
+\newblock \emph{arXiv preprint arXiv:2206.12403}, 2022.
+
+\bibitem[Chen et~al.(2022)Chen, Xia, Ichter, Rao, Gopalakrishnan, Ryoo, Stone,
+  and Kappler]{chen2022open}
+B.~Chen, F.~Xia, B.~Ichter, K.~Rao, K.~Gopalakrishnan, M.~S. Ryoo, A.~Stone,
+  and D.~Kappler.
+\newblock Open-vocabulary queryable scene representations for real world
+  planning.
+\newblock \emph{arXiv preprint arXiv:2209.09874}, 2022.
+
+\bibitem[Huang et~al.(2022)Huang, Mees, Zeng, and Burgard]{huang2022visual}
+C.~Huang, O.~Mees, A.~Zeng, and W.~Burgard.
+\newblock Visual language maps for robot navigation.
+\newblock \emph{arXiv preprint arXiv:2210.05714}, 2022.
+
+\bibitem[Shah et~al.(2022)Shah, Osinski, Ichter, and Levine]{shah2022lmnav}
+D.~Shah, B.~Osinski, B.~Ichter, and S.~Levine.
+\newblock {LM}-nav: Robotic navigation with large pre-trained models of
+  language, vision, and action.
+\newblock In \emph{Annual Conference on Robot Learning (CoRL)}, 2022.
+
+\bibitem[Shridhar et~al.(2021)Shridhar, Manuelli, and Fox]{shridhar2021cliport}
+M.~Shridhar, L.~Manuelli, and D.~Fox.
+\newblock Cliport: What and where pathways for robotic manipulation.
+\newblock In \emph{Proceedings of the 5th Conference on Robot Learning (CoRL)},
+  2021.
+
+\bibitem[Shafiullah et~al.(2023)Shafiullah, Paxton, Pinto, Chintala, and
+  Szlam]{shafiullah2023clipfields}
+N.~M.~M. Shafiullah, C.~Paxton, L.~Pinto, S.~Chintala, and A.~Szlam.
+\newblock Clip-fields: Weakly supervised semantic fields for robotic memory,
+  2023.
+
+\bibitem[Jatavallabhula et~al.(2023)Jatavallabhula, Kuwajerwala, Gu, Omama,
+  Chen, Li, Iyer, Saryazdi, Keetha, Tewari, Tenenbaum, {de Melo}, Krishna,
+  Paull, Shkurti, and Torralba]{conceptfusion}
+K.~Jatavallabhula, A.~Kuwajerwala, Q.~Gu, M.~Omama, T.~Chen, S.~Li, G.~Iyer,
+  S.~Saryazdi, N.~Keetha, A.~Tewari, J.~Tenenbaum, C.~{de Melo}, M.~Krishna,
+  L.~Paull, F.~Shkurti, and A.~Torralba.
+\newblock Conceptfusion: Open-set multimodal 3d mapping.
+\newblock \emph{arXiv}, 2023.
+
+\bibitem[Dorbala et~al.(2023)Dorbala, Mullen, and Manocha]{dorbala2023embodied}
+V.~S. Dorbala, J.~F.~J. Mullen, and D.~Manocha.
+\newblock {Can an Embodied Agent Find Your "Cat-shaped Mug"? LLM-Based
+  Zero-Shot Object Navigation}, 2023.
+
+\bibitem[Mees et~al.(2023)Mees, Borja-Diaz, and Burgard]{mees2023grounding}
+O.~Mees, J.~Borja-Diaz, and W.~Burgard.
+\newblock Grounding language with visual affordances over unstructured data,
+  2023.
+
+\bibitem[Singh et~al.(2022)Singh, Blukis, Mousavian, Goyal, Xu, Tremblay, Fox,
+  Thomason, and Garg]{singh2022progprompt}
+I.~Singh, V.~Blukis, A.~Mousavian, A.~Goyal, D.~Xu, J.~Tremblay, D.~Fox,
+  J.~Thomason, and A.~Garg.
+\newblock Progprompt: Generating situated robot task plans using large language
+  models, 2022.
+
+\bibitem[Xie et~al.(2023)Xie, Yu, Zhu, Bai, Gong, and Soh]{xie2023translating}
+Y.~Xie, C.~Yu, T.~Zhu, J.~Bai, Z.~Gong, and H.~Soh.
+\newblock Translating natural language to planning goals with large-language
+  models.
+\newblock \emph{arXiv preprint arXiv:2302.05128}, 2023.
+
+\bibitem[Ding et~al.(2023)Ding, Zhang, Paxton, and Zhang]{ding2023task}
+Y.~Ding, X.~Zhang, C.~Paxton, and S.~Zhang.
+\newblock Task and motion planning with large language models for object
+  rearrangement, 2023.
+
+\bibitem[Lin et~al.(2023)Lin, Agia, Migimatsu, Pavone, and
+  Bohg]{lin2023text2motion}
+K.~Lin, C.~Agia, T.~Migimatsu, M.~Pavone, and J.~Bohg.
+\newblock Text2motion: From natural language instructions to feasible plans,
+  2023.
+
+\bibitem[Huang et~al.(2022)Huang, Abbeel, Pathak, and Mordatch]{huang2022zsp}
+W.~Huang, P.~Abbeel, D.~Pathak, and I.~Mordatch.
+\newblock Language models as zero-shot planners: Extracting actionable
+  knowledge for embodied agents.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2022.
+
+\bibitem[Ichter et~al.(2022)Ichter, Brohan, Chebotar, Finn, Hausman, Herzog,
+  Ho, Ibarz, Irpan, Jang, Julian, Kalashnikov, Levine, Lu, Parada, Rao,
+  Sermanet, Toshev, Vanhoucke, Xia, Xiao, Xu, Yan, Brown, Ahn, Cortes, Sievers,
+  Tan, Xu, Reyes, Rettinghouse, Quiambao, Pastor, Luu, Lee, Kuang, Jesmonth,
+  Jeffrey, Ruano, Hsu, Gopalakrishnan, David, Zeng, and Fu]{ichter2022do}
+B.~Ichter, A.~Brohan, Y.~Chebotar, C.~Finn, K.~Hausman, A.~Herzog, D.~Ho,
+  J.~Ibarz, A.~Irpan, E.~Jang, R.~Julian, D.~Kalashnikov, S.~Levine, Y.~Lu,
+  C.~Parada, K.~Rao, P.~Sermanet, A.~T. Toshev, V.~Vanhoucke, F.~Xia, T.~Xiao,
+  P.~Xu, M.~Yan, N.~Brown, M.~Ahn, O.~Cortes, N.~Sievers, C.~Tan, S.~Xu,
+  D.~Reyes, J.~Rettinghouse, J.~Quiambao, P.~Pastor, L.~Luu, K.-H. Lee,
+  Y.~Kuang, S.~Jesmonth, K.~Jeffrey, R.~J. Ruano, J.~Hsu, K.~Gopalakrishnan,
+  B.~David, A.~Zeng, and C.~K. Fu.
+\newblock Do as i can, not as i say: Grounding language in robotic affordances.
+\newblock In \emph{Annual Conference on Robot Learning (CoRL)}, 2022.
+
+\bibitem[Valmeekam et~al.(2023)Valmeekam, Olmo, Sreedharan, and
+  Kambhampati]{valmeekam2023large}
+K.~Valmeekam, A.~Olmo, S.~Sreedharan, and S.~Kambhampati.
+\newblock Large language models still can't plan (a benchmark for llms on
+  planning and reasoning about change), 2023.
+
+\bibitem[Huang et~al.(2023)Huang, Xia, Shah, Driess, Zeng, Lu, Florence,
+  Mordatch, Levine, Hausman, and Ichter]{huang2023grounded}
+W.~Huang, F.~Xia, D.~Shah, D.~Driess, A.~Zeng, Y.~Lu, P.~Florence, I.~Mordatch,
+  S.~Levine, K.~Hausman, and B.~Ichter.
+\newblock Grounded decoding: Guiding text generation with grounded models for
+  robot control, 2023.
+
+\bibitem[Jiang et~al.(2022)Jiang, Gupta, Zhang, Wang, Dou, Chen, Fei-Fei,
+  Anandkumar, Zhu, and Fan]{jiang2022vima}
+Y.~Jiang, A.~Gupta, Z.~Zhang, G.~Wang, Y.~Dou, Y.~Chen, L.~Fei-Fei,
+  A.~Anandkumar, Y.~Zhu, and L.~Fan.
+\newblock Vima: General robot manipulation with multimodal prompts.
+\newblock \emph{arXiv preprint}, 2022.
+
+\bibitem[Huang et~al.(2023)Huang, Dong, Wang, Hao, Singhal, Ma, Lv, Cui,
+  Mohammed, Patra, Liu, Aggarwal, Chi, Bjorck, Chaudhary, Som, Song, and
+  Wei]{huang2023language}
+S.~Huang, L.~Dong, W.~Wang, Y.~Hao, S.~Singhal, S.~Ma, T.~Lv, L.~Cui, O.~K.
+  Mohammed, B.~Patra, Q.~Liu, K.~Aggarwal, Z.~Chi, J.~Bjorck, V.~Chaudhary,
+  S.~Som, X.~Song, and F.~Wei.
+\newblock Language is not all you need: Aligning perception with language
+  models, 2023.
+
+\bibitem[Driess et~al.(2023)Driess, Xia, Sajjadi, Lynch, Chowdhery, Ichter,
+  Wahid, Tompson, Vuong, Yu, Huang, Chebotar, Sermanet, Duckworth, Levine,
+  Vanhoucke, Hausman, Toussaint, Greff, Zeng, Mordatch, and
+  Florence]{driess2023palme}
+D.~Driess, F.~Xia, M.~S.~M. Sajjadi, C.~Lynch, A.~Chowdhery, B.~Ichter,
+  A.~Wahid, J.~Tompson, Q.~Vuong, T.~Yu, W.~Huang, Y.~Chebotar, P.~Sermanet,
+  D.~Duckworth, S.~Levine, V.~Vanhoucke, K.~Hausman, M.~Toussaint, K.~Greff,
+  A.~Zeng, I.~Mordatch, and P.~Florence.
+\newblock Palm-e: An embodied multimodal language model.
+\newblock In \emph{arXiv preprint}, 2023.
+
+\bibitem[{Yamauchi}(1997)]{yamauchi1997frontier}
+B.~{Yamauchi}.
+\newblock A frontier-based approach for autonomous exploration.
+\newblock In \emph{IEEE International Symposium on Computational Intelligence
+  in Robotics and Automation (CIRA)}, 1997.
+
+\bibitem[Wei et~al.(2022)Wei, Wang, Schuurmans, Bosma, Ichter, Xia, Chi, Le,
+  and Zhou]{wei2022chain}
+J.~Wei, X.~Wang, D.~Schuurmans, M.~Bosma, B.~Ichter, F.~Xia, E.~H. Chi, Q.~V.
+  Le, and D.~Zhou.
+\newblock Chain of thought prompting elicits reasoning in large language
+  models.
+\newblock In \emph{Neural Information Processing Systems (NeurIPS)}, 2022.
+
+\bibitem[Gervet et~al.(2023)Gervet, Chintala, Batra, Malik, and
+  Chaplot]{gervet2023objectnav}
+T.~Gervet, S.~Chintala, D.~Batra, J.~Malik, and D.~S. Chaplot.
+\newblock Navigating to objects in the real world.
+\newblock \emph{Science Robotics}, 2023.
+
+\bibitem[Shah and Levine(2022)]{shah2022viking}
+D.~Shah and S.~Levine.
+\newblock Viking: Vision-based kilometer-scale navigation with geographic
+  hints.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2022.
+
+\bibitem[Zhou et~al.(2022)Zhou, Girdhar, Joulin, Kr\"{a}henb\"{u}hl, and
+  Misra]{zhou2022detic}
+X.~Zhou, R.~Girdhar, A.~Joulin, P.~Kr\"{a}henb\"{u}hl, and I.~Misra.
+\newblock Detecting twenty-thousand classes using image-level supervision.
+\newblock In \emph{17th European Conference on Computer Vision (ECCV)}, 2022.
+\newblock \doi{10.1007/978-3-031-20077-9_21}.
+
+\bibitem[Yadav et~al.(2022)Yadav, Ramakrishnan, Turner, Gokaslan, Maksymets,
+  Jain, Ramrakhya, Chang, Clegg, Savva, Undersander, Chaplot, and
+  Batra]{habitatchallenge2022}
+K.~Yadav, S.~K. Ramakrishnan, J.~Turner, A.~Gokaslan, O.~Maksymets, R.~Jain,
+  R.~Ramrakhya, A.~X. Chang, A.~Clegg, M.~Savva, E.~Undersander, D.~S. Chaplot,
+  and D.~Batra.
+\newblock Habitat challenge 2022.
+\newblock \url{https://aihabitat.org/challenge/2022/}, 2022.
+
+\bibitem[Wijmans et~al.(2020)Wijmans, Kadian, Morcos, Lee, Essa, Parikh, Savva,
+  and Batra]{wijmans2020ddppo}
+E.~Wijmans, A.~Kadian, A.~Morcos, S.~Lee, I.~Essa, D.~Parikh, M.~Savva, and
+  D.~Batra.
+\newblock {DD-PPO: Learning Near-Perfect PointGoal Navigators from 2.5 Billion
+  Frames}.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2020.
+
+\bibitem[Chaplot et~al.(2020)Chaplot, Jiang, Gupta, and
+  Gupta]{chaplot2020semantic}
+D.~S. Chaplot, H.~Jiang, S.~Gupta, and A.~Gupta.
+\newblock Semantic curiosity for active visual learning.
+\newblock In \emph{ECCV}, 2020.
+
+\bibitem[Yu et~al.(2023)Yu, Kasaei, and Cao]{yu2023l3mvn}
+B.~Yu, H.~Kasaei, and M.~Cao.
+\newblock L3mvn: Leveraging large language models for visual target navigation,
+  2023.
+
+\bibitem[Shah et~al.(2021)Shah, Eysenbach, Rhinehart, and
+  Levine]{shah2021rapid}
+D.~Shah, B.~Eysenbach, N.~Rhinehart, and S.~Levine.
+\newblock Rapid exploration for open-world navigation with latent goal models.
+\newblock In \emph{5th Annual Conference on Robot Learning}, 2021.
+
+\bibitem[Sridhar et~al.(2023)Sridhar, Shah, Glossop, and
+  Levine]{sridhar2023nomad}
+A.~Sridhar, D.~Shah, C.~Glossop, and S.~Levine.
+\newblock {NoMaD: Goal Masked Diffusion Policies for Navigation and
+  Exploration}.
+\newblock In \emph{arXiv}, 2023.
+
+\bibitem[Yadav et~al.(2023)Yadav, Majumdar, Ramrakhya, Yokoyama, Baevski, Kira,
+  Maksymets, and Batra]{yadav2023ovrlv2}
+K.~Yadav, A.~Majumdar, R.~Ramrakhya, N.~Yokoyama, A.~Baevski, Z.~Kira,
+  O.~Maksymets, and D.~Batra.
+\newblock Ovrl-v2: A simple state-of-art baseline for imagenav and objectnav,
+  2023.
+
+\end{thebibliography}

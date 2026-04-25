@@ -1,0 +1,56 @@
+\section{Introduction}
+%P1: Motivate Extreme Cross-Embodiment Policies
+%P1: How can we fit data across multiple environments?
+%Diversity is better? 
+%A prominent approach in machine learning has been the utilization of large and diverse datasets to train general-purpose models that can be applied flexibly to improve sample-efficiency, generalization, and transfer to new domains.
+%By ingesting data from diverse sources, these foundation models have resulted in improvements in sample-efficiency, generalization, and transfer for both in-distribution and out-of-distribution domains.
+%Following this paradigm, recent years in robotic learning have featured an acceleration in the collection and consolidation of large-scale datasets in hopes of obtaining similar benefits.
+%%SL.1.17: I think we can start off this section much more briskly. We probably don't need to work hard to convince readers that using lots of data is a good idea, and we can dive straight into cross-embodiment training
+
+%P1: Why should we transfer?
+The advent of large-scale foundation models in machine learning has enabled harnessing diverse datasets to enhance sample efficiency, improve generalization, and facilitate transfer to novel domains~\cite{bommasani2022opportunities}. Recent years in robotics have seen an acceleration in the collection and consolidation of large-scale datasets in the hopes of obtaining similar benefits. These datasets have contained demonstrations spanning many scenes, observations, viewpoints, tasks, and embodiments in a wide range of robotics domains such as manipulation \cite{dasari2020robonet, fang2023rh20t, embodimentcollaboration2023open}, navigation \cite{shah2023gnm, tsai2023multimodal}, autonomous driving \cite{wang2023drive}, and others \cite{lin2023motionx}. However, these prior works typically restrict their investigations to sets of similar embodiments -- e.g., arms with parallel jaw grippers. In contrast, the most successful large-scale foundation models are typically trained on highly heterogeneous data, such as large text corpora mined from the web.
+%Despite the large variety of robotic embodiments -- even within each of these domains -- and thus, the potential for limited transfer between different configurations, training policies on these datasets have demonstrated great promise in generalization to novel scenarios \cite{octo_2023}.
+This raises the question: what degree of embodiment diversity can we include when training broadly capable ``generalist'' robot policies? 
+
+We study this problem in the context of heterogeneous embodiments, aiming to understand whether large-scale policies can benefit from data across navigation and manipulation. Enabling this transfer of knowledge can eliminate the need to recollect datasets containing information present in one domain but not the other. For example, navigation data can help manipulators understand spatial relationships between different poses. Similarly, manipulation data can help navigators with object-centric reasoning. This is particularly crucial for mobile manipulators, which need both the mobile base and the robotic arm to approach certain objects. 
+
+%These datasets  manipulation \cite{dasari2020robonet, bousmalis2023robocat, yang2023polybot} and navigation \cite{shah2023gnm} with the intent of training broadly-applicable policies. 
+
+%Despite the difficulty of robotic generalization due to the large variety of embodiments, these policies have demonstrated great promise in manipulation \cite{dasari2020robonet, fang2023rh20t}, navigation \cite{shah2023gnm, tsai2023multimodal}, and autonomous driving \cite{wang2023drive}, albeit separately in each domain. 
+
+%In this paper, we study how large-scale joint manipulation and navigation models can benefit from data across robots. In this paper, we study \textit{extreme cross-embodiment learning}, or how how large-scale policies across manipulators, drones, robotic dogs, and mobile platforms can benefit by training with data from other robots. 
+
+%However, due to the high cost of robotic data collection and the sheer diversity of robotic embodiments, previously generalization across limited classes of robots have been studied.
+%%SL.1.17: I don't think we need to be so negative about prior work. It will predispose readers more positively toward us if we instead present the question as I suggested in abstract, something like what are the limits or what are the extremes of cross-embodiment learning, and how varied can the platforms be while still getting positive transfer?
+%We instead propose to train robotic foundational models from a diversity-first perspective by including data across as many embodiments as possible, which we term as \textit{extreme cross-embodiment learning}.
+%%SL.1.17: I think the focus on "extreme" in the above sentence actually impedes understanding with somewhat meaningless phrases ("diversity-first" etc). It would be much clearer to just say what we actually do, even if it has a bit less mystique.
+
+
+
+%P2: Just how much should we transfer?
+
+
+
+
+%%SL.1.17: This seems much closer to the right way to motivate it to me, but the last two sentences here actually come across as a bit too anticlimactic. Perhaps there is a way to make it clearer why this is important to study, and we chose nav and manip? See my suggested phrasing at the end of the abstract, which explicitly motivates by saying we are trying to study specifically the extremes of this question
+
+%%SL.1.17: would be great to get a nice teaser figure in here somewhere that illustrates the main idea and has some pics of the highly varied robots in our eval
+
+%Talk about similarities between navigation and manipulation
+%The transferable information across various embodied agents, though dependent on the agent and task complexity, universally requires a fundamental capability: goal reaching. This ability is essential for any embodied agent, as it needs to strategically position itself to interact with its environment effectively.
+%%SL.1.28: I mostly like this paragraph, but I think it feels a bit too "certain" right now. What this paragraph is describing is really a possibility for how cross-embodiment helps. But we don't want to create the expectation that the paper is about visual servoing, or that we will experimentally confirm that it helps because of visual servoing. Here is a potential alternative way such a paragraph could open:
+% Why might we hope for positive transfer across navigation and manipulation? While these domains seemingly differ significantly in terms of observations, configurations, and actions, underneath they contain many similar sensorimotor principles. For example, both domains require the learned robotic policy to perform some sort of visual servoing... [it might be even more effective if we can discuss a couple other shared concepts in addition to visual servoing, so that it's really more an example]
+
+Why might we hope for positive transfer across navigation and manipulation? While these domains seemingly differ significantly in terms of hardware, observations, and action representations, they contain many similar sensorimotor principles. For example, both domains require the learned robot policy to have an understanding of collisions and geometry. Both domains also require the agent to perform some form of visual servoing. In manipulation, the robot analyzes its observation to determine the position of its end-effector with respect to a target object, and then moves towards it. Similarly, in visual navigation, the robot examines the spatial relationship between its current location and goal, as inferred from image observations, and determines how to move toward the goal. If the manipulation task uses a wrist-mounted camera and the navigation task uses a forward-facing camera, both embodiments have the same equivariance between pose changes and camera observations -- i.e., moving ``left'' with respect to the image will transform the observations in egocentric manipulation and navigation in a similar manner.
+
+
+%For both tasks, the agent must have the core ability to assess its distance and direction relative to a goal. The commonalities between manipulation and navigation become more pronounced when the observations from both tasks come from wrist-mounted cameras. Observations in wrist-mounted manipulation are equivariant to the observations in visual navigation with respect translations in the camera's coordinate frame. That is, moving ``left'' with respect to the image will transform the observations in egocentric manipulation and navigation in a similar manner. We hypothesize that navigation data can help manipulators learn relative directions between its current and goal observations in novel scenarios. 
+
+
+%%SL.1.17: I do think it would be great to talk about the similarities, but starting off with goal reaching makes it feel kind of more special than it really is. Perhaps what we should do is instead explain the shared structure as revolving around visual servoing? That's really kind of "goal reaching in disguise" but I think it gets at the more important point.
+
+%Method
+In this paper, we empirically investigate the benefits of including navigation data for robotic manipulation, and vice versa. We present, to our knowledge, the first results demonstrating a large-scale policy trained jointly on navigation and manipulation data from many different robots, showing that such a policy can control robotic arms, drones, quadrupeds, mobile bases, and mobile manipulators.
+We then demonstrate that a co-trained policy can achieve a $20\%$
+higher success rate over a manipulation-only policy. Interestingly, the same co-trained policy achieves a $5-7\%$ improvement over a navigation-only policy on 4 different robots. This suggests that robotic agents can benefit from data collected across significantly different embodiments. We then characterize which datasets are most useful for manipulation and demonstrate that navigation data helps the policy learn embeddings that are more informative of distance to the goal in novel manipulation environments. We finally show that our policy can generalize to two new robots: a mobile manipulator and a quadrotor, without any data specific to these embodiments. 
+While the particular training methodology and model architecture are based on prior techniques, the empirical findings are a novel contribution of our work, demonstrating for the first time that navigation data can provide quantifiable benefits for robotic manipulation in the cross-embodied policy learning setting.

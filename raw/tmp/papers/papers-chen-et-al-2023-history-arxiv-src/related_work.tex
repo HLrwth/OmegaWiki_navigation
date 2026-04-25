@@ -1,0 +1,68 @@
+\section{Related work}
+\label{sec:related_work}
+
+\begin{figure}
+      \centering
+      \begin{subfigure}[b]{0.7\textwidth}
+      	\centering
+      	\includegraphics[width=\linewidth]{figures/history_encoding_hierarchical}
+      	\caption{\textbf{Hierarchical history encoding}. It first encodes individual view images with ViT, then models the spatial relation between images in each panorama, and finally captures the temporal relation between panoramas in the history.}
+      	\label{fig:history_encoding_hierarchical}
+      \end{subfigure}
+      \hfill
+      \begin{subfigure}[b]{0.28\textwidth}
+        \centering
+      	\includegraphics[width=0.7\linewidth]{figures/history_encoding_flatten}
+      	\caption{\textbf{Flattened history encoding}. It encodes spatial and temporal relations at the same time.}
+      	\label{fig:history_encoding_flatten}
+      		
+        \centering
+        \includegraphics[width=0.7\linewidth]{figures/history_encoding_temporal_only}
+        \caption{\textbf{Temporal-only history encoding}. It only considers temporal relation of oriented views.}
+        \label{fig:history_encoding_tepmoral_only}
+      \end{subfigure}
+     \caption{ A comparison of history encoding methods. Circle nodes in different colors denote view images of panorama at different steps. Darker circle nodes are the oriented view of the agent.}
+     \label{fig:history_encoding}
+    %  \vspace{-1em}
+ \end{figure}
+ 
+\noindent\textbf{Vision-and-language navigation.}
+Training instruction-following navigation agents has attracted increasing research attention \cite{anderson2018evaluation,chen2019touchdown,anderson2018vision,ku2020room,qi2020reverie,shridhar2020alfred}.
+% lstm models: cross-modal alignment
+Anderson \etal \cite{anderson2018vision} propose a sequence-to-sequence LSTM baseline for the VLN task.
+Fried \etal \cite{fried2018speaker} extend it with panoramic action space and synthesized instructions.
+To improve cross-modal alignment, the self-monitoring agent \cite{ma2019self} proposes co-grounding and progress estimation, and RelGraph \cite{hong2020language} uses graphs to model relationships across scene, objects and directions.
+% rl methods
+Reinforcement learning (RL) is typically used to improve navigation policy.
+The EnvDrop model \cite{tan2019learning} mixes imitation learning and A3C \cite{mnih2016asynchronous}.
+The RCM \cite{wang2019reinforced} utilizes intrinsic reward of cross-modal matching in REINFORCE algorithm.
+Wang \etal \cite{wang2020soft} propose to learn rewards via soft expert distillation.
+% transformer models
+Due to the success of transformer \cite{vaswani2017attention}, recent works explore transformer architectures in VLN.
+PRESS \cite{li2019robust} replaces LSTM instruction encoder with pretrained BERT \cite{devlin2019bert}.
+SIA \cite{lin2021scene} uses transformer for single-step multimodal fusion and LSTM for sequential action prediction.
+PTA \cite{landi2019perceive} is a transformer VLN model using CNNs to extract visual features~\cite{he2016deep}. 
+Here we propose the first full transformer architecture for VLN and train it end-to-end.
+
+\noindent\textbf{Memory-based policy for navigation.}
+% lstm recurrent memory
+LSTMs \cite{hochreiter1997long} have been the dominant approach to encode memories for navigation \cite{anderson2018vision,fried2018speaker,tan2019learning,wang2019reinforced}.
+Condensing all history into one feature vector, however, is prone to the loss of information. 
+% topological memory
+Alternative approaches include topological map memory structures~\cite{gupta2017cognitive,savinov2018semi}.
+Deng \etal \cite{deng2020evolving} use graphs to capture environment layout and enable long-term planing.
+A similar graph is adopted in \cite{wang2021structured} with frontier-exploration based decision making.
+But these works still utilize LSTMs for state tracking.
+% transformer memory
+To exploit long-term spatio-temporal dependencies, Fang \etal \cite{fang2019scene} store histories in a sequence encoded with transformer.
+Recurrent VLN-BERT \cite{hong2020recurrent} injects a recurrent unit to encode histories in transformer for VLN.
+The most similar work to ours is Episodic Transformer (E.T.)~\cite{pashevich2021episodic}. Differently from~\cite{pashevich2021episodic}, we propose a hierarchical encoding of the panoramic observation history and optimize the whole model in end-to-end training. 
+
+\noindent\textbf{Multimodal pretraining with transformers.}
+Recent works show significant progress in vision and language tasks using multimodal pretraining.
+In particular, transformer architectures such as one-stream \cite{chen2020uniter,li2020oscar} and dual-stream \cite{lu2019vilbert,tan2019lxmert} achieve state of the art for a number of downstream tasks including visual question answering, image-text retrieval and image captioning.
+While most previous methods rely on CNN to extract image representations, ViLT~\cite{kim2021vilt} adopts Vision Transformer (ViT)~\cite{dosovitskiy2020image} and trains it with associated texts in an end-to-end manner thanks to the efficiency of ViT.
+A few endeavors \cite{hao2020towards,majumdar2020improving} explore multimodal pretraining for VLN.
+PREVALENT~\cite{hao2020towards} pretrains a transformer using instructions and single-step observations without referring to trajectory history.
+VLN-BERT~\cite{majumdar2020improving} measures the compatibility between an instruction and images in a path but does not support action prediction.
+Our work presents the first end-to-end trainable VLN transformer that jointly encodes text, history and observation, and is able to sequentially predict actions.

@@ -1,0 +1,267 @@
+\section{VoroNav Approach}
+\label{sec:meth}
+This section first introduces the task definition of ZSON (\Cref{sec:task_def}). 
+Subsequently, the modules of the VoroNav framework are introduced. 
+As shown in \cref{fig:model}, VoroNav constructs a semantic map in Semantic Mapping Module (\Cref{sec:mapping}), then determines the mid-term goal in Global Decision Module (\Cref{sec:global}), and finally plans local motion and selects a discrete action in Local Policy Module (\Cref{sec:local}).
+
+\subsection{Task Definition of ZSON}
+\label{sec:task_def}
+Traditional supervised object navigation relies on the knowledge or reward from the training data to predict the optimal action $a_t$ and is limited to navigating to targets within a closed set of known categories $\mathcal{K}$. However, the ZSON task requires neither purposeful training nor closely linked prior knowledge for navigation toward a novel set of object types $\mathcal{N}$.
+Initially, the agent is placed at a designated start point $p_0$ and is given the category $G \in \mathcal{N}$ of the target to find. 
+The agent's observation includes RGB-D images $I_t$ and the real-time pose $p_t$ in the environment $\mathcal{E}$. 
+An effective decision-making framework needs to be developed to leverage these observed data $\mathcal{O}_t=\{${\small $\{p_0, I_0\}, \ldots, \{p_t, I_t\}$}$\}$ to understand and deduce the environment, aiming to predict the likely position of the target object. 
+The agent is required to explore the environment according to its planning module until it discovers the target, after which it should proceed toward the target.
+Success is achieved when the agent reaches a geodesic distance of less than $0.1$ meters from the target and executes a ``Stop'' command. 
+Conversely, the task is deemed failed if the agent either exceeds the maximum step count without finding the target or executes the ``Stop'' action at a distance greater than $0.1$ meters from the target.
+
+
+
+
+
+
+\subsection{The Semantic Mapping Module}
+\label{sec:mapping}
+We maintain a 2D semantic map $\mathcal{M}_t$ by processing RGB-D images $\{I_0, \ldots, I_t\}$ and poses $\{p_0, \ldots, p_t\}$. This semantic map is structured as a $(K+2)\times M \times M $ grid, where $M$ denotes the dimensions of the map's width and height, and $(K+2)$ indicates the total number of channels within the map. 
+These channels comprise $K$ categorical maps, an obstacle map, and an explored map, which correspond to detected object regions, obstacle regions, and observed regions, respectively. 
+Given the depth image and the agent's pose, 3D point clouds are generated. All point clouds near the floor are assigned to the explored map representing the feasible area to travel through, whereas those at other heights are mapped into the obstacle map. Meanwhile, we predict the category masks of the RGB image by Grounded-SAM \cite{liu2023grounding,kirillov2023segany} and map the masks into 3D semantic point clouds using the depth information and the agent's pose. The 3D point clouds with $K$ categorical information are correspondingly mapped to $K$ categorical map channels.
+
+
+\subsection{The Global Decision Module}
+\label{sec:global}
+{\bf Graph Extraction.}
+The Generalized Voronoi Diagram (GVD) of a map depicts a set of points that are equidistant from the two closest obstacle points, representing the medial-axis pathway of unoccupied space outside the obstacles of arbitrary shape. Let $\mathcal{X} \in 
+\mathbb{R}^{2}$ be the map space and $\Omega$ denote the area occupied by obstacles on the map. The point set $\mathcal{V}$ of GVD can be represented as follows: 
+
+\vspace{-20pt}
+\begin{equation}
+  \small \mathcal{V}=\{x \in \mathcal{X} \backslash \Omega |\exists \omega_i \neq \omega_j \in \Omega, d (x,\omega_i)= d (x,\omega_j)=f(x)\}
+  \label{eq:voronoi}
+\end{equation}
+where $\omega_{(\cdot)}$ represents any point within the obstacles $\Omega$, the function $d(\cdot, \cdot)$ denotes the Euclidean distance between two points, while $f(\cdot)$ signifies the positive \textit{Euclidean Signed Distance Field} (ESDF), which is defined as follows:
+
+\vspace{-15pt}
+\begin{equation}
+  f(x)=\inf _{y \in \partial \Omega} d (x, y)
+  \label{eq:esdf}
+\end{equation}
+where $\partial\Omega$ indicates the boundary of the obstacles.
+
+Given the obstacle and explored maps, we can obtain the GVD points from these maps and construct RVG $\mathcal{G}$ to represent the observed spaces\footnote{The process for generating RVG is detailed in \cref{appendix_RVG} }.
+% Given the obstacle and explored maps, we can obtain the unoccupied map by logically subtracting the obstacle map from the explored map, representing the traversable areas within the observed regions. 
+% We then preprocess the unoccupied map by using the morphology methods \cite{van2014scikit} to fill holes and smooth boundaries. 
+% To obtain the GVD, we extract a set of Voronoi points $\mathcal{V}$ by skeletonizing the unoccupied map (\Cref{fig:voronoi} (a)). 
+% Subsequently, to manifest the connectivity and accessibility of the unoccupied map, the GVD can be processed into RVG $\mathcal{G}$, a graph form with nodes $V$ and edges $E$ (\Cref{fig:voronoi} (b)). 
+% The nodes correspond to GVD points that are either at intersections or on the endpoint of GVD, while the segments directly connecting two adjacent nodes are identified as edges. 
+% The raw graph is then preprocessed through operations such as merging proximate nodes and eliminating trivial forks. 
+We then classify the RVG nodes into four categories based on the node positions: \textit{agent nodes}, \textit{neighbor nodes}, \textit{exploratory nodes}, and \textit{ordinary nodes}. 
+Specifically, the node closest to the agent is designated as the agent node, representing the agent's current decision-making position; 
+The nodes directly connected to the agent node are considered neighbor nodes for subsequent planning; 
+The nodes adjacent to unexplored areas with a single connecting edge are classified as exploratory nodes. 
+All the other nodes are categorized as ordinary nodes.
+
+
+\begin{figure}[htbp]
+  \centering
+  % \fbox{\rule{0pt}{2in} \rule{0.9\linewidth}{0pt}}
+   \includegraphics[width=0.85\linewidth]{figs/conversation.pdf}
+
+   \caption{\textbf{Commonsense Reasoning with LLM.} (a) LLM analyzes the objects and their coordinates that appear on the path and depicts the scene along the path. (b) LLM predicts the probability of the target object appearing in each area by comprehending the fused text descriptions of the scene.
+   }
+   \label{fig:conversation}
+   \vspace{-18pt}
+\end{figure}
+
+
+{\bf Path Description.}
+We generate navigable paths formed by RVG edges and create text descriptions that embody the scene along each path, as shown in \Cref{fig:conversation} (a).
+To be specific, given $m$ exploratory nodes, we leverage the Wavefront Propagation method \cite{kalra2009incremental} to obtain the shortest path $P_j$ from the agent node to the $j^{\text{th}}$ exploratory node on the GVD and compile all the paths into a set $\mathcal{P}=\{P_1, \ldots, P_m\}$, as shown in \Cref{fig:voronoi} (c). 
+To generate the semantic description of each path $P_j$, we gather from the semantic map the occurrence of $c$ objects $\{o_{j,1}, \ldots, o_{j, c}\}$ along the exploratory path $P_j$ and the objects' central locations $\{l_{j, 1}, \ldots, l_{j, c}\}$. Assuming paths within the set $\{P_a, \ldots, P_b\}$ all pass through the neighbor node $N_i$, prompts of the form Template$(\{${\small $P_a:(o_{a, 1}, l_{a, 1}), \ldots$}$\} \bigcup \ldots \bigcup \{${\small $P_b:(o_{b, 1}, l_{b, 1}), \ldots$} $\})$ are generated for the neighbor node $N_i$, by collecting and summarizing the semantic information along the paths in $\{P_a, \ldots, P_b\}$. 
+The function Template$(\cdot)$ processes the input data, converting it into the textual form and integrating it with predefined templates to create a format conducive to conversational interactions with LLM (refer to \Cref{fig:conversation} (a): \textit{Objects Along the Path}).
+Afterward, to distill the fragmented and unstructured path information into a coherent format, we employ GPT-3.5 \cite{ouyang2022training}, which possesses robust comprehension and generative capabilities, for creating the scene descriptions $D^p_i$ along paths that traverse each neighbor node $N_i$ (refer to \Cref{fig:conversation} (a): \textit{Path Description}). 
+Similarly, assuming there involve $n$ neighbor nodes, we describe the scenes of the paths each neighbor node $N_i$ leads to and compile the path descriptions into a set $\mathcal{D}^p = \{D^p_1, \ldots, D^p_n\}$. 
+This process textualizes the scenarios the agent will encounter along possible navigable paths after reaching each neighbor node.
+
+\begin{figure}[t]
+  \centering
+   \includegraphics[width=0.8\linewidth]{figs/view.pdf}
+
+   \caption{\textbf{Farsight Image Captioning.}
+   The agent selects all RGB images that capture the views of neighbor nodes and uses BLIP to generate captions of these images.  
+   }
+   \label{fig:caption}
+   \vspace{-10pt}
+\end{figure}
+
+{\bf Farsight Description.}
+Path description generation is the process of converting the semantic map into scene descriptions of path form; however, 
+the semantic map is constrained by the depth camera's limited range, precluding the incorporation of map information beyond its scope. 
+Consequently, semantic descriptions of RGB images of unexplored areas add crucial complementary context for robot navigation.
+As shown in \cref{fig:caption}, at the onset of the ZSON task or upon reaching an RVG node, the agent executes a full rotation to capture panoramic images. 
+We then determine the ray $R_i$ on the map that extends from the agent's current node (agent node) to each neighbor node $N_i$. The RGB image $I_k$ collected from the full rotation $\mathcal{I}_t=\{I_{t-11}, \ldots, I_{t}\}$ (a full rotation includes $12$ turns), whose central \textit{Line of Sight} (LoS) $T_k$ exhibits the least angular deviation from the ray $R_i$, is identified as the one ($ I^f_i$) oriented towards the corresponding neighbor node $N_i$. Let $\mathcal{T}_t=\{T_{t-11}, \ldots, T_{t}\}$ be the central LoS set of $\mathcal{I}_t$, the process of matching images with each neighbor node $N_i$ can be defined as follows:
+
+\vspace{-15pt}
+\begin{equation}
+\begin{array}{cl}
+\mathop{\arg \min}\limits_{T_k} & 
+g(R_i, T_k)\\
+\text { s.t. } & T_k \in \mathcal{T}_{t}
+\end{array}
+  \label{eq:view}
+\end{equation}
+\vspace{-15pt}
+
+where the function $g(\cdot, \cdot)$ indicates the angle between two rays on the map.
+The BLIP model \cite{li2022blip} is then employed to generate descriptions $\mathcal{D}^f = \{D^f_1, \ldots, D^f_n \}$ for those images $\{I^f_1, \ldots, I^f_n \}$ facing different neighbor nodes $\{N_1, \ldots, N_n \}$.
+
+
+
+{\bf Planning with LLM.} 
+We select the mid-term target points by considering three distinct factors: exploration objective, locomotion efficiency (traversed path length), and alignment with typical scene layouts. 
+The rewards for exploration and efficiency are space reasoning results stemming from spatial topology. To encourage the agent to explore the environment, we design a binary exploration reward vector $\mathbf{P}$ to indicate if there exists an exploratory path from the agent node to each exploratory node that traverses through neighbor nodes. Considering exploration efficiency, we design an efficiency reward vector $\mathbf{C}$ and assess whether each neighbor node lies within the previously traversed area.
+
+
+
+
+Semantic rewards are reasoning feedback grounded in empirical knowledge and commonsense. The Global Decision Module utilizes the commonsense reasoning capabilities of the large language model, GPT-3.5, to select the most promising goal node for finding or approaching the target object among all neighbor nodes.
+To this end, we combine the path and farsight descriptions of each neighbor node to generate a specially designed form of prompt that is amenable for GPT-3.5. This enables the LLM to more accurately estimate the probability of the target object's presence on each neighbor node by detailed prompts, as illustrated in \cref{fig:conversation} (b).
+The probabilities given by the LLM's response are compiled into a semantic reward vector $\mathbf{L}$ and serve as varying levels of semantic incentive to navigate towards neighbor nodes.
+
+When the agent simultaneously considers exploration, efficiency, and semantic aspects of decision-making, balancing the priority among these factors becomes challenging. To mitigate potential conflicts, we have implemented a hierarchical structure within the reward system. Assuming there are a total of $n$ neighbor nodes, the cumulative reward vector $\mathbf{W} \in \mathbb{R}^{n}$ is the sum of exploration reward vector $\mathbf{P}$, efficiency reward vector $\mathbf{C}$ and semantic reward vector $\mathbf{L}$.
+The next navigation point selection can be formulated as follows:
+
+\vspace{-10pt}
+\begin{equation}
+\begin{array}{cl}
+\mathop{\arg \max}\limits_{\mathbf{S}} & \mathbf{W}^\text{T}\mathbf{S} \\
+\text { s.t. } & \mathbf{S} \in \mathbb{E}^{n}
+\end{array}
+  \label{eq:planning}
+\end{equation}
+\vspace{-10pt}
+
+where $\mathbb{E}^{n}=\{\mathbf{e}_1, \mathbf{e}_2, \ldots, \mathbf{e}_n\}$ is the standard orthogonal basis composed of n-dimensional coordinate vectors. 
+The decision variable $\mathbf{S}=\mathbf{e}_i$ if $i^\text{th}$ neighbor node is selected for next navigation waypoint.
+The reward vectors are defined as follows: 
+
+\vspace{-10pt}
+\begin{equation}
+\left\{\begin{array}{l}
+\mathbf{W}=\mathbf{P}+\mathbf{C}+\mathbf{L}, \\
+\mathbf{P}=2\left(\alpha_{1} \mathbf{e}_{1}+\ldots+\alpha_{n} \mathbf{e}_{n}\right), \\
+\mathbf{C}=\beta_{1} \mathbf{e}_{1}+\ldots+\beta_{n} \mathbf{e}_{n}, \\
+\mathbf{0} \le  \mathbf{L} \le  \mathbf{1}, \\
+\alpha_{i}, \beta_{i} \in\{0,1\}, \\
+\mathbf{W}, \mathbf{P}, \mathbf{C}, \mathbf{L} \in \mathbb{R}^{n} .
+\end{array}\right.
+  \label{eq:defination}
+\end{equation}
+\vspace{-10pt}
+
+where the $i^\text{th}$ dimensional component of $\mathbf{L}$ is the semantic score of the $i^\text{th}$ neighbor node provided by LLM within the interval $(0, 1)$. 
+The binary coefficient $\alpha_i \in \{0, 1\}$ stands for whether the $i^\text{th}$ neighbor node is traversed through by exploratory paths ($\alpha_i=1$) or not ($\alpha_i=0$), and $\beta_i \in \{0, 1\}$ denotes whether the $i^\text{th}$ neighbor node is covered by historical trajectories ($\beta_i=0$) or not ($\beta_i=1$). We establish the hierarchy of priorities for each aspect by assigning different reward weights of the reward vectors as shown in \Cref{eq:defination} ($1^{\text{st}}:$ Exploration; $2^{\text{nd}}:$ Efficiency; $3^{\text{rd}}:$ Semantic).
+
+% To illustrate the robustness of VoroNav in various challenging scenarios and the roles played by distinct reward vectors, we have visualized a worst-case navigation example and the details of cumulative rewards, as shown in \Cref{fig:graph}. For exploration purposes, only neighbor nodes traversed along the exploratory path indicate its heading toward unexplored areas, which is foremost for the exploration process (refer to \Cref{fig:graph} (c)); Concerning efficiency, we rely on the agent's historical decisions, considering the current agent node as the optimal choice from previous decisions and discouraging turning back. If there is one or more extensions from the agent node leading to unexplored areas, the agent is inclined to continue its ongoing exploration (refer to \Cref{fig:graph} (a)). Conversely, if no extension offers exploratory paths, it indicates that unexplored regions exist elsewhere, and historically traversed nodes will be revisited, prompting the agent to return to previously traveled paths (refer to \Cref{fig:graph} (b)). Thus, the agent prioritizes exploration and efficiency from topological perspectives in the navigation. In cases where multiple nodes hold equivalent exploration and efficiency rewards, the agent will proceed to the neighbor node where the target object is more likely to be found, as indicated by the higher predicted semantic probability (refer to \Cref{fig:graph} (a)).
+
+% \begin{figure}[htbp]
+%   \centering
+%    \includegraphics[width=\linewidth]{figs/graph.pdf}
+
+%    \caption{\textbf{A Worst-case Example.}
+%      This figure depicts the exploration process on RVG and the cumulative rewards of neighbor nodes when LLM alone makes undesirable decisions. (a) Three neighbor nodes are traversed by exploratory paths, one of which has been passed by the agent, and the agent compares LLM scores between the other two to make a choice. (b) Two nodes have not been passed by the agent but are not traversed by exploratory paths, and another node that the agent has passed by but with an exploratory path traversed is selected as a mid-term goal. (c) Three neighbor nodes have all been passed by the agent, but one of them leads to an unexplored area and is selected as a mid-term goal. (d) The agent finds the target object after exploration.
+%    }
+%    \label{fig:graph}
+% \end{figure}
+
+We select the neighbor node that offers the highest cumulative reward as the next target waypoint for navigation. If the agent's vision model identifies the target object $G$ while exploring, the Semantic Mapping module will map the target's point cloud onto the existing map $\mathcal{M}$, enabling direct path planning toward the target's location.
+
+
+
+
+
+
+\subsection{The Local Policy Module}
+\label{sec:local}
+Given the agent's pose, obstacle map, and target point, we use the Fast Marching Method \cite{sethian1996fast} to find the shortest path from the current position to the target, which is composed of a sequence of discrete points in the map. The nearest coordinate on this shortest path is selected as an immediate navigation objective for executing actions such as moving forward or turning. Once arriving at a Voronoi node, the agent will rotate and repeat the selection of the mid-term goal.
+
+
+
+% \subsection{Navigation Process}
+% \label{sec:nav_proc}
+% A complete process of a navigation episode is illustrated in \Cref{algo:nav}.
+% The code snippet of the \textit{LookAround} procedure, as presented in \Cref{algo:nav}, is further elaborated in \Cref{algo:lookaround}. 
+% At the beginning of each episode, the subgoal is initially empty. 
+% At each step, the agent updates the semantic map of its surroundings and the RVG accordingly (Line 2-6). 
+% If the agent detects the target object at any time, it will immediately plan a direct route to approach the object (Line 7-8). 
+% Conversely, if the target remains undetected, the agent performs a complete rotation to establish a preliminary RVG scene representation (Line 11, \Cref{algo:lookaround}). 
+% The agent then navigates to the closest RVG node (Line 12). 
+% Upon reaching the RVG node or the mid-term goal(Line 13), the agent rotates a full circle again (Line 14, \Cref{algo:lookaround}), derives the exploratory paths (Line 15) and surrounding images (Line 16), generates corresponding descriptions of paths (Line 17-18) and farsight (Line19) integrated with the respective neighbor nodes. 
+% A large language model is then employed to evaluate the fused descriptions of each neighbor node, obtaining semantic rewards based on the results of scene reasoning (Line 20). 
+% Concurrently, the agent acquires exploration rewards (Line 21) and efficiency rewards (Line 22) on the neighbor nodes by analyzing the layout of unexplored areas and historical trajectories. The neighbor node with the highest cumulative reward will be selected as the optimal mid-term goal point for exploration (Line 23). Finally, low-level motion planning is utilized to devise a sequence of actions targeting the mid-term goal (Line 24). If the agent reaches the vicinity of the identified target or takes actions surpassing the maximum number of steps, it will immediately issue a ``Stop'' action and the episode ends.
+
+
+% \begin{algorithm}[tb]
+%    \caption{Navigation Process of VoroNav}
+%    \label{algo:nav}
+% \begin{algorithmic}[1]
+%    \STATE {\bfseries Input:} Target object $G$
+%    \STATE {\bfseries Initialize:} Initial observation $\mathcal{O}_0 \leftarrow \varnothing$\\
+%     \hspace*{1.57cm}Initial semantic map $\mathcal{M}_0 \leftarrow \varnothing$\\
+%     \hspace*{1.57cm}Step Number $t \leftarrow 1$\\
+%     \hspace*{1.52cm} $\textit{SubGoal} \leftarrow \textit{None}$\\    
+%    \WHILE{Episode is done}
+%       \STATE $\mathcal{O}_t \leftarrow \mathcal{O}_{t-1} \bigcup \{p_t, I_t\}$
+%       \STATE \textit{ObjectMasks} $\leftarrow$ GroundedSAM$(I_t)$
+%       \STATE $\mathcal{M}_t \leftarrow $ Mapping$(\mathcal{M}_{t-1}, \mathcal{O}_t, \textit{ObjectMasks})$
+%       \STATE $\mathcal{V} \leftarrow \text{Skeletonize}(\mathcal{M}_t)$
+%       \STATE $\mathcal{G} \leftarrow (V, E) \leftarrow \text{Filter}(\mathcal{M}_t, \mathcal{V})$
+%       \IF{$G$ exists in $\mathcal{M}_t$}
+%          \STATE $\textit{SubGoal} \leftarrow \text{Location}(\mathcal{M}_t,G)$
+%       \ELSE
+%          \IF{SubGoal is None}
+%             \STATE LookAround;
+%             \STATE $\textit{SubGoal} \leftarrow \text{Nearest}(p_t, V)$
+%          \ENDIF
+%          \IF{Agent reaches node in $V$}
+%             \STATE LookAround
+%             \STATE $\mathcal{P} \leftarrow \text{Search}(p_t, \mathcal{G})$
+%             \STATE $\textit{NeighborImages} \leftarrow \text{Select}(\mathcal{I}_t, \mathcal{M}_t, V)$
+%             \STATE $\textit{PathPrompt} \leftarrow \text{Template}(\mathcal{M}_t, \mathcal{G}, \mathcal{P})$
+%             \STATE $\mathcal{D}^p \leftarrow \text{LLM}(\textit{PathPrompt})$
+%             \STATE $\mathcal{D}^f \leftarrow \text{BLIP}(\textit{NeighborImages})$
+%             \STATE $\mathbf{L} \leftarrow \text{LLM}(G, \mathcal{D}^p, \mathcal{D}^f)$
+%             \STATE $\mathbf{P} \leftarrow \text{Exploration}(V, E)$
+%             \STATE $\mathbf{C} \leftarrow \text{Efficiency}(\mathcal{M}_t, \mathcal{O}_t, V)$
+%             \STATE $\textit{SubGoal} \leftarrow \text{Decision}(V, \mathbf{P}, \mathbf{C}, \mathbf{L})$
+%          \ENDIF
+%       \ENDIF
+%       \STATE $a_t \leftarrow \text{FMM}(\mathcal{M}_t, p_t, \textit{SubGoal})$
+%       \STATE $t \leftarrow t+1$
+%    \ENDWHILE
+%    \STATE {\bfseries Result:} Episode ends.
+% \end{algorithmic}
+% \end{algorithm}
+
+
+
+% \begin{algorithm}[htbp]
+% \caption{LookAround}
+% \label{algo:lookaround}
+% \begin{algorithmic}[1]
+% \STATE $\mathcal{I}_{t+12} \leftarrow \varnothing$
+% \FOR{$i \leftarrow 1$ {\bfseries to} $12$}
+%     \STATE $a_t \leftarrow \textit{TurnRight}$
+%     \STATE $t \leftarrow t+1$
+%     \STATE $\mathcal{O}_t \leftarrow \mathcal{O}_{t-1} \bigcup \{p_t, I_t\}$
+%     \STATE \textit{ObjectMasks} $\leftarrow$ GroundedSAM$(I_t)$
+%     \STATE $\mathcal{M}_t \leftarrow$ Mapping$(\mathcal{M}_{t-1}, \mathcal{O}_t, \textit{ObjectMasks})$
+%     \STATE $ \mathcal{V} \leftarrow \text{Skeletonize}(\mathcal{M}_t)$
+%     \STATE $\mathcal{G} \leftarrow (V, E) \leftarrow \text{Filter}(\mathcal{M}_t, \mathcal{V})$
+%     \STATE $\mathcal{I}_{t+12-i} \leftarrow \mathcal{I}_{t+12-i} \bigcup \{I_t\}$
+% \ENDFOR
+% \IF{$G$ exists in $\mathcal{M}_t$}
+%     \STATE $\textit{SubGoal} \leftarrow \text{Location}(\mathcal{M}_t,G)$
+%     \STATE \textbf{continue}
+% \ENDIF
+
+% \end{algorithmic}
+% \end{algorithm}

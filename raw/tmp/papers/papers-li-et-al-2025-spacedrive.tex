@@ -1,0 +1,1696 @@
+\title{SpaceDrive Infusing Spatial Awareness into VLM-based Autonomous Driving}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+End-to-end autonomous driving methods built on vision language models (VLMs) have undergone rapid development driven by their universal visual understanding and strong reasoning capabilities obtained from the large-scale pre- training. However, we find that current VLMs struggle to un- derstand fine-grained 3D spatial relationships which is a fun- damental requirement for systems interacting with the phys- ical world. To address this issue, we propose SpaceDrive, a spatial-aware VLM-based driving framework that treats spatial information as explicit positional encodings (PEs) instead of textual digit tokens, enabling joint reasoning over semantic and spatial representations. SpaceDrive employs a universal positional encoder to all 3D coordinates derived from multi-view depth estimation, historical ego-states, and text prompts. These 3D PEs are first superimposed to aug- ment the corresponding 2D visual tokens. Meanwhile, they serve as a task-agnostic coordinate representation, replacing the digit-wise numerical tokens as both inputs and outputs for the VLM. This mechanism enables the model to better index specific visual semantics in spatial reasoning and di- rectly regress trajectory coordinates rather than generating digit-by-digit, thereby enhancing planning accuracy. Exten- sive experiments validate that SpaceDrive achieves state-of- the-art open-loop performance on the nuScenes dataset and the second-best Driving Score of 78.02 on the Bench2Drive closed-loop benchmark ov
+\end{abstract}
+
+\section{Recovered Text}
+SpaceDrive: Infusing Spatial Awareness into VLM-based Autonomous Driving
+Peizheng Li∗1,2, Zhenghao Zhang∗1,4, David Holtz1, Hang Yu1,5, Yutong Yang1,6,
+Yuzhi Lai2, Rui Song7, Andreas Geiger2,3, Andreas Zell2
+1Mercedes-Benz AG, 2University of T¨ubingen, 3T¨ubingen AI Center,
+4TU Munich, 5Karlsruhe Institute of Technology, 6University of Stuttgart, 7UCLA
+https://zhenghao2519.github.io/SpaceDrive Page/
+VLM
+unified spatial PE
+spatial-aware reasoning
+\&
+(b) SpaceDrive (ours)
+A1: Ahead right at (3.82m, 0.51m) is a black sedan.
+A2: Following it will result in a collision with this sedan.
+A3: The suggested action is to slowly shift left and
+remain in the left lane: [(0.46m, -0.22m), (0.89m,
+-0.57m), ...
+rational analysis and precise planning
+3D coordinates
+(3.82,0.51,0)  (0.54,0.22,0)
+Text
+Vision
+PE Encoder
+PE Decoder
+(0.46,-0.22,0)  (0.89,-0.57,0)
+Q1: What object is at (3.82m, 0.51m) to the right front?
+Q2: What happens if you follow the trajectory [(0.54m,
+0.22m), (1.11m, 0.45m), (1.79m, 0.63m)]?
+Q3: Give a reasonable planning trajectory for the ego
+vehicle.
+A1: Hmm ... ahead right is a traffic cone.
+A2: Following it you will collide with the traffic cone.
+A3: Suggested trajectory: [(0.4m, 0.1m), (1.0m, 0.2m),
+(2.0m, 0.1m)] to avoid the cone and merge back to
+lane center.
+rough guesses and flawed planning
+(a) VLM-based E2E methods
+weak association between 3D
+coordinates and semantics
+which?
+Tokenizer
+where?
+limited spatial understanding
+due to textual digit tokens
+Q1: What object is at (3.82m, 0.51m) to the right front?
+Q2: What happens if you follow the trajectory [(0.54m,
+0.22m), (1.11m, 0.45m), (1.79m, 0.63m)]?
+Q3: Give a reasonable planning trajectory for the ego
+vehicle.
+Figure 1. Spatial awareness in VLM-based end-to-end autonomous driving. (a) Constrained by insufficient 3D pre-training and discrete
+token-wise encoding, existing end-to-end planners based on the VLM struggle to precisely ground, associate, and predict 3D spatial positions,
+limiting their planning capabilities. (b) Our proposed SpaceDrive planner introduces a unified 3D coordinate encoding to replace the original
+VLM’s textual digit tokens and augment visual features, achieving explicit association with 2D perspective semantics to enhance joint
+spatial reasoning for E2E planning. Compared to current VLM-based methods, it achieves state-of-the-art driving capability in the nuScenes
+open-loop evaluation and the second-best driving performance in the Bench2Drive closed-loop simulation.
+Abstract
+End-to-end autonomous driving methods built on vision
+language models (VLMs) have undergone rapid development
+driven by their universal visual understanding and strong
+reasoning capabilities obtained from the large-scale pre-
+training. However, we find that current VLMs struggle to un-
+derstand fine-grained 3D spatial relationships which is a fun-
+damental requirement for systems interacting with the phys-
+ical world. To address this issue, we propose SpaceDrive,
+a spatial-aware VLM-based driving framework that treats
+spatial information as explicit positional encodings (PEs)
+instead of textual digit tokens, enabling joint reasoning over
+semantic and spatial representations. SpaceDrive employs a
+universal positional encoder to all 3D coordinates derived
+from multi-view depth estimation, historical ego-states, and
+text prompts. These 3D PEs are first superimposed to aug-
+ment the corresponding 2D visual tokens. Meanwhile, they
+serve as a task-agnostic coordinate representation, replacing
+the digit-wise numerical tokens as both inputs and outputs
+for the VLM. This mechanism enables the model to better
+index specific visual semantics in spatial reasoning and di-
+rectly regress trajectory coordinates rather than generating
+digit-by-digit, thereby enhancing planning accuracy. Exten-
+sive experiments validate that SpaceDrive achieves state-of-
+the-art open-loop performance on the nuScenes dataset and
+the second-best Driving Score of 78.02 on the Bench2Drive
+closed-loop benchmark over existing VLM-based methods.
+1. Introduction
+Large-scale pre-trained VLMs are known for their vast
+knowledge bases and strong reasoning capabilities. Lever-
+aging VLMs to assist [28, 48, 59] or replace [12, 54, 61]
+traditional end-to-end (E2E) autonomous driving (AD) sys-
+* Equal contribution, names are sorted alphabetically.
+Correspondence to: peizheng.li@mercedes-benz.com.
+1
+arXiv:2512.10719v1  [cs.CV]  11 Dec 2025
+tems has therefore emerged as a prominent trend recently.
+These systems typically reformulate AD functions into nat-
+ural language, and flexibly perform scene understanding,
+motion prediction and trajectory planning based on seman-
+tic information extracted from images. Compared to fixed
+modular designs [19, 27], VLM-based E2E models promise
+to achieve superior generalization, addressing increasingly
+complex and dynamic driving scenarios.
+However, current VLMs demonstrate clear limitations
+in 3D tasks such as geometric measurement and distance
+estimation [5, 65, 67], which are critical for autonomous
+driving. This issue stems mainly from two primary factors,
+as illustrated in Fig. 1.a. First, the absence of 3D-data-based
+pre-training forces models to rely on inference from existing
+2D knowledge. When dealing with 3D coordinates, VLMs
+struggle to associate them with the corresponding objects and
+their 2D semantics, leading to ambiguous or even incorrect
+scene descriptions [78]. Second, language models inherently
+treat numerical processing as digit-by-digit classification.
+This classification overlooks the inherent inter-digit proxim-
+ity between numerical tokens and incorrectly averages the
+importance of different token positions [11].
+In autonomous driving, existing VLM-based planners
+either introduce task-specific embeddings tailored to indi-
+vidual downstream tasks [12, 50] or represent waypoints
+as sequences of numeric tokens directly generated by the
+language model [54, 61]. The former relies on specialized
+3D fine-tuning, tying embeddings to particular tasks and
+domains and thus hindering a transferable, universal spatial
+representation that preserves VLM generalization. The latter
+suffers from the aforementioned limitations in the numerical
+modeling ability of language models, results in inaccurate
+waypoint predictions. However, an important but under-
+emphasized aspect is that the Transformer architecture is
+inherently capable of processing positional relationships
+between tokens, which can be conceptualized as spatial
+relationships between semantic features [29]. Therefore,
+extending this capability to 3D spatial awareness becomes a
+natural and logical idea.
+Inspired by this, we propose SpaceDrive, a spatial-aware
+VLM-based AD framework illustrated in Fig. 1.b, which in-
+corporates a universal encoding for 3D positions to enhance
+spatial understanding and reasoning in VLMs. Specifically,
+we first encode 3D coordinates derived from depth estima-
+tion and add them onto corresponding 2D visual tokens,
+establishing an explicit association between semantic fea-
+tures and 3D spatial locations. Meanwhile, this 3D PE serves
+as a general coordinate representation, replacing either con-
+ventional coordinates in natural language or task-specific
+embeddings as the input and output of VLM. Furthermore,
+for the output PE, we replace the original classification-based
+design with regression-based decoder and loss to address the
+numerical prediction deficiencies in language models. Our
+framework also exhibits strong adaptability to various VLM
+base models and reasoning strategies, further underscoring
+its potential as a universal paradigm.
+To directly validate the trajectory planning accuracy, we
+first conducted an open-loop evaluation. Experiments on the
+nuScenes dataset [4] demonstrate that SpaceDrive achieves
+state-of-the-art performance among all VLM-based methods.
+However, similarity-based open-loop planning evaluation
+is highly susceptible to dataset overfitting, offering only
+limited insight into the model’s actual driving competence.
+Therefore, we further validate our method on the closed-loop
+Bench2Drive [25] benchmark where we achieve a Driving
+Score of 78.02 (second-best in VLM-based planners), further
+confirming its capability to perform reasonable planning in
+dynamic and complex scenarios.
+The contributions of this paper are as follows:
+• We identify fundamental limitations of current VLMs in
+3D spatial reasoning and waypoint prediction, and propose
+SpaceDrive, a spatial-aware VLM-based AD framework
+with a universal 3D positional encoding that explicitly
+associates image semantics with 3D coordinates.
+• SpaceDrive employs a shared 3D PE as a general coor-
+dinate representation to augment visual tokens and serve
+as the coordinate interface for language models, along
+with a regression-based decoder to enhance the end-to-end
+trajectory planning.
+• Our framework achieves state-of-the-art performance in
+open-loop planning on nuScenes, while exhibits strong
+closed-loop planning capabilities under complex driving
+scenarios on the Bench2Drive benchmark.
+2. Related Work
+End-to-End Autonomous Driving Over the past years, end-
+to-end autonomous driving has evolved from traditional
+modular stacks [9, 33, 34, 37, 45, 62, 71, 76] to fully dif-
+ferentiable, planning-oriented designs. After early meth-
+ods like ST-P3 [18] achieved joint optimization of percep-
+tion and planning, UniAD [19] unified the entire stack
+into a query-based framework, using planning supervision
+to regularize upstream tasks. Building on this paradigm,
+follow-up studies [6, 24, 27, 53, 64, 80] achieved further
+improvements in planning efficiency and decision qual-
+ity. A key inflection came from AD-MLP [74] and BEV-
+Planner [38], which exposed open-loop brittleness: simple
+ego-state priors can rival sophisticated stacks. This find-
+ing shifted attention toward closed-loop fidelity and bench-
+marks that align with driving quality, e.g. Bench2Drive [25]
+and DriveE2E [72], and stimulated numerous subsequent
+methods [20, 24, 35, 39, 40, 43, 51, 75, 84] based on them.
+Despite their strong performance, conventional E2E frame-
+works lack generalized scene understanding, thus struggling
+to handle complex and dynamic driving scenarios.
+Spatial Intelligence of VLMs Recently, spatial intelligence
+2
+Scene Description:
+"The vehicle is positioned on
+a clear, urban road ..."
+Counterfactual Reasoning:
+"Following this trajectory will result in
+moving slowly and making a right ..."
+Planning:
+"Here is the planning trajectory [(+1.98, -0.03),(+3.62, -0.04),(+5.30, -0.05),
+(+6.40, -0.06),(+7.43, -0.07),(+8.24, -0.06)]."
+Scene Description:
+"What can you obs-
+erve from the images
+regarding the driving
+conditions?"
+Counterfactual Reasoning:
+"If you follow the trajectory
+[(+1.09, -0.02),(+2.37, -0.15),
+(+3.76, -0.47),(+5.23, -1.07)],
+what will happen?"
+Planning:
+"Please give the
+planning traject-
+ory for the ego
+car."
+PE + Vision
+Text Tokenizer
+and
+Text \& PE
+Text
+Text
+Text
+Text
+Text \& PE
+Vision Embedding
+Text Embedding
+PE Indicator <IND>
+Positional Encoding
+(x,y,z)
+(x,y,0)
+     Depth Estimator
+    Vision Encoder
+PE Encoder
+Vision-Language Model
+LoRA
+    PE Decoder
+Language Head
+Figure 2. SpaceDrive framework. Beyond the base VLM, a frozen depth estimator predicts dense metric depths from surround-view
+images, which are projected into 3D coordinates and encoded by a universal PE encoder to augment visual tokens with spatial cues. BEV
+coordinates in text prompts are encoded by the same PE encoder, replacing the original coordinate tokens and preceded by the PE indicator
+⟨IND⟩. At the output stage, the recognized PE is passed through a PE decoder to obtain the final coordinates for trajectory planning.
+in VLMs has progressed from 2D relational heuristics to
+explicit 3D-aware reasoning [5, 13, 31, 32, 65, 79, 83]. This
+trend was initiated by SpatialVLM [5], which synthesized
+large-scale spatial Visual Question Answering (VQA) data
+to support both qualitative and quantitative spatial reasoning
+from 2D images. Subsequent works injected 3D structure
+more directly into the modeling pipeline. From integration of
+3D features and positional embeddings in Scene-LLM [13]
+and LLaVA-3D [83], to dynamic and region-prompted spa-
+tial reasoning in Video-3D LLM [79], Spatial-MLLM [65],
+and SR-3D [8], these works collectively advance language-
+guided 3D understanding, grounding, and planning. Be-
+sides, dedicated benchmarks have standardized the evalu-
+ation. VSI-Bench [67] probes egocentric video-based vi-
+sual–spatial intelligence with more than 5,000 QA pairs,
+while STI-Bench [36] stresses precise spatial–temporal es-
+timation (pose, displacement, motion) across various scene
+setting. These studies demonstrate the immense potential
+of VLMs in spatial-aware tasks and suggest clear benefits
+for the perception, prediction, and planning in autonomous
+driving.
+VLMs-Based Driving Agents Vision-language and multi-
+modal LLMs have reshaped E2E driving by injecting pri-
+ors, interactivity, and explicit reasoning into perception-
+prediction-planning. Early work such as DriveGPT4 [66] for-
+mulated driving as a language-conditioned sequence model-
+ing, pairing video inputs with textual rationales to produce in-
+terpretable low-level controls. VLP [48] and DriveVLM [59]
+extended this direction by leveraging large vision-language
+models for scene understanding and trajectory generation,
+while DriveLM [54] further strengthened structured reason-
+ing via graph-structured VQA over driving scenes. Recent
+methods [73, 81, 82] achieve further enhancements in areas
+such as reinforcement learning, symbolic reasoning, and
+precise control. For example, OmniDrive [61] pursues holis-
+tic 3D grounding with counterfactual supervision, while
+ORION [12] aligns reasoning and action spaces via a long-
+horizon QT-Former, an LLM reasoner, and a generative
+planner for strong closed-loop scores. Concomitant with
+the methodological developments, corresponding bench-
+marks [1, 47, 52, 54, 61] have also arisen, primarily targeting
+on open-world reasoning and regulation compliance. Nev-
+ertheless, existing VLM-based autonomous driving systems
+suffer from an inadequate treatment of 3D spatial awareness,
+a critical deficiency that forms the core focus of this paper.
+3. Method
+As illustrated in Fig. 2, we propose SpaceDrive, a spatial-
+aware framework that enhances end-to-end planning through
+explicit injection of 3D information into the VLM architec-
+ture. Specifically, the surrounding images are first encoded
+3
+by a visual encoder, and then aligned to the language model’s
+semantic space via a projector. Meanwhile, these images
+are processed by a depth estimator to obtain absolute depths,
+which are converted into 3D positional encodings through a
+universal PE encoder. The visual tokens and their 3D PEs
+are then added element-wise, yielding spatially-aware visual
+tokens that serve as inputs to the VLM. Besides, text prompts
+for various reasoning tasks are also fed into the VLM as text
+token inputs. Notably, Bird’s-Eye-View (BEV) or 3D coor-
+dinates within these prompts are processed separately by the
+same PE encoder to generate universal PEs, replacing the
+corresponding original text tokens. To avoid semantic confu-
+sion with other tokens, a predefined PE indicator is placed
+before each PE input and output. During reasoning, these
+PEs leverage their intrinsic similarity for direct interaction
+and indexing of the spatially-aware visual tokens. At the
+output stage, general textual outputs are decoded by the lan-
+guage head, while coordinate-related outputs are recognized
+and decoded by a dedicated PE decoder to produce accurate
+3D coordinates for precise trajectory planning.
+3.1. Spatial Awareness in Perception
+A prerequisite for spatial intelligence is reliable 3D scene
+understanding, i.e. establishing dense correlations between
+2D perspective visual features and their 3D geometry.
+Vision Encoding A pretrained vision encoder fvis. first con-
+verts the K multi-view images \{Ik\}K
+k=1 into N patch tokens:
+Xv = fvis.(\{Ik\}) = \{xp\}N
+p=1.
+(1)
+Given that our primary goal is the explicit infusion of spatial
+awareness, the sparse and highly abstract features within
+Q-Former-style architectures [61] are fundamentally lim-
+ited in directly associating with concrete 3D spatial loca-
+tions. Furthermore, the efficacy of the Q-Former typically re-
+quires additional large-scale pre-training for vision-language
+alignment, largely reducing the adaptabilty of our frame-
+work. Therefore, we keep using a simple MLP g to densely
+align the visual and language feature spaces, consistent with
+general-purpose VLMs [2, 41]:
+Hv = g(Xv) = \{hp\}N
+p=1.
+(2)
+Spatial Encoding To obtain 3D scene information, a pre-
+trained depth estimator fdep. produces dense per-view ab-
+solute depth maps Dk = fdep.(Ik). To prioritize the fore-
+ground, for each patch p with image-plane support Rp we
+assign the minimum depth dp = min(u,v)∈Rp Dk(u, v) as
+its corresponding depth. With the per-camera calibration
+matrix Pk, we project the patch center (up, vp) to 3D as
+cp = P†
+k[up, vp, dp, 1]z⊤to obtain explicit metric coordi-
+nates. Each cp = (x3D
+p , y3D
+p , z3D
+p ) is then encoded into
+a universal 3D positional encoding via a PE encoder. To
+minimize confusion with the existing RoPE [56] used in
+the VLM, we opt for a 3D sine-cosine positional encoding
+extending the standard 1D formulation dimension-wise:
+ϕ(cp) =
+
+ϕx(x3D
+p ), ϕy(y3D
+p ), ϕz(z3D
+p )
+
+∈Rdim, with
+ϕa(pa) =
+(
+sin(
+pa
+200002i/da ),
+cos(
+pa
+200002i/da ),
+i = 0, . . . , ⌊da
+2 ⌋−1,
+dx = dy = ⌈dim
+3 ⌉, dz = dim −dx −dy.
+(3)
+for spatial dimension a ∈\{x, y, z\} and total PE width dim.
+Spatial Token Injection Prior works [12, 61] inject learn-
+able 3D cues within or before the vision-language projector,
+yielding only implicit geometry. In contrast, we explic-
+itly add metric 3D coordinates information ϕ(cp) on top of
+modality-aligned visual tokens hp after the MLP g. This
+design enables later reuse of the same PE ϕ(·) for coordi-
+nates from text prompts, allowing the model to directly index
+spatially grounded visual features and strengthening down-
+stream spatial reasoning, as further discussed in Sec. 3.2.
+It is worth noting that direct additive injection of ϕ(cp)
+shifts the token norm distribution away from the pretrained
+VLM regime. To mitigate this, we introduce a learnable
+normalization factor αP E shared across all 3D PEs, simply
+˜
+Hv = \{ ˜hp\}N
+p=1, ˜hp = hp + αP E ϕ(cp).
+(4)
+3.2. Spatial Awareness in Reasoning
+Existing VLMs exhibit strong general 2D multimodal rea-
+soning yet remain deficient in explicit 3D spatial inference:
+1. Insufficient pretraining on metric 3D data and spatial rea-
+soning tasks confines current VLMs mainly to abstract 2D
+reasoning [83], yielding poor estimation of inter-object
+spatial relations, physical extent, and distances.
+2. The classification-based numerical prediction in existing
+language models often prioritizes fitting data distributions
+while neglecting the inherent affinity between numerical
+symbols and their sequential order [11], thereby degrad-
+ing precision in continuous waypoint predictions.
+Alternatively, existing methods introduce task-specific
+queries and decode explicit 3D coordinates from them using
+MLPs [50], generative modules [12] or attention layers [83].
+Although partially mitigating the above limitations, the re-
+sulting tokens lack unified spatial semantics and thus transfer
+poorly across tasks. In contrast, we reuse the previously de-
+fined 3D PE ϕ(c) as a universal spatial representation. This
+choice enforces representational consistency between per-
+ception and reasoning, improving accuracy of coordinate
+handling and estimation within the VLM.
+Encoding of Coordinates in Text Prompts During tok-
+enization of input text prompts, we scan the text sequence
+\{ti\}L
+i=1 for substrings S expressing spatial coordinates. For
+each detected coordinate expression we extract its numeric
+values as a vector cr = (xr, yr, zr). The same 3D posi-
+tional encoder ϕ(·) as in Sec. 3.1 is then applied to obtain a
+4
+corresponding spatial token ϕ(cr) ∈Rdim, which replaces
+the original sequence of numeric tokens corresponding to
+that coordinate. Each input PE is preceded by a specifically
+defined token, ⟨IND⟩, serving as the PE identifier (for sim-
+plicity, ⟨IND⟩will be omitted in subsequent descriptions and
+formulations). The adjusted text token inputs are as follows:
+˜
+Ht = \{˜hi\}L
+i=1, ˜hi =
+(
+ϕ(cr)
+i ∈Sr
+Tokenizer(ti)
+otherwise .
+(5)
+A special case arises for BEV coordinates (e.g. trajectory
+waypoints), where we set all z-axis components in the PE
+ϕ(cr) to 0 so that they do not contribute to subsequent atten-
+tion calculations.
+Encoding of the Ego Status It has been verified that
+ego state inputs are highly effective for trajectory plan-
+ning [38, 74]. Existing approaches typically encode all state
+variables (e.g. pose, velocity, acceleration) simply into a
+single vector embedding eego ∈Rdim, mostly also aug-
+mented with BEV features to obscure explicit metric struc-
+ture. Thanks to our unified spatial representation, we instead
+encode the historical ego waypoints via the same ϕ(·) em-
+ployed before, i.e. \{ϕ(cego
+τ
+)\}1
+τ=−T . It will then be fed into
+the language model together with eego as explicit spatial-
+temporal conditioning for accuracy trajectory planning.
+Decoding of Text with Coordinates At the output stage,
+the VLM produces a sequence of embeddings \{ej\}J
+j=1. A
+standard language head Wlang maps each ej to a distribution
+over the textual vocabulary V for ordinary decoding. Addi-
+tionally, we utilize the previously defined ⟨IND⟩to signal
+a forthcoming coordinate emission, extending the original
+Wlang to W ′
+lang, i.e.
+yj = arg max
+y∈V′
+ W ′
+langej
+
+y, V′ = V ∪\{⟨IND⟩\}.
+(6)
+If yj ̸= ⟨IND⟩the text token is emitted normally. When
+yj = ⟨IND⟩, ej remains in the language context and the
+subsequent output state ej+1 is routed to a PE decoder ψ(·)
+to produce metric coordinates:
+ˆc = ψ(ej+1), ˆc ∈R3
+(7)
+This mechanism yields precise BEV trajectory waypoints
+(omitting the z-coordinate) while preserving autoregressive
+continuity for surrounding text. Because the composite si-
+nusoidal encoding ϕ(c) is not analytically invertible (phase
+and frequency aliasing across dimensions), ψ(·) is set as
+a fully learnable MLP and trained to regress ground-truth
+coordinates. The shared use of ϕ(·) in both perception and
+reasoning ensures that ψ(·) operates over embeddings al-
+ready aligned with unified spatial PEs, improving coordinate
+fidelity and trajectory planning accuracy.
+3.3. Loss Function
+A typical training objective combines language modeling
+LLM (applied to all text outputs) with coordinate regression
+Lreg. (applied to all coordinate outputs, such as waypoints):
+L = LLM + Lreg.(ˆc, c),
+(8)
+where Lreg. may vary with the type of the decoder ψ(·) and
+the adopted trajectory generation strategy. For the basic MLP
+decoder, we adopt the Huber loss for coordinate regression.
+4. Experiments
+4.1. Experimental Settings
+Dataset and Metrics The nuScenes dataset [4] comprises
+1,000 urban driving scenes (train/val/test: 700/150/150)
+with full-stack 360◦sensing (6 cameras, 1 LiDAR, 5 radars).
+For open-loop planning we predict 6 waypoints within a 3 s
+horizon and evaluate (i) waypoint displacement (L2) error,
+(ii) Collision rate (fraction of future timestamps overlapping
+with any dynamic agent), and (iii) Intersection rate (fraction
+of timestamps intruding into non-drivable map regions).
+Bench2Drive [25] is a closed-loop planning benchmark
+emphasizing interactive scenarios (merging, overtaking,
+yielding, emergency negotiation) in a deterministic CARLA
+V2 [10] simulator. Our closed-loop evaluation adopts the
+official protocol of 220 short routes, covering 44 interactive
+scenarios, with 5 distinct routes defined for each scenario.
+Closed-loop metrics include Driving Score (route progress
+penalized by safety infractions) and Success Rate (percent-
+age of scenarios completed without terminal violation). All
+reported results adopt identical horizon, temporal sampling,
+footprint inflation, and map definitions for fair comparison.
+Implementation Details Our model adopts Qwen2.5-VL-
+7B [2] as the base VLM. We finetune the core LLM using
+LoRA [17] with the rank of 16, while keeping the orig-
+inal vision encoder and vision-language projector frozen.
+Unidepthv2-ViT-L [49] is chosen as our default depth estima-
+tion module without additional finetuning. For the open-loop
+evaluation on nuScenes, the model is trained for 6 epochs on
+8×A100 80GB GPUs with a batch size of 8. The learning
+rate is set to 1e-4 and cosine annealing is used to ensure
+stable training. The input resolution is resized to 640 × 640.
+For the closed-loop evaluation, the model is trained for 12
+epochs using the same training setup as the open-loop evalu-
+ation. For VQA training and evaluation, we adopt the data
+and settings utilized in OmniDrive [61]. Further details are
+provided in the supplementary materials.
+4.2. Quantitative Results
+Open-loop Planning To directly validate the impact of spa-
+tial awareness on VLM’s coordinate regression, we first con-
+ducted the open-loop planning evaluation on the nuScenes
+5
+Table 1. Open-loop planning results on nuScenes [4]. SpaceDrive+ denotes the adoption of the ego planner input. Methods categorized
+as Hybrid Paradigm simultaneously stack traditional and VLM-based approaches, and are thus incomparable. Results are highlighted in
+bold and underline for the best and second-best performance among VLM-based methods, respectively. All results in this table follow the
+evaluation protocol of OmniDrive [61] and ORION [12]. More methods based on other metrics are provided in the supplementary materials.
+Method
+Ego Status
+L2 (m) ↓
+Collision (\%) ↓
+Intersection (\%) ↓
+BEV
+Planner
+1s
+2s
+3s
+Avg.
+1s
+2s
+3s
+Avg.
+1s
+2s
+3s
+Avg.
+Traditional Modular Paradigm
+ST-P3 [18]
+-
+-
+1.59
+2.64
+3.73
+2.65
+0.69
+3.62
+8.39
+4.23
+2.53
+8.17
+14.40
+8.37
+UniAD [19]
+✓
+✓
+0.20
+0.42
+0.75
+0.46
+0.02
+0.25
+0.84
+0.37
+0.20
+1.33
+3.24
+1.59
+VAD-Base [27]
+✓
+✓
+0.17
+0.34
+0.60
+0.37
+0.04
+0.27
+0.67
+0.33
+0.21
+2.13
+5.06
+2.47
+AD-MLP [74]
+-
+✓
+0.15
+0.32
+0.59
+0.35
+0.00
+0.27
+0.85
+0.37
+0.27
+2.52
+6.60
+2.93
+BEV-Planner++ [38]
+✓
+✓
+0.16
+0.32
+0.57
+0.35
+0.00
+0.29
+0.73
+0.34
+0.35
+2.62
+6.51
+3.16
+UAD [14]
+✓
+✓
+0.13
+0.28
+0.48
+0.30
+0.00
+0.19
+0.61
+0.27
+0.13
+1.08
+2.89
+1.37
+VLM-based Paradigm
+EMMA [22]
+-
+-
+0.14
+0.29
+0.54
+0.32
+-
+-
+-
+-
+-
+-
+-
+-
+RDA-Driver [21]
+✓
+✓
+0.23
+0.73
+1.54
+0.80
+0.00
+0.13
+0.83
+0.32
+-
+-
+-
+-
+DriveVLM [59]
+-
+✓
+0.18
+0.34
+0.68
+0.40
+0.10
+0.22
+0.45
+0.27
+-
+-
+-
+-
+ORION [12]
+✓
+-
+0.17
+0.31
+0.55
+0.34
+0.05
+0.25
+0.80
+0.37
+-
+-
+-
+-
+OmniDrive-Q [61]
+-
+-
+1.15
+1.96
+2.84
+1.98
+0.80
+3.12
+7.46
+3.79
+1.66
+3.86
+8.26
+4.59
+OmniDrive-Q++ [61]
+✓
+✓
+0.14
+0.29
+0.55
+0.33
+0.00
+0.13
+0.78
+0.30
+0.56
+2.48
+5.96
+3.00
+SpaceDrive (ours)
+-
+-
+1.06
+1.79
+2.55
+1.80
+0.35
+1.33
+3.97
+1.88
+0.96
+3.38
+8.28
+4.21
+SpaceDrive+ (ours)
+-
+✓
+0.15
+0.29
+0.51
+0.32
+0.04
+0.18
+0.49
+0.23
+0.22
+0.80
+2.79
+1.27
+Hybrid Paradigm
+VLP [48]
+✓
+-
+0.30
+0.53
+0.84
+0.55
+0.01
+0.07
+0.38
+0.15
+-
+-
+-
+-
+ReAL-AD [46]
+✓
+-
+0.30
+0.48
+0.67
+0.48
+0.07
+0.10
+0.28
+0.15
+-
+-
+-
+-
+DriveVLM-Dual [59]
+✓
+-
+0.15
+0.29
+0.48
+0.31
+0.05
+0.08
+0.17
+0.10
+-
+-
+-
+-
+SOLVE-VLM [7]
+✓
+-
+0.13
+0.25
+0.47
+0.28
+0.00
+0.16
+0.43
+0.20
+-
+-
+-
+-
+Senna [28]
+✓
+-
+0.11
+0.21
+0.35
+0.22
+0.04
+0.08
+0.13
+0.08
+-
+-
+-
+-
+Table 2. Closed-loop planning results on Bench2Drive [25]. Re-
+sults are highlighted in bold and underline for the best and second-
+best performance among VLM-based methods, respectively.
+Method
+Closed-loop Metric
+Driving Score ↑
+Success Rate(\%) ↑
+Traditional Modular Paradigm
+AD-MLP [74]
+18.05
+0.00
+UniAD-Base [19]
+45.81
+16.36
+VAD-Base [27]
+42.35
+15.00
+MomAD [55]
+44.54
+16.71
+GenAD [80]
+44.81
+15.90
+SparseDrive [57]
+47.38
+17.72
+UAD [14]
+49.22
+20.45
+WoTE [35]
+61.71
+31.36
+ThinkTwice [24]
+62.44
+37.17
+DriveTransformer-L [26]
+63.46
+38.60
+DriveAdapter [23]
+64.22
+42.08
+HiP-AD [58]
+86.77
+69.09
+VLM-based Paradigm
+ReAL-AD [46]
+41.17
+11.36
+Dual-AEB [77]
+45.23
+10.00
+X-Driver [44]
+51.70
+18.10
+GEMINUS [60]
+65.39
+37.73
+VDRive [15]
+66.25
+50.51
+StuckSolver [3]
+70.89
+50.01
+DriveMoE [69]
+74.22
+48.64
+ETA [16]
+74.33
+48.33
+VLR-Drive [30]
+75.01
+50.00
+ORION [12]
+77.74
+54.62
+SimLingo [50]
+85.07
+67.27
+SpaceDrive+ (ours)
+78.02
+55.11
+dataset. As shown in Tab. 1, SpaceDrive+ achieves the
+SOTA performance across all reported metrics, consistently
+surpassing existing VLM-based methods. The lowest L2
+error (0.32) indicates that coordinate-level regression allows
+closer adherence to expert driving trajectories. Simultane-
+ously, the markedly reduced Collision (0.23\%) and Intersec-
+tion (1.27\%) rates further show that SpaceDrive+ excels not
+only at fitting ground truth but also enhances autonomous
+driving safety comprehensively through superior spatial un-
+derstanding and reasoning.
+Notably, our method does not include the BEV features
+widely adopted in existing pipelines. This provides evidence
+that a unified positional encoding is sufficient for 3D spatial
+modeling within VLM-oriented autonomous driving, obviat-
+ing dense BEV representations. Considering the sensitivity
+of open-loop metrics to the integration of ego status [38],
+we further report the variant without ego status inputs, i.e.
+SpaceDrive. In this setting, our method also surpasses its
+base model (OmniDrive [61]) across all dimensions (L2: -
+0.18, Collision: -1.91\%, Intersection: -0.38\%), validating
+the effectiveness of explicitly injecting 3D spatial informa-
+tion.
+Closed-loop Planning In Tab. 2 we conduct closed-loop
+evaluation to establish a comprehensive and reliable assess-
+ment of planning performance. While our base model (Om-
+niDrive) attains competitive open-loop metrics, its text-only
+planning paradigm fails drastically in closed-loop simulation
+(Under 10\% Success Rate). Empirically, its predicted trajec-
+tories collapse into near-linear paths with unstable heading
+6
+Table 3. Ablation of positional encoding. Here, ϕ(cr), ϕ(cp) and
+ϕ(cego
+t
+) denote the usage of spatial positional encodings for textual
+coordinate inputs, 3D coordinates corresponding to vision tokens
+and past ego locations, respectively.
+Exp.
+ϕ(cp)
+ϕ(cr)
+ϕ(cego
+τ
+)
+Avg. L2 ↓
+Avg. Col. ↓
+Avg. Int. ↓
+SpaceDrive
+1
+2.51
+4.53
+6.77
+2
+✓
+1.88
+2.45
+2.36
+3
+✓
+2.42
+5.06
+8.94
+4
+✓
+✓
+1.80
+1.88
+4.21
+SpaceDrive+
+5
+0.41
+0.60
+4.40
+6
+✓
+✓
+0.33
+0.23
+1.32
+7
+✓
+✓
+✓
+0.32
+0.23
+1.27
+oscillations. This substantiates our hypothesis that pure
+natural-language trajectory generation primarily fits data pri-
+ors rather than learning a controllable driving pattern. More
+comparisons are provided in the supplementary materials.
+By introducing explicit spatial tokens, SpaceDrive+
+achieves 78.02 Driving Score and 55.11\% Success Rate,
+ranking as the second-best VLM-based method (notably,
+SimLingo [50] employs extensive data augmentation via
+Action Dreaming). These gains indicate that injecting struc-
+tured 3D positional information is sufficient to unlock strong
+closed-loop planning within a VLM-oriented framework.
+4.3. Qualitative Results
+Figure 3 illustrates a representative Bench2Drive scenario in
+which the ego vehicle is required to avoid collision with two
+cyclists ahead. The planner first accelerates to probe the op-
+portunity for overtaking and lane changing. After observing
+that the adjacent vehicle does not yield, our spatial-aware
+SpaceDrive+ detects sufficient rearward clearance in the
+target lane and opts to decelerate to create a safe insertion
+gap. Once the opening emerges, it executes a decisive lat-
+eral maneuver. As the lane change nears completion, the
+model infers from its ego state and surrounding vehicle posi-
+tions that rapid heading re-alignment is necessary to avoid
+drifting out of lane boundaries. This case exemplifies that
+the injected 3D spatial encoding enables SpaceDrive+ to
+adapt its strategy to evolving scene geometry and generate
+safety-aware plans.
+4.4. Ablation Studies
+Our approach focuses on endowing models with spatial
+awareness rather than tailoring them for open- or closed-loop
+planning. Therefore, considering that closed-loop perfor-
+mance may be influenced by factors such as training strate-
+gies, PID controller tuning, and other pipeline heuristics, we
+conducted our ablations under open-loop settings (excluding
+the ego status to prevent overfitting) to ensure the reliable
+and fair comparisons.
+Positional Encoding We compare the effect of injecting
+Table 4. Ablation of PE encoder \& decoder. Gray indicates that
+only 4929 out of 5119 output samples are semantically reasonable.
+Exp.
+Encoder ϕ(·)
+Decoder ψ(·)
+Avg. L2 ↓
+Avg. Col. ↓
+Avg. Int. ↓
+4
+Sine-Cosine
+Coordinate-wise
+1.80
+1.88
+4.21
+8
+MLP
+Coordinate-wise
+1.96
+3.17
+6.76
+9
+RoPE
+Coordinate-wise
+1.93
+3.71
+11.40
+10
+Sine-Cosine
+Sine-Cosine
+1.87
+2.62
+9.20
+11
+Sine-Cosine
+Task-specific
+1.93
+2.41
+5.58
+Table 5. Ablation of PE normalization. Gray indicates that only
+2421 out of 5119 output samples are semantically reasonable.
+Init. αP E
+Learnable
+Avg. L2 ↓
+Avg. Collision ↓
+Avg. Intersection ↓
+1
+2.34
+3.63
+8.46
+0.1
+2.43
+3.79
+9.42
+0.02
+2.22
+2.71
+10.17
+1
+✓
+1.82
+2.04
+4.62
+0.1
+✓
+1.80
+1.88
+4.21
+0.02
+✓
+1.86
+2.03
+5.42
+explicit positional encodings into different modules of the
+VLM-based planner in Tab. 3. First, adding spatial encod-
+ing to vision tokens (Exp. 2 vs. 1) yields substantial im-
+provements on all metrics, i.e.-0.63 L2, -2.08\% Collision
+and -4.14\% Intersection. This is largely attributable to the
+enhanced spatial understanding achieved by supplying 3D
+geometric context alongside 2D image features. Meanwhile,
+the gains from replacing the textual coordinate with PE, as
+demonstrated in Exp. 3, are relatively smaller, likely because
+the PE lacks the bridge to associate with 2D semantic space
+in pretrained VLMs. However, when a unified positional
+encoding is applied to both vision and textual coordinate
+streams (Exp. 4 vs. 1; Exp. 6 vs. 5), planning performance
+improves regardless of the use of ego status, underscoring
+the value of a shared spatial representation. Finally, with ego
+status enabled, injecting past ego positions using the same
+ϕ(·) (Exp. 7 vs. 6) further reduces L2 error and Intersection
+rates. This indicaties that the benefits coming from consis-
+tent spatial tokens are stable and reliable, facilitating spatial
+understanding and reasoning in VLMs.
+PE Encoder \& Decoder Table 4 compares different en-
+coders and decoders of PE. Using a Sine–Cosine encoder
+yields a translation-invariant encodability. It assists the at-
+tention layers in recovering inter-token spatial relations, giv-
+ing clear gains over a fully learnable MLP encoder (Exp. 4
+vs. 8). Although RoPE shares the same property as the addi-
+tive Sine–Cosine encoding, it leads to a large performance
+degradation and instability due to the confusion with existing
+RoPE used in the base VLM (Exp. 4 vs. 9). On the decoder
+side, numerically inverting Sine–Cosine encodings to pre-
+cise coordinates is ill-posed (only coarse interpolation is
+possible), and the output embedding space of a large VLM is
+typically not fully aligned with its input space. These factors
+make a learnable coordinate-wise MLP decoder preferable,
+as reflected in its lower L2 error (1.80 in Exp. 4 vs 1.87 in
+Exp. 10). A common paradigm in VLM planners is to use a
+7
+Plan left lane change.
+Attempt accelerate to overtake.
+Decelerate to give way.
+Quickly shift left lane.
+Straighten up in time.
+Figure 3. Qualitative results of closed-loop evaluation on Bench2Drive [25]. Green and pink dots represent path and speed waypoints,
+respectively. Red circles indicate cyclists ahead that the vehicle needs to avoid. Parameters such as speed and steering wheel angle can be
+found in the figures.
+Table 6. SpaceDrive based on different VLM foundations.
+Method
+Base VLM
+Avg. L2 ↓
+Avg. Collision ↓
+Avg. Intersection ↓
+SpaceDrive
+LLaVA
+1.82
+2.44
+4.08
+Qwen-VL
+1.80
+1.88
+4.21
+SpaceDrive+
+LLaVA
+0.31
+0.23
+1.42
+Qwen-VL
+0.32
+0.23
+1.27
+task-specific embedding and decode an entire trajectory from
+it. This limits reuse across tasks and forces retraining when
+objectives change. The comparison between experiments 4
+and 11 shows that jointly decoding multiple waypoints from
+a single embedding underperforms the coordinate-wise strat-
+egy in all metrics, which predicts each waypoint conditioned
+on shared spatial tokens.
+PE Normalization In transformer-based VLMs, the em-
+bedding norm directly modulates its relative importance in
+the attention operations. Consequently, the norm of the PE
+can largely affect training stability and planning accuracy.
+In Tab. 5 we compare performance under different fixed ini-
+tialization scales αP E. For Qwen-VL, smaller static αP E
+values lead to consistent degradation across all open-loop
+metrics and even semantic instability, implying that exces-
+sively small PE norms result in negligible attention scores
+and hinder convergence. Since the optimal PE scale differs
+between foundation models and may shift over training, we
+promote αP E to a learnable parameter. This adaptive nor-
+malization, while mitigating semantic instability, produces
+a about -0.5 m reduction in Avg. L2 together with marked
+moderation in Collision and Intersection rates. This out-
+come validates the importance of a learnable normalization
+coefficient for the unified 3D PE.
+More ablations and experiments regarding VQA, depth
+estimator, etc., are provided in the supplementary materials.
+4.5. Adaptability
+Our proposed 3D spatial representation also demonstrates ex-
+cellent adaptability. First, it attains comparable performance
+on both Qwen-VL and LLaVA (See Tab. 6), indicating that
+the strong performance arise from unified spatial reason-
+ing rather than backbone-specific biases. Injecting spatial
+awareness also preserves compatibility with inference-time
+reasoning enhancements. For example, without ego state
+inputs we observe distributional degeneration of predicted
+trajectories, i.e. mode collapse. Augmenting SpaceDrive
+with lightweight chain-of-thought prompting (CoT) stabi-
+lizes waypoint diversity and reduces collapse without retrain-
+ing. Furthermore, we can also adapt the PE decoder into a
+VAE-based generative model, which has also been proven
+effective in improving closed-loop robustness [12]. More
+comparisons are provided in the supplementary materials.
+All these results collectively show that our spatial encoding
+is a general booster for spatial reasoning and E2E planning
+across VLM foundations and inference paradigms.
+5. Conclusion
+In this paper, we presented SpaceDrive, a spatial-aware
+VLM-based end-to-end autonomous driving framework,
+that unifies 3D spatial awareness and multimodal reason-
+ing through a universal positional encoding interface. The
+approach infuses metric 3D positional encodings into vi-
+sual tokens, textual coordinate mentions, and historical ego
+states, and decodes coordinates with a regression head in-
+stead of digit-wise language generation. In this way, the
+model achieves superior trajectory planning performance
+compared to methods relying solely on natural language fit-
+ting. Besides, this design reduces reliance on task-specific
+embeddings, unleashing the generalization capabilities of
+pre-trained VLMs for space-relevant reasoning. Extensive
+experiments show state-of-the-art open-loop planning re-
+8
+sults on nuScenes across displacement, collision, and map
+compliance metrics, as well as strong closed-loop perfor-
+mance on Bench2Drive, substantially narrowing the gap
+between VLM planners and specialized end-to-end base-
+lines. Ablations confirm the benefit of unified spatial tokens,
+coordinate-wise decoding, and learnable normalization of
+positional encodings. Meanwhile, SpaceDrive also achieves
+good transferability across VLM backbones and remains
+adaptable to language reasoning strategies. Limitations in-
+clude the absence of explicit uncertainty handling, and no
+exploitation of multi-frame temporal memory mechanisms,
+which also represent potential directions for future research.
+Nevertheless, we believe the proposed unified spatial rep-
+resentation offers a principled path toward more reliable,
+generalizable spatial-aware VLM-driven autonomy.
+Acknowledgement
+This work is a result of the joint research project
+STADT:up (F¨orderkennzeichen 19A22006O). The project
+is supported by the German Federal Ministry for Eco-
+nomic Affairs and Climate Action (BMWK), based
+on a decision of the German Bundestag.
+The author
+is solely responsible for the content of this publication.
+References
+[1] Hidehisa Arai, Keita Miwa, Kento Sasaki, Kohei Watan-
+abe, Yu Yamaguchi, Shunsuke Aoki, and Issei Yamamoto.
+Covla: Comprehensive vision-language-action dataset for au-
+tonomous driving. In 2025 IEEE/CVF Winter Conference on
+Applications of Computer Vision (WACV), 2025. 3
+[2] Shuai Bai, Keqin Chen, Xuejing Liu, Jialin Wang, Wenbin
+Ge, Sibo Song, Kai Dang, Peng Wang, Shijie Wang, Jun
+Tang, et al. Qwen2. 5-vl technical report. arXiv preprint
+arXiv:2502.13923, 2025. 4, 5, 1
+[3] Zhipeng Bao and Qianwen Li. Large language model-assisted
+autonomous vehicle recovery from immobilization. arXiv
+preprint arXiv:2510.26023, 2025. 6, 4
+[4] Holger Caesar, Varun Bankiti, Alex H Lang, Sourabh Vora,
+Venice Erin Liong, Qiang Xu, Anush Krishnan, Yu Pan, Gi-
+ancarlo Baldan, and Oscar Beijbom. nuscenes: A multi-
+modal dataset for autonomous driving. In Proceedings of
+the IEEE/CVF conference on computer vision and pattern
+recognition, 2020. 2, 5, 6, 3
+[5] Boyuan Chen, Zhuo Xu, Sean Kirmani, Brain Ichter, Dorsa
+Sadigh, Leonidas Guibas, and Fei Xia. Spatialvlm: Endowing
+vision-language models with spatial reasoning capabilities.
+In Proceedings of the IEEE/CVF Conference on Computer
+Vision and Pattern Recognition, 2024. 2, 3
+[6] Shaoyu Chen, Bo Jiang, Hao Gao, Bencheng Liao, Qing
+Xu, Qian Zhang, Chang Huang, Wenyu Liu, and Xinggang
+Wang. Vadv2: End-to-end vectorized autonomous driving
+via probabilistic planning. arXiv preprint arXiv:2402.13243,
+2024. 2
+[7] Xuesong Chen, Linjiang Huang, Tao Ma, Rongyao Fang,
+Shaoshuai Shi, and Hongsheng Li.
+Solve: Synergy of
+language-vision and end-to-end networks for autonomous
+driving. In Proceedings of the Computer Vision and Pattern
+Recognition Conference, 2025. 6, 3
+[8] An-Chieh Cheng, Yang Fu, Yukang Chen, Zhijian Liu, Xiao-
+long Li, Subhashree Radhakrishnan, Song Han, Yao Lu, Jan
+Kautz, Pavlo Molchanov, et al. 3d aware region prompted
+vision language model. arXiv preprint arXiv:2509.13317,
+2025. 3
+[9] Shuxiao Ding, Yutong Yang, Julian Wiederer, Markus Braun,
+Peizheng Li, Juergen Gall, and Bin Yang. Tqd-track: Tem-
+poral query denoising for 3d multi-object tracking. arXiv
+preprint arXiv:2504.03258, 2025. 2
+[10] Alexey Dosovitskiy, German Ros, Felipe Codevilla, Antonio
+Lopez, and Vladlen Koltun. Carla: An open urban driving
+simulator. In Conference on robot learning, 2017. 5
+[11] Xiang Fei, Jinghui Lu, Qi Sun, Hao Feng, Yanjie Wang, Wei
+Shi, An-Lan Wang, Jingqun Tang, and Can Huang. Advanc-
+ing sequential numerical prediction in autoregressive models.
+arXiv preprint arXiv:2505.13077, 2025. 2, 4
+[12] Haoyu Fu, Diankun Zhang, Zongchuang Zhao, Jianfeng Cui,
+Dingkang Liang, Chong Zhang, Dingyuan Zhang, Hongwei
+Xie, Bing Wang, and Xiang Bai. Orion: A holistic end-to-end
+autonomous driving framework by vision-language instructed
+action generation. arXiv preprint arXiv:2503.19755, 2025. 1,
+2, 3, 4, 6, 8
+[13] Rao Fu, Jingyu Liu, Xilun Chen, Yixin Nie, and Wen-
+han Xiong.
+Scene-llm: Extending language model for
+3d visual understanding and reasoning.
+arXiv preprint
+arXiv:2403.11401, 2024. 3
+[14] Mingzhe Guo, Zhipeng Zhang, Yuan He, Ke Wang, Liping
+Jing, and Haibin Ling. End-to-end autonomous driving with-
+out costly modularization and 3d manual annotation. IEEE
+Transactions on Pattern Analysis and Machine Intelligence,
+2025. 6, 3, 4
+[15] Ziang Guo and Zufeng Zhang. Vdrive: Leveraging reinforced
+vla and diffusion policy for end-to-end autonomous driving.
+arXiv preprint arXiv:2510.15446, 2025. 6, 4
+[16] Shadi Hamdan, Chonghao Sima, Zetong Yang, Hongyang Li,
+and Fatma Guney. Eta: Efficiency through thinking ahead, a
+dual approach to self-driving with large models. In Proceed-
+ings of the IEEE/CVF International Conference on Computer
+Vision, 2025. 6, 4
+[17] Edward J Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu,
+Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen, et al. Lora:
+Low-rank adaptation of large language models. ICLR, 2022.
+5, 2
+[18] Shengchao Hu, Li Chen, Penghao Wu, Hongyang Li, Junchi
+Yan, and Dacheng Tao. St-p3: End-to-end vision-based au-
+tonomous driving via spatial-temporal feature learning. In
+European Conference on Computer Vision, 2022. 2, 6, 3
+[19] Yihan Hu, Jiazhi Yang, Li Chen, Keyu Li, Chonghao Sima,
+Xizhou Zhu, Siqi Chai, Senyao Du, Tianwei Lin, Wenhai
+Wang, et al. Planning-oriented autonomous driving. In Pro-
+ceedings of the IEEE/CVF conference on computer vision and
+pattern recognition, 2023. 2, 6, 3, 4
+9
+[20] Yi Huang, Lihui Jiang, Bingbing Liu, Hongbo Zhang,
+et al. Prioritizing perception-guided self-supervision: A new
+paradigm for causal modeling in end-to-end autonomous driv-
+ing. In The Thirty-ninth Annual Conference on Neural Infor-
+mation Processing Systems, 2025. 2, 4
+[21] Zhijian Huang, Tao Tang, Shaoxiang Chen, Sihao Lin, Zequn
+Jie, Lin Ma, Guangrun Wang, and Xiaodan Liang. Mak-
+ing large language models better planners with reasoning-
+decision alignment. In European Conference on Computer
+Vision, 2024. 6, 3
+[22] Jyh-Jing Hwang, Runsheng Xu, Hubert Lin, Wei-Chih Hung,
+Jingwei Ji, Kristy Choi, Di Huang, Tong He, Paul Covington,
+Benjamin Sapp, et al. Emma: End-to-end multimodal model
+for autonomous driving. arXiv preprint arXiv:2410.23262,
+2024. 6, 3
+[23] Xiaosong
+Jia,
+Yulu
+Gao,
+Li
+Chen,
+Junchi
+Yan,
+Patrick Langechuan Liu, and Hongyang Li. Driveadapter:
+Breaking the coupling barrier of perception and planning
+in end-to-end autonomous driving. In Proceedings of the
+IEEE/CVF International Conference on Computer Vision,
+2023. 6, 4
+[24] Xiaosong Jia, Penghao Wu, Li Chen, Jiangwei Xie, Conghui
+He, Junchi Yan, and Hongyang Li. Think twice before driving:
+Towards scalable decoders for end-to-end autonomous driving.
+In Proceedings of the IEEE/CVF Conference on Computer
+Vision and Pattern Recognition, 2023. 2, 6, 4
+[25] Xiaosong Jia, Zhenjie Yang, Qifeng Li, Zhiyuan Zhang, and
+Junchi Yan. Bench2drive: Towards multi-ability benchmark-
+ing of closed-loop end-to-end autonomous driving. Advances
+in Neural Information Processing Systems, 2024. 2, 5, 6, 8, 4
+[26] Xiaosong Jia, Junqi You, Zhiyuan Zhang, and Junchi Yan.
+Drivetransformer: Unified transformer for scalable end-to-
+end autonomous driving. In International Conference on
+Learning Representations (ICLR), 2025. 6, 4
+[27] Bo Jiang, Shaoyu Chen, Qing Xu, Bencheng Liao, Jiajie Chen,
+Helong Zhou, Qian Zhang, Wenyu Liu, Chang Huang, and
+Xinggang Wang. Vad: Vectorized scene representation for ef-
+ficient autonomous driving. In Proceedings of the IEEE/CVF
+International Conference on Computer Vision, 2023. 2, 6, 3,
+4
+[28] Bo Jiang, Shaoyu Chen, Bencheng Liao, Xingyu Zhang, Wei
+Yin, Qian Zhang, Chang Huang, Wenyu Liu, and Xinggang
+Wang. Senna: Bridging large vision-language models and end-
+to-end autonomous driving. arXiv preprint arXiv:2410.22313,
+2024. 1, 6, 3
+[29] Guolin Ke, Di He, and Tie-Yan Liu. Rethinking positional en-
+coding in language pre-training. In International Conference
+on Learning Representations, 2021. 2
+[30] Fanjie Kong, Yitong Li, Weihuang Chen, Chen Min, Yizhe
+Li, Zhiqiang Gao, Haoyang Li, Zhongyu Guo, and Hongbin
+Sun. Vlr-driver: Large vision-language-reasoning models
+for embodied autonomous driving. In Proceedings of the
+IEEE/CVF International Conference on Computer Vision,
+2025. 6, 4
+[31] Yuzhi Lai, Shenghai Yuan, Peizheng Li, Jun Lou, and Andreas
+Zell. Seer-var: Semantic egocentric environment reasoner for
+vehicle augmented reality. arXiv preprint arXiv:2508.17255,
+2025. 3
+[32] Yuzhi Lai, Shenghai Yuan, Boya Zhang, Benjamin Kiefer,
+Peizheng Li, Tianchen Deng, and Andreas Zell.
+Fam-
+hri: Foundation-model assisted multi-modal human-robot
+interaction combining gaze and speech.
+arXiv preprint
+arXiv:2503.16492, 2025. 3
+[33] Peizheng Li, Shuxiao Ding, Xieyuanli Chen, Niklas Hansel-
+mann, Marius Cordts, and Juergen Gall. Powerbev: A pow-
+erful yet lightweight framework for instance prediction in
+bird’s-eye view. In Proceedings of the Thirty-Second Interna-
+tional Joint Conference on Artificial Intelligence, IJCAI-23,
+2023. 2
+[34] Peizheng Li, Shuxiao Ding, You Zhou, Qingwen Zhang, Onat
+Inak, Larissa Triess, Niklas Hanselmann, Marius Cordts, and
+Andreas Zell.
+Ago: Adaptive grounding for open world
+3d occupancy prediction. In Proceedings of the IEEE/CVF
+international conference on computer vision, 2025. 2
+[35] Yingyan Li, Yuqi Wang, Yang Liu, Jiawei He, Lue Fan,
+and Zhaoxiang Zhang. End-to-end driving with online tra-
+jectory evaluation via bev world model.
+arXiv preprint
+arXiv:2504.01941, 2025. 2, 6, 4
+[36] Yun Li, Yiming Zhang, Tao Lin, XiangRui Liu, Wenxiao Cai,
+Zheng Liu, and Bo Zhao. Sti-bench: Are mllms ready for
+precise spatial-temporal world understanding? arXiv preprint
+arXiv:2503.23765, 2025. 3
+[37] Zhiqi Li, Wenhai Wang, Hongyang Li, Enze Xie, Chong-
+hao Sima, Tong Lu, Qiao Yu, and Jifeng Dai. Bevformer:
+learning bird’s-eye-view representation from lidar-camera via
+spatiotemporal transformers. IEEE Transactions on Pattern
+Analysis and Machine Intelligence, 2024. 2
+[38] Zhiqi Li, Zhiding Yu, Shiyi Lan, Jiahan Li, Jan Kautz, Tong
+Lu, and Jose M Alvarez. Is ego status all you need for open-
+loop end-to-end autonomous driving?
+In Proceedings of
+the IEEE/CVF Conference on Computer Vision and Pattern
+Recognition, 2024. 2, 5, 6, 1
+[39] Zhenxin Li, Shihao Wang, Shiyi Lan, Zhiding Yu, Zuxuan Wu,
+and Jose M. Alvarez. Hydra-next: Robust closed-loop driving
+with open-loop training. In Proceedings of the IEEE/CVF
+International Conference on Computer Vision (ICCV), 2025.
+2, 4
+[40] Bencheng Liao, Shaoyu Chen, Haoran Yin, Bo Jiang, Cheng
+Wang, Sixu Yan, Xinbang Zhang, Xiangyu Li, Ying Zhang,
+Qian Zhang, et al. Diffusiondrive: Truncated diffusion model
+for end-to-end autonomous driving. In Proceedings of the
+Computer Vision and Pattern Recognition Conference, 2025.
+2, 3, 4
+[41] Haotian Liu, Chunyuan Li, Qingyang Wu, and Yong Jae Lee.
+Visual instruction tuning. Advances in neural information
+processing systems, 2023. 4, 1
+[42] Haochen Liu, Tianyu Li, Haohan Yang, Li Chen, Caojun
+Wang, Ke Guo, Haochen Tian, Hongchen Li, Hongyang Li,
+and Chen Lv. Reinforced refinement with self-aware ex-
+pansion for end-to-end autonomous driving. arXiv preprint
+arXiv:2506.09800, 2025. 4
+[43] Shuai Liu, Quanmin Liang, Zefeng Li, Boyang Li, and Kai
+Huang. Gaussianfusion: Gaussian-based multi-sensor fu-
+sion for end-to-end autonomous driving.
+arXiv preprint
+arXiv:2506.00034, 2025. 2, 4
+10
+[44] Wei Liu, Jiyuan Zhang, Binxiong Zheng, Yufeng Hu,
+Yingzhan Lin, and Zengfeng Zeng. X-driver: Explainable
+autonomous driving with vision-language models.
+arXiv
+preprint arXiv:2505.05098, 2025. 6, 4
+[45] Yingfei Liu, Tiancai Wang, Xiangyu Zhang, and Jian Sun.
+Petr: Position embedding transformation for multi-view 3d
+object detection. In European conference on computer vision.
+Springer, 2022. 2
+[46] Yuhang Lu, Jiadong Tu, Yuexin Ma, and Xinge Zhu. Real-
+ad: Towards human-like reasoning in end-to-end autonomous
+driving. In Proceedings of the IEEE/CVF International Con-
+ference on Computer Vision, 2025. 6, 3, 4
+[47] Ming Nie, Renyuan Peng, Chunwei Wang, Xinyue Cai, Jian-
+hua Han, Hang Xu, and Li Zhang. Reason2drive: Towards
+interpretable and chain-based reasoning for autonomous driv-
+ing. In European Conference on Computer Vision. Springer,
+2024. 3
+[48] Chenbin Pan, Burhaneddin Yaman, Tommaso Nesti, Abhirup
+Mallik, Alessandro G Allievi, Senem Velipasalar, and Liu
+Ren. Vlp: Vision language planning for autonomous driving.
+In Proceedings of the IEEE/CVF Conference on Computer
+Vision and Pattern Recognition, 2024. 1, 3, 6
+[49] Luigi Piccinelli, Christos Sakaridis, Yung-Hsu Yang, Mat-
+tia Segu, Siyuan Li, Wim Abbeloos, and Luc Van Gool.
+Unidepthv2: Universal monocular metric depth estimation
+made simpler. arXiv preprint arXiv:2502.20110, 2025. 5, 2
+[50] Katrin Renz, Long Chen, Elahe Arani, and Oleg Sinavski.
+Simlingo: Vision-only closed-loop autonomous driving with
+language-action alignment. In Proceedings of the Computer
+Vision and Pattern Recognition Conference, 2025. 2, 4, 6, 7,
+1
+[51] Shuyao Shang, Yuntao Chen, Yuqi Wang, Yingyan Li, and
+Zhaoxiang Zhang.
+Drivedpo: Policy learning via safety
+dpo for end-to-end autonomous driving.
+arXiv preprint
+arXiv:2509.17940, 2025. 2, 4
+[52] Hao Shao, Yuxuan Hu, Letian Wang, Guanglu Song, Steven L
+Waslander, Yu Liu, and Hongsheng Li. Lmdrive: Closed-loop
+end-to-end driving with large language models. In Proceed-
+ings of the IEEE/CVF Conference on Computer Vision and
+Pattern Recognition, 2024. 3
+[53] Yinzhe Shen, Omer Sahin Tas, Kaiwen Wang, Royden Wag-
+ner, and Christoph Stiller. Divide and merge: Motion and
+semantic learning in end-to-end autonomous driving. arXiv
+preprint arXiv:2502.07631, 2025. 2
+[54] Chonghao Sima, Katrin Renz, Kashyap Chitta, Li Chen,
+Hanxue Zhang, Chengen Xie, Jens Beißwenger, Ping Luo,
+Andreas Geiger, and Hongyang Li. Drivelm: Driving with
+graph visual question answering. In European conference on
+computer vision, 2024. 1, 2, 3
+[55] Ziying Song, Caiyan Jia, Lin Liu, Hongyu Pan, Yongchang
+Zhang, Junming Wang, Xingyu Zhang, Shaoqing Xu, Lei
+Yang, and Yadan Luo. Don’t shake the wheel: Momentum-
+aware planning in end-to-end autonomous driving. In Pro-
+ceedings of the Computer Vision and Pattern Recognition
+Conference, 2025. 6, 3, 4
+[56] Jianlin Su, Murtadha Ahmed, Yu Lu, Shengfeng Pan, Wen
+Bo, and Yunfeng Liu. Roformer: Enhanced transformer with
+rotary position embedding. Neurocomputing, 2024. 4
+[57] Wenchao Sun, Xuewu Lin, Yining Shi, Chuang Zhang, Hao-
+ran Wu, and Sifa Zheng.
+Sparsedrive: End-to-end au-
+tonomous driving via sparse scene representation. In 2025
+IEEE International Conference on Robotics and Automation
+(ICRA), 2025. 6, 3, 4
+[58] Yingqi Tang, Zhuoran Xu, Zhaotie Meng, and Erkang Cheng.
+Hip-ad: Hierarchical and multi-granularity planning with de-
+formable attention for autonomous driving in a single decoder.
+arXiv preprint arXiv:2503.08612, 2025. 6, 4
+[59] Xiaoyu Tian, Junru Gu, Bailin Li, Yicheng Liu, Yang Wang,
+Zhiyong Zhao, Kun Zhan, Peng Jia, XianPeng Lang, and
+Hang Zhao. Drivevlm: The convergence of autonomous
+driving and large vision-language models. In Conference on
+Robot Learning, 2025. 1, 3, 6
+[60] Chi Wan, Yixin Cui, Jiatong Du, Shuo Yang, Yulong Bai,
+Peng Yi, Nan Li, and Yanjun Huang. Geminus: Dual-aware
+global and scene-adaptive mixture-of-experts for end-to-end
+autonomous driving. arXiv preprint arXiv:2507.14456, 2025.
+6, 4
+[61] Shihao Wang, Zhiding Yu, Xiaohui Jiang, Shiyi Lan, Min Shi,
+Nadine Chang, Jan Kautz, Ying Li, and Jose M Alvarez. Om-
+nidrive: A holistic vision-language dataset for autonomous
+driving with counterfactual reasoning. In Proceedings of the
+Computer Vision and Pattern Recognition Conference, 2025.
+1, 2, 3, 4, 5, 6
+[62] Yue Wang, Vitor Campagnolo Guizilini, Tianyuan Zhang,
+Yilun Wang, Hang Zhao, and Justin Solomon. Detr3d: 3d
+object detection from multi-view images via 3d-to-2d queries.
+In Conference on robot learning, 2022. 2
+[63] Yuqi Wang, Jiawei He, Lue Fan, Hongxin Li, Yuntao Chen,
+and Zhaoxiang Zhang. Driving into the future: Multiview
+visual forecasting and planning with world model for au-
+tonomous driving. In Proceedings of the IEEE/CVF Con-
+ference on Computer Vision and Pattern Recognition, 2024.
+3
+[64] Xinshuo Weng, Boris Ivanovic, Yan Wang, Yue Wang, and
+Marco Pavone. Para-drive: Parallelized architecture for real-
+time autonomous driving. In Proceedings of the IEEE/CVF
+Conference on Computer Vision and Pattern Recognition,
+2024. 2
+[65] Diankun Wu, Fangfu Liu, Yi-Hsin Hung, and Yueqi Duan.
+Spatial-mllm: Boosting mllm capabilities in visual-based
+spatial intelligence. arXiv preprint arXiv:2505.23747, 2025.
+2, 3
+[66] Zhenhua Xu, Yujia Zhang, Enze Xie, Zhen Zhao, Yong Guo,
+Kwan-Yee K Wong, Zhenguo Li, and Hengshuang Zhao.
+Drivegpt4: Interpretable end-to-end autonomous driving via
+large language model. IEEE Robotics and Automation Letters,
+2024. 3
+[67] Jihan Yang, Shusheng Yang, Anjali W Gupta, Rilyn Han, Li
+Fei-Fei, and Saining Xie. Thinking in space: How multimodal
+large language models see, remember, and recall spaces. In
+Proceedings of the Computer Vision and Pattern Recognition
+Conference, 2025. 2, 3
+[68] Lihe Yang, Bingyi Kang, Zilong Huang, Zhen Zhao, Xiao-
+gang Xu, Jiashi Feng, and Hengshuang Zhao. Depth anything
+v2. Advances in Neural Information Processing Systems,
+2024. 2
+11
+[69] Zhenjie Yang, Yilin Chai, Xiaosong Jia, Qifeng Li, Yuqian
+Shao, Xuekai Zhu, Haisheng Su, and Junchi Yan. Drivemoe:
+Mixture-of-experts for vision-language-action model in end-
+to-end autonomous driving. arXiv preprint arXiv:2505.16278,
+2025. 6, 4
+[70] Zhenjie Yang, Xiaosong Jia, Qifeng Li, Xue Yang, Maoqing
+Yao, and Junchi Yan. Raw2drive: Reinforcement learning
+with aligned world models for end-to-end autonomous driving
+(in carla v2). arXiv preprint arXiv:2505.16394, 2025. 4
+[71] Hang Yu, Julian Jordan, Julian Schmidt, Silvan Lindner,
+Alessandro Canevaro, and Wilhelm Stork. Hype: Hybrid
+planning with ego proposal-conditioned predictions. arXiv
+preprint arXiv:2510.12733, 2025. 2
+[72] Haibao Yu, Wenxian Yang, Ruiyang Hao, Chuanye Wang,
+Jiaru Zhong, Ping Luo, and Zaiqing Nie. Drivee2e: Closed-
+loop benchmark for end-to-end autonomous driving through
+real-to-simulation. arXiv preprint arXiv:2509.23922, 2025. 2
+[73] Jianhao Yuan, Shuyang Sun, Daniel Omeiza, Bo Zhao, Paul
+Newman, Lars Kunze, and Matthew Gadd.
+Rag-driver:
+Generalisable driving explanations with retrieval-augmented
+in-context multi-modal large language model learning. In
+Robotics: Science and Systems, 2024. 3
+[74] Jiang-Tian Zhai, Ze Feng, Jinhao Du, Yongqiang Mao, Jiang-
+Jiang Liu, Zichang Tan, Yifu Zhang, Xiaoqing Ye, and Jing-
+dong Wang. Rethinking the open-loop evaluation of end-
+to-end autonomous driving in nuscenes.
+arXiv preprint
+arXiv:2305.10430, 2023. 2, 5, 6, 1, 4
+[75] Bozhou Zhang, Nan Song, Xiatian Zhu, Jiankang Deng, Li
+Zhang, et al. Future-aware end-to-end driving: Bidirectional
+modeling of trajectory planning and scene evolution. In The
+Thirty-ninth Annual Conference on Neural Information Pro-
+cessing Systems, 2025. 2, 4
+[76] Qingwen Zhang, Yi Yang, Peizheng Li, Olov Andersson, and
+Patric Jensfelt. Seflow: A self-supervised scene flow method
+in autonomous driving. In European Conference on Computer
+Vision. Springer, 2024. 2
+[77] Wei Zhang, Pengfei Li, Junli Wang, Bingchuan Sun, Qihao
+Jin, Guangjun Bao, Shibo Rui, Yang Yu, Wenchao Ding, Peng
+Li, et al. Dual-aeb: Synergizing rule-based and multimodal
+large language models for effective emergency braking. In
+2025 IEEE International Conference on Robotics and Au-
+tomation (ICRA), 2025. 6, 4
+[78] Zhiyuan Zhang, Xiaofan Li, Zhihao Xu, Wenjie Peng, Zi-
+jian Zhou, Miaojing Shi, and Shuangping Huang. Mpdrive:
+Improving spatial understanding with marker-based prompt
+learning for autonomous driving. In Proceedings of the Com-
+puter Vision and Pattern Recognition Conference, 2025. 2
+[79] Duo Zheng, Shijia Huang, and Liwei Wang. Video-3d llm:
+Learning position-aware video representation for 3d scene
+understanding. In Proceedings of the Computer Vision and
+Pattern Recognition Conference, 2025. 3
+[80] Wenzhao Zheng, Ruiqi Song, Xianda Guo, Chenming Zhang,
+and Long Chen. Genad: Generative end-to-end autonomous
+driving. In European Conference on Computer Vision, 2024.
+2, 6, 3, 4
+[81] Xingcheng Zhou, Xuyuan Han, Feng Yang, Yunpu Ma,
+and Alois C Knoll. Opendrivevla: Towards end-to-end au-
+tonomous driving with large vision language action model.
+arXiv preprint arXiv:2503.23463, 2025. 3
+[82] Zewei Zhou, Tianhui Cai, Seth Z Zhao, Yun Zhang, Zhiyu
+Huang, Bolei Zhou, and Jiaqi Ma.
+Autovla: A vision-
+language-action model for end-to-end autonomous driving
+with adaptive reasoning and reinforcement fine-tuning. arXiv
+preprint a
+\end{document}

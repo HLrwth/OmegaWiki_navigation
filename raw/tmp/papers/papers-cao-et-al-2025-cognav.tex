@@ -1,0 +1,1581 @@
+\title{CogNav Cognitive Process Modeling for Object Goal Navigation with LLMs}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Object goal navigation (ObjectNav) is a fundamental task in embodied AI, requiring an agent to locate a target ob- ject in previously unseen environments. This task is par- ticularly challenging because it requires both perceptual and cognitive processes, including object recognition and decision-making. While substantial advancements in per- ception have been driven by the rapid development of vi- sual foundation models, progress on the cognitive aspect remains constrained, primarily limited to either implicit learning through simulator rollouts or explicit reliance on predeﬁned heuristic rules. Inspired by neuroscientiﬁc ﬁnd- ings demonstrating that humans maintain and dynamically update ﬁne-grained cognitive states during object search tasks in novel environments, we propose CogNav, a frame- work designed to mimic this cognitive process using large language models. Speciﬁcally, we model the cognitive pro- cess using a ﬁnite state machine comprising ﬁne-grained cognitive states, ranging from exploration to identiﬁcation. Transitions between states are determined by a large lan- guage model based on a dynamically constructed hetero- geneous cognitive map, which contains spatial and seman- tic information about the scene being explored. Extensive evaluations on the HM3D, MP3D, and RoboTHOR bench- marks demonstrate that our cognitive process modeling sig- niﬁcantly improves the success rate of ObjectNav at least by relative 14\% over the state-of-the-arts.
+\end{abstract}
+
+\section{Recovered Text}
+CogNav: Cognitive Process Modeling for Object Goal Navigation with LLMs
+Yihan Cao1,∗
+Zheng Qin3
+Jiazhao Zhang2,∗
+Qin Zou4
+Zhinan Yu1,∗
+Bo Du4
+Shuzhen Liu1
+Kai Xu1,†
+1College of Computer Science and Technology, National University of Defense Technology
+2 CFCS, School of Computer Science, Peking University
+3Defense Innovation Institute, Academy of Military Sciences
+4School of Computer Science, Wuhan University
+Abstract
+Object goal navigation (ObjectNav) is a fundamental task
+in embodied AI, requiring an agent to locate a target ob-
+ject in previously unseen environments. This task is par-
+ticularly challenging because it requires both perceptual
+and cognitive processes, including object recognition and
+decision-making. While substantial advancements in per-
+ception have been driven by the rapid development of vi-
+sual foundation models, progress on the cognitive aspect
+remains constrained, primarily limited to either implicit
+learning through simulator rollouts or explicit reliance on
+predeﬁned heuristic rules. Inspired by neuroscientiﬁc ﬁnd-
+ings demonstrating that humans maintain and dynamically
+update ﬁne-grained cognitive states during object search
+tasks in novel environments, we propose CogNav, a frame-
+work designed to mimic this cognitive process using large
+language models. Speciﬁcally, we model the cognitive pro-
+cess using a ﬁnite state machine comprising ﬁne-grained
+cognitive states, ranging from exploration to identiﬁcation.
+Transitions between states are determined by a large lan-
+guage model based on a dynamically constructed hetero-
+geneous cognitive map, which contains spatial and seman-
+tic information about the scene being explored. Extensive
+evaluations on the HM3D, MP3D, and RoboTHOR bench-
+marks demonstrate that our cognitive process modeling sig-
+niﬁcantly improves the success rate of ObjectNav at least by
+relative 14\% over the state-of-the-arts.
+1. Introduction
+Navigating an unseen environment to ﬁnd a target object,
+known as object goal navigation (ObjectNav) [20, 39], is a
+fundamental task for embodied agents and has received in-
+creasing attention in the computer vision and robotics ﬁelds
+in recent years. To achieve ObjectNav, an agent must ef-
+∗Joint ﬁrst authors; † Corresponding author;
+Homepage: https://yhancao.github.io/CogNav/
+Figure 1. We propose to model the cognitive process of object
+goal navigation with an LLM. The LLM is leveraged to reason
+the transitions of a spectrum of states ranging from exploration
+to identiﬁcation via being prompted by a heterogeneous cognitive
+map. The cognitive map is constructed online and dynamically
+updated/corrected through, again, prompting the LLM.
+ﬁciently explore the environment, effectively reason about
+the spatial arrangement of target objects, strategically plan
+an optimal path to the goal, and accurately identify the tar-
+get object upon approaching it. Consequently, ObjectNav is
+widely recognized as a challenging task that integrates both
+perceptual and cognitive processes [7, 34].
+Recent advances in visual foundation models have sig-
+niﬁcantly boosted the visual perception capabilities of em-
+bodied agents for scene understanding [18, 21, 26], en-
+abling rapid progress in zero-shot ObjectNav. In contrast,
+modeling the cognitive process of ObjectNav has so far re-
+ceived limited progress. One methodology [5, 7, 10] in-
+volves implicit learning from demonstrations or rollouts
+generated by simulators [11, 35, 39]. However, due to the
+limited diversity of scenes and objects, these methods are
+known to suffer from poor generality in zero-shot settings.
+Another approach [8, 28, 33] to modeling the cognitive
+arXiv:2412.10439v3  [cs.CV]  28 Aug 2025
+process adopts pre-deﬁned ObjectNav states and heuristic
+rules of state transition with prescribed thresholds [7, 24].
+These explicit methods typically use two states, i.e., explo-
+ration and identiﬁcation, demonstrating promising general-
+ity in handling diverse environments across various bench-
+marks. Moreover, explicitly decoupling the perceptual and
+cognitive processes leads to a hierarchical solution that nat-
+urally ﬁts into zero-shot settings. However, the coarse two-
+state modeling fails to capture the full-ﬂedged cognitive
+process of ObjectNav, such as utilizing scene context or
+making additional observations to verify the target object.
+Neuroscientiﬁc evidence suggests that human brains
+maintain ﬁne-grained cognitive states and continuously up-
+dates the states during object searches by, for instance, uti-
+lizing the context or making additional observations to ver-
+ify [9, 13]. Inspired by this, two key questions are involved
+in modeling human cognitive process: How to set up a rea-
+sonable set of cognitive states and how to learn the state
+transitions to achieve efﬁcient ObjectNav? The latter re-
+quires extensive demonstrations to learn and is often difﬁ-
+cult to attain cross-target or cross-scene generalization, es-
+pecially when working on ﬁne-grained states.
+We propose CogNav, a framework that models the cog-
+nitive process of ObjectNav by leveraging the powerful rea-
+soning abilities of large language models (LLMs).
+The
+LLM reasons the transitions of a carefully designed spec-
+trum of cognitive states ranging from exploration to identi-
+ﬁcation (Fig. 1). We show that an LLM is capable of effec-
+tively directing the ObjectNav process via deciding which
+state to take in the next, by processing the abstract prompt
+of an online constructed cognitive map (see next). In partic-
+ular, the LLM is prompted to examine the in-alignment of
+the cognitive map and reasons about the cognitive state tran-
+sitions with realtime grounding of the target environment.
+To maintain the incremental observations of the environ-
+ment during navigation, we propose an online construction
+of a heterogeneous cognitive map that encompasses: 1) an
+LLM-friendly scene graph whose nodes represent detected
+objects with semantic descriptions and edges encode spa-
+tial relationships; 2) a navigation landmark graph, which
+records locations of interest in ﬁnding the target object; and
+3) a top-view occupancy map for path planning. The het-
+erogeneous cognitive map is incrementally constructed and
+can be dynamically updated or corrected through, again,
+prompting an LLM to ensure the map quality.
+Our CogNav, with LLM-driven cognitive process mod-
+eling, leads to highly efﬁcient and even human-like navi-
+gation behaviors without needing ﬁne-tuning of the LLM.
+CogNav outperforms the previous state-of-the-arts (SOTA)
+with signiﬁcant margins in both synthetic and real-world
+environments. In particular, it improves the SOTA Object-
+Nav success rate from 62\% to 72.5\% for the HM3D [27]
+benchmark, from 40.2\% to 46.6\% for MP3D [6], and from
+47.5\% to 54.6\% for RoboTHOR [12].
+To showcase the practical effectiveness of CogNav, we
+have implemented it with two real robot settings, a custom-
+built mobile robot and a Unitree quadruped, demonstrating
+encouraging results in real-world tests; see the accompany-
+ing video submitted in the supplementary.
+The promising results indicate that our method achieves
+arguably a full exploitation of the cognitive potential of
+LLMs in realizing spatial intelligence, saving the effort of
+training a policy model with numerous samples or trials and
+limited generality. Our contributions include:
+• An effective cognitive process modeling for ObjectNav
+via exploiting the commonsense and spatial reasoning ca-
+pability of LLMs.
+• The design of ﬁne-grained cognitive states and the
+prompts for grounded reasoning of state transitions with
+an LLM.
+• A heterogeneous cognitive map representation that is con-
+structed online and can be corrected by prompting an
+LLM to ensure high map accuracy.
+2. Related works
+Object Goal Navigation. Object goal navigation (Object-
+Nav) is a fundamental task for embodied agents. Existing
+ObjectNav approaches fall largely into two categories: end-
+to-end learning and modular methods [7, 28, 43, 48]. End-
+to-end methods learn to map observations to actions directly
+with reinforcement learning (RL) [10, 37, 41] or imitation
+learning (IL) [29, 30]. However, they face challenges in
+sim-to-real transfer and computational efﬁciency. Modu-
+lar methods, as proposed in [7], decompose navigation into
+three key components: a mapping module for online en-
+vironment representation [31, 33, 45], a policy module for
+long-term goal selection [7, 28, 45], and a path planning
+module for action planning [32]. With the advancements in
+multi-modal representation learning [26], ObjectNav now
+enables open-vocabulary object localization. Methods such
+as CoWs [14] and ZSON [25] employ CLIP [26] to align vi-
+sual inputs with target object categories although they often
+suffer from scenario-speciﬁc overﬁtting, limiting generality.
+Unlike conventional object navigation, zero-shot object
+navigation focuses on locating objects of unseen categories
+while enhancing exploration efﬁciency.
+Recent studies
+[43, 48] integrate common sense knowledge from large lan-
+guage models (LLMs) to enable zero-shot decision making.
+Approaches such as OPENFMNAV [19] and TriHelper [46]
+leverage LLMs to reason about scene information and se-
+lect the next goal from a set of candidates. SG-NAV [42]
+utilizes LLMs to infer navigation points by analyzing struc-
+tural relationships in scene graphs near frontier regions. Our
+Robot pose
+�㗅= (�㗆, �㗆, �㗰)
+Cognitive map prompting
+Landmark graph
+Occupancy map
+Scene graph
+Goal object
+<sofa=
+Large Language
+Model as a
+Scheduler
+Broad
+Search
+Contextual
+Search
+Observe
+Target
+Candidate
+Verification
+Target
+Confirmation
+Large Language
+Model as
+a Planner
+Move \& observe
+S
+L
+O
+Cognitive map construction with
+Vision-Language Model
+Figure 2. Pipeline of CogNav: Our method takes a posed RGB-D sequence as input and incrementally constructs an online cognitive map,
+comprising a scene graph, a landmark graph, and an occupancy map. We then perform cognitive map prompting by encoding cognitive
+information and goal object into a text prompt used to query the LLM to determine the next cognitive state. Based on the state, the LLM
+is queried again to select a landmark to guide the robot. A deterministic local planner is used to generate a path to the selected landmark.
+proposed CogNav also employs an LLM-driven zero-shot
+framework but differs by explicitly modeling the cognitive
+process of ObjectNav. Unlike prior methods, it dynamically
+determines the next goal based on the evolving internal cog-
+nitive states of the agent driven by LLM reasoning.
+Large Language Models for ObjectNav. Large Language
+Models (LLMs) [1, 3] have become pivotal in zero-shot
+navigation due to their strong reasoning and generalization
+capabilities. Recent studies [4, 8, 19, 43, 47] utilize LLMs
+to infer semantic relationships between objects and rooms,
+facilitating the optimal selection of navigation points from
+frontiers. Long et al. [22] propose a Dynamic Chain-of-
+Navigation framework to guide LLMs in handling diverse
+navigation instructions, while [42] employs a hierarchical
+Chain-of-Thought mechanism for scene graph reasoning,
+improving decision-making accuracy.
+Since LLMs require text-based prompts for compre-
+hension and analysis, constructing effective, LLM-friendly
+scene representations is crucial to extract relevant informa-
+tion from observations and convert them into LLM-readable
+descriptions.
+Most modular methods [19, 43] adopt an
+explicit top-down semantic grid map [7], where frontiers
+are extracted to guide navigation.
+Zhang et al. [45] en-
+hance this approach by integrating 3D point-based scene
+representations as input. VoroNav [38] introduces the Re-
+duced Voronoi Graph to extract exploratory paths and plan-
+ning nodes for efﬁcient navigation. InstructNav [22] lever-
+ages multi-sourced value maps to model key navigation el-
+ements. Meanwhile, the works of [23, 36, 42] utilize scene
+graphs as richer scene representations. Building on the in-
+formation richness of scene graphs and the improved reach-
+able point representation of [38], we propose a heteroge-
+neous map, a structured scene representation, to enhance
+LLM-driven scene understanding and navigation reasoning.
+3. Method
+Task deﬁnition. The object goal navigation task requires
+the agent to navigate within an unknown environment to
+ﬁnd an object in a given category c. At each time step t, the
+agent receives a posed RGB-D image It =
+D
+Irgb
+t , Idepth
+t
+, pt
+E
+where pose pt includes both location and orientation pt =
+(xt, yt, θt). The policy then predicts and executes an action
+at ∈A, where A consists of six actions: move forward,
+turn left, turn right, look up, look down, and
+stop. Given a limited time budget of 500 steps, the task
+succeeds if the agent stops within 1 meter of an object of
+o. By leveraging a foundation model [1, 3, 26], our method
+enables ﬁnding the target object in an open-vocabulary and
+zero-shot manner: the target category c can be freely spec-
+iﬁed with text and the navigation system does not require
+any training or ﬁne-tuning.
+Overview. Figure 2 provides an overview of CogNav. Our
+method takes the target category c and posed RGB-D frames
+as input and online construct a heterogeneous cognitive map
+C, which consists of a semantic scene graph S, a landmark
+graph L and a top-down occupancy map M (Sec. 3.1). We
+then employ a carefully designed prompting strategy to ob-
+tain landmark-centered descriptions of the cognitive map C
+(Sec. 3.2), which includes both semantic and spatial infor-
+mation. All prompting cognitive map information is passed
+to the large language model, to determine the current cog-
+nitive state, varying from broad exploration to target con-
+ﬁrmation. With a given cognitive state, the large language
+model is prompted to adopt a speciﬁc skill to determine the
+next goal, such as exploration to another room or stopping
+at one landmark (Sec. 3.3). This goal will be sent to the
+local planner for low-level action planning to execution.
+3.1. Cognitive Map Construction
+To comprehensively encode the scene environments, we on-
+line build a heterogeneous cognitive map C, which encom-
+passes a scene graph S, a 2D occupancy map Mt, and a
+landmark graph Lt:
+Ct = \{St, Mt, Lt\}.
+(1)
+The scene graph provides detailed semantic information
+about instances, while the 2D occupancy map provides spa-
+tial information about the layout of the scenes. More impor-
+tantly, the landmark graph serves as an anchor to aggregate
+both semantic and spatial information and offers navigable
+candidates for the robot to navigate.Details are elaborated
+as follows:
+Scene graph. The scene graph St = ïNt, Etð is composed
+of the instance nodes Nt and spital informative edges Et.
+Here each node nt ∈Nt is an instance in the environment
+along with its detailed description of its semantics and spa-
+tial context and each edge et ∈Et indicates a spatial rela-
+tionship between two nodes in Nt from a candidate set \{
+’next to’, ’on top of’, ’inside of’, ’under’, ’hang on’\}.
+During navigation, we employ an open-vocabulary seg-
+mentation approach [44] to obtain 3D instances along with
+semantic features by clustering instance segmentations in
+3D space in an online manner. Speciﬁcally, at each time
+step t, objects are segmented from Irgb
+t
+and their 2D instance
+masks are back-projected into a global 3D space using depth
+map Idepth
+t
+and pose θt to achieve 3D instance segmentation
+ni
+t. Subsequently, these segmented instances are merged
+with existing instances Nt−1 to update the instance nodes
+Nt via DBSCAN clustering [17], following existing meth-
+ods [15]. These instance nodes provide an initial represen-
+tation of semantic and spatial information to construct the
+edges Et.
+However, directly obtaining segmentation results from
+the clustering algorithm is often noisy and prone to er-
+rors. For a more accurate and detailed description of in-
+stance nodes and edges, we leverage the vision-language
+model (VLM, GPT-4v [1] in our implementation) to infer
+the observation. We adopt a SoM [40] technique by label-
+ing 2D instances with projected Nt and then reasoning the
+spatial and semantic information with outputting the rela-
+tionship or room type. For time efﬁciency, we perform the
+VLM inference every 10 steps, and only reason the newly
+fused instance and corresponding edges. We ﬁnd this tech-
+nique signiﬁcantly removes the wrong instances and pro-
+vides more accurate and detailed spatial information. We
+elaborate more on this in the supplementary.
+Occupancy map.
+To provide spatial scene information,
+such as explored areas, unexplored areas, and frontiers, we
+construct a top-down occupancy map Mt ∈RM×M×4
+from It, following the approach in [7]. M × M deﬁnes
+the map size with a grid resolution of 5cm. The ﬁrst three
+channels indicate occupied areas, explored regions, and the
+agent location, respectively. The fourth channel incorpo-
+rates the projected 3D instance nodes Nt. The occupancy
+map Mt is updated at each navigation step.
+Landmark graph. To anchor the scene graph and occu-
+pancy map information to navigation, we use a landmark
+graph Lt = \{lt,i\} to discrete the navigation area, where lt,i
+is a 2D location extracted from a Voronoi node graph [16].
+Figure 3.
+Cognitive Map Prompting:
+We encode knowl-
+edge from the cognitive map by constructing landmark-centered
+prompts encompassing both scene and agent information.
+The Voronoi graph partitions the navigation area based on
+proximity to a set of key locations. Speciﬁcally, we deﬁne
+two types of key locations: frontier locations representing
+the spatial information and instance locations representing
+the object information. The frontier locations are clustered
+from the occupancy map following the method in [43]. The
+instance locations are the projection of instance nodes Nt
+in the occupancy map. Using these frontier and instance lo-
+cations, we construct a Voronoi graph with a Generalized
+Voronoi Diagram [38]. The landmark graph is updated ev-
+ery 10 frames, consistent with the scene graph update fre-
+quency. We elaborate more on this in the supplementary.
+3.2. Cognitive Map Prompting
+We encode the cognitive map Ct knowledge in natural lan-
+guage by constructing landmark-centred prompts that em-
+bed scene information along with agent information p1:t
+into each landmark Lt:
+Pt = \{PromptMap(Ct, Lt), PromptAgent(p1:t, Lt)\},
+s.t.
+pt = (xt, yt, θt).
+(2)
+Our cognitive map prompts (Figure 3) comprise two types
+of information: (1) map-to-landmark prompts, which in-
+clude details about neighboring objects and spatial relation-
+ships within the scene, e.g., next to a chair or near the scene
+boundary; and (2) agent-to-landmark descriptions, which
+convey navigational information relative to the landmarks,
+e.g., landmarks explored or close to the agent.
+Map-to-landmark prompts. For each landmark lt,i ∈Lt,
+we integrate the scene information including surrounding
+objects along with their relationships, the room type and
+the frontier property. We select object nodes Nt,li ¦ Nt
+within a certain distance threshold from a landmark lt,i in
+the scene graph St as the surrounding objects. These nodes
+are prompted to incorporate their semantic information and
+spatial relationships to other nodes, thereby embedding the
+structural information of the scene graph to achieve a richer
+Algorithm 1: Pipeline of CogNav
+Input : Target category c
+Output: Task completion status
+1 repeat
+2
+It ←AgentObservation(t);
+3
+Ct ←VLMCognitiveMapConst.(It);
+▷Sec. 3.1
+4
+Pt ←CognitiveMapPrompting(Ct, c);
+▷Sec. 3.2
+5
+statet ←LLMCogStateReasoning(Pt);
+▷Sec. 3.3
+6
+▷Given statet, conduct different nav. strategies.
+7
+if statet = BS then goal ←
+LLMLandmarkSelection(Pt, statet, Lt,frontier);
+8
+if statet = CS then goal ←
+LLMLandmarkSelection(Pt, statet, Lt,relevent);
+9
+if statet = OT then goal ←
+LLMLandmarkSelection(Pt, statet, Lt,target);
+10
+if statet = CV then goal ←
+LLMLandmarkSelection(Pt, statet, Lt,verify);
+11
+if statet = TC then goal ←Lt,target;
+12
+at ←FastMarchingMethod(goal)
+13 until at is stop;
+understanding of the surrounding environment. In addition,
+we also attach to the landmark room type information which
+is obtained from the VLM during scene graph construction
+(Sec. 3.1). We then calculate the distance from the landmark
+to the nearest frontiers in the occupancy map and mark it as
+a frontier if the distance is less than 1 meter.
+Agent-to-landmark prompts. We prompt the spatial re-
+lationship between the landmark and the agent. For each
+landmark lt,i, we compute the landmark path from the agent
+to the landmark. Speciﬁcally, we calculate the distance be-
+tween the landmark and the agent using the landmark graph
+Lt via Dijkstra’s Algorithm. We also record whether this
+landmark has previously been reached by the agent, which
+helps to avoid redundant exploration.
+3.3. Cognitive Process Modeling
+Inspired by the neuroscience evidence [9] indicating that
+humans continuously update their cognitive states during
+object searches, we simulate this cognitive process by deﬁn-
+ing dense cognitive states, utilizing an LLM to determine
+the next cognitive state, and conducting the corresponding
+navigation strategy (See Algo.1).
+Cognitive states deﬁnition. To comprehensively encom-
+pass the cognitive states involved in object search, we de-
+ﬁne ﬁve cognitive states that progressively transition from
+exploration to identiﬁcation:
+• Broad Search (BS): Explore the environment without fo-
+cusing on any speciﬁc object or room information related
+to the target object category c.
+• Contextual Search (CS): Investigate the rooms that are
+likely to contain the target or examine surrounding land-
+Frontier landmarks
+(Broad Search)
+Target-relevent landmarks
+(Contextual Search)
+(A)
+(B)
+Target landmark
+(Observe Target, Target Confirmation)
+Verification landmarks
+(Candidate Verification)
+Frontier landmarks
+(Broad Search)
+Target-relevent landmarks
+(Contextual Search)
+Target landmark
+(Observe Target, Target Confirmation)
+Verification landmarks
+(Candidate Verification)
+Figure 4. State-related landmarks (red dots) activated by differ-
+ent cognitive states. See the supplementary for a detailed explana-
+tion of landmarks.
+marks associated with objects closely related to the target.
+• Observe Target (OT): Recognize a potential target object
+based on the detection from the foundational model.
+• Candidate Veriﬁcation (CV): Navigate to additional
+landmarks to verify the potential target object.
+• Target Conﬁrmation (TC): Conﬁrm the potential object
+as the target by analyzing the surrounding environment
+and navigation history, then approach it directly.
+Cognitive state transitions. Despite these states provid-
+ing a detailed modeling of the cognitive navigation pro-
+cess, it is challenging to determine which cognitive states
+are appropriate for the current situation. Unlike existing
+works [7, 28, 45], which often rely on thresholds to guide
+decision-making, we propose the use of LLMs as a pow-
+erful tool to analyze prompts from the cognitive map and
+determine the most suitable cognitive states for the current
+situation. We ﬁnd that this design improves performance
+(Table 3) and demonstrates adaptability across different ob-
+ject categories (Figure 6).
+State-guided navigation strategy.
+Given the cognitive
+states, we design corresponding navigation strategies for
+the agent to execute. These strategies are developed based
+on either the Large Language Model (LLM) to analyze the
+current landmark-centered scene information and select the
+most suitable landmarks to guide the agent’s navigation.
+Firstly, the agent is required to perform a broad search
+(Broad Search) of the scene environment to maximize its
+Method
+Open-Set
+Zero-Shot
+HM3D
+MP3D
+RoboTHOR
+SR (\%) ↑
+SPL (\%) ↑
+SR (\%) ↑
+SPL (\%) ↑
+SR (\%) ↑
+SPL (\%) ↑
+SemEXP [7]
+:
+:
+–
+–
+36.0
+14.4
+–
+–
+PONI [28]
+:
+:
+–
+–
+31.8
+12.1
+–
+–
+ZSON [25]
+✓
+:
+25.5
+12.6
+15.3
+4.8
+–
+–
+L3MVN [43]
+:
+✓
+54.2
+25.5
+34.9
+14.5
+41.2
+22.5
+ESC [48]
+✓
+✓
+39.2
+22.3
+28.7
+11.2
+38.1
+22.2
+VoroNav [38]
+✓
+✓
+42
+26.0
+–
+–
+–
+–
+SG-NAV [42]
+✓
+✓
+54.0
+24.9
+40.2
+16.0
+47.5
+24.0
+OPENFMNAV [19]
+✓
+✓
+54.9
+22.4
+37.2
+15.7
+44.1
+23.3
+TriHelper [46]
+✓
+✓
+62.0
+25.3
+–
+–
+–
+–
+CogNav
+✓
+✓
+72.5
+26.2
+46.6
+16.1
+54.6
+24.3
+Table 1. Comparison of success rate of different methods on HM3D [27], MP3D [6] and RoboTHOR [12].
+understanding of the scene. In this process, we utilize LLM
+to select a frontier landmark Lt,frontier, which effectively
+guides the agent in exploring the environment to gather
+scene information. Once the agent observes areas associ-
+ated with the target object, such as a room that may contain
+the target object (Contextual Search), the agent is required
+to meticulously examine the relevant landmarks Lt,relevant.
+During exploration, when the cognitive map identiﬁes
+an object that could potentially be the target object (Ob-
+serve Target), the agent is required to approach the target
+object. Throughout the approach, the cognitive map is con-
+tinuously updated. However, the target object prediction
+may remain inconsistent, thus prompting the LLM to transi-
+tion the state to Target Veriﬁcation. Subsequently, the LLM
+predicts landmarks Lt,verify near the potential target object
+to gather further observations.
+Finally, when the LLM believes the cognitive map
+strongly supports the observed object is the target (Tar-
+get Conﬁrmation), it will directly guide the agent to the
+target landmarks Lt,target. Note that, the cognitive map is
+online updated, which makes CogNav supports recovery
+from wrong predictions, such as from Target Veriﬁcation
+to Broad Search. During navigation, we employ the Fast
+Marching Method (FMM) [32] to guide agent to the land-
+mark goal. Once the agent arrives at the landmark goal and
+the current cognitive state is Target Conﬁrmation, the agent
+outputs STOP to end the search. We elaborate more on this
+in the supplementary.
+4. Experiment
+We evaluate our method by comparing it with several base-
+lines in a simulated environment [35]. We also conduct ab-
+lation studies to validate our design choices. We also test
+our method in real-world robot platforms.
+4.1. Experiment Setup
+Datasets.
+Our simulated experiments are conducted on
+three datasets: 1) The HM3D [27] dataset, a large-scale
+3D indoor scene dataset for simulating embodied AI tasks.
+It includes 20 high-ﬁdelity reconstructions of entire build-
+ings and 2K validation episodes for object navigation tasks
+across six goal object categories; 2) The MP3D [6] dataset,
+a comprehensive 3D indoor environment dataset created
+from real-world building scans. It contains 11 indoor scenes
+and 1.8K validation episodes for object navigation tasks
+across 20 goal object categories; 3) The RoboTHOR [12]
+dataset, contains 1.8K validation episodes on 15 validation
+environments with 12 goal object categories.
+Evaluation Metrics. We use three metrics [2] to evaluate
+object navigation performance: 1) Success Rate (SR): The
+percentage of navigation episodes in which the robot suc-
+cessfully reaches within a certain distance of the target ob-
+ject; 2) Success weighted by Path Length (SPL): The suc-
+cess rate normalized by the optimal path length, favoring
+agents that navigate efﬁciently. Shorter paths are preferred
+over longer, suboptimal routes; 3) Distance to Goal (DTG):
+The ﬁnal distance between the agent and the target object at
+the end of the navigation episode.
+Implementation Details.
+For each episode, we set the
+maximum navigation step to 500. The observation of the
+agent is 640×480 RGB-D images,, with depth values rang-
+ing from 0.5m to 5m. The camera of agent is 0.9m above
+the ground, with each forward action advancing 0.25m and
+each rotation covering 30◦. The occupancy map is conﬁg-
+ured as 960 × 960 with a resolution of 0.05m. For instance
+detection and segmentation, we utilize OpenSEED [44] as
+our 2D foundation model. In the cognitive process, GPT-
+3 [3] is used as the large language model (LLM), and
+GPT-4v [1] serves as the vision-language model (VLM) for
+decision-making during navigation.
+Baselines. We compare CogNav with several recent works,
+focusing on open-set and zero-shot object navigation base-
+lines to verify the effectiveness of our framework. Base-
+lines are categorized into ’Open-Set’ and ’Zero-Shot’ meth-
+ods: ’Open-Set’ indicates that the approach can detect and
+navigate to any object category as speciﬁed and ’Zero-shot’
+indicates the approach can ﬁnd and navigate toward target
+Step 60
+Step 140
+Step 180
+Step 200
+Step 230
+Broad Search
+Context Search
+Plant
+Broad Search
+Candidate Verification
+Target Confirmation
+Vase
+There is a vase,
+may have plant in it
+Flower
+See flowerÿverify
+whether it is plant
+Step 52
+Step 137
+Step 237
+Step 249
+Step 304
+Broad Search
+Context Search
+Context Search
+Candidate Verification
+Target Confirmation
+Bowl
+A bowl on table,
+may have cup nearby.
+Cup
+See cup, verify
+whether it is cup
+HM3D
+Real-world
+Goal Category : Plant
+Cup
+A table, walk in
+and observe.
+Table
+Goal Category : Cup
+Map-to-landmark Prompts
+Landmark 3:
+‘There is a table on the
+upper right side, with
+the distance 1.2m, next
+to a light and sofa
+. . . . . .’
+‘Room-type: Living room’
+‘Frontier: False’
+Agent-to-landmark prompts
+Landmark 3:
+’The landmark is on the
+left side with distance
+0.8m of the agent.’
+’Path from agent to
+landmark1: 0->1->3’
+’Explored before: False’
+Map-to-landmark Prompts
+Landmark 2:
+‘There is a wall on the
+upper and left side,
+with the distance 2.5m.
+. . . . .’
+‘Room-type: Hallway’
+‘Frontier: False’
+Agent-to-landmark prompts
+Landmark 2:
+’The landmark is on
+the upper left side
+with distance 3.5m of
+the agent.’
+’Path from agent to
+landmark1: 0->4->1->2’
+’Explored before: False’
+. . . . . .
+. . . . . .
+. . . . . .
+. . . . . .
+Figure 5. Navigation process visualization of CogNav. We provide visual results of navigation process for one synthetic scene and one
+real-world one. Cognitive maps encode scene information and facilitate landmark prompting, enabling the agent to explore environments
+efﬁciently and identify target objects accurately. More results can be found in the supplementary.
+objects it has never encountered during training. For closed-
+set and unsupervised approaches, we cover SemExp [7] and
+PONI [28]. For open-set and unsupervised approach, we
+choose ZSON [25]. For closed-set and zero-shot method,
+we choose L3MVN [43]. For open-set and zero-shot meth-
+ods, we cover ESC [48], VoroNav [38], SG-NAV [42],
+OPENFMNAV [19] and TriHelper [46].
+4.2. Quantitive Experiments
+We evaluate our approach on the HM3D (val), MP3D (val)
+and RoboTHOR (val) datasets with other baselines, includ-
+ing both open-set and zero-shot methods. The results are
+presented in Table 1. Our approach achieves state-of-the-art
+performance on both datasets, outperforming other meth-
+ods by a signiﬁcant margin (a category-wise comparison
+can be found in Table 2). For the success rate (SR) metric,
+our approach achieves a 10.5\% improvement on HM3D, a
+6.4\% improvement on MP3D and a 7.1\% improvement on
+RoboTHOR. Note that, the improvement in SR is more pro-
+nounced than in SPL. This is because our cognitive process
+modeling enables the agent to recover from incorrect pre-
+dictions (e.g., candidate veriﬁcation), signiﬁcantly enhanc-
+Method
+sofa bed chair plant toilet tv monitor average
+L3MVN [43]
+50.1 52.9 51.6
+46.4 41.5
+54.2
+49.5
+TriHelper [46] 58.9 57.1 58.6
+58.3 52.3
+57.4
+57.1
+CogNav
+67.0 67.9 73.4
+73.1 72.6
+74.0
+71.3
+Table 2. The success rate of each category on HM3D [27]. The
+HM3D dataset contains six object categories in total. The ’aver-
+age’ represents the mean success rate across these six categories.
+ing the success rate. However, during candidate veriﬁca-
+tion, the agent must approach the goal object and observe it
+from multiple views. Consequently, this may increase the
+navigation path length. Similar ﬁndings can be found in Ta-
+ble. 3. The efﬁciency and time analysis of our method are
+given in the supplementary.
+We further conduct a breakdown experiment to investi-
+gate the cognitive state modeling during navigation. Specif-
+ically, we plot the state ratio entropy and state ratio across
+different time horizons (Figure 6). Notably, when search-
+ing for a sofa or a bed, the states typically follow an or-
+derly sequence from exploration to identiﬁcation. In con-
+trast, when searching for a plant or a toilet, the states
+are distributed irregularly, with frequent transitions between
+states, resulting in a longer search process. This comparison
+Figure 6. State ratio and entropy over time steps. State entropy
+represents cognitive state discrepancy. The higher the entropy, the
+greater the variability in the states of locating the target object. The
+state ratio represents the proportion of selecting speciﬁc states.
+demonstrates that our cognitive process model adapts to the
+complexity of searching different object categories.
+4.3. Qualitative Experiments
+We visualize the navigation process of CogNav in Fig-
+ure 5. The upper example (rows 1-2) illustrates the task
+of ﬁnding a plant on HM3D, demonstrating how the agent
+transitions between states by utilizing the large language
+model’s (LLM) analysis of the scene and executing appro-
+priate strategies to ﬁnd the target object. We also deploy
+our method on two real robots for object navigation in a
+real-world environment. A detailed description of the robot
+settings is in the supplementary. The lower example (rows
+3-4) shows the task of ﬁnding a cup in a real-world scene,
+demonstrating that CogNav can perform open-set object
+navigation tasks in real environments.
+4.4. Ablation Study
+In Table 3, we compare the effects of different states in cog-
+nitive process modeling. Exploration in an unknown envi-
+ronment requires BS states, so we remove other states to
+verify the role of the remaining four states. As shown in the
+table, each state is critical to successfully ﬁnding the target
+object. Note that, removing the candidate veriﬁcation state
+(row 4) decreases 3.7\% in SR but increases 7.8\% in SPL,
+due to the increased navigation path length when the agent
+needs to visit different viewpoints of the target object for
+observation and conﬁrmation. We referenced methods that
+consider some of the ﬁve states and found that the more
+states considered, the better the navigation performance.
+Compared to methods that consider the same states, our su-
+perior results also demonstrate that the form of a cognitive
+map for prompting is more effective in enabling LLMs to
+understand and reason.
+We also perform an ablation study to examine the effec-
+tiveness of different cognitive prompt components in our
+approach. Results are shown in Table 4. Adding edges with
+room-type in map-to-landmarks prompts (rows 1-3) signiﬁ-
+cantly improves performance by incorporating relationships
+with surrounding objects and the room in which the agent
+Method
+BS CS OT CV TC
+HM3D
+SR (\%) ↑SPL (\%) ↑DTG (m) ³
+L3MVN [43] ✓:
+✓
+:
+:
+54.2
+25.5
+4.427
+CogNav
+✓:
+✓
+:
+:
+55.2
+24.6
+3.320
+CogNav
+✓✓✓
+:
+:
+57.6
+24.9
+2.708
+SG-Nav [42] ✓:
+✓✓
+:
+54.0
+24.9
+–
+CogNav
+✓✓✓✓
+:
+67.2
+25.3
+1.983
+TriHelper [46] ✓:
+✓
+:
+✓
+62.0
+25.3
+3.873
+CogNav
+✓✓✓
+:
+✓
+68.8
+33.6
+1.423
+CogNav
+✓✓✓✓✓
+72.5
+26.2
+1.255
+Table 3. Ablation study of leveraging different cognitive states.
+BS, CS, CV and TC represent Broad Search, Contextual Search,
+Candidate Veriﬁcation and Target Conﬁrmation in Cognitive Pro-
+cess Modeling, respectively on HM3D [27].
+Method
+HM3D
+SR (\%) ↑SPL (\%) ↑DTG (m) ³
+Only object categories
+63.3
+21.3
+2.651
+Remove edges
+68.2
+21.8
+1.895
+Remove room-type
+71.6
+25.2
+1.466
+Remove spatial information
+64.5
+21.5
+1.752
+Remove navigation history
+67.8
+22.3
+1.523
+Complete Prompt
+72.5
+26.2
+1.255
+Table 4.
+Ablation study of using different prompt strategies
+on HM3D [27] by removing respective parts from the map-to-
+landmark (rows 1-3) and agent-to-landmark prompts (rows 4-5).
+is located. Additionally, rows 4-5 conﬁrm the effectiveness
+of prompting spatial information and navigation history for
+LLM inference, respectively.
+5. Conclusion and Future Work
+In this paper, we have proposed CogNav, a zero-shot frame-
+work that models the cognitive process for object goal nav-
+igation using large language models (LLMs). Our method
+constructs a heterogeneous cognitive map and models the
+cognitive process with a ﬁnite state machine composed of
+cognitive states range from exploration to identiﬁcation to
+navigate the agent. Our method achieves state-of-the-art
+(SOTA) performance among all methods and validates the
+feasibility with a robot to navigate an object in a real-world
+scene.
+Limitations and Future Work. Despite the great perfor-
+mance, CogNavstill has several limitations: (1) CogNavre-
+lies on the detection and segmentation results from a 2D
+foundation model. If the model consistently fails to detect
+the target object, CogNavcannot locate the target within the
+time budget. (2) Currently, CogNavis limited to object-goal
+navigation and does not support navigation based on free-
+form language descriptions or speciﬁc navigation instruc-
+tions.
+However, given the powerful generalization abili-
+ties of LLMs and vision-language models (VLMs), our ap-
+proach can be further extended to handle navigation tasks
+with unlimited input formats in future work.
+6. Acknowledgements
+This work was supported in part by the NSFC (62325211,
+62132021, 62402516), the Major Program of Xiangjiang
+Laboratory (23XJ01009), Key R\&D Program of Wuhan
+(2024060702030143).
+References
+[1] Josh Achiam, Steven Adler, Sandhini Agarwal, Lama Ah-
+mad, Ilge Akkaya, Florencia Leoni Aleman, Diogo Almeida,
+Janko Altenschmidt, Sam Altman, Shyamal Anadkat, et al.
+Gpt-4 technical report.
+arXiv preprint arXiv:2303.08774,
+2023.
+[2] Peter Anderson, Angel Chang, Devendra Singh Chaplot,
+Alexey Dosovitskiy, Saurabh Gupta, Vladlen Koltun, Jana
+Kosecka, Jitendra Malik, Roozbeh Mottaghi, Manolis Savva,
+et al. On evaluation of embodied navigation agents. arXiv
+preprint arXiv:1807.06757, 2018.
+[3] Tom B Brown.
+Language models are few-shot learners.
+arXiv preprint arXiv:2005.14165, 2020.
+[4] Wenzhe Cai, Siyuan Huang, Guangran Cheng, Yuxing Long,
+Peng Gao, Changyin Sun, and Hao Dong. Bridging zero-
+shot object navigation and foundation models through pixel-
+guided navigation skill. In 2024 IEEE International Confer-
+ence on Robotics and Automation (ICRA), pages 5228–5234.
+IEEE, 2024.
+[5] Tommaso Campari, Paolo Eccher, Luciano Seraﬁni, and
+Lamberto Ballan. Exploiting scene-speciﬁc features for ob-
+ject goal navigation. In European Conference on Computer
+Vision, pages 406–421. Springer, 2020.
+[6] Angel Chang, Angela Dai, Thomas Funkhouser, Maciej Hal-
+ber, Matthias Niessner, Manolis Savva, Shuran Song, Andy
+Zeng, and Yinda Zhang. Matterport3D: Learning from RGB-
+D data in indoor environments. International Conference on
+3D Vision (3DV), 2017.
+[7] Devendra Singh Chaplot, Dhiraj Prakashchand Gandhi, Ab-
+hinav Gupta, and Russ R Salakhutdinov. Object goal navi-
+gation using goal-oriented semantic exploration. Advances
+in Neural Information Processing Systems, 33:4247–4258,
+2020.
+[8] Jiaqi Chen, Bingqian Lin, Ran Xu, Zhenhua Chai, Xi-
+aodan Liang, and Kwan-Yee K Wong.
+Mapgpt:
+Map-
+guided prompting with adaptive path planning for vision-
+and-language navigation. arXiv preprint arXiv:2401.07314,
+2024.
+[9] Jordan Crivelli-Decker, Alex Clarke, Seongmin A Park,
+Derek J Huffman, Erie D Boorman, and Charan Ranganath.
+Goal-oriented representations in the human hippocampus
+during planning and navigation. Nature communications, 14
+(1):2946, 2023.
+[10] Ronghao Dang, Liuyi Wang, Zongtao He, Shuai Su, Jiagui
+Tang, Chengju Liu, and Qijun Chen.
+Search for or navi-
+gate to? dual adaptive thinking for object navigation.
+In
+Proceedings of the IEEE/CVF International Conference on
+Computer Vision, pages 8250–8259, 2023.
+[11] Matt Deitke, Winson Han, Alvaro Herrasti, Aniruddha
+Kembhavi, Eric Kolve, Roozbeh Mottaghi, Jordi Salvador,
+Dustin Schwenk, Eli VanderBilt, Matthew Wallingford, Luca
+Weihs, Mark Yatskar, and Ali Farhadi.
+RoboTHOR: An
+Open Simulation-to-Real Embodied AI Platform. In CVPR,
+2020.
+[12] Matt Deitke, Winson Han, Alvaro Herrasti, Aniruddha
+Kembhavi, Eric Kolve, Roozbeh Mottaghi, Jordi Salvador,
+Dustin Schwenk, Eli VanderBilt, Matthew Wallingford, et al.
+Robothor: An open simulation-to-real embodied ai platform.
+In Proceedings of the IEEE/CVF conference on computer vi-
+sion and pattern recognition, pages 3164–3174, 2020.
+[13] John DE Gabrieli. Cognitive neuroscience of human mem-
+ory. Annual review of psychology, 49(1):87–115, 1998.
+[14] Samir Yitzhak Gadre, Mitchell Wortsman, Gabriel Ilharco,
+Ludwig Schmidt, and Shuran Song. Cows on pasture: Base-
+lines and benchmarks for language-driven zero-shot object
+navigation.
+In Proceedings of the IEEE/CVF Conference
+on Computer Vision and Pattern Recognition, pages 23171–
+23181, 2023.
+[15] Qiao Gu, Ali Kuwajerwala, Sacha Morin, Krishna Murthy
+Jatavallabhula,
+Bipasha Sen,
+Aditya Agarwal,
+Corban
+Rivera, William Paul, Kirsty Ellis, Rama Chellappa, et al.
+Conceptgraphs: Open-vocabulary 3d scene graphs for per-
+ception and planning. In 2024 IEEE International Confer-
+ence on Robotics and Automation (ICRA), pages 5021–5028.
+IEEE, 2024.
+[16] Nidhi Kalra, Dave Ferguson, and Anthony Stentz. Incremen-
+tal reconstruction of generalized voronoi diagrams on grids.
+Robotics and Autonomous Systems, 57(2):123–128, 2009.
+[17] Kamran Khan, Saif Ur Rehman, Kamran Aziz, Simon Fong,
+and Sababady Sarasvady. Dbscan: Past, present and future.
+In The ﬁfth international conference on the applications of
+digital information and web technologies (ICADIWT 2014),
+pages 232–238. IEEE, 2014.
+[18] Alexander Kirillov, Eric Mintun, Nikhila Ravi, Hanzi Mao,
+Chloe Rolland, Laura Gustafson, Tete Xiao, Spencer White-
+head, Alexander C Berg, Wan-Yen Lo, et al. Segment any-
+thing. In Proceedings of the IEEE/CVF international confer-
+ence on computer vision, pages 4015–4026, 2023.
+[19] Yuxuan Kuang, Hai Lin, and Meng Jiang.
+Openfm-
+nav:
+Towards open-set zero-shot object navigation via
+vision-language
+foundation
+models.
+arXiv
+preprint
+arXiv:2402.10670, 2024.
+[20] Baosheng Li, Jishui Han, Yuan Cheng, Chong Tan, Peng Qi,
+Jianping Zhang, and Xiaolei Li. Object goal navigation in
+eobodied ai: A survey. In Proceedings of the 2022 4th Inter-
+national Conference on Video, Signal and Image Processing,
+pages 87–92, 2022.
+[21] Shilong Liu, Zhaoyang Zeng, Tianhe Ren, Feng Li, Hao
+Zhang, Jie Yang, Qing Jiang, Chunyuan Li, Jianwei Yang,
+Hang Su, et al.
+Grounding dino:
+Marrying dino with
+grounded pre-training for open-set object detection.
+In
+European Conference on Computer Vision, pages 38–55.
+Springer, 2024.
+[22] Yuxing Long, Wenzhe Cai, Hongcheng Wang, Guanqi Zhan,
+and Hao Dong. Instructnav: Zero-shot system for generic
+instruction navigation in unexplored environment.
+arXiv
+preprint arXiv:2406.04882, 2024.
+[23] Joel Loo, Zhanxin Wu, and David Hsu.
+Open scene
+graphs for open world object-goal navigation. arXiv preprint
+arXiv:2407.02473, 2024.
+[24] Haokuan Luo, Albert Yue, Zhang-Wei Hong, and Pulkit
+Agrawal. Stubborn: A strong baseline for indoor object navi-
+gation. In 2022 IEEE/RSJ International Conference on Intel-
+ligent Robots and Systems (IROS), pages 3287–3293. IEEE,
+2022.
+[25] Arjun Majumdar, Gunjan Aggarwal, Bhavika Devnani, Judy
+Hoffman, and Dhruv Batra.
+Zson: Zero-shot object-goal
+navigation using multimodal goal embeddings.
+Advances
+in Neural Information Processing Systems, 35:32340–32352,
+2022.
+[26] Alec Radford, Jong Wook Kim, Chris Hallacy, Aditya
+Ramesh, Gabriel Goh, Sandhini Agarwal, Girish Sastry,
+Amanda Askell, Pamela Mishkin, Jack Clark, et al. Learning
+transferable visual models from natural language supervi-
+sion. In International conference on machine learning, pages
+8748–8763. PMLR, 2021.
+[27] Santhosh Kumar Ramakrishnan, Aaron Gokaslan, Erik Wi-
+jmans, Oleksandr Maksymets, Alexander Clegg, John M
+Turner, Eric Undersander, Wojciech Galuba, Andrew West-
+bury, Angel X Chang, Manolis Savva, Yili Zhao, and Dhruv
+Batra. Habitat-matterport 3d dataset (HM3d): 1000 large-
+scale 3d environments for embodied AI. In Thirty-ﬁfth Con-
+ference on Neural Information Processing Systems Datasets
+and Benchmarks Track, 2021.
+[28] Santhosh Kumar Ramakrishnan, Devendra Singh Chap-
+lot, Ziad Al-Halah, Jitendra Malik, and Kristen Grauman.
+Poni:
+Potential functions for objectgoal navigation with
+interaction-free learning. In Proceedings of the IEEE/CVF
+Conference on Computer Vision and Pattern Recognition,
+pages 18890–18900, 2022.
+[29] Ram Ramrakhya, Eric Undersander, Dhruv Batra, and Ab-
+hishek Das. Habitat-web: Learning embodied object-search
+strategies from human demonstrations at scale. In Proceed-
+ings of the IEEE/CVF Conference on Computer Vision and
+Pattern Recognition, pages 5173–5183, 2022.
+[30] Ram Ramrakhya, Dhruv Batra, Erik Wijmans, and Abhishek
+Das. Pirlnav: Pretraining with imitation and rl ﬁnetuning
+for objectnav. In Proceedings of the IEEE/CVF Conference
+on Computer Vision and Pattern Recognition, pages 17896–
+17906, 2023.
+[31] Sohan Rudra, Saksham Goel, Anirban Santara, Claudio Gen-
+tile, Laurent Perron, Fei Xia, Vikas Sindhwani, Carolina
+Parada, and Gaurav Aggarwal. A contextual bandit approach
+for learning to plan in environments with probabilistic goal
+conﬁgurations. In 2023 IEEE International Conference on
+Robotics and Automation (ICRA), pages 5645–5652. IEEE,
+2023.
+[32] James A Sethian.
+A fast marching level set method for
+monotonically advancing fronts. proceedings of the National
+Academy of Sciences, 93(4):1591–1595, 1996.
+[33] Aleksei Staroverov and Aleksandr I Panov.
+Hierarchical
+landmark policy optimization for visual indoor navigation.
+IEEE Access, 10:70447–70455, 2022.
+[34] Jingwen Sun, Jing Wu, Ze Ji, and Yu-Kun Lai. A survey of
+object goal navigation. IEEE Transactions on Automation
+Science and Engineering, 2024.
+[35] Andrew Szot, Alex Clegg, Eric Undersander, Erik Wijmans,
+Yili Zhao, John Turner, Noah Maestre, Mustafa Mukadam,
+Devendra Chaplot, Oleksandr Maksymets, Aaron Gokaslan,
+Vladimir Vondrus, Sameer Dharur, Franziska Meier, Woj-
+ciech Galuba, Angel Chang, Zsolt Kira, Vladlen Koltun, Ji-
+tendra Malik, Manolis Savva, and Dhruv Batra. Habitat 2.0:
+Training home assistants to rearrange their habitat. In Ad-
+vances in Neural Information Processing Systems (NeurIPS),
+2021.
+[36] Abdelrhman Werby, Chenguang Huang, Martin B¨uchner,
+Abhinav Valada, and Wolfram Burgard. Hierarchical open-
+vocabulary 3d scene graphs for language-grounded robot
+navigation. In First Workshop on Vision-Language Models
+for Navigation and Manipulation at ICRA 2024, 2024.
+[37] Erik Wijmans, Abhishek Kadian, Ari Morcos, Stefan Lee,
+Irfan Essa, Devi Parikh, Manolis Savva, and Dhruv Batra.
+Dd-ppo: Learning near-perfect pointgoal navigators from 2.5
+billion frames. arXiv preprint arXiv:1911.00357, 2019.
+[38] Pengying Wu, Yao Mu, Bingxian Wu, Yi Hou, Ji Ma, Shang-
+hang Zhang, and Chang Liu. Voronav: Voronoi-based zero-
+shot object navigation with large language model.
+arXiv
+preprint arXiv:2401.02695, 2024.
+[39] Karmesh Yadav, Jacob Krantz, Ram Ramrakhya, San-
+thosh Kumar Ramakrishnan, Jimmy Yang, Austin Wang,
+John Turner,
+Aaron Gokaslan,
+Vincent-Pierre Berges,
+Roozbeh Mootaghi, Oleksandr Maksymets, Angel X Chang,
+Manolis Savva, Alexander Clegg, Devendra Singh Chaplot,
+and Dhruv Batra. Habitat challenge 2023, 2023.
+[40] Jianwei Yang, Hao Zhang, Feng Li, Xueyan Zou, Chunyuan
+Li, and Jianfeng Gao.
+Set-of-mark prompting unleashes
+extraordinary visual grounding in gpt-4v.
+arXiv preprint
+arXiv:2310.11441, 2023.
+[41] Joel Ye, Dhruv Batra, Abhishek Das, and Erik Wijmans.
+Auxiliary tasks and exploration enable objectgoal naviga-
+tion. In Proceedings of the IEEE/CVF international confer-
+ence on computer vision, pages 16117–16126, 2021.
+[42] Hang Yin, Xiuwei Xu, Zhenyu Wu, Jie Zhou, and Ji-
+wen Lu.
+Sg-nav:
+Online 3d scene graph prompting
+for llm-based zero-shot object navigation.
+arXiv preprint
+arXiv:2410.08189, 2024.
+[43] Bangguo Yu, Hamidreza Kasaei, and Ming Cao. L3mvn:
+Leveraging large language models for visual target naviga-
+tion. In 2023 IEEE/RSJ International Conference on Intel-
+ligent Robots and Systems (IROS), pages 3554–3560. IEEE,
+2023.
+[44] Hao Zhang, Feng Li, Xueyan Zou, Shilong Liu, Chunyuan
+Li, Jianwei Yang, and Lei Zhang. A simple framework for
+open-vocabulary segmentation and detection. In Proceed-
+ings of the IEEE/CVF International Conference on Com-
+puter Vision, pages 1020–1031, 2023.
+[45] Jiazhao Zhang, Liu Dai, Fanpeng Meng, Qingnan Fan,
+Xuelin Chen, Kai Xu, and He Wang. 3d-aware object goal
+navigation via simultaneous exploration and identiﬁcation.
+In Proceedings of the IEEE/CVF Conference on Computer
+Vision and Pattern Recognition, pages 6672–6682, 2023.
+[46] Lingfeng Zhang, Qiang Zhang, Hao Wang, Erjia Xiao, Zix-
+uan Jiang, Honglei Chen, and Renjing Xu.
+Trihelper:
+Zero-shot object navigation with dynamic assistance. arXiv
+preprint arXiv:2403.15223, 2024.
+[47] Gengze Zhou, Yicong Hong, and Qi Wu. Navgpt: Explicit
+reasoning in vision-and-language navigation with large lan-
+guage models. In Proceedings of the AAAI Conference on
+Artiﬁcial Intelligence, pages 7641–7649, 2024.
+[48] Kaiwen Zhou, Kaizhi Zheng, Connor Pryor, Yilin Shen,
+Hongxia Jin, Lise Getoor, and Xin Eric Wang.
+Esc: Ex-
+ploration with soft commonsense constraints for zero-shot
+object navigation. In International Conference on Machine
+Learning, pages 42829–42842. PMLR, 2023.
+CogNav: Cognitive Process Modeling for Object Goal Navigation with LLMs
+Supplementary Material
+This document offers a detailed explanation of our ap-
+proach, along with additional experimental results, pre-
+sented in the following structure.
+• Technical details (§1)
+• More Experiments (§2)
+1. Technical details
+1.1. Notation in paper
+We provide a lookup table of notations and their description
+mentioned in this paper in Table 1 for reference.
+1.2. Cognitive Map in paper Sec.3.1.
+Details of Scene Graph. The scene graph St comprises in-
+stance nodes Nt and relationship edges Et. The construction
+of node Nt is based on an online open-vocabulary segmen-
+tation method [10] to obtain the 3D instances. Unlike [10],
+we employ a more accurate and stable detection and seg-
+mentation framework, OpenSEED [17] as our foundation
+model and replace point cloud object representation with
+a voxel grid for clearer object boundaries and better align-
+ment with the 2D occupancy map M. At each time t, we de-
+tect and segment objects from Irgb
+t
+and reconstruct a voxel
+grid in global coordinates by Idepth
+t
+and θt synchronously.
+Each node Nt contains the 3D voxel grid coordinates, the
+detected category, the semantic features of the instance, and
+the semantic features corresponding to the detected cate-
+gory. The fusion strategy in [10], which simply matches
+and fuses newly detected objects at time t with the object
+nodes Nt−1 from previous frames, may suffer from under-
+segmentation. This limitation can lead to under-detection
+of small objects, posing challenges for navigation tasks. To
+address over-segmentation and under-segmentation issues,
+we utilize Vision-Language Models (VLMs). To uniquely
+represent each instance n ∈Nt in the scene graph, we uti-
+lize SoM [14], which masks and marks the instance with
+a node number at the center of its mapping in the image.
+For ambiguous cases where it is unclear whether two in-
+stances should be merged, we use SoM to generate an im-
+age containing both instances, as illustrated in Figure 1(a).
+Objects that do not match any existing instances from pre-
+Figure 1. Fusion and Relationship Query in Cognitive Map.
+We use GPT-4v prompted by SoM image to solve the problem of
+fusion and relational edges in Cognitive Map. Column (a) shows
+how to conﬁrm whether two partitions are the same instance. Col-
+umn (b) shows the relationship generation between two adjacent
+instances.
+vious frames are treated as new instances and are added as
+separate nodes in Nt.
+After constructing Nt, we leverage VLMs with spatial
+context of objects to update edges Et. We only update edges
+between object fused or created at time t with surrounding
+objects considering the time cost. Edges that can be rea-
+soned from spatial context will be directly computed like
+’on top of’ or ’under’, edges that cannot be reasoned from
+spatial context are obtained by querying the VLMs. We use
+SoM [14] to mask and mark the two instances whose rela-
+tionship needs to be queried on an image. The VLM is then
+prompted with this image to determine the relationship be-
+tween the two objects, considering observations from two
+different viewpoints. The VLM selects one of the candidate
+set \{ ’next to’, ’on top of’, ’inside of’, ’under’, ’hang on’\},
+with an additional ’none’ indicating that two nodes have no
+relationship. We show the edge generation by VLM in Fig-
+ure 1(b).
+Details of Landmark Graph. At time t, we construct a
+landmark graph Lt using a semantic occupancy map Mt
+to guide agent navigation. The landmark graph Lt is de-
+rived from a processed Reduced Voronoi Diagram(RVD)
+extracted from the occupancy map Mt. We ﬁrst construct a
+top-down semantic occupancy map Mt using It, similar to
+[7]. It is represented as a M × M × 3 tensor with M × M
+as map size and 3 channels including an obstacle and an ex-
+1
+Notation
+Type/Unit
+Description
+t
+number
+a time step
+c
+string
+the category of the target object
+Irgb
+t
+Matrix (640 × 480 × 3)
+a RGB image by agent observation at t
+Idepth
+t
+Matrix (640 × 480)
+depth image by agent observation at t
+pt
+ïxt, yt, θtð
+current pose of agent, including the planar coordinates and rotation angle at t
+It
+D
+Irgb
+t , Idepth
+t
+, pt
+E
+posed RGB-D image at t
+at
+an action
+an action that agent executes in scene
+nt
+dict
+an instance dict in scene, including its semantic and spatial context at t
+et
+a spatial relationship between two nt
+a relationship in [ ’next to’, ’on top of’, ’inside of’, ’under’, ’hang on’ ]
+Nt
+\{nt\}
+the set of instance nt in scene at t
+Et
+\{et\}
+the set of relationship et between two nodes in Nt at t
+St
+ïNt, Etð
+the scene graph composed of Nt and Et at t
+M
+number
+The map size with a grid resolution of 5cm
+Mt
+Matrix(M × M × 4)
+the top-down occupancy map at t
+lt,i
+ïxt,i, yt,ið
+a 2D location coordinate extracted from a Voronoi node graph at t
+Lt
+\{lt,i\}
+a landmark graph extracted from the Voronoi node graph at t
+Ct
+ïSt, Mt, Ltð
+a coordinate-aligned heterogeneous cognitive map at t
+Dt
+dict
+a dict mapping the leaf node to nt or a frontier area
+γt,i
+string
+the room type li belongs to at t
+δt,i
+bool
+the frontier property of li at t
+lt,now
+ïxt,now, yt,nowð
+a 2D coordinate which the agent locates at
+nc
+dict
+a node in St whose object category is c
+Lt,frontier
+set
+The subset of Lt whose δt,i is True
+Lt,relative
+set
+The subset of Lt who are relative to the target object
+Lt,target
+set
+The subset of Lt who are directed to nc
+Lt,verify
+set
+The subset of Lt who are directed to nc and not explored before
+Table 1. Summary of Mathematical Notation
+plored channels from Idepth
+t
+, with an semantic map, where
+each mask is aligned with the voxel grid of nodes Nt and
+each channel stores the unique label of the aligned node.
+The semantic occupancy map is updated in real-time with
+each frame during navigation.
+After constructing the semantic occupancy map, we re-
+fer [16] to cluster frontiers and refer [13] to extract a
+Generalized Voronoi Diagram(GVD) by skeletonizing the
+traversible areas. We remove redundant nodes and retain
+only the intersections and all leaf nodes in GVD to generate
+a Reduced Voronoi Diagram(RVD), different from the re-
+duction strategy in [13], which only keeps the frontier end
+points. We propose a landmark-instance mapping Dt such
+that each leaf node in RVD corresponds to the node label or
+frontier area in semantic map pointed to by the edge con-
+necting this leaf node in the graph. We fuse leaf nodes that
+point to the same object or frontier and are close to each
+other on RVD, and ensure that at least two leaf nodes point
+to the same object, which helps in the candidate veriﬁca-
+tion process in Sec.3.3. The landmark graph Lt at time t
+is generated by fusing leaf nodes and subsequent reduction
+strategy on RVD, where each node l ∈Lt is a reachable
+landmark that agent can navigate to as a long-term goal.
+Our GVD has a residual situation due to the fact that it only
+collects information about the scene from a single view, and
+therefore needs to update with the navigation process, un-
+like [13] that uses panorama views to be able to build a com-
+plete GVD in the area centered on the agent.
+1.3. Cognitive Map Prompting in paper Sec.3.2.
+Map-to-landmark prompts. For each landmark lt,i ∈Lt,
+we integrate the scene information to understand the envi-
+ronment of landmark lt,i. The information includes sur-
+rounding objects along with their relationships, the room
+type γt,i and the frontier property δt,i. We select object
+nodes Nt,li ¦ Nt within a certain distance threshold from
+landmark lt,i in the scene graph St as the surrounding ob-
+jects. Each node is prompted not only with its own infor-
+mation, including category name and semantic information
+but also with the information of its adjacent nodes within
+St, linked by edges that deﬁne the relative relationship.
+This prompting approach leverages the structural informa-
+tion of scene graph to provide a deeper understanding of
+surrounding environment. The room type γt,i is determined
+LLM
+VLM
+HM3D
+SR (\%) ↑
+SPL (\%) ↑
+DTG (m) ³
+LLaMa3
+CogVLM2
+62.6
+17.2
+2.357
+GPT-3
+CogVLM2
+64.1
+18.3
+1.882
+LLaMA3
+GPT-4v
+69.4
+22.2
+1.694
+GPT-3
+GPT-4v
+72.5
+26.2
+1.255
+Table 2.
+Comparison of various large language models on
+HM3D [12].
+We replace GPT models [4, 5] in CogNav with
+Llama3.1-8B-Instruct [8] and Cogvlm2-llama3-chat-19B [11].
+by querying the Vision-Language Model(VLM), which se-
+lects the most suitable option from a set of indoor room
+candidates based on the current image and surrounding ob-
+jects. This result is then combined with the room types of
+nearby landmarks that have already been queried.The fron-
+tier property δt,i is a boolean variable obtained by querying
+the landmarks which point to the frontier in the landmark-
+instance mapping Dt.
+Agent-to-landmark prompts. The navigable message is
+encoded relative to the landmark lt,now where the agent is
+currently located. We calculate the distance and path from
+lt,now to lt,i on the landmark graph Lt by means of Dijk-
+stra Algorithm. The distance, combined with the direction,
+forms the navigable message of landmark lt,i, e.g. as ”Lo-
+cation: Direction: Up, Path: 2 →0 →1 →3, Distance:
+3.2m”. For navigation history, we set up a boolean vari-
+able explored property εt,i representing whether the agent
+has explored this landmark before, avoiding repetitive ex-
+ploration.
+The detail description of our state transition prompt and
+landmark selection prompt are shown in Figure. 4 and Fig-
+ure. 5, respectively.
+1.4. State-related landmarks in paper Sec.3.3.
+• Broad Search (BS): The landmark candidate in state
+BS are landmarks where the frontier property is True:
+Lt,frontier = \{lt,i ∈Lt | δt,i = True\}.
+• Contextual Search (CS): The landmark candidate is
+changed
+to
+the
+landmarks
+which
+surrounding
+the
+relative
+instance
+node
+nr
+or
+the
+room
+type
+γr
+which may contain the target object:
+Lt,relative
+=
+\{lt,i ∈Lt | Dt(lt,i) = nr ( γt,i = γr\}.
+• Observe Target (OT): In state OT, landmarks in candi-
+date are whose value of instance node which category
+is the target one c in landmark-instance mapping Dt:
+Lt,target = \{lt,i ∈Lt | Dt(lt,i) = nc\}.
+• Candidate Veriﬁcation (CV): When state CV is trans-
+formed, the landmark candidate selects landmarks in
+state OT however excludes landmarks explored before:
+Lt,verify = \{lt,i ∈Lt | Dt(lt,i) = nc ' εt,i = False\}.
+• Target Conﬁrmation (TC): While the instance nc is
+conﬁrmed to be the target, the landmark closest to
+Figure 2.
+The comparison of each category’s success rate on
+MP3D [6] with other three methods.
+nc is chosen as the next term goal:
+lt,target
+=
+arg minlt,i∈Lt,target d(lt,i, nc), where d(lt,i, nc) is the
+ground distance between the object nc and the landmark
+lt,i. The navigation ends while the agent achieves this
+landmark.
+2. More Experiments
+2.1. Results on D
+\end{document}

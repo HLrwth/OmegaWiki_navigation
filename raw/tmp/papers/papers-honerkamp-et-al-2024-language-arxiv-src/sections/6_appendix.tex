@@ -1,0 +1,229 @@
+%%%%%%%%%% Merge with supplemental materials %%%%%%%%%%
+
+
+
+\clearpage
+\renewcommand{\baselinestretch}{1}
+\setlength{\belowcaptionskip}{0pt}
+
+\begin{strip}
+\begin{center}
+\vspace{-5ex}
+\textbf{\LARGE \bf
+% Grounding Language with Dynamic Scene Graphs \\\vspace{0.5ex}for Interactive Object Search with Mobile Manipulators
+Language-Grounded Dynamic Scene Graphs for \\\vspace{0.5ex} Interactive Object Search with Mobile Manipulation
+} \\
+\vspace{3ex}
+
+\Large{\bf- Supplementary Material -}\\
+\vspace{0.4cm}
+\normalsize{Daniel Honerkamp$^{1*}$, Martin Büchner$^{1*}$, Fabien Despinoy$^{2}$, Tim Welschehold$^{1}$, Abhinav Valada$^{1}$}\\
+\end{center}
+\end{strip}
+
+%%%%%%%%%% Merge with supplemental materials %%%%%%%%%%
+\setcounter{section}{0}
+\setcounter{equation}{0}
+\setcounter{figure}{0}
+\setcounter{table}{0}
+\setcounter{page}{1}
+\makeatletter
+
+\renewcommand{\thesection}{S.\arabic{section}}
+\renewcommand{\thesubsection}{S.\arabic{subsection}}
+\renewcommand{\thetable}{S.\arabic{table}}
+\renewcommand{\thefigure}{S.\arabic{figure}}
+
+\let\thefootnote\relax\footnote{$^*$These authors contributed equally.\\$^1$Department of Computer Science, University of Freiburg, Germany.\\$^2$Toyota Motor Europe (TME)\\
+Project page: \website{}
+}%
+\normalsize 
+In this supplementary material, we provide additional details on the simulation and real-world environments, the subpolicies, and the baselines. Moreover, we provide additional results from the experiments. Further examples of real-world experiments are also demonstrated in the video material.
+
+
+
+\section{Simulation Environment}\label{app:environment}
+\subsection{Modifications}
+We make the following modifications to the iGibson scenes:
+\begin{itemize}[topsep=0pt]
+    \item We close all exterior doors and filter them out of the scene graph as they lead out to empty space.
+    \item We scale the size of the Fetch robot by a factor of 0.85 as otherwise it is too large to navigate a significant number of areas.
+    \item We remove six doors that block the robot's pathway when opening (\textit{door\_52} in \textit{Pomaria\_0\_int}, \textit{door\_75} in scene \textit{Beechwood\_1\_int} and \textit{door\_106} in \textit{Ihlen\_1\_int}, \textit{door\_90} in \textit{Merom\_1\_int}, \textit{door\_138} and \textit{door\_139} in \textit{Wainscott\_0\_int}).
+    \item We rename four object categories, with misleading asset names, such as renaming \textit{breakfast\_table} (which can be found e.g. in bedrooms) to  \textit{table}.
+\end{itemize}
+
+\subsection{Task Generation}
+We first align the rooms and objects with the prior distribution. We manually match room labels and use cosine similarities of object name embeddings to match objects. We embed the object names from the scene and from the prior distribution with SBERT~\citeS{reimers2019sentence}. We then define a match as a cosine similarity $\le 0.7$ and being in the top 50 matched categories.
+As $P^{prior}$ only contains two "inside" relationships, we enrich these relationships by assuming that all objects that can be found on top of an object and that fit in size, can also be found inside it and vice-versa. This results in an extended distribution $P^{prior, ext}$.
+We then procedurally enrich each episode by drawing additional objects from the set of admissible room-object-relations for all existing furniture in the iGibson scenes. We keep drawing until the physical placement of a relation succeeds or the distribution is exhausted.
+Given a valid scene instantiation, we draw a target category $g \sim U(scene)$ from all categories in the scene. We reject targets as infeasible if no target instance is reachable from the agent's random start position. We also reject all episodes in which the target object is immediately visible.
+
+\subsection{Perception}
+The robot in simulation is equipped with a differential drive and an RGB-D camera with a resolution of 256 $\times$ 256 pixels and a vertical field of view of $\SI{120}{\degree}$. As the focus of this work is on decision making, we abstract from imperfect perception and assume access to ground truth instances and semantic segmentation from the simulator. For a realistic detection range, we restrict all sensors (depth, semantics) to a maximum range of $\SI{5}{\meter}$ and set a threshold of 50 segmented pixels before an object is considered detected - except for objects with a volume below \SI{0.01}{\cubic\metre}.
+We furthermore assume accurate detection of whether an articulated object is open or closed and assume that objects within receptacles are detected after opening the object.
+We construct all maps at a resolution of \SI{0.075}{\meter} and detect the \textit{floor} and \textit{carpet} categories as free space.
+
+\subsection{Execution}
+All methods start by fully turning around in-place to initialize the scene graph.
+
+\para{Low-level action space:}
+The subpolicies act in a low-level action space consisting of the following actions:
+\begin{itemize}[topsep=0pt]
+    \item move forward by \SI{7.5}{\cm}
+    \item turn-left by up to \SI{35}{\radian}
+    \item turn-right by up to \SI{35}{\radian}
+    \item open articulated object
+    \item close articulated object
+    \item done: end the episode and evaluate the success
+\end{itemize}
+
+\para{Navigation:} To reduce run-time, navigation actions are executed without physical simulation, but rather by directly setting the state of the robot sequentially to each waypoint the resulting path from the A$^*$-planner (matching the map resolution of \SI{0.075}{\meter}), collecting the observations along the whole path. If no complete path in free space exists, the navigation policy will consider unexplored areas as traversable and replan with newly revealed free space. It will return 'failed' if it cannot find a path or reaches too many replanning attempts.
+
+\para{Object interactions}:
+We follow previous work~\citeS{shridhar2020alfred, schmalstieg2023learning} and execute articulated object manipulations as "magic actions". These actions directly set the joint values of the object to their minimum or maximum. In the calculation of the efficiency curves and AUC-E, we weigh these actions by a time factor of 30 to make their time cost comparable to an execution duration of roughly 30 seconds.
+
+The $go\_to\_and\_open()$ action is implemented as follows:
+\begin{enumerate}[topsep=0pt]
+    \item Navigate to the Voronoi node closest to the object
+    \item Navigate to the most central free space in front of the object and turn toward it
+    \item Trigger the magic open action
+\end{enumerate}
+
+
+\section{Real-World Environment}\label{app:real_environment}
+
+\subsection{Map}
+\figref{fig:real-world-map} shows the map of the real-world environment. Different object instances are indicated in different intensities. The environment covers five different room types and 54 different object categories, including furniture such as tables, chairs, and a coat hanger, as well as small and less common objects such as soap, gamepad, or scotch tape.
+We set start positions for the robot in the kitchen, living room, and hallway. We ensure the same initial positions and targets for all methods. The target categories given to the agents were \textit{shoes}, \textit{milk} (inside fridge), \textit{knife} (inside kitchen drawer), \textit{book} (inside living room cabinet), \textit{toilet paper}, \textit{toaster}, \textit{tea} (inside kitchen cabinet), \textit{pencil} (inside living room drawer), \textit{soap} and \textit{lemon}.
+
+\input{figures/tex-figures/real-world-map}
+
+\subsection{Execution}
+\para{Navigation:} We use the default manufacturer versions of the ROS NavStack as developed by Toyota for navigation. It uses the robot's LiDAR and depth cameras for dynamic obstacle detection and navigates in a map inflated by \SI{0.25}{\meter}.
+
+\para{Mobile manipulation:}
+Articulated object interactions are executed with pretrained N$^2$M$^2$ manipulation policies~\citeS{honerkamp2023learning}. The policy receives the handle pose, detected through AR-Markers, and uses a local occupancy map constructed from the LiDAR of the robot for obstacle avoidance. For each articulated object, we collect a single demonstration of opening the object. This demonstration consists of a set of poses of the robot's wrist link during the opening motion. These poses are then interpolated with splines to generate an end-effector motion. This agent's aim is to follow this end-effector motion to complete the object interaction.
+We evaluate whether the motion was successful based on whether the marker on the object changed its position after the execution of the subpolicy.
+For doors, we do not lock the spring-loaded door latch, as the robot is not strong enough to press the handle down.
+
+The only exception to this is the door between the kitchen and living room. We found that the robot was unable to localize itself during the opening motion, as the moving door occupies the overwhelming majority of the robot's LiDAR measurements. As a result, it was not possible to follow the opening demonstration whenever the marker moved out of the robot's view. Instead, we use a simpler pushing motion from the inside and abstain from opening it in the other direction.
+
+\section{Hierachical Scene Graph Structure}
+\input{tables/scene_graph_structure}
+In order to provide a concise overview a complete picture of the employed scene graph hierarchy we provide a detailed overview of it in \tabref{tab:scene_graph_structure}.
+
+In addition, we outline the construction of the navigational Voronoi graph used for navigation and associating objects to regions in the following. The Generalized Voronoi Diagram (GVD)~\citeS{choset1995sensor} comprises two-equidistant faces that each represent the set of points equidistant to two obstacles $C_i$ and $C_j$. Each point in this set is closer to $C_i$ and $C_j$ than any other obstacle:
+\begin{equation}
+    \mathcal{F}_{ij} = \{ x \in \mathbb{R}^{m} : 0 \leq d_{i}(x) = d_{j}(x) \forall k \neq i,j, \nabla d_{i}(x) \neq d_{j}(x) \}.
+\end{equation}
+The union of all two-equidistant faces generated by the obstacle positions defined by $\mathcal{B}_{t}$ is called the 2-Voronoi set $\mathcal{F}^{2}$ or the two-dimensional GVD of the space of obstacles $C_i \in \mathcal{B}_{t}$:
+\begin{equation}
+    \mathcal{F}^{2} = \overset{n-1}{ \underset{i=1}{\cup}} 
+    \overset{n}{ \underset{j=i+1}{\cup}} \mathcal{F}_{ij}.
+\end{equation}
+The set of points contained in $\mathcal{F}^{2}$ constitutes the initial set of edges of the generalized Voronoi graph (GVG). We extract the corresponding nodes by computing the 3-Voronoi sets, which constitute the joints of the GVD:
+\begin{equation}
+    \mathcal{F}^{3} = \overset{n-2}{ \underset{i=1}{\cup}}
+    \overset{n-1}{ \underset{j=i+1}{\cup}} 
+    \overset{n}{ \underset{k=j+1}{\cup}} \mathcal{F}_{ijk}.
+\end{equation}
+Given this, the generalized Voronoi graph GVG = \{$\mathcal{F}^{2}, \mathcal{F}^{3}$\} undergoes sparsification by eliminating edges of degree 2 to form $\mathcal{G}_{\mathcal{V}}$.
+
+\input{tables/distance_encoding}
+\section{Language encoding}\label{app:language}
+We encode distance to natural language based on a discrete mapping, following the principle of~\citeS{chalvatzaki2023learning}. We bin the distance to the object, then apply the mapping reported in \tabref{tab:distance_encoding}. This results in a consistent relative language encoding.
+
+
+\input{figures/tex-figures/json-policy}
+\section{Baselines}\label{app:baselines}
+The \textit{Unstructured LLM} baseline receives the same instructions and "remember" notes as our approach. The full JSON-formatted prompt of this baseline is depicted in \figref{fig:json-policy}. We find that the much less structured and longer prompt leads to more frequent invalid actions or hallucinations (cf.~\tabref{tab:sim_experiments}), such as trying to open objects that do not exist or are already opened. If stuck for repeated steps, this can result in failed episodes. A second source of failures are wrong terminations, in which the LLM calls \textit{done()} while it has not found the correct object of interest.
+
+
+\section{Additional Results}\label{app:analysis}
+
+\subsection{Hierarchical Scene Graph}
+\label{app:scene_graph_acc}
+
+\subsubsection{Metrics}
+\label{sec:scene_graph_metrics}
+In the following, we list the metrics used for evaluating the accuracy of the scene graph.
+
+\noindent\textit{Room Segmentation Precision / Recall:} In order to compare our method of room segmentation against the approach used by Hydra~\citeS{hughes2022hydra} we make use of the same metrics they evaluated:
+\begin{equation}
+    P_t =  \frac{1}{|R_{e}|} \sum_{r_e \in R_e} \underset{{r_g \in R_g}}{\operatorname{max}} \frac{|r_g \cap r_e|}{|r_e|},
+\end{equation}
+\begin{equation}
+    R_t = \frac{1}{|R_{g}|} \sum_{r_g \in R_g} \underset{{r_e \in R_e}}{\operatorname{max}} \frac{|r_e \cap r_g|}{|r_g|}, 
+\end{equation}
+where $R_e$ is the set of estimated rooms and $R_g$ is the set of
+ground-truth rooms. The cardinality of a set is given by $|\cdot|$. Each room $r_e$ or $r_g$ is defined by its set of covered pixels on a 2D grid. In order to reflect instabilities throughout exploring the environment we report the means and standard deviations of the precision and recall, respectively:
+\begin{equation}
+    \bar{P} = \frac{1}{T} \sum_{t=1}^{T} P_t  \quad\quad \sigma_P = \sqrt{\frac{\sum_{t=1}^{T} (P_t - \bar{P})^{2}}{T}}
+\end{equation}
+\begin{equation}
+    \bar{R} = \frac{1}{T} \sum_{t=1}^{T} R_t \quad\quad \sigma_R = \sqrt{\frac{\sum_{t=1}^{T} (R_t - \bar{R})^{2}}{T}}
+\end{equation}
+The metrics are evaluated on a dense 2D grid with a resolution of \SI{0.05}{m}, which is increased compared to the normal resolution of \SI{0.075}{m} used in all other evaluations. This is done to account for thin walls contained in iGibson. In order to evaluate the separated Voronoi graphs covering distinct rooms on a dense manifold we employ room-specific wavefronts initialized at each node of the separated Voronoi graph bounded by the extracted obstacles.
+
+\noindent\textit{Room Segmentation Purity}: In addition to the dense evaluation outlined above we also evaluate the purity of each of the generated components of the separated Voronoi graphs. Being a criterion used for measuring clustering quality~\citeS{manning2008introduction} it penalizes the effect of covering multiple ground truth rooms per classified room.
+\begin{equation}
+    purity(\Omega, \mathbb{C}) = \frac{1}{N} \sum_{k} \operatorname{max}_{j} | \omega_k \cap c_j |
+\end{equation}
+where $\Omega = \{\omega_1, \omega_2, \ldots, \omega_{K}\}$ is the set of components of $\mathcal{G}_{V}^{R}$ and $\mathbb{C}=\{c_1, c_2, \ldots, c_{J}\}$ is the set of ground-truth rooms. Each $\omega_k$ holds the predicted room types of all nodes of the respective component. In our case, the purity measures the extent to which a set of Voronoi nodes covers a room that contains a single class. Thus, the graph purity describes the degree of room under-segmentation apparent in the scene and thus measures how well the door-wise Voronoi graph separation performs. Similar to the room segmentation precision and recall we average the purity throughout exploring the environment.
+
+
+
+
+\input{tables/closed_set_room_eval}
+
+\subsubsection{Room Segmentation and Classification}
+Our proposed room separation scheme relies on separating Voronoi graphs at door positions. Thus, it is prone to under-segmentation whenever faced with open room layouts or, e.g., \textit{missing} doors to hallways. We visualize the scene graphs produced by Hydra as well as \ours{} in \figref{fig:hydra-vs-momallm-sg}. Regarding the approach of Hydra, we observe that maps containing a many corridors with similar diameters produce either a very large number or a very small number of graph components when applying a range of various obstacle dilation values. As Hydra selects the final environment partitioning based on the median of the number of graph components obtained through various obstacle dilation values, it is faced with a bi-modal distribution. This ultimately renders a median-based selection of the segmentation difficult.
+
+\input{figures/tex-figures/hydra-vs-momallm-sg}
+
+In addition to evaluation in \tabref{tab:igibson_env_partitioning}, we observe an average purity for \ours{} of 0.615 throughout the exploration over 10 episodes across all of the iGibson test scenes. Compared with that, the room segmentation approach introduced by Hydra~\citeS{hughes2022hydra} reaches a purity of 0.562 as listed in \tabref{tab:igibson_env_partitioning}. While both Hydra and \ours{} tend to under-segment the given room layout, Hydra is specifically affected by narrow constrictions induced by obstacle placements and non-varying door widths, which creates a significant number of isolated graphs covering small corridors that do not represent full ground-truth regions. In general, we infer that long and narrow corridors as well as cluttered scenes are challenging to segment using classical morphological segmentation algorithms (see \figref{fig:hydra-vs-momallm-sg}).
+
+We found our downstream policy to be robust to under-segmented rooms even though objects from multiple rooms were, e.g., considered part of a single room. By relying on the camera pose from which an object is observed we reduce the number of false object-room assignments (\textit{through} walls) to a minimum. We show multiple resulting Voronoi graphs in \figref{fig:examples}.
+
+\input{figures/tex-figures/examples}
+
+In addition to the time-wise averaged room segmentation results reported in \tabref{tab:igibson_env_partitioning}, we evaluate the semantic room categories predicted by GPT-3.5. in \tabref{tab:room_cat_eval}. Even though \ours{} normally uses open-set room categories, we evaluate the performance on a closed-set of room categories to report reproducible results. To do so, we provided GPT-3.5 with all room categories contained in the iGibson dataset with the task to pick the most suitable given the objects assigned to each particular Voronoi component representing a room. Similar to the segmentation evaluation, we report numbers that are averaged over 10 episodes per scene as well as across all high-level policy steps per episode. We compare the predicted room category of each Voronoi node with the underlying ground-truth room layout maps.
+Following this, we arrive at an average predicted room category accuracy of 27.6\% This number is largely affected by open room layouts as mentioned above. 
+
+In addition to the closed-set evaluation, we also evaluated the predicted room categories in an open-set manner on the real-world map shown in \figref{fig:real-world-map}. Across the 10 trials executed in the real world as given in \tabref{tab:real_world_experiments}, we follow the same evaluation protocol and obtain an average room category accuracy of 90.1\% as listed in~\tabref{tab:room_cat_eval}. Human-level assessment allows evaluating errors such as \textit{entryway} instead of \textit{hallway} positively, which drastically increases the metrics. Nonetheless, the real-world map is less complex in terms of its topology and object distribution compared to the iGibson environments, which feature, e.g., rooms with no objects contained.
+
+\subsection{Reasoning} 
+\tabref{tab:fuzzy_search} show the full set of fuzzy search queries (top) and infeasible queries (bottom) that were evaluated in \secref{sec:experiments}, together with the language model's reasoning in response to these tasks. 
+
+\figref{fig:examples} shows additional examples of the scene representations and the model reasoning. It depicts the Voronoi graph and frontiers to unexplored areas (left), the BEV-map together with the constructed scene graph (middle), and the input prompt and answers of the LLM (right). Additional video material with full prompt reasoning is shown on the project website.
+
+\input{tables/fuzzy_search}
+
+\subsection{Deployment with Full Perception Pipeline}
+While we focus on evaluation with ground-truth perception in the main work to be able to focus on the representation and decision making components, this section provides details on the requirements of full deployment and guidance to facilitate the deployment.
+
+Our approach requires (i) an RGB-D sensor (ii) localization and mapping (iii) semantic segmentation and (iv) grasp pose detection. Modern RGB-D SLAM approaches such as RTAB-Map~\citeS{labbe2019rtab} can provide (i) and (ii).
+As our approach supports open-vocabulary representation and reasoning, it enables deployment with any semantic segmentation model, irrespective of its supported classes. This can be closed vocabulary methods~\citeS{vodisch2023codeps, gosala2023skyeye} such as Mask R-CNN~\citeS{he2017mask} or newer, transformer-based methods~\citeS{cheng2021mask2former, kappeler2023few}. A further range of methods can provide object detections and bounding boxes for a given list of open-vocabulary query categories~\citeS{gu2022openvocabulary, minderer2022simple, minderer2024scaling, kuo2023openvocabulary}. The best model should be based on the use-case, available compute, required object categories, and accuracy.
+Chen et al.~\cite{chen2023not} provide a possible reference implementation: they deploy an RTAB-node for localization and mapping. This can be extended to semantic labels through an additional RTAB-node that listens to the semantic masks, to then fuse the resulting point clouds.
+Finally (iv), for handle detection and grasp-pose detection, \citeS{arduengo2021robust} achieve accurate results with a retrained YOLO model on a public handle-specific dataset.
+
+
+\subsection{Runtime Analysis}
+\input{tables/compute_analysis}
+\tabref{tab:compute} decomposes the runtime of the system into individual components.
+While the agent executes more navigation subpolicy calls (this includes driving to objects to open), each manipulation takes longer on average, resulting in similar total times spent in each. We also find that the high-level reasoning takes up a significant fraction of time. We extend this with data from the simulation experiments to be able to break it down into components.
+In particular the LLM queries for high-level reasoning take up the majority of this time. This demonstrates the importance of current work for compact and fast inference, which is currently receiving a lot of attention~\citeS{chavan2024faster}, as well as the importance of open-source models~\citeS{touvron2023llama} that can be run locally instead of purely through an API.
+
+While the current implementation of the scene graph is not optimized for speed, and the graph is fully recomputed at each time step instead of only updating areas that received new observations, we find its overall time impact to be reasonable, as it is only required at high-level reasoning steps.
+
+\subsection{Extended Future Work Discussion}
+In this work, we introduce scene graphs as an efficient and scalable representation for high-level, language model based reasoning, by encoding the scene graphs in a structured language representation and the incorporation of knowledge about distances and unexplored areas.
+
+In future work, we aim to relax the assumptions about accurate perception, fully constructing scene graphs from noisy sensor inputs, as e.g. done in Hydra~\citeS{hughes2022hydra} or the direct incorporation of open-vocabulary representations~\citeS{werby23hovsg}.
+While we currently encoding distances and spatial arrangements as adjectives and room-object relations, full maps provide much more dense spatial and geometric information. Research for more direct incorporation of such information, e.g. through vision-language models is very promising. Furthermore, more holistic approaches to incorporate spatial and semantic details in room clustering and classifications will be important to address non-standard layouts and designs.
+Lastly, methods to incorporate more detailed visual feedback for the identification of object states and failure reasons are an important are to increase robustness and success over long tasks.
+
+{\footnotesize
+\bibliographystyleS{IEEEtran}
+\bibliographyS{bibliography}
+}

@@ -1,0 +1,217 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Simulation Experiments: DARPA TIAMAT Challenge}
+\label{sec:darpa_exp}
+
+We first validate VL-Nav in the high-fidelity simulation environment of the DARPA TIAMAT Challenge (Phase 1). This benchmark is designed to test robotic reasoning under highly abstract and complex human instructions.
+
+\paragraph{Baselines:}
+We compare VL-Nav against four well-known baselines and two ablation variants:
+closest frontier exploration, VLFM \cite{yokoyama2024vlfm}, SG-Nav \cite{yin2025sg}, ApexNav \cite{zhang2025apexnav}, VL-Nav w/o IBTP (ablation), and VL-Nav w/o Curiosity (ablation).
+
+
+\paragraph{Environments \& Simulators:}
+The evaluation covers four distinct scenarios simulated across two platforms:
+\begin{itemize}
+    \item \textbf{HabitatSim (Indoor):} The \textit{Apartment 1} and \textit{Apartment 2} environments are rendered in HabitatSim \cite{savva2019habitat} to evaluate navigation in daily residential settings.
+    \item \textbf{IsaacSim (Outdoor):} The \textit{Camping Site} and \textit{Factory} environments are simulated in IsaacSim \cite{isaacsim} to leverage its advanced physics engine for unstructured settings.
+\end{itemize}
+
+\paragraph{Task Settings:}
+Except for interaction, each environment consists of \textbf{8 abstract navigation tasks} requiring multi-step reasoning. To ensure reliability, we conduct 3 trials for all tasks in each environment. Crucially, some tasks require the robot to locate multiple target objects distributed across widely separated positions within a large-scale map. Instructions involve implicit semantics (e.g., ``it is raining'' $\rightarrow$ find umbrella), hierarchical searching (e.g., ``check the garage for tools''), and abstract social concepts (e.g., ``prepare for a black-tie party'' $\rightarrow$ find suit, shoes, and tie).
+
+\noindent\textbf{Robot and Sensor Setup:}
+The DARPA TIAMAT tasks require a Boston Dynamics Spot robot, equipped with five RGB-D cameras positioned to provide a comprehensive surround view for visual reasoning. 
+% To strictly evaluate the reasoning and exploration logic, ground truth pose is provided during testing to decouple localization errors from navigation performance.
+
+
+\begin{table*}[ht]
+% \captionsetup{
+%     width=\textwidth,
+%     font=Smallfont,
+%     labelfont=Smallfont,
+%     textfont=Smallfont
+%     }
+\caption{Simulation experiment results on the navigation tasks of DARPA TIAMAT challenge phase 1 in 4 different scenarios with metrics Success Rate (SR) and Max Time Usage Ratio (MTUR).}
+\label{SimResults}
+\centering
+\begin{tabular}{lcccc|cccc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{4}{c}{\textbf{SR \% ($\uparrow$)}} & \multicolumn{4}{c}{\textbf{MTUR ($\downarrow$)}} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-9}
+ & Apartment 1 & Apartment 2 & Camping Site & Factory & Apartment 1 & Apartment 2 & Camping Site & Factory \\
+\midrule
+\textbf{Frontier Exploration}  
+  & 8.3    & 8.3    & 0.0 & 0.0  
+  & 0.958 & 0.884 & 1.000 & 1.000 \\
+
+\textbf{VLFM} \cite{yokoyama2024vlfm}                  
+  & 8.3    & 8.3    & 4.2    & 8.3  
+  & 0.931 & 0.864 & 0.953 & 0.859 \\
+
+\textbf{SG-Nav} \cite{yin2025sg}      
+  & 0.0 & 4.2    & 0.0 & 8.3  
+  & 1.000 & 0.973 & 1.000 & 0.901 \\
+
+\textbf{ApexNav} \cite{zhang2025apexnav}      
+  & 25.0 & 25.0 & 20.8 & 12.5
+  & 0.817 & 0.795 & 0.828 & 0.861 \\
+\midrule
+\textbf{VL-Nav w/o IBTP}
+  & 70.8 & 62.5 & \underline{62.5} & 58.3
+  & 0.680 & 0.724 & \underline{0.731} & 0.762 \\
+
+\textbf{VL-Nav w/o Curiosity}
+  & \underline{79.1} & \underline{75.0} & 58.3 & \underline{66.7}
+  & \underline{0.612} & \underline{0.635} & 0.793 & \underline{0.735} \\
+
+\textbf{VL-Nav}               
+  & \textbf{87.5} & \textbf{79.2} & \textbf{75.0} & \textbf{75.0}  
+  & \textbf{0.562} & \textbf{0.591} & \textbf{0.647} & \textbf{0.679} \\
+
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1\linewidth]{images/darpa_indoor.pdf} 
+    % \vspace{-20pt}
+    \caption{\textbf{Qualitative results in the DARPA TIAMAT Indoor-2 environment.} 
+We demonstrate the system's capability to resolve three distinct types of complex instructions: 
+(1) implicit semantic inference (weather $\rightarrow$ rain jacket); 
+(2) hierarchical task decomposition (garage $\rightarrow$ tools); and 
+(3) abstract concept grounding (black-tie party $\rightarrow$ formal suit).}
+\label{fig:darpa_indoor}
+    \vspace{-3pt}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1\linewidth]{images/darpa_outdoor.pdf} 
+    % \vspace{-20pt}
+    \caption{\textbf{Qualitative results in the DARPA TIAMAT outdoor factory environment.} 
+We demonstrate robust navigation under unstructured conditions across three scenarios: 
+(1) single-object retrieval; 
+(2) implicit inference (measure the perimeter of a pipe $\rightarrow$ measuring tape); and 
+(3) a challenging multi-objective task where the robot must locate three distinct targets scattered across different regions of the large-scale map. 
+The colored point clouds in the insets visualize the value map guiding the exploration.}
+\label{fig:darpa_outdoor}
+\vspace{-18pt}
+    
+\end{figure}
+
+
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=1\linewidth]{images/Environments.pdf} 
+    % \vspace{-20pt}
+    % \captionsetup{
+    % width=\textwidth,
+    % font=Smallfont,
+    % labelfont=Smallfont,
+    % textfont=Smallfont
+    % }
+    \captionsetup{
+    width=\textwidth,
+    font=Smallfont,
+    labelfont=Smallfont,
+    textfont=Smallfont
+    }
+    \caption{\textbf{Top:} Four simulation environments in the DARTPA TIAMAT Challenge. \textbf{Bottom:} Four  real-world experiment environments.}
+    \label{fig:environments}
+    \vspace{-3pt}
+\end{figure*}
+
+
+\begin{table*}[ht]
+% \captionsetup{
+%     width=\textwidth,
+%     font=Smallfont,
+%     labelfont=Smallfont,
+%     textfont=Smallfont
+%     }
+\caption{Vision-language navigation performance in 4 unseen environments (SR and SPL).}
+\label{SOTAResults_Real}
+\centering
+\begin{tabular}{lcccc|cccc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{4}{c}{\textbf{SR \% ($\uparrow$)}} & \multicolumn{4}{c}{\textbf{SPL ($\uparrow$)}} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-9}
+ & Hallway & Office & Apartment & Outdoor & Hallway & Office & Apartment & Outdoor \\
+\midrule
+\textbf{Frontier Exploration}  
+  & 40.0 & 41.7 & 55.6 & 33.3  
+  & 0.239 & 0.317 & 0.363 & 0.189 \\
+
+\textbf{VLFM} \cite{yokoyama2024vlfm}                  
+  & 53.3 & 75.0 & 66.7 & 44.4  
+  & 0.366 & 0.556 & 0.412 & 0.308 \\
+
+\textbf{VL-Nav w/o IBTP}      
+  & 66.7 & 83.3 & \underline{70.2} & \underline{55.6}  
+  & 0.593 & 0.738 & 0.615 & \underline{0.573} \\
+
+\textbf{VL-Nav w/o curiosity}      
+  & \underline{73.3} & \underline{86.3} & 66.7 & \underline{55.6}  
+  & \underline{0.612} & \underline{0.743} & \underline{0.631} & 0.498 \\
+
+\textbf{VL-Nav}               
+  & \textbf{86.7} & \textbf{91.7} & \textbf{88.9} & \textbf{77.8}  
+  & \textbf{0.672} & \textbf{0.812} & \textbf{0.733} & \textbf{0.637} \\
+
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+
+\subsection{Real-World Experiments}
+\paragraph{Baselines:}
+\label{sec:experimental_setting}
+Since SG-Nav \cite{yin2025sg} and ApexNav \cite{zhang2025apexnav} cannot be deployed on the edge device,
+we evaluate our approach in real-robot experiments against five methods: (1) closet frontier-based exploration, (2) VLFM \cite{yokoyama2024vlfm}, (3) VL-Nav without instance-based target points, (4) VL-Nav without curiosity terms, and (5) the full VL-Nav configuration. Because the original VLFM relies on BLIP-2 \cite{li2023blip}, which is too computationally heavy for real-time edge deployment, we use the same YOLO-World \cite{cheng2024yolo} and FastSAM \cite{zhao2023fast} models instead to generate per-observation similarity scores for VLFM. Each method is tested under the same conditions to ensure a fair comparison of performance.
+
+\paragraph{Environments:}
+We consider four distinct environments (shown in \fref{fig:environments}), each with a specific combination of semantic complexity (\textit{High}, \textit{Medium}, or \textit{Low}) and size (\textit{Big}, \textit{Mid}, or \textit{Small}). Concretely, we use a Hallway (\textit{Medium \& Big}), an Office (\textit{High \& Mid}), an Outdoor area (\textit{Low \& Big}), and an Apartment (\textit{High \& Small}).
+
+\paragraph{Task Settings:}
+We define nine distinct, uncommon human-described instances to serve as target objects or persons during navigation (e.g., ``tall white trash bin,'' ``there seems to be a man in white''). This results in 9 navigation tasks in total, and we conduct 3 to 5 trials for each task to robustly evaluate performance. This ensures that the robot must rely on NeSy reasoning to accurately locate these targets.
+
+\paragraph{Real Robot Implementation:} 
+Experiments are conducted on a four-wheeled Rover, with a Unitree Go2 quadruped used for the multi-floor demonstration. Both robots are equipped with a Livox Mid-360 LiDAR (tilted $23^{\circ}$) and an Intel RealSense D455 camera (tilted $7^{\circ}$). State estimation is handled by Super Odometry \cite{zhao2025resilient}, ensuring resilient robot state estimation throughout the mission. The Go2 is additionally equipped with a Unitree D1 arm and a RealSense D435 camera to enable object grasping. Computation is distributed: the real-time navigation stack runs onboard on an NVIDIA Jetson Orin NX, while the NeSy Task Planner runs on a remote laptop with an RTX 4090 GPU to host the Qwen3-VL-8B model \cite{bai2025qwen3}. This separation is effective as the task planner operates asynchronously, updating only when a new task is received or a subtask is completed.
+
+
+
+
+\subsection{Main Results}
+\label{sec:main_results}
+
+We validate the proposed VL-Nav system through rigorous testing in both the high-fidelity DARPA TIAMAT simulation and diverse real-world deployments. Our evaluation employs distinct metrics suited for each domain: for simulation, we report Success Rate (SR) and Max Time Usage Ratio (MTUR), defined as the average execution time divided by the maximum time limit per task, to quantify time efficiency and completion reliability. For real-world experiments, we adopt SR and Success weighted by Path Length (SPL) following the VLFM convention \cite{yokoyama2024vlfm} to evaluate efficiency.
+
+\paragraph{Simulation Results (DARPA TIAMAT)}
+As reported in Table~\ref{SimResults}, VL-Nav achieves dominant performance with SRs ranging from 75.0\% to 87.5\%, whereas baselines struggle.
+\begin{itemize}
+    \item \textbf{Baseline Failures and High MTUR:} Standard approaches fail to resolve the abstract logic and multi-target sequencing required by the benchmark. Notably, \textbf{SG-Nav} \cite{yin2025sg} exhibits an MTUR near 1.0 across environments, frequently timing out. This is primarily because its reliance on LLM-based Chain-of-Thought reasoning at \textit{every navigation step} incurs prohibitive latency \cite{yin2025sg}. Similarly, \textbf{ApexNav} \cite{zhang2025apexnav} suffers from low success (SR $\approx$ 12.5\%--25.0\%) as it lacks the consistent symbolic memory to efficiently manage long-horizon and multiple goals located at different positions.
+    \item \textbf{Qualitative Reasoning:} The system's ability to ground abstract concepts is visualized in Figures~\ref{fig:darpa_indoor} and~\ref{fig:darpa_outdoor}. In indoor settings (Fig.~\ref{fig:darpa_indoor}), VL-Nav successfully infers implicit semantics (e.g., ``weather'' $\rightarrow$ ``rain jacket'') and performs hierarchical decomposition. In unstructured outdoor settings (Fig.~\ref{fig:darpa_outdoor}), the projected value maps demonstrate how the system targets large landmarks to guide the search for smaller, distributed objects (laptop, outfit, truck) without getting lost in open space.
+\end{itemize}
+
+\paragraph{Real-World Results}
+Physical deployments (Table~\ref{SOTAResults_Real}) confirm the system's robustness and efficiency.
+\begin{itemize}
+    \item \textbf{Efficiency (SPL):} VL-Nav achieves significantly higher SPL scores (e.g., 0.812 in Office) compared to Frontier Exploration (0.317) and VLFM (0.556). This metric confirms that VL-Nav does not merely find targets by chance but navigates via efficient, non-redundant paths, verifying that the neuro-symbolic planning translates effectively to real-world dynamics.
+    \item \textbf{Sim-to-Real Transfer:} The consistent performance gap between VL-Nav and baselines across both simulation and real-world experiments highlights the system's strong generalization capabilities.
+\end{itemize}
+
+\paragraph{Ablation Analysis}
+% We further analyze the contribution of specific components:
+\begin{itemize}
+    \item \textbf{Impact of IBTP (Verification):} The \textit{w/o IBTP} variant suffers most in semantically complex and cluttered environments, such as the \textit{Apartment} (Sim: 87.5\% $\rightarrow$ 70.8\%; Real: 88.9\% $\rightarrow$ 70.2\%). Without IBTP, the robot lacks the ``short-cut'' mechanism to verify tentative detections, leading to missed targets and lower SPL.
+    \item \textbf{Impact of Curiosity (Exploration):} The \textit{w/o Curiosity} variant degrades primarily in large-scale, open environments, such as the \textit{Factory} and \textit{Outdoor} scenes (Sim Factory: 75.0\% $\rightarrow$ 66.7\%; Real Outdoor: 77.8\% $\rightarrow$ 55.6\%). This confirms that distance and unknown-area weighting are critical for preventing local minima and aimless wandering in expansive maps.
+\end{itemize}
+
+\paragraph{Summary}
+The combined results demonstrate that while baselines like SG-Nav and ApexNav stumble on the computational and logical demands of abstract multi-target tasks, VL-Nav's neuro-symbolic architecture provides the necessary reasoning depth and execution efficiency to succeed in both high-fidelity simulation and real-world environments.

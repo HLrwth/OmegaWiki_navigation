@@ -1,0 +1,281 @@
+\clearpage
+\newpage
+
+\section{Appendix}
+\subsection{Data Postprocessing}
+\label{appendix:dataprocessing}
+
+\subsubsection{Dataset Mixture}
+The following table shows the data mixture we used to train our policy: \\
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{c|c}
+    \toprule
+    \textbf{Datasets} & \textbf{Split} \\
+    \bottomrule
+    Ours & $1.3\%$ \\
+    Bridge \cite{ebert2021bridge}& $5.3\%$ \\
+    Fractal \cite{brohan2023rt1} & $1.3\%$ \\
+    Taco Play \cite{rosete2022tacorl}& $2.6\%$ \\
+    Jaco Play \cite{dass2023jacoplay} & $5.3\%$ \\
+    Roboturk \cite{mandlekar2018roboturk} & $2.6\%$ \\
+    NYU Door Opening \cite{VINN} & $1.3\%$ \\
+    Viola \cite{zhu2022viola} & $13.3\%$ \\
+    Berkeley Autolab UR5 \cite{BerkeleyUR5Website} & $5.3\%$ \\
+    Toto \cite{zhou2023train} & $5.3\%$ \\
+    GNM \cite{shah2023gnm} & $46.3\%$ \\
+    BDD100k \cite{yu2020bdd100k}& $10\%$ \\
+    \bottomrule
+    \end{tabular}
+     \caption{\textbf{Data Splits} }
+    \label{table:manipeval}
+\end{table}
+Ours denotes a manipulation dataset we collected via teleoperation containing $300$ WidowX and ViperX trajectories. We weight the datasets such that navigation accounts for roughly half of the data split. This ensures that the policy would be able to fit our control scheme and egocentric viewpoint. Since BDD100k is comparatively larger than the rest of the datasets, we subsample this dataset to make data loading more efficient. 
+
+\subsubsection{Data Loading}
+To load our datasets in an efficient manner, we use a tensorflow dataloader with the RLDS format \cite{ramos2021rlds}. Although all of RT-X is already in this format, we write conversion scripts for the navigation datasets as well. We filter each of the datasets for the relevant observations and actions before loading them. Since RLDS shards entire trajectories together, this is significantly more efficient than filtering the datasets after loading. To determine the correct coordinate frame alignment, we visualize trajectories from each dataset and analyze how transformations in observations correspond to changes in each dimension of the actions. Then, after loading each dataset, we map each action to its dataset-specific coordinate frame transformation.
+
+\subsection{GNM Navigation Data}
+The following table describes the datasets inside GNM that we used to train our policy, as well as their environment and split inside the dataset mixture. Further information can be found in the GNM paper \cite{shah2023gnm}. Each of these datasets its weighted proportionally to its size.
+\label{appendix:gnm}
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{c|c|c}
+    \toprule
+    \textbf{Datasets} & \textbf{Environment}  & \textbf{Split} \\
+    \bottomrule
+    SACSoN \cite{hirose2023sacson} & Indoors & $7\%$\\
+    GO Stanford \cite{hirose2023sacson} & Indoors & $9.8\%$\\
+    SCAND \cite{karnan2022socially} & Outdoors, sidewalk & $6.3\%$ \\
+    RECON \cite{shah2021rapid} & Outdoors, off-road & $17.6\%$ \\
+    Cory Hall \cite{kahn2018gcg}& Indoors & $1.4\%$\\
+    Seattle \cite{shaban2021semantic}&  Outdoors, trail & $0.7\%$\\
+    Tartan Drive \cite{triest2022tartan} &  Outdoors, trail & $3.5\%$\\
+    \bottomrule
+    \end{tabular}
+     \caption{\textbf{GNM Splits} }
+    \label{table:manipeval}
+\end{table}
+
+\subsection{Navigation Details}
+\label{appendix:gnm}
+In this section, we provide further details on how we evaluate our policy on a mobile robot. Firstly, we move the robot around the environment and record a video at a $4hz$ frequency. The video is then converted into a topological map of goals. This map contains images that the navigation policy may potentially reach when navigating in the environment. During evaluation time, the agent first estimates the temporal distance of all the images in the topological map with respect to its current location. The robot then chooses a goal that is close to its current state, but also progresses towards its final destination. This is done by finding the image that minimizes the temporal distance prediction, and then choosing a goal image that is closer to its destination, but not too far. Finally, the robot uses the output of the policy as a waypoint. The waypoint is converted into linear and angular velocities, and then passed as commands to the robot's servos.
+
+\subsection{Hyperparameters}
+We train our policy with the following hyperparameters on a single 48G gpu for around 48 gpu-hours. 
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{c|c}
+    \toprule
+    \textbf{Hyperparameter} & \textbf{Value} \\
+    \bottomrule
+    Batch Size & 256 \\
+    Learning Rate & 1e-4 \\
+    Learning Rate Scheduler & Cosine \\
+    Observation Encoder & EfficientNet-b5 \\
+    Transformer Attention Heads& 8 \\
+    Transformer Attention Layers & 8 \\
+    Transformer Hidden Dim& 2048 \\
+    Diffusion Iterations& 10 \\
+    Diffusion UNet Dims& 128, 256, 512, 1024 \\
+    \bottomrule
+    \end{tabular}
+     \caption{\textbf{Hyperparameters} }
+    \label{table:manipeval}
+\end{table}
+
+\begin{figure*}[h]
+\includegraphics[width=\textwidth]{images/navmaniptasks.PNG}
+\caption{\textbf{Navigation and Manipulation Tasks. } We evaluate our policy's manipulation performance on the two-object grasp, cluttered grasp, toy kitchen, cluttered grasp novel, and shelf manipulation tasks (from left to right). To evaluate our policy's navigation performance, we run our policies on the LoCoBot, Unitree Go-1 and ClearPath Jackal (from left to right). }
+\label{fig:navmaniptasks}
+\end{figure*} 
+
+
+
+\subsection{Egocentric Cotraining Ablation}
+\label{appendix:additional}
+We compare the performance of our method with and without co-training with third person viewpoints. Our results show a drop in performance when training with only wrist observations. This gap is more pronounced in the Toy Kitchen and Cluttered Grasp Novel settings. We hypothesize that this is due to the RT-X dataset mixture not containing many observations from wrist-mounted cameras. For example, less than $10\%$ of the BRIDGE dataset \cite{ebert2021bridge} contains wrist camera observations. As a result, while the performance gap for environments that were seen in the datasets with wrist camera observations is small, the gap for novel environments is greater. We believe that this gap will reduce in the future as more large-scale datasets with egocentric camera are released.
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{c|c|c|c}
+    \toprule
+    \textbf{Datasets} & \textbf{Cluttered Grasp} & \textbf{Cluttered Grasp Novel} & \textbf{Toy Kitchen}\\
+    \bottomrule
+    Wrist + Third & 80\% & 55\% & 80\% \\
+    Wrist-only & 75\% & 40\% & 25\% \\
+    \bottomrule
+    \end{tabular}
+     \caption{\textbf{Egocentric Manipulation with Third-person Cotraining.} Policies co-trained with third-person observations have a $42\%$ higher success rate on average than wrist-only policies.}
+    \label{table:thirdperson}
+\end{table}
+\newpage
+
+\subsection{Evaluation Tasks}
+Figure~\ref{fig:navmaniptasks} depicts the navigation and manipulation tasks used for evaluation. For manipulation, we evaluate our policies on the two-object grasp, cluttered grasp, toy kitchen, cluttered grasp novel, and shelf manipulation tasks (from left to right). For each environment, we roll out the policy $20$ times to account for higher variances in success when interacting with multiple objects. For navigation, we evaluate our policies on the LoCoBot, Unitree Go-1 and ClearPath Jackal (from left to right). For each embodiment, we average the success rate over $2$ different environments: the office lobby and the kitchen.
+
+
+\subsection{Additional Discussion}
+\subsubsection{Scaling Experiments}
+Tables \ref{table:scalingmanip} and \ref{table:scalingnav} show results for models with different numbers of parameters on the manipulation and navigation evaluation tasks. Interestingly, we see a clear positive correlation between model capacity and performance. The 27M param model achieves an average of $33\%$ success on manipulation and $44\%$ on navigation. Meanwhile, the $186M$ param model achieves averages of $68\%$ and $55\%$ success on manipulation and navigation respectively. We hypothesize that the visual diversity across manipulation and navigation contributes to this trend. We record the hyperparameters for the policy architectures we used sorted by parameter count in Table~\ref{table:params}. Encoder represents the size of the EfficientNet image encoder.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{c|c|c|c|c}
+    \toprule
+    \textbf{Datasets} & \textbf{U-Net dims} &  \textbf{Layers} &  \textbf{Encoder} &  \textbf{Embedding Size}\\    
+    \bottomrule
+    27M  & 128, 256, 512 & 4 & b3 & 1024 \\
+    56M  & 128, 256, 512, 1024 & 8,8,8 & b0 & 1024 \\
+    66M  & 128, 256, 512, 1024 & 8,8,8 & b0 & 2048 \\
+    112M  & 128, 256, 512, 1024 & 8,8,8 & b0 & 2048 \\
+    176M  & 128, 256, 512, 1024 & 8,8,8 & b5 & 1024 \\
+    186M  & 128, 256, 512, 1024 & 8,8,8 & b5 & 2048 \\
+    \bottomrule
+    \end{tabular}
+     \caption{\textbf{Architectures by Parameter Count.} We record the policies architectures we used for our parameter scaling experiments.}
+    \label{table:params}
+\end{table}
+
+\subsubsection{Discretization Experiments}
+Table~\ref{table:discretization} records the results of training with discretization on various manipulation tasks. Similar to the scheme proposed in RT-1 \cite{brohan2023rt1}, we discretize each action dimension uniformly into $256$ bins. For the model capacities we trained on, we find that our model performs poorly with this discretization scheme, with only the 180M parameter model having any success. Navigation results for discretization are not included in this table because they are flat and cause numerous collisions. We believe that a large model capacity is essential for models with this discretization scheme to perform reasonably. While we were unable to further scale our discretized models due to computation constraints, we believe that performance will increase if the number of parameters are appropriately scaled.
+
+\pagebreak
+\newpage
+\begin{table*}[!htb]
+    \centering
+    \begin{tabular}{c|c|c|c|c|c}
+    \toprule
+    \textbf{Datasets} & \textbf{Two-Object Grasp} & \textbf{Cluttered Grasp} & \textbf{Novel Cluttered Grasp} & \textbf{Toy Kitchen} & \textbf{Shelf Manipulation} \\
+    \bottomrule
+    GNM + M3ED + Driving + Manip & $85\%$ & $80\%$ & $55\%$ & $80\%$ & $60\%$ \\
+    GNM + Driving + Manip  & $80\%$ &  $80\%$ & $50\%$ & $80\%$ & $65\%$\\
+    GNM + M3ED + Manip  &  $80\%$ & $70\%$ & $55\%$ & $80\%$ &  $50\%$ \\
+    M3ED + Driving + Manip  & $65\%$ & $55\%$ & $25\%$ & $70\%$ & $35\%$ \\
+    GNM + Manip &  $80\%$ &  $75\%$ & $50\%$ & $65\%$ & $50\%$\\
+    Manip-only &  $70\%$ &  $65\%$&  $20\%$ & $70\%$ & $30\%$ \\
+    \bottomrule
+    \end{tabular}
+     \caption{\textbf{Manipulation Evaluations.} By aligning action coordinate frames, training on navigation and driving datasets results in a $19\%$ improvement across five challenging tabletop manipulation tasks.}
+    \label{table:manipeval}
+\end{table*}
+
+\begin{table*}[!htb]
+    \centering
+    \begin{tabular}{c|c|c|c|c|c|c|c|c|c|c|c|c}
+    \hline
+     & \multicolumn{4}{|c|}{\textbf{Locobot}} & \multicolumn{4}{|c|}{\textbf{DJI Tello}} & \multicolumn{4}{|c}{\textbf{Unitree Go-1}} \\
+    \toprule
+     \textbf{Datasets}& \multicolumn{2}{|c|}{\textbf{\BAIR Lobby}} & 
+     
+     \multicolumn{2}{|c|}{\textbf{Kitchen}} & \multicolumn{2}{|c|}{\textbf{\BAIR Lobby}} & \multicolumn{2}{|c|}{\textbf{Kitchen}} & \multicolumn{2}{|c|}{\textbf{\BAIR Lobby}} & \multicolumn{2}{|c}{\textbf{Kitchen}}  \\
+     \bottomrule
+     & Success & Coll. & Success & Coll. & Success & Coll. & Success & Coll. & Success & Coll. & Success & Coll.\\
+    \bottomrule
+    GNM + M3ED + BDD + Manip & 85\% & 0 & 97\% & 0 & 40\% & 1 & 57\% & 0.33 & 53\% & 1 &  35\% & 1\\
+    GNM + Driving + Manip  & 90\% & 0 & 63\% & 0.33 & 40\% & 1 & 40\% & 1 & 45\% & 1 & 50\% & 0.5 \\
+    GNM + M3ED + Manip  &  85\% & 0 & 47\% & 1 & 50\% & 1 & 40\% & 0.5 & 55\% & 1 & 23\% & 1\\
+    M3ED + BDD + Manip  & 5\% & 0 & 30\% & 0 & 10\% & 0 & 40\% & 1 & 0\% & 0 & 5\% & 0.5 \\ 
+    GNM + Manip &  83\% &  0.33 &  87\% & 0 & 80\%  & 0.5 & 40\% & 1 & 77\% & 1 & 50\% & 0.5 \\
+    GNM-only &  70\% &  0 &  70\% &  0 &  65\% & 0.5 & 80\% & 1 & 40\% & 1 & 53\% & 1 \\
+    \bottomrule
+    \end{tabular}
+     \caption{\textbf{Navigation Evaluations.} Across three different robots in challenging indoor and outdoor environments, adding manipulation datasets leads to $13\%$ improvement in navigation performance.}
+    \label{table:naveval}
+\end{table*}
+
+\label{appendix:scale}
+\begin{table*}[!htb]
+    \centering
+    \begin{tabular}{c|c|c|c|c|c}
+    \toprule
+    \textbf{Datasets} & \textbf{Two-Object Grasp} & \textbf{Cluttered Grasp} & \textbf{Cluttered Grasp OOD} & \textbf{Toy Kitchen}  & \textbf{Cluttered Grasp} \\
+    \bottomrule
+    27M Params & $50\%$ & $45\%$ & $20\%$ & $40\%$ & $10\%$ \\
+    56M Params & $55\%$ & $45\%$ & $15\%$ & $40\%$ & $20\%$ \\
+    66M Params & $75\%$ & $55\%$ & $20\%$ & $70\%$ & $45\%$ \\
+    112M Params & $85\%$ & $60\%$ & $45\%$ & $70\%$ & $40\%$ \\
+    186M Params & $80\%$ & $80\%$ & $50\%$ & $80\%$ & $50\%$ \\
+    \bottomrule
+    \end{tabular}
+     \caption{\textbf{Manipulation Scaling} Policies with 186M parameters have a $11\%$ higher success rate on average than policies with 27M parameters.}
+    \label{table:scalingmanip}
+\end{table*}
+
+\begin{table*}[!htb]
+    \centering
+    \begin{tabular}{c|c|c|c|c|c|c|c|c|c|c|c|c}
+    \hline
+     & \multicolumn{4}{c}{\textbf{Locobot}} & \multicolumn{4}{c}{\textbf{DJI Tello}} & \multicolumn{4}{c}{\textbf{Unitree Go-1}} \\
+    \toprule
+      \textbf{Num. Parameters} & \multicolumn{2}{|c|}{\textbf{\BAIR Lobby}} & \multicolumn{2}{|c|}{\textbf{Kitchen}} & \multicolumn{2}{|c|}{\textbf{\BAIR Lobby}} & \multicolumn{2}{|c|}{\textbf{Kitchen}} & \multicolumn{2}{|c|}{\textbf{\BAIR Lobby}} & \multicolumn{2}{c}{\textbf{Kitchen}}  \\
+    \bottomrule
+    & Success & Coll. & Success & Coll. & Success & Coll. & Success & Coll. & Success & Coll. & Success & Coll. \\
+    \bottomrule
+    27M Params & 68\% & 0.33 & 95\% & 0 & 33\% & 0 & 18\% & 1 & 30\% & 1 & 20\% & 1\\
+    56M Params & 77\% & 0.67 & 53\% & 0.67 & 28\% & 1 & 40\% & 1 & 25\% & 1 & 20\% & 0.5\\
+    66M Params & 87\% & 0.33 & 50\% & 0.33 &  65\% & 1 & 48\% & 1 & 30\% & 1 & 40\% & 1\\
+    112M Params & 90\% & 0.33 & 85\% & 0.33 & 65\% & 0.5 & 50\% & 1 & 58\% & 0.5 & 73\% & 0.5\\
+    176M Params & 83\% & 0.33 & 73\% & 0.67 & 68\% & 0.5 & 60\% & 0 & 40\% & 0.5 & 53\% & 1\\
+    186M Params & 90\% & 0 & 63\% & 0.33 & 40\% & 1 & 40\% & 1 & 45\% & 1 & 50\% & 0.5 \\
+    \bottomrule
+    \end{tabular}
+     \caption{\textbf{Navigation Scaling.} Policies with 186M parameters have a $35\%$ higher success rate on average than policies with 27M parameters on manipulation tasks.}
+    \label{table:scalingnav}
+\end{table*}
+
+\begin{table*}[!htb]
+    \centering
+    \begin{tabular}{c|c|c|c|c}
+    \toprule
+    \textbf{Datasets} & \textbf{Two-Object Grasp} & \textbf{Cluttered Grasp} & \textbf{Cluttered Grasp OOD} \\
+    \bottomrule
+    40M & $0\%$ & $0\%$ & $0\%$ \\
+    100M & $0\%$ & $0\%$ & $0\%$ \\
+    180M  & $10\%$ & $5\%$& $5\%$\\
+    \bottomrule
+    \end{tabular}
+     \caption{\textbf{Discretization Experiments.} Policies trained with a discretization head and cross-entropy loss under 100M parameters fail to have nonzero success.}
+    \label{table:discretization}
+\end{table*}
+
+
+
+\begin{table*}[!htb]
+    \centering
+    \begin{tabular}{c|c|c|c|c}
+    \toprule
+    \textbf{Datasets} & \textbf{Two-Object Grasp} & \textbf{Cluttered Grasp} & \textbf{Novel Cluttered Grasp} & \textbf{Toy Kitchen} \\
+    \bottomrule
+    Polybot + RT-X + Sacson &  $80\%$ & $70\%$ & $35\%$ &  $70\%$ \\
+    Polybot + RT-X + Go Stanford & $65\%$ & $6\%$ &  $35\%$ & $75\%$ \\
+    Polybot + RT-X + Tartan & $25\%$ &  $10\%$  & $10\%$ & $0\%$ \\
+    Polybot + RT-X + Recon &  $50\%$ &  $50\%$ & $20\%$ & $60\%$ \\
+    Polybot + RT-X + Cory Hall & $55\%$ & $5\%$ & $20\%$ & $70\%$ \\
+    Polybot + RT-X + Seattle &  $20\%$  & $5\%$ &  $10\%$ & $10\%$ \\
+    Polybot + RT-X + Scand &  $55\%$ & $50\%$ &  $20\%$ & $45\%$ \\
+    \bottomrule
+    \end{tabular}
+    \caption{\textbf{GNM Ablations.} Manipulation policies co-trained with indoor and outdoor navigation data on sidewalks perform better than policies co-trained on outdoor navigation data in off-road or trail-like environments.} 
+    \label{table:gnmablations}
+\end{table*}
+
+\begin{comment}
+\begin{table*}[!htb]
+    \centering
+    \begin{tabular}{c|c|c|c}
+    \toprule
+    \textbf{Datasets} &\textbf{Two-Object Reach} & \textbf{Cluttered Grasp} & \textbf{Novel Cluttered Grasp} \\
+    \bottomrule
+    Goal-Conditioned & $85\%$ & $80\%$ & $55\%$  \\
+    Manip-only Goal-Conditioned & $70\%$ & $65\%$ & $20\%$  \\
+    Unconditioned & $90\%$ & $75\%$ & $45\%$  \\
+    Manip-only Unconditioned & $90\%$ & $75\%$ & $40\%$\\
+    \bottomrule
+    \end{tabular}
+     \caption{\textbf{Goal-conditioned Generalization Gap} There is a $30\%$ higher gap in performance between goal-conditioned co-trained and manipulation-only policies compared to unconditioned.}
+    \label{table:nogoalconditioning}
+\end{table*}
+\end{comment}
+\pagebreak
+\newpage

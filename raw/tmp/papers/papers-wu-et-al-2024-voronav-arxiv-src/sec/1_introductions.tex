@@ -1,0 +1,91 @@
+
+
+
+\label{sec:intro}
+
+
+\section{Introduction}
+
+Navigation capability holds great significance for household robots, enabling these machines to effectively reach designated areas and complete various subsequent tasks. 
+Within this context, Zero-Shot Object Navigation (ZSON) demands 
+\begin{figure}[H]
+  \centering
+   \includegraphics[width=0.8\linewidth]{figs/head.pdf}
+
+   \caption{
+   \textbf{Voronoi-based Navigation with LLM.} Our model focuses on optimizing the decision-making process in ZSON. 
+   It enables the agent to pinpoint intersections rich in observation on the map by Voronoi sparsification, which act as navigation waypoints. 
+   The agent perceives the environment at intersections, collects scene information from nearby waypoints, and performs reasoning guided by LLM to ascertain the most plausible waypoint leading to the desired target. 
+   The five images presented in (a) depict the agent's corresponding perspectives as it faces five adjacent navigation waypoints at the intersection illustrated in (b), with the indices showing the correspondence.
+   }
+   \label{fig:head}
+\end{figure}
+that an agent have the ability to move toward a target object of an unfamiliar category by leveraging scene reasoning, a capability essential for the performance of diverse complex tasks by household robots. 
+The core of ZSON centers on making good use of general commonsense to steer agents for exploration with minimal movement cost and accurate localization of a novel target object. 
+
+Current ZSON methods can be categorized into two types: end-to-end, network-based navigation \cite{majumdar2022zson, 10161345, 10161289, chen2023zeroshot, gadre2023cows}; and modular, map-based navigation \cite{zhou2023esc,gadre2023cows,chen2023train}. 
+The end-to-end methods use reinforcement or imitation learning for training policy networks, and are designed for mapping directly from RGB-D images to actions. However, the end-to-end model's output lacks interpretability and necessitates a substantial amount of training data, and exhibits serious inefficiency problems of back-and-forth redundant movement regarding the actual performance. 
+
+Map-based methods leverage maps to store historical topology information for planning purposes. 
+Map-based navigation frameworks usually plan new waypoints either every predetermined number of steps or when the increment in map building reaches a specific threshold. 
+However, the selected waypoints 
+% selected by the map-based approaches 
+usually come short of optimal positions for decision-making. 
+This occurs because the agent could arrive at an intersection with massive information and potentially uncover expansive unseen areas by just one more step from here, which can bring huge benefits to scene reasoning and task planning. 
+Yet, such benefits may not be obtained using the traditional strategy of choosing waypoints, for they would not actively identify informative points as waypoints. 
+Just imagine that you are looking for an object, walking down a long corridor, and encountering the scene shown in \cref{fig:head} (b). Would you be more inclined to halt at the intersection, take a moment to observe your surroundings, and then make a thoughtful decision after comparing the adjacent areas? 
+Therefore, this study puts insight into the positive impact of making decisions at intersections in the field of navigation, and develops a Reduced Voronoi Graph (RVG) generation approach to distill intersection points and viable pathways from the real-time built map. 
+Utilizing graph-structured RVG, we systematize the planning process as navigation subtasks across graph nodes.
+% breaking it down into a sequence of point-to-point navigation subtasks across the graph nodes.
+
+Another significant issue faced by existing navigation algorithms is the integral representation of observed scenes for subsequent planning. When presented with RGB images, network-based approaches leverage semantic embeddings to identify novel object categories and utilize recurrent policy networks to directly predict optimal actions \cite{khandelwal2022simple}; 
+Conversely, map-based methods mostly employ an open-set detector to segment RGB images, which, in conjunction with depth data and pose information, are utilized to construct a semantic map. By interpreting the representation of the semantic map, the next subgoal point is selected \cite{chaplot2020object}. 
+Each method, however, presents distinct limitations: network-based methods struggle with low exploration efficiency and constrained planning memory that is limited by implicit scene representation and network size, whereas map-based methods only build maps within the field of view of the depth camera, thus unable to integrate information beyond the depth sensing range to plan informed waypoints. 
+To overcome these limitations, it is essential for the agent to fuse the observations of both maps and images, comprehensively understand both modalities, and make appropriate decisions. 
+
+To provide a direct response, we adopt the large language model (LLM) as a cognitive engine for spatial reasoning to understand various scenes. The custom-designed prompts are developed to effectively integrate observations of maps and images, considering the preference of LLM. Previous studies \cite{zhou2023esc, yu2023l3mvn} have collected objects around frontier points to depict the scenes of the exploration areas, and then employed LLMs to infer probable locations of the target. 
+While these foundational applications established a groundwork for guiding navigation with LLM, we reimagine these principles by imitating
+% cognitive activities associated with 
+human exploratory behaviors. 
+Specifically, human exploration typically involves scene description from two perspectives: the egocentric view and the scenes along traversable paths. 
+Descriptions that align analogously with human cognition ensure that the resulting prompts are closer to human corpora \cite{beckner2009language, lai2018language}, and previous works \cite{NEURIPS2020_1457c0d6, naveed2023comprehensive} show that LLM typically exhibits enhanced performance when dealing with natural language problems similar to the corpora. Starting from this standpoint, we formulate the prompt by generating descriptions of paths (scenes along traversable paths) and farsight images (egocentric view), thereby promoting LLM's understanding of the observed scenes.
+
+
+
+
+
+The ZSON task requires the agent to find the target at the lowest path cost. The reasoning results of LLM can guide the agent in predicting the probable locations of the target, but struggle to handle the problem of exploration. So we design a hierarchical reward mechanism that combines the topological information of the map and the suggestions provided by LLM. This mechanism evaluates the exploration significance, path efficiency, and commonsense tendencies of each candidate waypoint on the RVG, thereby facilitating more informed decision-making.
+
+
+
+Our contributions can be summarized as follows:
+\vspace{-10pt}
+\begin{itemize}[leftmargin=10pt, itemsep=-2pt]
+\item We introduce Voronoi-based scene graph generation for ZSON, designed to select waypoints that provide a wealth of observation data to facilitate subsequent planning processes.
+
+\item We design an innovative prompting strategy of scene representation that combines both path and farsight descriptions to provide holistic scene descriptions for LLM to analyze and evaluate.
+
+\item We propose a decision-making policy that necessitates deliberation among exploration, path efficiency, and commonsense tendencies to yield rational actions. 
+
+\item We achieve state-of-the-art results on the ZSON task and outperform benchmark methods on representative datasets, i.e., HM3D \cite{ramakrishnan2021habitat} and HSSD \cite{khanna2023habitat}.
+
+
+\end{itemize}
+
+
+\begin{figure*}[tbp]
+  \centering
+  % \fbox{\rule{0pt}{2in} \rule{0.9\linewidth}{0pt}}
+   \includegraphics[width=0.85\linewidth]{figs/model.pdf}
+
+   \caption{\textbf{Components of VoroNav}. VoroNav includes three modules. Perceptual inputs include RGB-D images and real-time pose, while the output of the agent is ``Action''. The RGB-D and pose observation are processed by the Semantic Mapping Module (light blue module) to form a semantic map. The Global Decision Module (light yellow module) generates RVG, which is used to produce textual descriptions of surrounding neighbor nodes and exploratory paths. This module then employs an LLM to assist in selecting the promising neighbor node as a mid-term goal by inferring the fused prompt of scene descriptions. The Local Policy Module (light green module) plans the low-level actions of the agent to reach the target point.}
+   \label{fig:model}
+   \vspace{-3pt}
+\end{figure*}
+
+
+
+
+
+
+

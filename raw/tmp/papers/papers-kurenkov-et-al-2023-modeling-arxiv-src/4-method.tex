@@ -1,0 +1,110 @@
+\section{Method}
+\label{sec:method}
+
+To study and address the dynamic link prediction problem with partial observability, our work includes several components: (1) The Dynamic House Simulator -- a mechanism to simulate household environments with diverse object layouts and distributions, (2) Scene Graph Memory (SGM) -- a state representation to aggregate agent observations and serve as a basis for learning to predict where objects are, and (3) Node Edge Predictor (NEP) -- a novel neural network architecture that is best suited for predicting the presence of query edges in the scene graph.
+
+\subsection{Dynamic House Simulator}
+\label{ss:dhs}
+\begin{algorithm}
+\caption{Dynamic House Simulator Algorithm}\label{alg:dhs}
+\begin{algorithmic}
+\REQUIRE Initial prior probability graph $P^{prior}$
+\FOR{$i=0,1,\dots,M$}
+% \STATE Initialize a new environment instance $Env^i=\{ \}$
+\STATE Create a noisy copy of $P^{prior}$: $P^i \leftarrow P^{prior} + N^i_{class}$  
+\STATE Sample object instances from $P^i$ and create scene graph $SG^i_0$ at its initial state ($t=0$)
+\STATE Create environment dynamics: $T^i \leftarrow P^i + N^i_{instance}$
+\STATE Define a new env instance: $Env^i = \{SG^i_0, T^i\}$
+\ENDFOR
+\FOR{$t=1,2, \dots, t_{end}$}
+\FOR{$i=0,1, \dots, M$}
+\STATE Evolve scene graph: $SG^i_t \leftarrow T^i(SG^i_{t-1})$ 
+\ENDFOR
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+Due to there not being a well suited benchmark for our task, we created the Dynamic House Simulator to benchmark link prediction in dynamic, partially observable graphs in the context of object search in households.
+There exist several simulation frameworks for embodied AI in household environments~\cite{li2021igibson, shen2021igibson, savva2019habitat, gan2020threedworld,deitke2022procthor} but none of them simulate the object movement that results from other agents such as humans interacting and changing object locations. 
+Our simulator supports sampling a wide variety of household environments with a distinct set of initial objects, locations, and patterns of object movement over time. 
+%This represents realistic object dynamics in houses populated by humans.%, all of which are meant to be similar to what is typically found in real household environments. %Because our focus is on this semantic realism, 
+
+\textbf{Priors graph.} The first component of the simulator is a graph encoding the probabilities of room-furniture and furniture-object relationships for all households (Fig \ref{fig:dhs}). We call this our prior probabilities graph $P^{prior}$ because it represents the commonsense knowledge about any given household environment prior to observing it. The probability of an object being \texttt{inside} or \texttt{onTop} a piece of furniture depends on which room the furniture is in. We compute these probabilities via simple counting of the presence of relationships in different environments of iGibson 2.0~\cite{li2021igibson} and ProcTHOR-10k~\cite{deitke2022procthor}, two simulators with realistic object placements in house environments, but the prior could come from any source of furniture-object-room distribution such as a large language model. 
+%Since ProcTHOR-10k has a larger number of object types and more sophisticated procedural generation logic, we default to using probabilities derived from it for any relationships found in both iGibson 2.0 and ProcTHOR-10k\todo{this sentence is unclear. do we use iG2 or not?}. 
+
+%See Appendix TODO for more details. 
+
+%There are two versions of this graph: the \textit{coarse} graph which contains F-O probabilities that are independent of R-F probabilities, and the \textit{detailed} graph which contains F-O probabilities that are dependent on R-F probabilities. To be specific, in the latter case, the probability of an object being inside a furniture depends on which room the furniture is in. %or instance, in the coarse graph a jar has a $50\%$ probability of being inside any shelf and a $50\%$ probability of being inside any cabinet, whereas in the detailed graph a jar has a $50\%$ probability of being inside a shelf in the kitchen but only a $5\%$ probability of being inside a shelf in the bedroom. 
+
+After obtaining the prior probabilities, we manually annotate each node in $P^{prior}$ with the following attributes: a set of adjectives that could describe the object or piece of furniture (e.g. ``blue'', ``metal'', etc.), the min/max number of the object in the environment, and how likely the object is to move between furniture or to disappear from or appear in the environment over time. These attributes enable more varied and realistic simulation of the household environment. Additional details can be found in the Appendix (Sec.~\ref{sa:dhs}).
+% For instance, ``apple'' is similar to ``orange'' and ``banana''. For each similar type, the node associated with it is duplicated and added to the graph with its original type replaced with the similar type. The goal is to make sure there are sufficient nodes that have similar patterns of location and movement which the agent can observe.
+
+% Following the additions of each node, the graphs contain 4 unique edge types, 26 unique furniture types, and 100 unique object types, which results in a total of 621 edges with relation probabilities (which correspond to relations observed in the iGibson 2.0 and ProcTHOR-10k data).
+
+\textbf{Scene sampling and evolving.} The priors probabilities, $P^{prior}$, are the basis for the simulator algorithm to sample diverse dynamic environments in the form of scene graphs, which we now describe (Alg.~\ref{alg:dhs} and Fig.~\ref{fig:dhs}). To sample an environment instance, $Env^{i}$, we first inject class-level noise, $N_{class}^{i}$, to the prior graph to obtain the environment-specific relation probabilities, $P^i$. The class-level noise is a function of object class, furniture class, and relationship type. For example, for the specific environment $Env^{i}$, a jar has an $80\%$ probability of being inside a shelf and a $20\%$ probability of being inside a cabinet. The specifics of noise generation are included in the Appendix (Sec.~\ref{sa:dhs}). %This can be done either with the coarse or detailed priors.
+
+Then, the initial scene graph $SG_{0}^{i}$ will be sampled based on $P^i$ in a procedural manner. Given the minimum and maximum bounds, % on the number of rooms in the household, the number of pieces of furniture in each room, and the number of objects inside or on top of each piece of furniture, 
+$P^i$ is used to first sample a set of rooms, then a set of furniture items within each room, and then objects for each piece of furniture. Note that there might be multiple instances of the same object type in $SG_{0}^{i}$. To capture the fact that different instances of the same object type are distinct in their appearance or material, each sampled node is associated with a description, in addition to its type. The description is generated by randomly sampling a subset of adjectives from the prior graph. For instance, a ``mug'' node may get the description ``large red mug''.
+
+After this, we create the environment-specific object relation change probabilities, or dynamics for short, $T^{i}$ by injecting instance-level noise $N_{instance}^{i}$ into $P^i$. The instance-level noise $N_{instance}^{i}$ is a function of object description, furniture description, and relationship type. For example, a ``large red mug'' has a $50\%, 30\%, 5\%, 15\%$ chance of being inside of shelf 1, shelf 2, cabinet 1, and cabinet 2 respectively.
+
+At each timestep, the dynamics $T^{i}$ will be used to modify the scene by changing the furniture-object relations in the scene graph $SG_{t}^{i}$ to create $SG_{t+1}^{i}$. $T^{i}$ can also potentially add or remove an object instance based on $P^{i}$. As a result, each environment is defined in terms of its unique initial scene graph and unique object dynamics $Env^{i}=\{SG_{0}^{i}, T^{i}\}$, which conceptually corresponds to a unique household. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{figs/igridson.png}
+    \caption{iGridson, our gridworld implementation of the iGibson 2.0~\cite{li2021igibson} simulator. An example household scene with four rooms is shown here with various furniture items and objects.}
+    \vspace{-0.5cm}
+    \label{fig:igridson}
+\end{figure}
+
+% \begin{figure*}
+%     \centering
+%     \includegraphics[width=1\linewidth]{figs/model.png}
+%     \caption{Node Edge Selector (NES) model architecture. Please see Appendix TODO for details on node and edge features.}
+%     \label{fig:model}
+% \end{figure*}
+
+\textbf{iGridson.} 
+We implement a gridworld version of iGibson 2.0~\cite{li2021igibson}, named iGridson, to ground the agent in an environment with support for 3D-object relations. In particular, given an initial scene graph, iGridson instantiates an environment such that every object in the environment corresponds to a node in the scene graph, and the objects are sampled to satisfy all edge relationships in the scene graph. The environment evolves according to the object dynamics. More details are included in the Appendix (Sec. \ref{sa:igridson}).
+%In between each timestep, the objects in the scene remain stationary, and the agent navigates in the environment and performs the object search task. The furniture and room positions are known to the agent, so it performs path planning (A* algorithm) to navigate to the selected furniture node. 
+
+\subsection{Scene Graph Memory (SGM)}
+
+As described in Sec.~\ref{sec:problem}, the goal of the agent is to predict the probability of query edges in each scene graph $SG_{t}^{i}$. 
+%This corresponds to being able to construct a model of where objects are in the environment. 
+Since each environment has distinct probability distributions $P^{i}$ and $T^{i}$, the agent needs to make use of the observations from the environment $O_0^i...O_t^i$ to estimate these environment-specific distributions. We propose the Scene Graph Memory (SGM) data structure to enable the agents to do so.
+
+To simplify notation, the following applies to an agent operating in a specific environment $Env^i$. At timestep $t$, an instance of a Scene Graph Memory $SGM_t = (V^{SGM}_t, E^{SGM}_t)$ is composed of a set of nodes and edges of the same type as in the environment scene graphs. The SGM nodes $V^{SGM}_t = (\bigcup_{n=0}^{t} V^O_n)\bigcup V^Q_t$ are made up of all the observed nodes, as well as the set of query nodes -- the latter may not or may not be a subset of the former, since the query may be related to objects that agent has not seen before. The SGM edges $E^{SGM}_t = (\bigcup_{n=0}^{t} E^O_n) \bigcup E^H_t$ are made up of all the observed edges up until timestep $t$, and any new hypothetical edges. Hypothetical edges are edges the agent can predict for the query nodes without actually having observed them according to some function $E^H_t=f_h(V^Q_t)$; these are needed when dealing with queries of nodes that have not been observed yet or have few observed edges. $f_h$ could be implemented in various ways; we implement it by adding an edge to the SGM for every edge in $P^{prior}$ with a probability above a certain threshold. 
+%Hypothetical edges are only kept for a single time step, as they are only needed to inform the possible locations of the query node of the current timestep.
+
+Each node and edge in the SGM is associated with features reflecting the semantic properties of the object or relationship it represents as well its observed dynamics. Semantic properties are captured by word embedding associated with the node's rooms, furniture, or object label (eg ``mug''). We use the 96-dimensional Tok2Vec vectors optimized on \texttt{en\_core\_web\_sm} from the spaCy python package \cite{spacy2}. These semantic features are useful for recognizing nodes that are likely to share similar edges. The observed ``temporal'' features include the time since a node or edge has been observed, the number of times it has been observed, its state change frequency, and more. These observed features are necessary for the model to learn the environment-specific dynamics. More details are included in the Appendix (Sec. \ref{sa:sgm}).
+
+A useful property of using the SGM representation is that it collapses the sequence of observations $O_0,...,O_t$ into a single graph. Thus, unlike prior works that relied on hard-to-optimize recurrent models, we only need our model to reason about $SGM_t$.
+
+\subsection{Node Edge Predictor (NEP)}
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{figs/model2.png}
+    \caption{Node Edge Predictor (NEP) model architecture (GCN and HEAT variants). See the Appendix (Sec. \ref{sa:sgm}) for details on the node and edge features.}
+    \label{fig:model}
+\end{figure}
+%Edges in the graph $SGM^i_t$ will in general be unknown, so we make the assumption that during data collection the agent can confirm or deny its predictions by further exploration. 
+%The total number of SGMs in the dataset is $M*T$, where $M$ is the number of environments data collection is done in and $T$ is the number of timesteps data collection is done for in each environment.
+
+\textbf{Model architecture.} We are concerned with predicting the probabilities of query edges, with a focus on the case when these edges all connect to a single node. This motivates our design for the Node Edge Predictor (NEP) model (Fig.~\ref{fig:model}).
+%The need to compare the relative likelihood of query edges motivates several design decisions which we will now describe. 
+
+NEP consists of four modules: node embedding, edge embedding, feature fusion, and edge classification. The node and edge embedding layers consist of a three-layer MLP with ReLU activations. The node embedding layers also optionally include graph convolutional layers after the MLP. %Graph neural net computations are done with message passing which allow varying graph sizes with different number of objects. 
+% We choose to embed nodes before performing graph convolution because each node and edge so as to first process the raw input features and only then do message passing to propagate the embedded features.
+In other words, we first embed the raw input features for nodes and edges and then optionally perform message passing to propagate the embedded features across the graph. 
+
+We evaluate three variants of the model with different node embedding modules: \textbf{NEP-MLP} includes no graph convolution layers, \textbf{NEP-GCN} performs a two-layer graph convolution operation on top of the MLP embedding, and \textbf{NEP-HEAT} \cite{mo2021heat} replaces the graph convolution layers with heterogeneous edge-enhanced graph attentional (HEAT) operators, which condition the attention computed for message passing on both the node and edge features. \textbf{NEP-HEAT} is chosen as our primary variant because we expect that edge-conditioned attention will allow for more effective feature propagation. HEAT was originally designed for trajectory prediction of traffic, so this is the first time it is being applied to link prediction.
+%  We also expect that having graph convolution on top of the MLP helps performance, as it allows for nodes with similar semantic types to ``share'' information as to where they have been.
+% In other words, if the agent has seen oranges before, having GNN layers would enable it to make better predictions about apples.
+
+After creating embeddings for all nodes and edges, we fuse the features of each pair of nodes associated with a query edge by averaging the nodes' embeddings and then concatenating that with the edge's embedding. Since different query nodes have different numbers of edges, we pad the input tensors for each batch before fusion. Lastly, the batch of fused features is passed to a 2-layer transformer encoder~\cite{vaswani2017attention}. The self-attention layers in the transformer enable the model to evaluate all the query edges jointly, which is important for cases in which a node's edges are mutually exclusive. NEP's use of a GNN followed by a transformer is most similar to GraphFormer from~\citet{yang2021graphformers} Heterformer from~\citet{jin2022heterformer}, but differs in that NEP uses the transfomer only on the embedded query edges, as opposed to the costlier use of transformers in alteration with GNN layers. Lastly, the transformer's output are passed through a 3-layer MLP with a Sigmoid activation in order to yield the output logits across all edge candidates. 
+
+\textbf{Model training.} For each training iteration, we randomly sample a batch of SGMs from the training dataset, and batch all the query edges from each SGM.  The loss is computed by calculating the Binary Cross-Entropy between the logits and the ground-truth labels. We optimize for binary classification per edge as opposed to N-way classification because a given node may have multiple edges that are true. Because the number of true edges is far lower than false edges, we multiply the losses corresponding to false edges by the ratio of true edges to false edges before backpropagation. 
+
+% \textbf{Model deployment} To leverage the model after training to adapt to new environments, an agent needs to continuously construct an SGM as it explores. When the agent receives a query node, it passes the SGM along with the associated query edges to the model, and then receives the posterior probability for each query edge. These can be used with a planning-based approach (i.e. always choose the furniture node of the most likely edge to explore next) or as input to another neural network for end-to-end online optimization. 

@@ -1,0 +1,21 @@
+\begin{table}[h]
+        \centering
+	\begin{tabular}{ lp{5cm} }
+		\hline
+		\textbf{Relationship} & \textbf{Definition} \\
+		\hline
+		in & target object is in source object \\
+		
+		on & target object is on top of source object \\
+
+		beside & target object and source object are in the same parent object, 
+		the Euclidean distance between their 6DoF positions are less than one metre apart,
+		target object is the closest object to the source object, while they do not have 'in' or 'on' relationships.
+		\\
+		
+		grasp & target object is grasped by the source object \\
+		\hline
+	\end{tabular}
+	\caption{The type of edges in the graph and their definitions. More other relationships can be added if it is needed to be used in more complex scenes.}
+	\label{tab edge definition}
+\end{table}

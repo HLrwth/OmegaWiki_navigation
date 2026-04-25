@@ -1,0 +1,35 @@
+\begin{table*}[t] \small
+    \caption{\textbf{Quantitative 3D geometry reconstruction results on nuScenes~\cite{nuscenes}.}}
+    \vspace{-3mm}
+    \label{tab:nuscenes_geometry}
+    \centering
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\tabcolsep}{6.66pt}     %
+    \scalebox{0.9}{
+    \begin{tabular}{cc|c|c|c|c|c}
+        \toprule
+        
+         {\textbf{Method}} & Paradigm & {Acc $\downarrow$} & {Comp $\downarrow$} & {Abs Rel $\downarrow$} & {$\delta$\textless{}$1.25\uparrow$} & AUC $\uparrow$ \\ 
+        \midrule
+
+        VGGT*~\cite{vggt} & Full-Seq. & 1.944 & 2.071 & 0.348 & 0.573 & 83.9 \\
+        
+        MapAnything~\cite{mapanything} & Full-Seq. & 4.447 & 4.860 & 0.562 & 0.271 & 84.9 \\
+
+        DVGT~\cite{dvgt} & Full-Seq. & \textbf{0.469} & \textbf{0.508} & \underline{0.067} & \underline{0.955} & \textbf{86.4} \\
+
+        \midrule
+        
+        CUT3R*~\cite{cut3r} & Streaming & 2.055 & 2.611 & 0.330 &  0.547 & 44.5 \\ 
+
+        StreamVGGT*~\cite{streamvggt} & Streaming & 2.414 & 2.284 & 0.375 & 0.563 & \underline{86.0} \\
+
+        Driv3R*~\cite{driv3r} & Streaming & \underline{0.742} & 1.345 & 0.189 &  0.721 & -- \\
+
+        \model & Streaming & 0.775 & \underline{0.792} & \textbf{0.055} & \textbf{0.965} & 84.5 \\
+        
+        \bottomrule
+    \end{tabular}
+    }
+    \vspace{-7mm}
+\end{table*}

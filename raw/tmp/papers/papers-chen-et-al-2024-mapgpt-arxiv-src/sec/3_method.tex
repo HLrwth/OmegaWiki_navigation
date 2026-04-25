@@ -1,0 +1,159 @@
+\begin{figure*}[t]
+\begin{center}
+ \includegraphics[width=0.96\linewidth]{fig/framework.pdf}
+\end{center}
+\vspace{-6mm}
+  \caption{
+  % The framework of our proposed MapGPT. 
+  Our basic system consists of two types of prompts, namely task description and fundamental inputs.
+  We introduce a map-guided prompting method that builds an online-constructed topological map into prompts, activating the agent's global exploration. We further propose an adaptive mechanism to perform multi-step path planning on this map, systematically exploring candidate nodes or sub-goals. Note that vision models are optional, and viewpoint information can be represented using either the image or textual description of the observations.
+  }
+\vspace{-5mm}
+\label{fig:framework}
+\end{figure*}
+
+
+\section{Method}
+
+In this section, we introduce our newly designed prompt system (Sec.~\ref{sec:system}), the details of our map-guided prompting method to help the agent understand global environment (Sec.~\ref{sec:map}), and the novel adaptive mechanism that encourages the agent to make multi-step path planning (Sec.~\ref{sec:planning}).
+
+
+\subsection{Single Expert Prompt System}
+\label{sec:system}
+Previous works such as NavGPT \cite{zhou2023navgpt} and DiscussNav \cite{long2023discuss} are two-stage systems. They first gather visual observations from all the views and translate them into textual descriptions which are then fed into language-only GPT-4~\cite{openai2023gpt4} for decision-making. Besides, they rely on complex multi-expert designs, where GPT plays different roles to achieve various functions, such as instruction parsing, summarizing textual descriptions and history, etc. 
+However, these intricate designs are only geared towards text processing, which limits their research value. Powerful multimodal large models, such as GPT-4V~\cite{openai2023gpt4v-system,openai2023gpt4v-technical}, can directly serve as the agent's brain to process multimodal information and make decisions~\cite{yang2023dawn}.
+
+
+Compared with previous works, our proposed single expert prompt system has several unique features. 
+(1) We eliminate the need for a separate design of an additional historical summary expert or instruction decomposing expert based on GPT models, which makes it convenient to incorporate both visual/textual inputs and additional information, such as maps.
+(2) Our navigation expert can utilize GPT-4V to make decisions directly based on visual observations in one stage. It can also take text descriptions as inputs and flexibly apply them in the two-stage GPT-4 system.
+(3) Simple yet efficient. In the R2R dataset, our two-stage system requires an average of 672 input tokens and 115 output tokens per step. In comparison, NavGPT utilizes three GPT experts, resulting in an average cost of 2,465 input tokens and 317 output tokens per step.
+ 
+
+
+
+As shown in Figure~\ref{fig:framework}, we collect various fundamental inputs for the agent, including instruction $I$, history $H_t$, observation $O_t$, and action space $A_t$. The meaning of these inputs, as well as the requirements for output, are clearly pre-defined in the task description $D$. We utilize a prompt manager $PM$ to organize these prompt inputs which are then fed into the large language model $LLM$ to generate the current thought $T_t$ and select a specific action $a_{t,i} \in A_t$. The pipeline can be formulated as
+\begin{equation}
+    T_t, a_{t,i} = LLM(PM(D, I, H_t, O_t, A_t)).
+\end{equation}
+% Details will be provided in the following subsections.
+
+\subsubsection{Task Description}
+As shown in Figure \ref{fig:framework}, our prompts for task description $D$ consist of three main parts. We set the task background for GPT, provide some definitions regarding the inputs at each step, and propose some basic requirements regarding how the agent should accomplish this task.
+
+
+\subsubsection{Fundamental Inputs}
+
+\paragraph{Instruction $I$}
+Since we aim to adapt both fine-grained and high-level instructions, we directly feed the raw instructions to GPT without any initial analysis or decomposition.
+
+\paragraph{Visual Observation $O_t$}
+Our agent is equipped with an RGB camera to capture $M$ images of the environment. 
+Unlike NavGPT~\cite{zhou2023navgpt} that gathers excessive environmental information, we prioritize the observations of navigable points, which can be formulated as $O_t=\{o_{t,i}\}_{i=1}^N$, where $N$ is the number of navigable viewpoints at step $t$. Each $o_{t,i}$  represents the observation towards a specific navigable point. 
+These observations are original images for a one-stage system based on GPT-4V and can also be replaced with caption and detection results in a two-stage system, where we follow NavGPT \cite{zhou2023navgpt} and utilize off-the-shelf vision models BLIP-2 \cite{li2023blip} and Faster R-CNN \cite{ren2015faster,anderson2018bottom} to acquire scene description and object detection respectively. 
+NavGPT also utilizes the bounding boxes provided by the REVERIE dataset to extract an additional object list of all the views, which is then used for the R2R experiment. We also utilize this object list and name it the ``Surroundings''.
+However, we do not utilize this additional information in R2R. We only utilize it to enable the agent to determine whether to stop in the REVERIE dataset since we do not specify the directions of these surrounding objects.
+
+\paragraph{Action Space $A_t$}
+NavGPT allows the agent to directly select a viewpoint and DiscussNav enables the model to predict a direction. In this paper, we incorporate both directional phrases  (e.g., turn left to) and the corresponding observations of each direction into the action space for GPT to select from, making the decision-making process more intuitive. 
+
+Specifically, we take as an input the action space $A_t=\{a_{t,i}\}_{i=0}^{N}$ for GPT model.
+$N$ is also the number of navigable points and we additionally define $a_{t,0}$ as \textit{``A. stop''} so that the agent has $N+1$ options in total. Each $a_{t,i}$ in the remaining $N$ options is formulated using the template:
+\begin{quote}
+\centering
+\textit{``\{label\} \{direction\} \{$o_{t,i}$ \}''}.    
+\end{quote}
+At each step $t$, the agent only needs to choose one option $a_{t,i} \in A_t$. For the output format, we require the agent to  simply provide a single option label, such as \textit{"Action: B"}.
+
+
+\paragraph{History $H_t$}
+We record all previous actions $a_0 \sim a_{t-1}$ for history. The following prompt template is utilized for appending the actions into $H_t$:
+
+\begin{quote}
+\centering
+\textit{``step 0: \{$a_0^\ast$\}, ..., step t-1: \{$a_{t-1}^\ast$\}''}, 
+\end{quote}
+in which $t \geq 1$ and $a^\ast$ denotes the selected action $a$ but with the option label removed. 
+The initial history is defined as $H_0$ = \textit{``The navigation has just begun, with no history''}.
+
+
+
+\subsection{Map-Guided Prompting}
+\label{sec:map}
+
+
+For the VLN task, previous work \cite{zhu2021soon,chen2022think,an2023bevbert} has demonstrated the effectiveness of online constructed maps for global navigation. However, how to construct the maps and transform them into a certain form to prompt LLMs has not been investigated in this domain. 
+Additionally, we observe that GPT-4V struggles slightly in its attempts to understand navigation environments based on multiple precise coordinates.
+Therefore, we propose a novel map-guided prompting approach that converts topological relationships of a map into textual prompts, as shown in Figure~\ref{fig:framework}(b).
+
+\paragraph{Topological Mapping}
+In the VLN task, the agent has never explored the entire environment and must construct a map based on its own observations online. We store the map as a dynamically updated graph, following the graph-based method DUET \cite{chen2022think}. At each step $t$, we record all observed nodes along the navigation trajectory and their connectivity into the graph $G_t = \{V_t, E_t\}$, where $V_t=\{v_{t,i}\}_{i=1}^{K}$ are a series of $K$ observed nodes marked with the index $i$ in the order of observations. All the edges between these observed nodes are recorded in $E_t$.
+At any step $t$, given the current location, the simulator will provide several neighboring nodes that are currently navigable. These new nodes and edges will be utilized for updating the graph from $G_{t-1}$ to $G_t$.
+
+
+\subsubsection{Constructing Maps with Prompts}
+
+After we have obtained a topological connectivity graph representing the structure of the environment, the next step is to transform it into an appropriate prompt and add map annotations to form a complete map-guided prompt to help the agent understand the navigation environment.
+For each step $t$, we categorize all observed nodes in the environment into three types, namely (1) explored nodes $\{en_{j}\}_{j=0}^{t}$ (including starting node $en_0$ and current node $en_t$), (2) accessible nodes $\{an_t^0, an_t^1, ... \}$, and (3) unexplored inaccessible nodes $\{un_0, un_1, ... \}$. 
+
+\paragraph{Trajectory}
+As we have already marked each location during the navigation process, it follows logically that we can create a simplified trajectory prompt to help the agent  understand its navigation path in the map and avoid repeated exploration as far as possible. For the explored nodes, we formulate our trajectory prompt using the template:
+\begin{quote}
+\centering
+    \textit{``Trajectory: Place \{$en_0$\} ... \{$en_t$\}''},
+\end{quote}
+where each $en_{j}$ corresponds to a node $v_{t,i} \in V_t$ stored in the order of observation. Thus, we consider the index $i$ as the ID of the node and fill it into the template to denote $en_j$.
+
+\paragraph{Map Connectivity}
+Unlike DUET, which also converts precise GPS coordinates into embeddings for graph learning, we only retain the topological relationships of the map nodes since we discover that it seems challenging for GPT to understand precise coordinate data. These topological relationships are transformed into textual prompts, making it easier to comprehend spatial structures.
+Since the connectivity can only be observed at explored nodes, we always start with \textit{``Place \{$en_t$\} is connected with ...''}. All IDs corresponding to the neighboring accessible nodes of these exploded nodes will be listed using the following template:
+
+
+\vspace{3mm}
+    \noindent \textit{``Map:} \\
+    \textit{Place \{$en_0$\} is connected with Places \{$an_0^0$\}, ...} \\
+    \textit{Place \{$en_1$\} is connected with Places \{$an_1^0$\}, ...} \\
+    ... \\
+    \textit{Place \{$en_t$\} is connected with Places \{$an_t^0$\}, ...''},
+\vspace{3mm}
+
+
+\noindent where all the nodes should be filled with their node IDs. Note that this map connectivity does not need to be updated if the agent decides to backtrack and revisit some previously explored nodes.
+
+\paragraph{Map Annotations}
+The final step involves adding an annotation to each node of this topological map, enabling the agent to refer to them for path planning. As we have already provided currently accessible nodes in the action space, and the selected actions are also included in the history to form explored nodes, there is no need to repeat them. It is sufficient to simply add the node IDs in the action space at each step. Specifically, each $a_{t,i}$ in the action space $A_t$ is reformulated as
+
+\vspace{3mm}
+\textit{``\{label\} \{direction\} Place \{$an_t^i$\}: \{$o_{t,i}$ \}''}.
+\vspace{3mm}
+
+The agent can therefore find the corresponding explored nodes and accessible nodes in history $H_t$ and action space $A_t$ respectively. However, we still have some unexplored and currently inaccessible nodes that are important, especially when the agent encounters obstacles in exploration and needs to revisit previous nodes for re-exploration. 
+These inaccessible nodes are considered as supplementary information to assist the agent in backtracking to the most suitable node. In \textit{``Supplementary Info''} prompts, we record their raw images for the one-stage system, whereas in the two-stage system, it can be replaced with the corresponding scene descriptions.
+
+
+
+
+\subsection{Adaptive Path Planning}
+\label{sec:planning}
+
+NavGPT and DiscussNav record the thinking process of the agent at each step. Despite employing another GPT expert for summarization, they still involve a significant amount of redundancy. This is also not consistent with human thinking, as we usually do not document every moment of our thoughts. Instead, we tend to document a work plan and update it as necessary. 
+
+Inspired by the above insight and benefiting from the utilization of maps, we propose an adaptive planning module that demands the agent to dynamically generate and update its multi-step path planning at each step.
+Concretely, the agent is required to combine the thought, map, and previous planning to adaptively update a new multi-step path planning. The entire process is iterative, where the planning output of the current step serves as the input to the next step, allowing the agent to refer to previous plans.
+Therefore, at step $t$, the agent should refer to the last planning $P_{t-1}$, 
+where $P_0$ is set as \textit{``Navigation has just started, with no planning yet''}. 
+
+
+In summary, the proposed MapGPT that combines map $M_t$ and path planning $P_{t-1}$ can be defined as follows:
+\begin{equation}
+% \small
+\begin{split}
+    T_t, P_t, a_{t} = & LLM(PM(D, I, H_t, O_t, A_t, \\
+    & M_t, P_{t-1})).
+\end{split}
+\end{equation}
+In addition to the widely-used thought and action on the previous agents, MapGPT outputs additional multi-step planning information. 
+Thanks to the powerful reasoning abilities of LLMs, the agent can focus on multiple potential nodes or sub-goals during planning, instead of being limited to predicting only one optimal choice from the global action space in a probabilistic manner without interpretability, as in the previous DUET model.
+Furthermore, the agent can adaptively update its plan, choosing to continue exploring sub-goals or backtrack to a previous node for re-exploration, which enhances the agent's navigation performance.
+Some analysis of these capabilities is presented in Section \ref{sec:experiments}.
+

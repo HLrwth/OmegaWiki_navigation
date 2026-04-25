@@ -1,0 +1,139 @@
+\section{System Evaluation}
+\label{sec:results}
+
+We now describe our experiments deploying \sysName in a variety of outdoor settings to follow high-level natural language instructions with a small ground robot. For all experiments, the weights of \llm, \vlm, and \gcp are frozen --- there is \emph{no fine-tuning or annotation} in the target environment. We evaluate the complete system, as well as the individual components of \sysName, to understand its strengths and limitations. Our experiments demonstrate the ability of \sysName to follow high-level instructions, disambiguate paths, and reach goals that are up to 800m away.
+
+\subsection{Mobile Robot Platform}
+We implement \sysName on a Clearpath Jackal UGV platform (see Fig.~\ref{fig:overview}(right)).
+The sensor suite consists of a 6-DoF IMU, a GPS unit for approximate localization, wheel encoders for local odometry, and front- and rear-facing RGB cameras with a $170^\circ$ field-of-view for capturing visual observations and localization in the topological graph. The \llm and \vlm queries are pre-computed on a remote workstation and the computed path is commanded to the robot wirelessly. The \gcc runs on-board and only uses forward RGB images and unfiltered GPS measurements.
+
+\subsection{Following Instructions with \sysName}
+\label{sec:experiments}
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/qualitative_runs.jpg}
+    \caption{\textbf{Qualitative examples} of \sysName in real-world environments executing textual instructions (left). The landmarks extracted by \llm (highlighted in text) are grounded into visual observations by \vlm (center; overhead image not available to the robot). The resulting \emph{walk} of the graph is executed by \gcp (right).}
+    \label{fig:qualitative}
+    \vspace*{-1em}
+\end{figure}
+
+In each evaluation environment, we first construct the graph by manually driving the robot and collecting image and GPS observations. The graph is constructed automatically using the \gcc from this data, and in principle such data could also be obtained from past traversals, or even with autonomous exploration methods~\citep{shah2021rapid}. Once the graph is constructed, the robot can carry out instructions in that environment.
+We tested our system on 20 queries, in environments of varying difficulty, corresponding to a total combined length of over 6 km. Instructions include a set of prominent landmarks in the environment that can be identified from the robot’s observations, e.g. traffic cones, buildings, stop signs, etc.
+
+Fig.~\ref{fig:qualitative} shows qualitative examples of the path taken by the robot. Note that the overhead image and spatial localization of the landmarks is \emph{not} available to the robot and is shown for visualization only.
+In Fig.~\ref{fig:qualitative}(a), \sysName is able to successfully localize the simple landmarks from its prior traversal and find a short path to the goal. While there are multiple stop signs in the environment, the objective in Eqn.~\ref{eq:def:p_objective} causes the robot to pick the correct stop sign in context, so as to minimize overall travel distance. Fig.~\ref{fig:qualitative}(b) highlights \sysName's ability to parse complex instructions with multiple landmarks specifying the route --- despite the possibility of a shorter route directly to the final landmark that ignores instructions, the robot finds a path that visits all of the landmarks in the correct order.
+
+\begin{wrapfigure}{R}{0.48\columnwidth}
+    \centering
+    \vspace*{-0.1em}
+    \includegraphics[width=0.48\columnwidth]{figures/disambiguation.pdf}
+    \caption{\sysName can successfully disambiguate instructions with same {\color{orange}start}-{\color{green}goal} locations that differ slightly, and execute them. Extracted landmarks and their corresponding locations are highlighted and marked with a pin, respectively.}
+    \label{fig:disambiguation}
+    \vspace*{-1.1em}
+\end{wrapfigure}
+
+\noindent\textbf{Disambiguation with instructions.} Since the objective of \sysName is to follow instructions, and not merely to reach the final goal, different instructions may lead to different traversals. Fig.~\ref{fig:disambiguation} shows an example where modifying the instruction can disambiguate multiple paths to the goal. Given the shorter prompt (blue), \sysName prefers the more direct path. On specifying a more fine-grained route (magenta), \sysName takes an alternate path that passes a different set of landmarks.
+
+\noindent\textbf{Missing landmarks.} While \sysName is effective at parsing landmarks from instructions, localizing them on the graph, and finding a path to the goal, it relies on the assumption that the landmarks (i) exist in the environment, and (ii) can be identified by the \vlm. Fig.~\ref{fig:qualitative}(c) illustrates a case where the executed path fails to visit one of the landmarks --- a fire hydrant --- and takes a path that goes around the top of the building rather than the bottom. This failure mode is attributed to the the inability of the \vlm to detect a fire hydrant from the robot's observations. On independently evaluating the efficacy of our the \vlm at retrieving landmarks (see Sec.~\ref{sec:ablations}), we find that despite being the best off-the-shelf model for our task, CLIP is unable to retrieve a small number of ``hard'' landmarks, including fire hydrants and cement mixers. In many practical cases, the robot is still successful in finding a path that visits the remaining landmarks.
+
+\subsection{Quantitative Analysis}
+\label{sec:quantitative_analysis}
+
+To quantify the performance of \sysName, we introduce some performance metrics. A walk produced by the graph search is considered \emph{successful}, if (1) it matches the path intended by the user or (2) if the landmark images extracted by the search algorithm indeed contain said landmarks (i.e. if the produced path is \emph{valid}, if not identical). The fraction of successful walks produced by the search algorithm is defined as \emph{planning success}. For a successfully executed plan in the real world, we define \emph{efficiency} as: \[\min(1, \frac{\text{length of described route}}{ \text{length of executed route}})\] The second term --- corresponding to the optimality of the executed route --- is clipped at a maximum of 1 to account for occasional cases when the \gcc executes a shorter, more direct path than the user intended. For a set of queries, we report the average efficiency over successful experiments. The \emph{planning efficiency} is analogously defined as: \[\min(1, \frac{\text{length of described route}}{ \text{length of planned walk}})\] Yet another metric --- \emph{number of disengagements} --- counts the average number of human interventions required per experiment, due to unsafe maneuvers like collisions or falling off a curb, etc.
+
+Table~\ref{tab:master_table} summarizes the quantitative performance of the system over 20 instructions. \sysName can consistently follow the instructions in 85\% of the experiments, without collisions or disengagements (an average of 1 intervention per 6.4km of traversals). Comparing to baselines where the navigation model has been ablated (described in Sec.~\ref{sec:ablations}), \sysName performs consistently better in executing efficient, collision-free paths to the goal. In all the unsuccessful experiments, the failure can be attributed to the inability of the planning stage --- the search algorithm is unable to visually localize certain ``hard'' landmarks in the graph --- leading to incomplete execution of the instructions. Investigating these failure modes suggests that the most critical component of our system is the ability of \vlm to detect unfamiliar landmarks, e.g. a fire hydrant, and in challenging lighting conditions, e.g. underexposed images.
+
+
+
+\begin{table}
+\centering
+{\footnotesize
+\begin{tabular}{ll|c|cccc}
+\toprule
+System & Environment & Net Success $\uparrow$ & Efficiency $\uparrow$ & \# Diseng. $\downarrow$ & Planning $\uparrow$ \\ \midrule
+GPS-Nav (No \gcc) & \texttt{EnvSmall-10} & 0.23 & 0.93 & 0.75 & \textbf{0.9} \\ \midrule
+\rowcolor{Cerulean!20}  & \texttt{EnvSmall-10} & \textbf{0.8} & \textbf{0.96} & \textbf{0.1} &\textbf{ 0.9}\\
+\rowcolor{Cerulean!20} \multirow{-2}{*}{{\sysName (Ours)}} & \texttt{EnvLarge-10} & \textbf{0.8} & \textbf{0.89} & \textbf{0} & \textbf{0.8}\\
+\bottomrule \\
+\end{tabular}}
+\caption{Quantifying navigational instruction following with \sysName over 20 experiments. \sysName can successfully plan a path to the goal, and follow it efficiently, over 100s of meters. Ablating the \gcc (GPS-Nav) severely hurts performance due to frequent disengagements inability to reason about collisions with obstacles.}
+\label{tab:master_table}
+\vspace*{-1em}
+\end{table}
+
+\subsection{Dissecting \sysName}
+\label{sec:ablations}
+
+To understand the influence of each of the components of \sysName, we conduct experiments to evaluate these components in isolation. For more details about these experiments, see Appendix~\ref{app:ablations}.
+
+\begin{figure}[t!]
+    \centering
+    \begin{minipage}{0.50\textwidth}
+        \centering
+        {\footnotesize
+        \begin{tabular}{l c}
+            \toprule
+           \llm Candidate & Avg. Extraction Success\\ 
+            \midrule
+        Noun Chunks   & 0.88 \\
+        fairseq-1.3B~\cite{artetxe2021efficient}       & 0.52    \\
+        fairseq-13B~\cite{artetxe2021efficient}       & 0.76    \\
+        GPT-J-6B~\cite{gpt-j}       & 0.80    \\
+        GPT-NeoX-20B~\cite{black2022gpt_neox_20b}       & 0.72    \\
+        \rowcolor{Cerulean!20}{GPT-3~\cite{brown2020gpt3}}             & \textbf{1.0}   \\
+        \bottomrule \\
+        \end{tabular}}
+        \captionof{table}{GPT-3 consistently outperforms alternatives in parsing free-form instructions into landmarks.}
+        \label{tab:llm_ablate}
+    \end{minipage}
+    ~~
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        {\footnotesize
+        \begin{tabular}{l c}
+            \toprule
+           \vlm Candidate & Detection Rate\\ 
+            \midrule
+        Faster-RCNN~\cite{ren2015frcnn}                   & 0.07 \\ %
+        ViLD~\cite{gu2022openvocabulary}         & 0.38    \\ %
+        \rowcolor{Cerulean!20}{CLIP-ViT~\cite{radford2021learning}}      & \textbf{0.87}    \\ %
+        \bottomrule \\
+        \end{tabular}}
+        \captionof{table}{CLIP-ViT produces the most reliable landmark detections from visual observations.} \label{tab:vlm_ablate}
+    \end{minipage}
+    \vspace*{-1.4em}
+\end{figure}
+
+
+\begin{table}
+\centering
+{\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{2}{c}{\texttt{EnvSmall-10}} & \multicolumn{2}{c}{\texttt{EnvLarge-10}} \\
+Planner & Pl. Success $\uparrow$ & Pl. Efficiency $\uparrow$ & Pl. Success $\uparrow$ & Pl. Efficiency $\uparrow$ \\ \midrule
+Max Likelihood & 0.6 & 0.69 & 0.2 & 0.17 \\
+\rowcolor{Cerulean!20} \sysName (Ours) & \textbf{0.9} & \textbf{0.80} & \textbf{0.8} & \textbf{0.99} \\
+\bottomrule \\
+\end{tabular}}
+\caption{Ablating the search algorithm (Sec.~\ref{sec:graph_search}) gives a max likelihood planner that ignores reachability information, resulting in inefficient plans that are upto $6\times$ longer than \sysName for the same instruction.}
+\label{tab:max_likelihood}
+\end{table}
+
+To evaluate the performance of \llm candidates in parsing instructions into an \emph{ordered} list of landmarks, we compare GPT-3 (used by \sysName) to other state-of-the-art pre-trained language models --- fairseq~\cite{artetxe2021efficient}, GPT-J-6B~\cite{gpt-j}, and GPT-NeoX-20B~\cite{black2022gpt_neox_20b} --- as well as a simple baseline using spaCy NLP library~\cite{honnibal2020spacy} that extracts base noun phrases, followed by filtering. In Table~\ref{tab:llm_ablate} we report the average extraction success for all the methods on the $20$ prompts used in Section~\ref{sec:quantitative_analysis}. GPT-3 significantly outperforms other models, owing to its superior representation capabilities and in-context learning~\cite{rong2021context}. The noun chunking performs surprisingly reliably, correctly solving many simple prompts. For further details on these experiments, see Appendix~\ref{app:sec:llm_ablation}.
+
+To evaluate the \vlm's ability to ground these textual landmarks in visual observations, we set up an object detection experiment. Given an unlabeled image from the robot's on-board camera and a set of textual landmarks, the task is to \emph{retrieve} the corresponding label. We run this experiment on a set of 100 images from the environments discussed earlier, and a set of 30 commonly-occurring landmarks. These landmarks are a combination of the landmarks retrieved by the \llm in our experiments from Sec.~\ref{sec:experiments} and manually curated ones. We report the detection successful if any of the top 3 predictions adhere to the contents of the image. We compare the retrieval success of our \vlm (CLIP) with some credible object detection alternatives --- Faster-RCNN-FPN~\cite{ren2015frcnn, lin2017fpn}, a state-of-the-art object detection model pre-trained on MS-COCO~\cite{Lin2014MicrosoftCC, wu2019detectron2}, and ViLD~\cite{gu2022openvocabulary}, an open-vocabulary object detector based on CLIP and Mask-RCNN~\cite{he2017maskrcnn}. To evaluate against the closed-vocabulary baseline, we modify the setup by projecting the landmarks onto the set of MS-COCO class labels. We find that CLIP outperforms baselines by a wide margin, suggesting that its visual model transfers very well to robot observations (see Table~\ref{tab:vlm_ablate}). Despite deriving from CLIP, ViLD struggles with detecting complex landmarks like ``manhole cover'' and ``glass building''. Faster-RCNN is unable to detect common MS-COCO objects like ``traffic light'', ``person'' and ''stop sign'', likely due to the on-board images being out-of-distribution for the model.
+
+
+\begin{wrapfigure}{R}{0.41\columnwidth}
+    \centering
+    \vspace*{-1.3em}
+    \includegraphics[width=0.41\columnwidth]{figures/gps_ablation.pdf}
+    \caption{GPS-Nav (red) fails to execute a plan due to its inability to reason about traversability through obstacles, while \sysName (blue) succeeds.}
+    \vspace*{-1.3em}
+    \label{fig:gps-ablation}
+\end{wrapfigure}
+
+To understand the importance of the \gcc, we run an ablation experiment of \sysName without the navigation model. Using GPS-based distance estimates and a na\"{i}ve straight line controller between nodes of the topological graph. Table~\ref{tab:master_table} summarizes these results --- without \gcc's ability to reason about obstacles and traversability, the system frequently runs into small obstacles such as trees and curbs, resulting in failure. Fig.~\ref{fig:gps-ablation} illustrates such a case --- while such a controller works well on open roads, it cannot reason about connectivity around buildings or obstacles, and results in collisions with a curb, a tree, and a wall in 3 individual attempts. This illustrates that using a learned policy and distance function from the \gcc is critical for enabling \sysName to navigate in complex environments without collisions.
+
+Lastly, to understand the importance of the two components of the graph search objective (Eqn.~\ref{eq:score_definition}), we ran a set of ablations where the graph search only depends on $P_l$, i.e. \emph{Max Likelihood Planning}, which only picks the most likely landmark without reasoning about topological connectivity or traversability. Table~\ref{tab:max_likelihood} shows that such a planner suffers greatly in the form of efficiency, because it does not utilize the spatial organization of nodes and their connectivity. For more details on these experiments, and qualitative examples, see Appendix~\ref{app:ablations}.

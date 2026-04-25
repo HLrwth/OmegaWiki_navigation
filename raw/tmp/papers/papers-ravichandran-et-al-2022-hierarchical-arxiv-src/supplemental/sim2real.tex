@@ -1,0 +1,213 @@
+%!TEX root = ../main.tex
+
+\section{Effect of Noise on Method Performance}
+\label{sec:sim2real}
+
+We study how noise in the DSGs creation impacts the proposed navigation policy.
+% This analysis is useful as a preliminary measure of a potential sim2real gap
+Since the DSG created by a physical robot is expected to be noisy, this analysis is useful to quantify
+a potential \emph{sim-to-real} gap, in preparation for the actual deployment on a real robot.
+%  in order to estimate the performance of our method when deployed on a physical robot.
+% In order to estimate the performance of our method when deployed on a physical robot, we study the effect of using noisy DSGs as observations to our policy.
+We develop noise models based on the work by \citet{Rosinol21arxiv-Kimera}, which builds and evaluates DSGs in several indoor spaces. DSGs constructed from real data will not have access to ground-truth localization information, so we perturb node positions. Because the DSG incorporates imperfect semantic segmentation (\eg from a neural network), we inject noise in the DSG's semantic labels. Finally, high-level information (\ie Room nodes) will not be immediately available, but must be inferred only after a sufficient amount of low-level information (\ie Places nodes) has been observed. We model this estimation process by adding latency to Room node observations.
+These experiments use the policy trained with noiseless observation as described Section 4.1 of the main paper, and inject noise during evaluation.
+
+\textbf{Effect of Position Error.}
+We first perturb node positions with Gaussian noise. We use zero-mean noise with standard deviations (SD) sampled at 0.5\,m intervals between 0\,m and 2\,m.  Per-node perturbation is generated at the start of the episode and held constant throughout. Figure~\ref{fig:pos_noise} shows the effect of noise on the number of targets found, collisions, and area explored. The policy collects 40\% of the targets with SD = 0.5\,m, which is slightly higher than the RGB-D + Semantics model using ground truth depth and pose.
+We note that this level of noise is significantly higher than the expected position errors reported in~\cite{Rosinol21arxiv-Kimera}.
+Interestingly, the decrease in found targets is correlated with area explored rather than collisions.
+Qualitative analysis shows that with increasing levels of noise the policy acts as if it were near obstacles (\eg performing tight maneuvers), even in open space. The resulting trajectories are inefficient, thus explore less area. Such behavior suggests that the policy uses immediate node positions to infer free-space; when these positions are perturbed, the policy assumes there are nearby obstacles that it must avoid.
+
+\begin{figure*}[!h]
+    \centering
+    \subfloat[]
+    {
+        \begin{adjustbox}{width=0.5\textwidth}
+            \begin{tikzpicture}
+                \begin{axis}[
+                        xlabel=Node Error Standard Deviation (m),
+                        ylabel=Targets Found (\%),
+                        grid=major,
+                    ]
+                    \addplot [error bars/.cd,y dir=both, y explicit] coordinates {
+                            (0, 44.2)  -= (0, 1.5)  += (0, 1.5)
+                            (0.5, 39.95) -= (0, 2.96) += (0, 2.937)
+                            (1, 31.73) -= (0, 2.82) += (0, 2.775)
+                            (1.5, 22.29) -= (0, 2.51) += (0, 2.32)
+                            (2, 15.59) -= (0, 1.91) += (0, 1.777)
+                        };
+                    \addlegendentry{Proposed}
+
+                    \addplot [no markers, loosely dashed, red] coordinates {(0, 39.7) (2, 39.7)};
+                    \addlegendentry{RGB-D + Sem.}
+                \end{axis}
+            \end{tikzpicture}
+        \end{adjustbox}
+    }
+    \subfloat[]
+    {
+        \begin{adjustbox}{width=0.5\textwidth}
+            \begin{tikzpicture}
+                \begin{axis}[
+                        xlabel=Node Error Standard Deviation (m),
+                        ylabel=Collisions,
+                        grid=major,
+                        ymax=140,
+                    ]
+                    \addplot [error bars/.cd,y dir=both, y explicit] coordinates {
+                            (0, 90.0) -= (0, 5.7)  += (0, 5.6)
+                            (0.5, 85.06) -= (0, 12.0) += (0, 11.51)
+                            (1, 99.39) -= (0, 15.2) += (0, 14.24)
+                            (1.5, 92.18) -= (0, 15.7) += (0, 15.13)
+                            (2, 84.77) -= (0, 16.6) += (0, 15.93)
+                        };
+                    \addlegendentry{Proposed}
+
+                    \addplot [no markers, loosely dashed, red] coordinates {(0, 45.3) (2, 45.3)};
+                    \addlegendentry{RGB-D + Sem.}
+                \end{axis}
+            \end{tikzpicture}
+        \end{adjustbox}
+    }
+    \\
+    \subfloat[]
+    {
+        \begin{adjustbox}{width=0.5\textwidth}
+            \begin{tikzpicture}
+                \begin{axis}[
+                        xlabel=Node Error Standard Deviation (m),
+                        ylabel=Area Explored (m$^2$),
+                        grid=major,
+                    ]
+                    \addplot [error bars/.cd,y dir=both, y explicit] coordinates {
+                            (0, 59.1)  -= (0, 1.4) += (0, 1.4)
+                            (0.5, 56.6) -= (0, 2.56) += (0, 2.603)
+                            (1, 43.94) -= (0, 3.0) += (0, 2.965)
+                            (1.5, 26.52) -= (0, 2.55) += (0, 2.515)
+                            (2, 16.98) -= (0, 1.93) += (0, 1.837)
+                        };
+                    \addlegendentry{Proposed}
+
+                    \addplot [no markers, loosely dashed, red] coordinates {(0, 53.3) (2, 53.3)};
+                    \addlegendentry{RGB-D + Sem.}
+
+                \end{axis}
+            \end{tikzpicture}
+        \end{adjustbox}
+    }
+    \caption{\highlight{Effect on node position noise. Noise is sampled from a Gaussian Distribution with zero-mean and varying standard deviation. Increased position noise leads to decrease in both targets found and area explored.}\label{fig:pos_noise}}
+\end{figure*}
+
+\textbf{Effect of Semantic Noise.}
+We next introduce semantic noise by randomly changing a percentage of DSG labels; we start at 0\% then increment by 20\%. Similarly to the above experiment, noise is generated at the start of an episode then held constant throughout. Results are shown in Figure~\ref{fig:semantic_noise}. The number of targets found steadily decreases with increasing semantic noise, while collisions and area explored remain relatively steady. After roughly 40\% semantic perturbation, the number of targets found drops below No Hierarchy performance, which doesn't rely on explicit semantic information. This trend suggests that after a certain level of noise, imperfect semantic labels mislead the policy rather than help guide its navigation objectives; it also
+demonstrates that our policy indeed learns how to leverage semantic information.
+
+\newcommand{\semanticnoiselabel}{Semantic Noise (\%)}
+\begin{figure*}[!h]
+    \centering
+    \subfloat[]
+    {
+        \begin{adjustbox}{width=0.5\textwidth}
+            \begin{tikzpicture}
+                \begin{axis}[
+                        xlabel=Percentage of Corrupted Labels (\%),
+                        ylabel=Targets Found (\%),
+                        grid=major,
+                    ]
+                    \addplot [error bars/.cd,y dir=both, y explicit] coordinates {
+                            (0, 44.67)-= (0, 2.9)  += (0, 2.0)
+                            (20, 43.01)-= (0, 2.83)  += (0, 2.76)
+                            (40, 41.96)-= (0, 2.95)  += (0, 2.867)
+                            (60, 40.18)-= (0, 3.05)  += (0, 2.978)
+                            (80, 39.31)-= (0, 2.76)  += (0, 2.787)
+                        };
+                    \addlegendentry{Proposed}
+
+                    \addplot [no markers, loosely dashed, red] coordinates {(0, 39.7) (80, 39.7)};
+                    \addlegendentry{RGB-D + Sem.}
+
+                    \addplot [no markers, densely dashed, blue] coordinates {(0, 41.9) (80, 41.9)};
+                    \addlegendentry{No Hierarchy}
+
+                \end{axis}
+            \end{tikzpicture}
+        \end{adjustbox}
+    }
+    \subfloat[]
+    {
+        \begin{adjustbox}{width=0.5\textwidth}
+            \begin{tikzpicture}
+                \begin{axis}[
+                        xlabel=Percentage of Corrupted Labels (\%),
+                        ylabel=Collisions,
+                        grid=major,
+                        ymax=140,
+                    ]
+                    \addplot [error bars/.cd,y dir=both, y explicit] coordinates {
+                            (0, 90) -= (0, 5.7) += (0, 5.6)
+                            (20, 80.61) -= (0, 9.85) += (0, 9.608)
+                            (40, 89.5) -= (0, 11.2) += (0, 10.41)
+                            (60, 95.07) -= (0, 12.6) += (0, 12.14)
+                            (80, 90.12) -= (0, 11.3) += (0, 10.76)
+                        };
+
+                    \addlegendentry{Proposed}
+
+                    \addplot [no markers, loosely dashed, red] coordinates {(0, 45.3) (80, 45.3)};
+                    \addlegendentry{RGB-D + Sem.}
+
+                    \addplot [no markers, densely dashed, blue] coordinates {(0, 91.9) (80, 91.8)};
+                    \addlegendentry{No Hierarchy}
+                \end{axis}
+            \end{tikzpicture}
+        \end{adjustbox}
+    }
+    \\
+    \subfloat[]
+    {
+        \begin{adjustbox}{width=0.5\textwidth}
+            \begin{tikzpicture}
+                \begin{axis}[
+                        xlabel=Percentage of Corrupted Labels (\%),
+                        ylabel=Area Explored (m$^2$),
+                        grid=major,
+                        ymax=64,
+                    ]
+                    \addplot[error bars/.cd,y dir=both, y explicit] coordinates {
+                            (0, 59.1) -= (0, 1.4) += (0, 1.4)
+                            (20, 59.08) -= (0, 2.36) += (0, 2.508)
+                            (40, 57.69) -= (0, 2.54) += (0, 2.58)
+                            (60, 55.79) -= (0, 2.9) += (0, 3.089)
+                            (80, 57.06) -= (0, 2.66) += (0, 2.648)
+                        };
+                    \addlegendentry{Proposed}
+
+                    \addplot [no markers, loosely dashed, red] coordinates {(0, 53.3) (80, 53.3)};
+                    \addlegendentry{RGB-D + Sem.}
+
+                    \addplot [no markers, densely dashed, blue] coordinates {(0, 58.3) (80, 58.3)};
+                    \addlegendentry{No Hierarchy}
+                \end{axis}
+            \end{tikzpicture}
+        \end{adjustbox}
+    }
+    \caption{\highlight{Effect of semantic label noise on method performance. The number of targets found steadily decreases as semantic noise increases, while collisions and area explored remain relatively stable.}\label{fig:semantic_noise}}
+\end{figure*}
+
+\textbf{Effect of Room Node Delay.}
+As noted above, real-time DSG construction must infer high-level information from low-level observations, and in practice this inference relies on a sufficient amount of low-level information being available; for instance, a robot can infer the semantic label of a room only after seeing some low-level aspect of the room (\eg places, objects) .
+To study the effect of potential delays in the inference of high-level layers in the scene graph, we run an experiment where Room nodes are added to the DSG only after 50\% of its child Place nodes have been identified. Table~\ref{tab:delayed_rooms} compares delayed room observations with the original method and No Hierarchy results. While delaying room observations does impact performance, such information still provides benefit over a flat representation.
+
+\begin{table*}[!h]
+    \centering
+    \begin{tabular}{llll}
+        \toprule
+        Method        & Targets Found (\%, $\uparrow$) & Collisions ($\downarrow$)  & Area Explored (m$^2$, $\uparrow$) \\
+        \midrule
+        Proposed      & \textbf{44.2} (42.7, 45.7)     & \textbf{90.0} (84.3, 95.6) & \textbf{59.1} (57.7, 60.5)        \\
+        Delayed Rooms & 43.0 (40.2, 45.9)              & 98.0 (85.5, 109.7)         & 57.7 (55.0, 60.6)                 \\
+        No Hierarchy  & 41.9 (40.5, 43.3)              & 91.9 (85.6, 98.3)          & 58.3 (56.8, 59.7)                 \\
+        \bottomrule
+    \end{tabular}
+    \caption{\highlight{Effect of Room node observation delay. ``Delayed Rooms'': rooms are only added to the DSG after 50\% of the child Places nodes have been observed (the remaining rows are the same as Table~2 in the main paper). Delaying Room nodes leads to a drop in targets found, but still provides an advantage over not using hierarchical information.}\label{tab:delayed_rooms}}
+\end{table*}

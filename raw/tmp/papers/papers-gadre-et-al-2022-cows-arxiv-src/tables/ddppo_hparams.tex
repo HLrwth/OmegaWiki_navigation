@@ -1,0 +1,23 @@
+\begin{table}
+\centering
+\tabcolsep=1.0cm
+\begin{tabular}{l|l}
+\toprule
+        Hyperparameter  & Value\\\midrule
+        Discount factor ($\gamma$) & 0.99\\
+        GAE parameter ($\lambda$) & 0.95\\
+        Clipping parameter ($\epsilon$) & 0.1\\
+        Value loss coefficient & 0.5\\
+        Entropy loss coefficient & 0.01\\
+        LR & 3e-4\\
+        Optimizer & Adam\\
+        Training steps & 60M\\
+        Steps per rollout & 500\\
+\bottomrule
+\end{tabular}
+\caption{
+\textbf{DD-PPO hyperparameters.}
+Used for training exploration agents in both \hab and \robo.
+}
+\label{tab:ddppo_hparam}
+\end{table}

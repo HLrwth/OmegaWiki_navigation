@@ -1,0 +1,14 @@
+%!TEX root = ../main.tex
+
+\section{Summary}
+\label{sec:appendix_summary}
+This appendix provides additional implementation details and experimental results.
+Section~\ref{sec:policy} provides details about the software libraries used,
+2D ESDF (Euclidean Signed Distance Function) slice construction, baseline architectures, and hyperparameters.
+Both an open-source implementation of the proposed method and the simulator used in our experiments have been released.~\footnote{\url{www.github.com/MIT-TESSE/dsg-rl}}
+Section~\ref{sec:appendix_setup} discusses our experimental setup and provides visualizations of our simulation environments and corresponding Dynamic Scene Graphs (DSGs).
+Section~\ref{sec:results} provides visualizations of the results from Section 4.2 (Comparison with Baselines) and
+Section 4.3 (On the Importance of Hierarchy and Explicit Memory) in the main paper.
+%Specifically, we provide trajectory plots comparing policy behavior in identical test episodes. 
+\highlight{Section~\ref{sec:sim2real} considers the effect of noise in the DSG creation on our method.
+	Specifically, we run ablation studies that perturb node locations, inject semantic noise, and add latency to room node observations.}

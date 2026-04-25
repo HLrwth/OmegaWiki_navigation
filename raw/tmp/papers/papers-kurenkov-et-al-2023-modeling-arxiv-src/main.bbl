@@ -1,0 +1,430 @@
+\begin{thebibliography}{60}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Agia et~al.(2022)Agia, Jatavallabhula, Khodeir, Miksik, Vineet,
+  Mukadam, Paull, and Shkurti]{agia2022taskography}
+Agia, C., Jatavallabhula, K.~M., Khodeir, M., Miksik, O., Vineet, V., Mukadam,
+  M., Paull, L., and Shkurti, F.
+\newblock Taskography: Evaluating robot task planning over large 3d scene
+  graphs.
+\newblock In \emph{Conference on Robot Learning}, pp.\  46--58. PMLR, 2022.
+
+\bibitem[Amiri et~al.(2022)Amiri, Chandan, and Zhang]{amiri2022reasoning}
+Amiri, S., Chandan, K., and Zhang, S.
+\newblock Reasoning with scene graphs for robot planning under partial
+  observability.
+\newblock \emph{IEEE Robotics and Automation Letters}, 7\penalty0 (2):\penalty0
+  5560--5567, 2022.
+
+\bibitem[Armeni et~al.(2019)Armeni, He, Gwak, Zamir, Fischer, Malik, and
+  Savarese]{armeni20193d}
+Armeni, I., He, Z.-Y., Gwak, J., Zamir, A.~R., Fischer, M., Malik, J., and
+  Savarese, S.
+\newblock 3d scene graph: A structure for unified semantics, 3d space, and
+  camera.
+\newblock In \emph{Proceedings of the IEEE/CVF International Conference on
+  Computer Vision}, pp.\  5664--5673, 2019.
+
+\bibitem[Atzeni et~al.(2021)Atzeni, Bacciu, Errica, and
+  Micheli]{atzeni2021modeling}
+Atzeni, D., Bacciu, D., Errica, F., and Micheli, A.
+\newblock Modeling edge features with deep bayesian graph networks.
+\newblock In \emph{2021 International Joint Conference on Neural Networks
+  (IJCNN)}, pp.\  1--8. IEEE, 2021.
+
+\bibitem[Aydemir et~al.(2013)Aydemir, Pronobis, G{\"o}belbecker, and
+  Jensfelt]{aydemir2013active}
+Aydemir, A., Pronobis, A., G{\"o}belbecker, M., and Jensfelt, P.
+\newblock Active visual object search in unknown environments using uncertain
+  semantics.
+\newblock \emph{IEEE Transactions on Robotics}, 29\penalty0 (4):\penalty0
+  986--1002, 2013.
+
+\bibitem[Bear et~al.(2020)Bear, Fan, Mrowca, Li, Alter, Nayebi, Schwartz,
+  Fei-Fei, Wu, Tenenbaum, et~al.]{bear2020learning}
+Bear, D., Fan, C., Mrowca, D., Li, Y., Alter, S., Nayebi, A., Schwartz, J.,
+  Fei-Fei, L.~F., Wu, J., Tenenbaum, J., et~al.
+\newblock Learning physical graph representations from visual scenes.
+\newblock \emph{Advances in Neural Information Processing Systems},
+  33:\penalty0 6027--6039, 2020.
+
+\bibitem[Chevalier-Boisvert et~al.(2018)Chevalier-Boisvert, Willems, and
+  Pal]{minigrid}
+Chevalier-Boisvert, M., Willems, L., and Pal, S.
+\newblock Minimalistic gridworld environment for gymnasium, 2018.
+\newblock URL \url{https://github.com/Farama-Foundation/Minigrid}.
+
+\bibitem[Crespo et~al.(2020)Crespo, Castillo, Mozos, and
+  Barber]{crespo2020semantic}
+Crespo, J., Castillo, J.~C., Mozos, O.~M., and Barber, R.
+\newblock Semantic information for robot navigation: A survey.
+\newblock \emph{Applied Sciences}, 10\penalty0 (2):\penalty0 497, 2020.
+
+\bibitem[Deitke et~al.(2022)Deitke, VanderBilt, Herrasti, Weihs, Salvador,
+  Ehsani, Han, Kolve, Farhadi, Kembhavi, et~al.]{deitke2022procthor}
+Deitke, M., VanderBilt, E., Herrasti, A., Weihs, L., Salvador, J., Ehsani, K.,
+  Han, W., Kolve, E., Farhadi, A., Kembhavi, A., et~al.
+\newblock Procthor: Large-scale embodied ai using procedural generation.
+\newblock \emph{arXiv preprint arXiv:2206.06994}, 2022.
+
+\bibitem[Divakaran \& Mohan(2020)Divakaran and Mohan]{divakaran2020temporal}
+Divakaran, A. and Mohan, A.
+\newblock Temporal link prediction: A survey.
+\newblock \emph{New Generation Computing}, 38\penalty0 (1):\penalty0 213--258,
+  2020.
+
+\bibitem[Du et~al.(2022)Du, Lozano-Perez, and Kaelbling]{dulearning}
+Du, Y., Lozano-Perez, T., and Kaelbling, L.~P.
+\newblock Learning object-based state estimators for household robots.
+\newblock In \emph{IEEE/RSJ International Conference on Intelligent Robots and
+  Systems (IROS)}, 2022.
+
+\bibitem[Fey \& Lenssen(2019)Fey and Lenssen]{pyg}
+Fey, M. and Lenssen, J.~E.
+\newblock Fast graph representation learning with {PyTorch Geometric}.
+\newblock In \emph{ICLR Workshop on Representation Learning on Graphs and
+  Manifolds}, 2019.
+
+\bibitem[Gan et~al.(2020)Gan, Schwartz, Alter, Schrimpf, Traer, De~Freitas,
+  Kubilius, Bhandwaldar, Haber, Sano, et~al.]{gan2020threedworld}
+Gan, C., Schwartz, J., Alter, S., Schrimpf, M., Traer, J., De~Freitas, J.,
+  Kubilius, J., Bhandwaldar, A., Haber, N., Sano, M., et~al.
+\newblock Threedworld: A platform for interactive multi-modal physical
+  simulation.
+\newblock \emph{arXiv preprint arXiv:2007.04954}, 2020.
+
+\bibitem[Haghani \& Keyvanpour(2017)Haghani and
+  Keyvanpour]{haghani2017temporal}
+Haghani, S. and Keyvanpour, M.~R.
+\newblock Temporal link prediction: techniques and challenges.
+\newblock \emph{Computer science and information technologies. Yerevan}, 2017.
+
+\bibitem[Honnibal \& Montani(2017)Honnibal and Montani]{spacy2}
+Honnibal, M. and Montani, I.
+\newblock {spaCy 2}: Natural language understanding with {B}loom embeddings,
+  convolutional neural networks and incremental parsing.
+\newblock To appear, 2017.
+
+\bibitem[Hughes et~al.(2022)Hughes, Chang, and Carlone]{hughes2022hydra}
+Hughes, N., Chang, Y., and Carlone, L.
+\newblock Hydra: A real-time spatial perception engine for 3d scene graph
+  construction and optimization.
+\newblock \emph{arXiv preprint arXiv:2201.13360}, 2022.
+
+\bibitem[J{\"a}rvelin \& Kek{\"a}l{\"a}inen(2002)J{\"a}rvelin and
+  Kek{\"a}l{\"a}inen]{jarvelin2002cumulated}
+J{\"a}rvelin, K. and Kek{\"a}l{\"a}inen, J.
+\newblock Cumulated gain-based evaluation of ir techniques.
+\newblock \emph{ACM Transactions on Information Systems (TOIS)}, 20\penalty0
+  (4):\penalty0 422--446, 2002.
+
+\bibitem[Jin et~al.(2022)Jin, Zhang, Zhu, and Han]{jin2022heterformer}
+Jin, B., Zhang, Y., Zhu, Q., and Han, J.
+\newblock Heterformer: A transformer architecture for node representation
+  learning on heterogeneous text-rich networks.
+\newblock \emph{arXiv preprint arXiv:2205.10282}, 2022.
+
+\bibitem[Johnson et~al.(2015)Johnson, Krishna, Stark, Li, Shamma, Bernstein,
+  and Fei-Fei]{johnson2015image}
+Johnson, J., Krishna, R., Stark, M., Li, L.-J., Shamma, D., Bernstein, M., and
+  Fei-Fei, L.
+\newblock Image retrieval using scene graphs.
+\newblock In \emph{Proceedings of the IEEE Conference on Computer Vision and
+  Pattern Recognition}, pp.\  3668--3678, 2015.
+
+\bibitem[Kim \& Suh(2019)Kim and Suh]{kim2019active}
+Kim, M. and Suh, I.~H.
+\newblock Active object search in an unknown large-scale environment using
+  commonsense knowledge and spatial relations.
+\newblock \emph{Intelligent Service Robotics}, 12\penalty0 (4):\penalty0
+  371--380, 2019.
+
+\bibitem[Kollar \& Roy(2009)Kollar and Roy]{kollar2009utilizing}
+Kollar, T. and Roy, N.
+\newblock Utilizing object-object and object-scene context when planning to
+  find things.
+\newblock In \emph{2009 IEEE International Conference on Robotics and
+  Automation}, pp.\  2168--2173. IEEE, 2009.
+
+\bibitem[Kumar et~al.(2020)Kumar, Singh, Singh, and Biswas]{kumar2020link}
+Kumar, A., Singh, S.~S., Singh, K., and Biswas, B.
+\newblock Link prediction techniques, applications, and performance: A survey.
+\newblock \emph{Physica A: Statistical Mechanics and its Applications},
+  553:\penalty0 124289, 2020.
+
+\bibitem[Kurenkov et~al.(2021)Kurenkov, Mart{\'\i}n-Mart{\'\i}n, Ichnowski,
+  Goldberg, and Savarese]{kurenkov2021semantic}
+Kurenkov, A., Mart{\'\i}n-Mart{\'\i}n, R., Ichnowski, J., Goldberg, K., and
+  Savarese, S.
+\newblock Semantic and geometric modeling with neural message passing in 3d
+  scene graphs for hierarchical mechanical search.
+\newblock In \emph{2021 IEEE International Conference on Robotics and
+  Automation (ICRA)}, pp.\  11227--11233. IEEE, 2021.
+
+\bibitem[Lei et~al.(2019)Lei, Qin, Bai, Zhang, and Yang]{lei2019gcn}
+Lei, K., Qin, M., Bai, B., Zhang, G., and Yang, M.
+\newblock Gcn-gan: A non-linear temporal link prediction model for weighted
+  dynamic networks.
+\newblock In \emph{IEEE INFOCOM 2019-IEEE Conference on Computer
+  Communications}, pp.\  388--396. IEEE, 2019.
+
+\bibitem[Li et~al.(2021{\natexlab{a}})Li, Xia, Mart{\'\i}n-Mart{\'\i}n,
+  Lingelbach, Srivastava, Shen, Vainio, Gokmen, Dharan, Jain,
+  et~al.]{li2021igibson}
+Li, C., Xia, F., Mart{\'\i}n-Mart{\'\i}n, R., Lingelbach, M., Srivastava, S.,
+  Shen, B., Vainio, K., Gokmen, C., Dharan, G., Jain, T., et~al.
+\newblock igibson 2.0: Object-centric simulation for robot learning of everyday
+  household tasks.
+\newblock \emph{arXiv preprint arXiv:2108.03272}, 2021{\natexlab{a}}.
+
+\bibitem[Li \& Meng(2012)Li and Meng]{li2012indoor}
+Li, K. and Meng, M. Q.-H.
+\newblock Indoor scene recognition via probabilistic semantic map.
+\newblock In \emph{2012 IEEE International Conference on Automation and
+  Logistics}, pp.\  352--357. IEEE, 2012.
+
+\bibitem[Li et~al.(2021{\natexlab{b}})Li, Song, Bai, Zhang, and
+  Jiang]{li2021ion}
+Li, W., Song, X., Bai, Y., Zhang, S., and Jiang, S.
+\newblock Ion: Instance-level object navigation.
+\newblock In \emph{Proceedings of the 29th ACM International Conference on
+  Multimedia}, pp.\  4343--4352, 2021{\natexlab{b}}.
+
+\bibitem[Liben-Nowell \& Kleinberg(2003)Liben-Nowell and
+  Kleinberg]{liben2003link}
+Liben-Nowell, D. and Kleinberg, J.
+\newblock The link prediction problem for social networks.
+\newblock In \emph{Proceedings of the twelfth international conference on
+  Information and knowledge management}, pp.\  556--559, 2003.
+
+\bibitem[Lorbach et~al.(2014)Lorbach, H{\"o}fer, and Brock]{lorbach2014prior}
+Lorbach, M., H{\"o}fer, S., and Brock, O.
+\newblock Prior-assisted propagation of spatial information for object search.
+\newblock In \emph{2014 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems}, pp.\  2904--2909. IEEE, 2014.
+
+\bibitem[Mo et~al.(2021)Mo, Xing, and Lv]{mo2021heat}
+Mo, X., Xing, Y., and Lv, C.
+\newblock Heterogeneous edge-enhanced graph attention network for multi-agent
+  trajectory prediction.
+\newblock \emph{CoRR}, abs/2106.07161, 2021.
+\newblock URL \url{https://arxiv.org/abs/2106.07161}.
+
+\bibitem[Opolka \& Li{\'o}(2022)Opolka and Li{\'o}]{opolka2022bayesian}
+Opolka, F. and Li{\'o}, P.
+\newblock Bayesian link prediction with deep graph convolutional gaussian
+  processes.
+\newblock In \emph{International Conference on Artificial Intelligence and
+  Statistics}, pp.\  4835--4852. PMLR, 2022.
+
+\bibitem[Pal et~al.(2021)Pal, Qiu, and Christensen]{pal2021learning}
+Pal, A., Qiu, Y., and Christensen, H.
+\newblock Learning hierarchical relationships for object-goal navigation.
+\newblock In \emph{Conference on Robot Learning}, pp.\  517--528. PMLR, 2021.
+
+\bibitem[Paszke et~al.(2019)Paszke, Gross, Massa, Lerer, Bradbury, Chanan,
+  Killeen, Lin, Gimelshein, Antiga, Desmaison, Kopf, Yang, DeVito, Raison,
+  Tejani, Chilamkurthy, Steiner, Fang, Bai, and Chintala]{pytorch}
+Paszke, A., Gross, S., Massa, F., Lerer, A., Bradbury, J., Chanan, G., Killeen,
+  T., Lin, Z., Gimelshein, N., Antiga, L., Desmaison, A., Kopf, A., Yang, E.,
+  DeVito, Z., Raison, M., Tejani, A., Chilamkurthy, S., Steiner, B., Fang, L.,
+  Bai, J., and Chintala, S.
+\newblock Pytorch: An imperative style, high-performance deep learning library.
+\newblock In \emph{Advances in Neural Information Processing Systems 32}, pp.\
+  8024--8035. Curran Associates, Inc., 2019.
+
+\bibitem[Patel \& Chernova(2022)Patel and Chernova]{patel2022proactive}
+Patel, M. and Chernova, S.
+\newblock Proactive robot assistance via spatio-temporal object modeling.
+\newblock \emph{arXiv preprint arXiv:2211.15501}, 2022.
+
+\bibitem[Pronobis et~al.(2017)Pronobis, Riccio, and Rao]{pronobis2017deep}
+Pronobis, A., Riccio, F., and Rao, R.~P.
+\newblock Deep spatial affordance hierarchy: Spatial knowledge representation
+  for planning in large-scale environments.
+\newblock In \emph{ICAPS 2017 Workshop on Planning and Robotics}, pp.\  1--9,
+  2017.
+
+\bibitem[Qu et~al.(2020)Qu, Zhu, Duan, and Shi]{qu2020continuous}
+Qu, L., Zhu, H., Duan, Q., and Shi, Y.
+\newblock Continuous-time link prediction via temporal dependent graph neural
+  network.
+\newblock In \emph{Proceedings of The Web Conference 2020}, pp.\  3026--3032,
+  2020.
+
+\bibitem[Ran et~al.(2022)Ran, Liu, Yu, Shang, and Jia]{ran2022predicting}
+Ran, Y., Liu, S.-Y., Yu, X., Shang, K.-K., and Jia, T.
+\newblock Predicting future links with new nodes in temporal academic networks.
+\newblock \emph{Journal of Physics: Complexity}, 3\penalty0 (1):\penalty0
+  015006, 2022.
+
+\bibitem[Ravichandran et~al.(2022{\natexlab{a}})Ravichandran, Peng, Hughes,
+  Griffith, and Carlone]{ravichandran2021hierarchical}
+Ravichandran, Z., Peng, L., Hughes, N., Griffith, J.~D., and Carlone, L.
+\newblock Hierarchical representations and explicit memory: Learning effective
+  navigation policies on 3d scene graphs using graph neural networks.
+\newblock In \emph{IEEE International Conference on Robotics and Automation
+  (ICRA)}, 2022{\natexlab{a}}.
+
+\bibitem[Ravichandran et~al.(2022{\natexlab{b}})Ravichandran, Peng, Hughes,
+  Griffith, and Carlone]{ravichandran2022hierarchical}
+Ravichandran, Z., Peng, L., Hughes, N., Griffith, J.~D., and Carlone, L.
+\newblock Hierarchical representations and explicit memory: Learning effective
+  navigation policies on 3d scene graphs using graph neural networks.
+\newblock In \emph{2022 International Conference on Robotics and Automation
+  (ICRA)}, pp.\  9272--9279. IEEE, 2022{\natexlab{b}}.
+
+\bibitem[Rudra et~al.(2022)Rudra, Goel, Santara, Gentile, Perron, Xia,
+  Sindhwani, Parada, and Aggarwal]{rudra2022contextual}
+Rudra, S., Goel, S., Santara, A., Gentile, C., Perron, L., Xia, F., Sindhwani,
+  V., Parada, C., and Aggarwal, G.
+\newblock A contextual bandit approach for learning to plan in environments
+  with probabilistic goal configurations.
+\newblock \emph{arXiv preprint arXiv:2211.16309}, 2022.
+
+\bibitem[Santos \& Romero(2022)Santos and Romero]{santos2022deep}
+Santos, I. B. d.~A. and Romero, R.~A.
+\newblock A deep reinforcement learning approach with visual semantic
+  navigation with memory for mobile robots in indoor home context.
+\newblock \emph{Journal of Intelligent \& Robotic Systems}, 104\penalty0
+  (3):\penalty0 1--21, 2022.
+
+\bibitem[Savva et~al.(2019)Savva, Kadian, Maksymets, Zhao, Wijmans, Jain,
+  Straub, Liu, Koltun, Malik, et~al.]{savva2019habitat}
+Savva, M., Kadian, A., Maksymets, O., Zhao, Y., Wijmans, E., Jain, B., Straub,
+  J., Liu, J., Koltun, V., Malik, J., et~al.
+\newblock Habitat: A platform for embodied ai research.
+\newblock In \emph{Proceedings of the IEEE/CVF International Conference on
+  Computer Vision}, pp.\  9339--9347, 2019.
+
+\bibitem[Seymour et~al.(2022)Seymour, Mithun, Chiu, Samarasekera, and
+  Kumar]{seymour2022graphmapper}
+Seymour, Z., Mithun, N.~C., Chiu, H.-P., Samarasekera, S., and Kumar, R.
+\newblock Graphmapper: Efficient visual navigation by scene graph generation.
+\newblock In \emph{2022 26th International Conference on Pattern Recognition
+  (ICPR)}, pp.\  4146--4153. IEEE, 2022.
+
+\bibitem[Shen et~al.(2021)Shen, Xia, Li, Mart{\'\i}n-Mart{\'\i}n, Fan, Wang,
+  P{\'e}rez-D’Arpino, Buch, Srivastava, Tchapmi, et~al.]{shen2021igibson}
+Shen, B., Xia, F., Li, C., Mart{\'\i}n-Mart{\'\i}n, R., Fan, L., Wang, G.,
+  P{\'e}rez-D’Arpino, C., Buch, S., Srivastava, S., Tchapmi, L., et~al.
+\newblock igibson 1.0: a simulation environment for interactive tasks in large
+  realistic scenes.
+\newblock In \emph{IEEE/RSJ International Conference on Intelligent Robots and
+  Systems (IROS)}, pp.\  7520--7527. IEEE, 2021.
+
+\bibitem[Singh et~al.(2021)Singh, Huang, Huang, Bhalerao, He, Lim, and
+  Benson]{singh2021edge}
+Singh, A., Huang, Q., Huang, S.~L., Bhalerao, O., He, H., Lim, S.-N., and
+  Benson, A.~R.
+\newblock Edge proposal sets for link prediction.
+\newblock \emph{arXiv preprint arXiv:2106.15810}, 2021.
+
+\bibitem[Skarding et~al.(2022)Skarding, Hellmich, Gabrys, and
+  Musial]{skarding2022robust}
+Skarding, J., Hellmich, M., Gabrys, B., and Musial, K.
+\newblock A robust comparative analysis of graph neural networks on dynamic
+  link prediction.
+\newblock \emph{IEEE Access}, 10:\penalty0 64146--64160, 2022.
+
+\bibitem[Toro et~al.(2014)Toro, Cozman, Revoredo, and
+  Costa]{toro2014probabilistic}
+Toro, W., Cozman, F.~G., Revoredo, K., and Costa, A. H.~R.
+\newblock Probabilistic relational reasoning in semantic robot navigation.
+\newblock In \emph{URSW}, pp.\  37--48, 2014.
+
+\bibitem[Trivedi et~al.(2019)Trivedi, Farajtabar, Biswal, and
+  Zha]{trivedi2019dyrep}
+Trivedi, R., Farajtabar, M., Biswal, P., and Zha, H.
+\newblock Dyrep: Learning representations over dynamic graphs.
+\newblock In \emph{International conference on learning representations}, 2019.
+
+\bibitem[Vaswani et~al.(2017)Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez,
+  Kaiser, and Polosukhin]{vaswani2017attention}
+Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A.~N.,
+  Kaiser, {\L}., and Polosukhin, I.
+\newblock Attention is all you need.
+\newblock \emph{Advances in neural information processing systems}, 30, 2017.
+
+\bibitem[Veiga et~al.(2016)Veiga, Miraldo, Ventura, and
+  Lima]{veiga2016efficient}
+Veiga, T.~S., Miraldo, P., Ventura, R., and Lima, P.~U.
+\newblock Efficient object search for mobile robots in dynamic environments:
+  Semantic map as an input for the decision maker.
+\newblock In \emph{2016 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems (IROS)}, pp.\  2745--2750. IEEE, 2016.
+
+\bibitem[Wu et~al.(2019)Wu, Wu, Tamar, Russell, Gkioxari, and
+  Tian]{wu2019bayesian}
+Wu, Y., Wu, Y., Tamar, A., Russell, S., Gkioxari, G., and Tian, Y.
+\newblock Bayesian relational memory for semantic visual navigation.
+\newblock In \emph{Proceedings of the IEEE/CVF international conference on
+  computer vision}, pp.\  2769--2779, 2019.
+
+\bibitem[Xu et~al.(2022)Xu, Yang, and Zheng]{xu2022learning}
+Xu, T., Yang, X., and Zheng, S.
+\newblock Learning hierarchical graph convolutional neural network for object
+  navigation.
+\newblock In \emph{International Conference on Artificial Neural Networks},
+  pp.\  544--556. Springer, 2022.
+
+\bibitem[Yang et~al.(2021)Yang, Liu, Xiao, Li, Lian, Agrawal, Singh, Sun, and
+  Xie]{yang2021graphformers}
+Yang, J., Liu, Z., Xiao, S., Li, C., Lian, D., Agrawal, S., Singh, A., Sun, G.,
+  and Xie, X.
+\newblock Graphformers: Gnn-nested transformers for representation learning on
+  textual graph.
+\newblock \emph{Advances in Neural Information Processing Systems},
+  34:\penalty0 28798--28810, 2021.
+
+\bibitem[Yi et~al.(2020)Yi, Gan, Li, Kohli, Wu, Torralba, and
+  Tenenbaum]{yi2020clevrer}
+Yi, K., Gan, C., Li, Y., Kohli, P., Wu, J., Torralba, A., and Tenenbaum, J.~B.
+\newblock Clevrer: Collision events for video representation and reasoning.
+\newblock In \emph{International Conference on Learning Representations}, 2020.
+
+\bibitem[Zhao et~al.(2022)Zhao, Liu, Wang, Yu, and Jiang]{zhao2022learning}
+Zhao, T., Liu, G., Wang, D., Yu, W., and Jiang, M.
+\newblock Learning from counterfactual links for link prediction.
+\newblock In \emph{International Conference on Machine Learning}, pp.\
+  26911--26926. PMLR, 2022.
+
+\bibitem[Zheng et~al.(2022)Zheng, Chitnis, Sung, Konidaris, and
+  Tellex]{zheng2022towards}
+Zheng, K., Chitnis, R., Sung, Y., Konidaris, G., and Tellex, S.
+\newblock Towards optimal correlational object search.
+\newblock In \emph{2022 International Conference on Robotics and Automation
+  (ICRA)}, pp.\  7313--7319. IEEE, 2022.
+
+\bibitem[Zheng et~al.(2021)Zheng, Huang, Rao, Katariya, Wang, and
+  Subbian]{zheng2021cold}
+Zheng, W., Huang, E.~W., Rao, N., Katariya, S., Wang, Z., and Subbian, K.
+\newblock Cold brew: Distilling graph node representations with incomplete or
+  missing neighborhoods.
+\newblock \emph{arXiv preprint arXiv:2111.04840}, 2021.
+
+\bibitem[Zhou et~al.(2022)Zhou, Liu, Zhao, and Liang]{zhou2022long}
+Zhou, F., Liu, H., Zhao, H., and Liang, L.
+\newblock Long-term object search using incremental scene graph updating.
+\newblock \emph{Robotica}, pp.\  1--14, 2022.
+
+\bibitem[Zhou et~al.(2012)Zhou, Zillich, Zender, and Vincze]{zhou2012web}
+Zhou, K., Zillich, M., Zender, H., and Vincze, M.
+\newblock Web mining driven object locality knowledge acquisition for efficient
+  robot behavior.
+\newblock In \emph{2012 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems}, pp.\  3962--3969. IEEE, 2012.
+
+\bibitem[Zhu et~al.(2021)Zhu, Tremblay, Birchfield, and
+  Zhu]{zhu2021hierarchical}
+Zhu, Y., Tremblay, J., Birchfield, S., and Zhu, Y.
+\newblock Hierarchical planning for long-horizon manipulation with geometric
+  and symbolic scene graphs.
+\newblock In \emph{2021 IEEE International Conference on Robotics and
+  Automation (ICRA)}, pp.\  6541--6548. IEEE, 2021.
+
+\end{thebibliography}

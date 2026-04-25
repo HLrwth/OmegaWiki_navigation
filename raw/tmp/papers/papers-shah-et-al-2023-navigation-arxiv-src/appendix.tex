@@ -1,0 +1,221 @@
+\appendix
+
+\section{Implementation Details}
+\label{sec:app:implementation}
+
+\subsection{Hyperparameters}
+\label{sec:app:hparams}
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{clc}
+        \toprule
+        & Parameter & Value \\ 
+        \midrule
+        $\tau$ & Replanning Rate & 1 \\ 
+        $\delta$ & Language Influence Threshold & 2m \\ 
+        $n_s$ & Number of LLM Samples & 10 \\ 
+        $w_p$ & Weight of Positive Scores & 300 \\ 
+        $w_n$ & Weight of Negative Scores & 150 \\ 
+        & Max Time Steps & 500 \\ 
+        \bottomrule \\
+    \end{tabular}
+    \vspace{5pt}
+    \caption{Hyperparameters}
+    \label{tab:app:hparams}
+\end{table}
+
+\subsection{Computational Resources}
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{lc}
+        \toprule
+        Parameter & Value \\ 
+        \midrule
+        LLM & \texttt{gpt-3.5-turbo}\footnote{We use GPT-3.5 for all our experiments. We found GPT-4 to be slightly better at spatial reasoning, but the rate limits of GPT-4 were unworkable for us (200 RPM/40K TPM v/s 3500 RPM/90K TPM for GPT-3.5).} \\
+        Evaluation Runtime & 5 hours\\
+        Compute Resources & $4\times V100$ \\
+        Total LLM Tokens & 30M \\
+        Average API Cost & 15 USD \\
+        \bottomrule \\
+    \end{tabular}
+    \vspace{5pt}
+    \caption{Parameters and resources required to run one evaluation round of \MethodName on the benchmark.}
+    \label{tab:app:implementation}
+\end{table}
+
+
+
+
+\subsection{Real World Results}
+\label{app:sec:realworld}
+
+\MyPara{Generating Prompts:}
+For both topological and geometric maps we use hand engineered methods for clustering objects in ways that the LLM can efficiently reason over. For geometric maps we implement two functions: $parseObjects$ and $clusterObjects$. In our implementation, $parseObejcts$ filters the geometric map and identifies the cluster centers among each class. $clusterObjects$ takes the cluster centers and performs agglomerative clustering with a threshold of 6 meters, which is roughly the size of one section of a standard house. For topological maps we rely on the configuration of the four cameras to automatically perform parsing and clustering. In our implementation all the objects detected in each frame from either the front, left, right, or rear facing cameras is considered a single cluster.
+
+\MyPara{Perception:}
+For the hardware, we use a locobot base with a four HD logitech web cameras that are positioned at 90 degrees relative to each other. At each step of \MethodName each of four cameras is recorded and frames are semantically annotated. \MethodName directly uses these frames to determine if the robot should continue to move forward, turn left, turn right, or turn around a full 180 degrees.
+To improve the performance of our system we choose to whitelist a subset of the 20,000 classes. This reduces the size of the API calls to the language models and helps steer the LLM to focus on more useful information. Following is the complete whitelist used in our experiments:
+
+
+\begin{multicols}{3}
+\begin{itemize}
+    \item toaster
+    \item projector
+    \item chair
+    \item kitchen table
+    \item sink
+    \item kitchen sink
+    \item water faucet
+    \item faucet
+    \item microwave oven
+    \item toaster oven
+    \item oven
+    \item coffee table
+    \item coffee maker
+    \item coffeepot
+    \item dining table
+    \item table
+    \item bathtub
+    \item bath towel
+    \item urinal
+    \item toilet
+    \item toilet tissue
+    \item refrigerator
+    \item automatic washer
+    \item washbasin
+    \item dishwasher
+    \item television set
+    \item sofa
+    \item sofa bed
+    \item bed
+    \item chandelier
+    \item ottoman
+    \item dresser
+    \item curtain
+    \item shower curtain
+    \item trash can
+    \item garbage
+    \item cabinet
+    \item file cabinet
+    \item monitor (computer equipment)
+    \item computer monitor
+    \item computer keyboard
+    \item laptop computer
+    \item desk
+    \item stool
+    \item hand towel
+    \item shampoo
+    \item soap
+    \item drawer
+    \item pillow
+\end{itemize}
+\end{multicols}
+
+\MyPara{Low-level Policy:}
+The low-level policy running on the robot is the NoMaD goal-conditioned diffusion policy trained to avoid obstacles during exploration and determine which frontiers can be explored further~\cite{sridhar2023nomad}.
+
+\MyPara{High-level Planning:} For real-world experiments, we follow the setup of ViKiNG~\cite{shah2022viking}, where the agent runs a simple frontier-based exploration algorithm and incorporates the LLM scores as \emph{goal-directed heuristics} to pick the best subgoal frontier. For simulation experiments, we use a geometric map coupled with frontier-based exploration, following the setup of \citet{chaplot2020semantic}. Algorithms \ref{alg:full_method_real} and \ref{alg:full_method_sim} summarize the high-level planning module in both cases. 
+
+
+
+
+\begin{algorithm}[h]
+\caption{Instantiating \MethodName with Topological Mapping}
+\label{alg:full_method_real}
+\KwData{$o_0$, Goal language query $q$}
+subgoal $\gets$ None \\
+\While {not done} {
+    $o_t$ $\gets$ getObservation() \\
+    frontierPoints $\gets$ mappingModule($o_t$) \label{alg:line:mapping}\\
+    \If {$q$ in frontierPoints} {
+        turnTowardGoal(frontierPoints)
+    }
+    \Else {
+        \If{ numSteps $\%\,\,\tau == 0$} {
+            location $\gets$ getCurrentLocation() \\
+            ${LLM}_{pos}, {LLM}_{neg} \gets$ scoreFrontiers(frontierPoints) %
+            scores $\gets$ [] \\
+            \For{point in frontier} {
+                distance $\gets$ distTo(location, point) \\
+                scores[point] $\gets$ $w_p \cdot {LLM}_{pos}$ [$i$] - $w_n\cdot {LLM}_{neg}$ [$i$] - distance 
+            } %
+            subgoal $\gets$ argmax(scores) \\
+            numSteps $\gets$ numSteps $ + 1$ \\
+            goTo(subGoal)
+        }
+    }
+}
+\end{algorithm}
+
+
+
+
+\begin{algorithm}[h]
+\caption{Instantiating \MethodName with Geometric Mapping}
+\label{alg:full_method_sim}
+\KwData{$o_0$, Goal language query $q$}
+  subgoal $\gets$ None \\
+\While {not done} {
+    $o_t$ $\gets$ getObservation() \\
+    obstacleMap, semanticMap $\gets$ mappingModule($o_t[\text{depth}]$, $o_t[\text{semantic}]$) \\
+    \If {$q$ in semanticMap} {
+        subGoal $\gets$ getLocation(semanticMap, q)
+    }
+    \Else {
+        \If{ numSteps $\%\,\,\tau == 0$} {
+            \tcp{replanning}
+            location $\gets$ getCurrentLocation() \\
+            frontier $\gets$ getFrontier(obstacleMap) \\
+            objects $\gets$ parseObjects(semanticMap)\\
+            objectClusters $\gets$ clusterObjects(objects) \\
+            ${LLM}_{pos}, {LLM}_{neg} \gets$ ScoreSubgoals(objectClusters) \\
+            scores $\gets$ [] \\
+            \For{point in frontier} {
+                distance $\gets$ distTo(location, point) \\
+                scores[point] $\gets$ -- distance \\
+                closestCluster $\gets$ getClosestCluster(objectClusters, point)  \\
+                $i \gets $ clusterID(closestCluster) \\
+                \If{dist(closestCluster, point) $< \delta $} {
+                    \tcp{incorporate language scores}
+                    scores[point] $\gets w_p \cdot$ ${LLM}_{pos}$ [$i$] - $w_n\cdot {LLM}_{neg}$ [$i$] - distance }
+                
+            }
+            subgoal $\gets$ argmax(scores)
+        }
+    }
+    numSteps $\gets$ numSteps $ + 1$ \\
+    goTo(subGoal)
+}
+\end{algorithm}
+
+\subsection{More Experiment Rollouts}
+
+Figure \ref{fig:qualitative_failure} shows an example where the negative scoring is essential to \MethodName's success. Figures \ref{fig:extra_rollout_real} and \ref{fig:extra_rollout_real2} show examples of \MethodName deployed in a previously unseen apartment and an office building, successfully exploring the environments to find an oven and a kitchen sink.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/qualitative_failure.pdf}
+    \caption{\textbf{Tolerance to LLM failures.} An example rollout of \MethodName compensating for LLM failure. FBE takes over in this case and eventually succeeds, whereas the Greedy agent fails.}
+    \label{fig:qualitative_failure}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/real_find_oven.png}
+    \caption{\textbf{\MethodName in an unseen apartment.} The robot starts in the same starting location and environment as \ref{fig:qualitative_real}, and is tasked with finding an oven. \MethodName guides the robot towards the kitchen appliances, rather than the bedroom door, and successfully leads to the oven.}
+    \label{fig:extra_rollout_real}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/real_find_sink_bww.png}
+    \caption{\textbf{\MethodName in an unseen office building.} The agent looks for a sink in an open-plan office building. Despite erroneous detections, the robot continues exploring the environment, with \MethodName guiding it towards frontiers containing appliances found in a cafe. The robot successfully finds the sink despite imperfect detections.}
+    \label{fig:extra_rollout_real2}
+\end{figure}
+
+\section{Prompts}
+\label{sec:app:prompts}
+
+\input{prompts.tex}

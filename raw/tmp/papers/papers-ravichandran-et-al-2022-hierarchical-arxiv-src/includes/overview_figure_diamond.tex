@@ -1,0 +1,43 @@
+
+% \resizebox{240pt}{175pt}{%
+\begin{tikzpicture}
+    \node at (0, 0) (dsg) {
+        \begin{minipage}{\columnwidth}
+            \centering
+            \includegraphics[width=0.9\columnwidth, trim=0 110 450 0, clip]{DSG_with_layer_labels.png}
+            \caption*{\Large{(a) DSG incrementally constructed}}
+        \end{minipage}
+   };
+    \node at (8, -6) (obs){
+        \begin{minipage}{\columnwidth}
+            \centering
+            \vspace{6mm}
+            \resizebox{0.8\columnwidth}{!}{\input{./includes/graph_observation.tex}}
+            \vspace{4mm}
+            \caption*{\Large{(b) Observations derived}}
+        \end{minipage}
+    };
+    \node at (0, -10) (gnn) {
+        \begin{minipage}{\columnwidth}
+            \centering
+            \reflectbox{\resizebox{0.6\columnwidth}{!}{\input{./includes/gnn_figure.tex}}}
+            \vspace{5mm}
+            \caption*{\Large{(c) GNN policy navigates}}
+        \end{minipage}
+
+    };
+    \node at (-8, -6) (robot) {
+        \begin{minipage}{\columnwidth}
+            \centering
+            \includegraphics[width=0.7\columnwidth, trim=350 0 350 150, clip]{./includes/racecar_3pv}
+            \caption*{\Large{(d) Robot executes trajectory}}
+        \end{minipage}
+     };
+
+    \draw[->, very thick] ($(dsg.east) + (0, 0.5)$) -| ($(obs.north) + (0, 1)$);
+    \draw[->, very thick] ($(obs.south) + (0, -0)$) |- ($(gnn.east) + (0, -1)$);
+    \draw[->, very thick] ($(gnn.west) + (0, -1)$) -| (robot.south);
+    \draw[->, very thick] ($(robot.north) + (0, 1)$) |- ($(dsg.west) + (-1, 0)$);
+
+\end{tikzpicture}
+% }

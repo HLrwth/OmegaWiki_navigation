@@ -1,0 +1,178 @@
+
+\begin{comment}
+
+    TODO
+    实验: ddl 9.2
+        task_acc的评估 dxx 8.29
+            我们网络的、gpt的。可能需要有一个统一的输出格式？或者我们网络的需要在train.py里面加入这种acc的计算
+            专门挑选一下数据集（去除一些开柜子之类的，可以手动选sample）
+        gpt3.5和4的acc测试 dxx 9.2
+            缩短token
+            尝试poe API
+        仿真、真机实验 tc 8.31
+            采集图片
+            多尝试几个不同情况
+            用网络跑一遍仿真环境产生的sg，预测结果(最后可选项)
+    
+    论文:
+        首页图 tc 8.31
+        实验结果
+            对比实验 dxx 9.2
+                gpt3的定量实验
+                4的定性实验（尽量定量）
+                llama2本地的定量实验(最后可选项) tc
+            ~~消融实验 nz 8.31
+                消融gcn，改gcn参数
+                消融bicross，改参数
+                在six_moves也跑一下
+                调参再跑一下(最后可选项)
+            真机实验 tc
+                多个不同的实验部署，不同的指令
+                效果图，展示流程
+            仿真实验 tc
+                效果图，展示流程
+    
+        intro章节 nz 8.29
+        related work  nz
+        problem statement nz
+        dataset章节 ZYX dxx 8.31
+            两张表
+        method 拆大图为小图
+        experiment章节 写各自部分
+        abstract(最后写)
+        文字删减与润色
+    
+\end{comment}
+
+% TODO: grounding -> decompose
+% TODO: help
+% TODO: 后文加GAT全程
+% TODO: The models
+
+\begin{abstract}
+
+    % 最近工作进展与应用
+    % 缺陷
+    % 我们工作提出，实现方法
+    % 在什么实验中评估
+    % 评估结果如何
+
+    Recent works have shown that Large Language Models (LLMs) can facilitate the grounding of instructions for robotic task planning.
+    Despite this progress, most existing works have primarily focused on utilizing raw images to aid LLMs in understanding environmental information.
+    However, this approach not only limits the scope of observation but also typically necessitates extensive multimodal data collection and large-scale models.
+    In this paper, we propose a novel approach called \textbf{G}raph-based \textbf{R}obotic \textbf{I}nstruction \textbf{D}ecomposer (\textbf{GRID}), which leverages scene graphs instead of images to perceive global scene information and iteratively plan subtasks for a given instruction.
+    Our method encodes object attributes and relationships in graphs through an LLM and Graph Attention Networks, integrating instruction features to predict subtasks consisting of pre-defined robot actions and target objects in the scene graph.
+    This strategy enables robots to acquire semantic knowledge widely observed in the environment from the scene graph.
+    To train and evaluate GRID, we establish a dataset construction pipeline to generate synthetic datasets for graph-based robotic task planning. 
+    Experiments have shown that our method outperforms GPT-4 by over 25.4\% in subtask accuracy and 43.6\% in task accuracy.
+    Moreover, our method achieves a real-time speed of 0.11s per inference.
+    Experiments conducted on datasets of unseen scenes and scenes with varying numbers of objects demonstrate that the task accuracy of GRID declined by at most 3.8\%, showcasing its robust cross-scene generalization ability.
+    We validate our method in both physical simulation and the real world. 
+    More details can be found on the project page \href{https://jackyzengl.github.io/GRID.github.io/}{https://jackyzengl.github.io/GRID.github.io/}.
+    % Code and videos are available at the project website: \href{https://jackyzengl.github.io/GRID.github.io/}{https://jackyzengl.github.io/GRID.github.io/} % TODO 丢到作者正下方 
+
+    \begin{comment}
+    [Hierarchical Planning]
+    提出用于什么的算法
+    算法描述
+    方法核心是sg
+    sg身份
+    网络处理
+    证明方法可用于什么
+    在仿真与真实验证了
+    实验数据优势
+
+    我们提出了一种用于长视野操作任务的基于视觉的分层规划算法。
+    我们的算法提供了神经符号任务规划和以指定目标为条件的低级运动生成的联合框​​架。
+    我们方法的核心是两级场景图表示，即几何场景图和符号场景图。
+    这种分层表示作为操作场景的结构化、以对象为中心的抽象。
+    我们的模型使用图神经网络来处理这些场景图，以预测高级任务计划和低级运动。
+    我们证明了我们的方法可以扩展到长期任务，并且可以很好地推广到新的任务目标。
+    我们在物理模拟和现实世界的厨房存储任务中验证了我们的方法。
+    实验表明，我们的方法在真实机器人上实现了超过 70\% 的成功率和近 90\% 的子目标完成率，同时与标准的基于搜索的任务和运动规划器相比，计算时间快了四个数量级。
+    We present a visually grounded hierarchical planning algorithm for long-horizon manipulation tasks. Our algorithm offers a joint framework of neuro-symbolic task planning and low-level motion generation conditioned on the specified goal. At the core of our approach is a two-level scene graph representation, namely geometric scene graph and symbolic scene graph. This hierarchical representation serves as a structured, object-centric abstraction of manipulation scenes. Our model uses graph neural networks to process these scene graphs for predicting high-level task plans and low-level motions. We demonstrate that our method scales to long-horizon tasks and generalizes well to novel task goals. We validate our method in a kitchen storage task in both physical simulation and the real world. Experiments show that our method achieves over 70\% success rate and nearly 90\% of subgoal completion rate on the real robot while being four orders of magnitude faster in computation time compared to standard search-based taskand-motion planner.
+
+
+    [Hierarchical Representations]
+    某项工作意义
+    最近研究结论
+    缺陷
+    3dsg好
+    我们提出用sg
+    实现方法描述
+    方法优势（方法描述）
+    实验结果说明什么
+
+    表示对于机器人学习有效的导航策略至关重要。
+    最近的工作表明，中级感知抽象（例如深度估计或 2D 语义分割）在作为观察代替原始传感器数据（例如 RGB 图像）时会产生更有效的策略。
+    然而，此类策略仍然必须从中级抽象中学习潜在的三维场景属性。
+    相比之下，诸如 3D 场景图之类的高级分层表示明确提供了场景的几何形状、拓扑和语义，使它们成为引人注目的导航表示。
+    在这项工作中，我们提出了一个强化学习框架，该框架利用高级分层表示来学习导航策略。
+    为了实现这一目标，我们提出了一种图神经网络架构，并展示了如何将 3D 场景图嵌入到以代理为中心的特征空间中，这使得机器人能够学习将 3D 场景图映射到与平台无关的控制空间的策略（例如，直走，左转）。
+    对于场景图中的每个节点，我们的方法使用捕获占用和语义内容的特征，同时显式保留机器人轨迹的记忆。
+    我们在具有挑战性的多目标搜索任务中证明了我们的方法针对常用视觉运动策略的有效性。
+    这些实验和支持消融研究表明，我们的方法可以带来更有效的对象搜索行为，表现出改善的长期记忆，并成功地利用分层信息来指导其导航目标
+    Representations are crucial for a robot to learn effective navigation policies. Recent work has shown that midlevel perceptual abstractions, such as depth estimates or 2D semantic segmentation, lead to more effective policies when provided as observations in place of raw sensor data (e.g., RGB images). However, such policies must still learn latent threedimensional scene properties from mid-level abstractions. In contrast, high-level, hierarchical representations such as 3D scene graphs explicitly provide a scene’s geometry, topology, and semantics, making them compelling representations for navigation. In this work, we present a reinforcement learning framework that leverages high-level hierarchical representations to learn navigation policies. Towards this goal, we propose a graph neural network architecture and show how to embed a 3D scene graph into an agent-centric feature space, which enables the robot to learn policies that map 3D scene graphs to a platform-agnostic control space (e.g., go straight, turn left). For each node in the scene graph, our method uses features that capture occupancy and semantic content, while explicitly retaining memory of the robot trajectory. We demonstrate the effectiveness of our method against commonly used visuomotor policies in a challenging multi-object search task. These experiments and supporting ablation studies show that our method leads to more effective object search behaviors, exhibits improved long-term memory, and successfully leverages hierarchical information to guide its navigation objectives
+
+    [Grounding Language]
+    最近工作进展与应用
+    缺陷
+    我们工作提出，实现方法
+    在什么实验中评估
+    评估结果如何
+
+    最近的工作表明，大型语言模型（LLM）可以应用于将自然语言应用于各种机器人技能。
+    然而，在实践中，学习多任务、语言条件的机器人技能通常需要大规模数据收集和频繁的人工干预来重置环境或帮助纠正当前政策。
+    在这项工作中，我们提出了一种新颖的方法，通过利用自我监督的视觉语言可供性模型，从现实世界中的非结构化、离线和免重置数据中有效地学习通用语言条件机器人技能，该模型需要尽可能少的注释占语言总数据的 1\%。
+    我们在模拟和现实世界的机器人任务中进行了大量实验来评估我们的方法，在具有挑战性的 CALVIN 基准上实现了最先进的性能，并在现实世界中使用单一策略学习超过 25 种不同的视觉运动操作任务。
+    我们发现，当与法学硕士结合使用，通过几次提示将抽象的自然语言指令分解为子目标时，我们的方法能够完成现实世界中的长期、多层任务，同时需要的数据量比以前的方法。
+    代码和视频可在 http://hulc2.cs.uni-freiburg.de 获取
+    Recent works have shown that Large Language Models (LLMs) can be applied to ground natural language to a wide variety of robot skills. However, in practice, learning multitask, language-conditioned robotic skills typically requires large-scale data collection and frequent human intervention to reset the environment or help correcting the current policies.
+    In this work, we propose a novel approach to efficiently learn general-purpose language-conditioned robot skills from unstructured, offline and reset-free data in the real world by exploiting a self-supervised visuo-lingual affordance model, which requires annotating as little as 1\% of the total data with language. We evaluate our method in extensive experiments both in simulated and real-world robotic tasks, achieving stateof-the-art performance on the challenging CALVIN benchmark and learning over 25 distinct visuomotor manipulation tasks with a single policy in the real world. We find that when paired with LLMs to break down abstract natural language instructions into subgoals via few-shot prompting, our method is capable of completing long-horizon, multi-tier tasks in the real world, while requiring an order of magnitude less data than previous approaches. Code and videos are available at http://hulc2.cs.uni-freiburg.de.
+
+    [VoxPoser]
+    大型语言模型（LLM）被证明拥有丰富的可操作知识，可以以推理和规划的形式提取这些知识用于机器人操作。
+    尽管取得了进展，但大多数仍然依赖预定义的运动基元来执行与环境的物理交互，这仍然是一个主要瓶颈。
+    在这项工作中，我们的目标是合成机器人轨迹，即 6-DoF 末端执行器路径点的密集序列，用于在给定开放指令集和开放对象集的情况下执行各种操作任务。
+
+    我们首先观察到法学硕士擅长在自由形式的语言教学中推断可供性和约束，从而实现这一目标。
+    更重要的是，通过利用其代码编写能力，他们可以与视觉语言模型 (VLM) 交互以组成 3D 值图，将知识融入代理的观察空间中。
+    然后，将组合的值图用于基于模型的规划框架，以零样本合成具有动态扰动鲁棒性的闭环机器人轨迹。
+    我们进一步展示了所提出的框架如何通过有效地学习涉及丰富接触交互的场景的动态模型来从在线体验中受益。
+    我们在模拟和真实机器人环境中对所提出的方法进行了大规模研究，展示了执行以自由形式自然语言指定的各种日常操作任务的能力。项目网站：voxposer.github.io。
+    Large language models (LLMs) are shown to possess a wealth of actionable knowledge that can be extracted for robot manipulation in the form of reasoning and planning. Despite the progress, most still rely on pre-defined motion primitives to carry out the physical interactions with the environment, which remains a major bottleneck. In this work, we aim to synthesize robot trajectories, i.e., a dense sequence of 6-DoF end-effector waypoints, for a large variety of manipulation tasks given an open-set of instructions and an open-set of objects.
+    We achieve this by first observing that LLMs excel at inferring affordances and constraints given a free-form language instruction. More importantly, by leveraging their code-writing capabilities, they can interact with a visual-language model (VLM) to compose 3D value maps to ground the knowledge into the observation space of the agent. The composed value maps are then used in a model-based planning framework to zero-shot synthesize closed-loop robot trajectories with robustness to dynamic perturbations. We further demonstrate how the proposed framework can benefit from online experiences by efficiently learning a dynamics model for scenes that involve contact-rich interactions. We present a largescale study of the proposed method in both simulated and real-robot environments, showcasing the ability to perform a large variety of everyday manipulation tasks specified in free-form natural language. Project website: voxposer.github.io.
+
+
+    % 可以改善/增加的贡献点：
+    %（1）紧凑清晰的场景图给机器人提供感知大范围场景的语义和层次信息
+    %（2）轻量化的网络可以离线部署，该应用领域的推理性能不弱于在线大模型
+    %（3）网络输出标准化指令可以大幅度提高泛化性，以便于部署在多种形态的机器人上。
+    %（4）开发了一套丰富、合理、符合真实情况的虚拟数据集，使用该数据集可以方便的对网络进行训练，也可以在未来作为评价该领域方案的benchmark。
+
+
+
+
+
+
+    % TODO：最后一句需要加具体数据
+    大语言模型（LLM）广泛嵌入机器人中，以按照自然语言给出的指令处理复杂的任务。
+    虽然将自然语言输入与视觉提示相结合是有效的，但它需要来自预先训练的上下文的大量先验知识，限制了模型的泛化能力。
+    为了解决这个问题，我们提出了一种称为场景图机器人指令分解（RIDSG）的新颖框架，它采用基于图的架构来剖析机器人任务。
+    将法学硕士与动态且简化的场景图相结合，使机器人能够通过识别语义层和层次结构来更好地理解各种情况。
+    我们还引入了一种独特的数据集生成技术，该技术将动作与其关联的对象区分开来，而不是将它们视为单一单元。
+    我们的系统不会将“摘苹果”这样的任务视为单个单元，而是将“摘”和“苹果”识别为单独的实体。
+    这允许多种动作组合，并且能够在一条指令中组合多达七个动作。这种方法摆脱了对大量现实世界数据集（如谷歌生成的数据集）的传统依赖。
+    此外，我们还提出了一个融合了法学硕士和图神经网络（GNN）的专用网络来处理复杂的、长范围的指令分解任务。
+    这种具有离线功能的网络规模较小，其推理能力可与较大网络的推理能力相匹配。
+    值得注意的是，在参数较少的情况下，RIDSG 的性能优于 GPT 等模型。
+    Large language models (LLM) is widely embedded in robots to handle sophisticated tasks following the instruction given by natural language. While merging natural language input with visual cues has been effective, it demands a significant amount of prior knowledge from pre-trained contexts, limiting the model's generalization capabilities. To address this, we propose a novel framework called Robot Instruction Decomposition with Scene Graph (RIDSG), which employs a graph-based architecture to dissect robotic task. Combining LLMs with a dynamic and streamlined scene graph enables robots to better understand various situations by recognizing both their semantic and hierarchical layers. We also introduce an unique dataset generation technique that distinguishes actions from their associated objects, rather than treating them as singular units. Instead of viewing a task like "picking an apple" as a single unit, our system identifies "pick" and "apple" as separate entities. This allows for a wide range of action combinations, with the capacity to combine up to seven actions in one instruction. This method shifts away from the traditional reliance on vast real-world datasets like those produced by Google. Additionally, we present a specialized network that merges LLMs and Graph Neural Networks (GNN) to handle intricate, long-horizon instruction decomposition tasks. With a smaller size, this offline-capable network matches the inferencing abilities of its larger counterparts. Remarkably, with fewer parameters, RIDSG outperforms models like GPT.
+
+    \end{comment}
+
+    % CONTRIBUTION
+    % 提出了一种新任务：利用graph的机器人任务分解
+    % 给出了一个大规模数据集以及数据集生成方法：graph-指令对。（与其他实现方法枚举所有低级动作不同（拿苹果、拿杯子是两个不同的低级动作），我们把动作和操作对象解耦，无需为每个对象单独指定一个低级动作，极大丰富低级动作可能性的同时降低了任务预测的难度，增强了任务的泛化性）数据集生成使得数据及标注十分廉价，相比起Google系列的需要大量现实世界数据以及大量人工标注具有极大的成本、时间优势。
+    % 提出一个结合了LLM和GNN的novel network，完成指令分解任务，以小得多的参数量在性能上超过GPT了
+
+\end{abstract}

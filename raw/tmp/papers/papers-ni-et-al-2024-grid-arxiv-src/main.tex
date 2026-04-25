@@ -1,0 +1,126 @@
+%============================================================================================== 
+% Import packages and set theme
+%==============================================================================================
+\documentclass[10 pt, conference]{ieeeconf} % letterpaper,
+%\documentclass[conference]{IEEEtran}
+
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+
+\usepackage{cite}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{verbatim}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\usepackage{listings}
+\usepackage{url} 
+\usepackage{hyperref}
+\usepackage[british]{babel}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{arydshln}
+\usepackage[T1]{fontenc}
+\usepackage{aecompl}
+\usepackage{float}
+
+%==============================================================================================
+% Title and authors
+%==============================================================================================
+
+\title{GRID Scene-Graph-based Instruction-driven Robotic Task Planning}
+%  \& Symposia*
+
+\author{Zhe Ni$^{\dag}$, Xiaoxin Deng$^{\dag}$, Cong Tai$^{\dag}$, Xinyue Zhu, Qinghongbing Xie, Weihang Huang, Xiang Wu, Long Zeng$^{*}$% <-this % stops a space
+\\
+\href{https://github.com/jackyzengl/GRID}{https://github.com/jackyzengl/GRID}%
+% Project website: \href{https://jackyzengl.github.io/GRID.github.io/}{https://jackyzengl.github.io/GRID.github.io/}%
+    \thanks{$^{\dag}$Equal contribution.}
+    \thanks{$^{*}$Corresponding author. (e-mail: zenglong@sz.tsinghua.edu.cn)}%
+    \thanks{Zhe Ni, XiaoXin Deng, Cong Tai, Xinyue Zhu, Qinghongbing Xie, Weihang Huang, and Long Zeng are with Tsinghua Shenzhen International Graduate School, Tsinghua University, Shenzhen, China.}
+    \thanks{Xiang Wu is with Shenzhen Pudu Technology Inc., Shenzhen, China.}
+    % \thanks{Yong-Jin Liu is with MOE Key Laboratory of Pervasive Computing, Department of Computer Science and Technology, Tsinghua University, Beijing, China.}
+}
+
+
+% \author{Zhe Ni$^{\dag}$, Xiao-Xin Deng$^{\dag}$, Cong Tai$^{\dag}$, Xin-Yue Zhu, Wu Xiang, Yong-Jin Liu, Long Zeng$^{*}$% <-this % stops a space
+% \\
+% Project website: \href{https://jackyzengl.github.io/GRID.github.io/}{https://jackyzengl.github.io/GRID.github.io/}%
+%     \thanks{$^{\dag}$Equal contribution. $^{*}$Corresponding author.}%
+%     \thanks{Zhe Ni, Xiao-Xin Deng, Cong Tai, Xin-Yue Zhu, and Long Zeng are with Shenzhen International Graduate School, Tsinghua University, Shenzhen, China (e-mail: nz22@mails.tsinghua.edu.cn; xiaoxindeng@sz.tsinghua.edu.cn; taic21@mails.tsinghua.edu.cn; xz3013@columbia.edu; zenglong@sz.tsinghua.edu.cn)}
+%     \thanks{Wu Xiang is with Shenzhen Pudu Technology Inc. (e-mail: wuxiang@pudutech.com)}
+%     \thanks{Yong-Jin Liu is with MOE Key Laboratory of Pervasive Computing, Department of Computer Science and Technology, Tsinghua University, Beijing, China. (e-mail: liuyongjin@tsinghua.edu.cn)}
+% }
+
+
+
+%==============================================================================================
+%  Start document
+%==============================================================================================
+% \pagenumbering{arabic}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+
+% % Task-driven robotic planning with scene graph
+% \title{Task-driven Robotic Planning with Scene Graph\\
+% {\footnotesize \textsuperscript{*}Note: Sub-titles are not captured in Xplore and
+% should not be used}
+% \thanks{Identify applicable funding agency here. If none, delete this.}
+% }
+
+% \maketitle
+
+%==============================================================================================
+% Content
+%==============================================================================================
+
+\input{abstract}
+\input{introduction}
+\input{relatedwork}
+\input{problemstatement}
+\input{method}
+\input{dataset}
+\input{experiments}
+\input{conclusions}
+
+
+% TODO 作者
+% 顺序：共一：倪喆 邓晓心 邰聪
+% 本部老师
+% 馨月internship student at tsinghua
+% 通讯：曾老师
+% 致谢：本部博士、张浩师兄？
+% TODO: 更新SayCan的引用来源！已经发了PMLR(我没找着）
+% 网络：GRID
+% Graph based robotic instruction decomposition
+
+% TODO 附录的引用
+% 附录数据集章节的分小节、统计数据的文字
+% 附录演示实验的更多内容
+% 所有句子引用都是右边引号，得改
+
+% TODO
+% Supplementary material
+
+
+\clearpage
+\bibliographystyle{IEEEtran}
+% \bibliography{nz_references}
+\bibliography{merged_nz_xxd_references_replace}
+% \addbibresource{xxd_references}
+% \clearpage
+% \appendix
+% \input{appendix}
+%==============================================================================================
+% End document
+%==============================================================================================
+\end{document}

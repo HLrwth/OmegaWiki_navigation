@@ -1,0 +1,14 @@
+\resizebox{25pt}{15pt}{%
+\begin{tikzpicture}
+	\node [inner sep=0pt] (t100) at (0, 0)
+		{\includegraphics[width=\textwidth]{./includes/accumulation_figures/step_100.png}};
+
+	\coordinate (anchor) at (0, 0);
+	\coordinate (rt) at (-0.5, 0.5);
+
+	% 100 box
+	\draw [blue!50] (rt) rectangle ++(2.7, -1.2);
+	\draw [red!50] (t100.north west) rectangle (t100.south east);
+
+\end{tikzpicture}
+}

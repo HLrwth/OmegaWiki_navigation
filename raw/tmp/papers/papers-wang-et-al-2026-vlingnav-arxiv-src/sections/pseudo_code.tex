@@ -1,0 +1,64 @@
+% \begin{algorithm}[H]
+% \caption{\ours Online Inference}
+% \label{alg:vla_video_cot}
+% \begin{algorithmic}[1]
+% \State \textbf{Input:} Observation Video Stream $\mathcal{O} = \{\mathbf{o}_1, \mathbf{o}_2, \dots, \mathbf{o}_t\}$, Instruction $I$
+% \State \textbf{Initialize:} Memory $\mathcal{M} \gets \emptyset$, Visual Cache $\mathcal{V} \gets \emptyset$
+% \Procedure{}{}
+%     \While{$True$}
+%         \State $\mathbf{E}^{I} \gets \text{Tokenizer}(I)$ \Comment{Tokenize instruction}
+%         \State $\mathbf{V}_{t_i} \gets \text{VisionEncoder}(\mathbf{o}_{t_i})$ 
+%         \State $\mathcal{V} \gets \text{Cache}(\mathbf{V}_{t_i})$ \Comment{Cache current visual feature}
+%         \State $\mathbf{E}^{V} \gets \text{DynamicSampling}(\mathcal{V})$ \Comment{Obtain visual tokens}
+%         \State $\mathbf{E}^{T} \gets \text{RoPE}(\Delta t)$ \Comment{Add temporal-aware indicator token}
+%         \State $\mathbf{E}^{M} \gets \text{Tokenizer}(M)$ \Comment{Tokenize memory}
+%         \State $\textbf{E}^{CoT} \gets \text{LLM.forward}(\mathbf{E}^{I}, \mathbf{E}^{T}, \mathbf{E}^{V}, \mathbf{E}^{M})$
+%         \If{$\textbf{E}^{CoT} == \texttt{<think\_on>}$}
+%             \State $c_t \gets \text{LLM.generate}(\mathbf{E}^{I}, \mathbf{E}^{T}, \mathbf{E}^{V}, \mathbf{E}^{M}, \textbf{E}^{CoT})$ \Comment{Generate the current chain-of-thought}
+%         \EndIf
+%         \State $h_t^{pred} \gets \textbf{E}[-1] $ \Comment{Obtain the hidden state of the last token}
+%         \State $\hat{\tau}_t \gets A_{\theta}(h_t^{pred})$ \Comment{Generate the next trajectory}
+%         \If{$\hat{\tau}_t \neq \text{stop}$} 
+%             \State $\text{ExecuteAction}(\hat{\tau}_t)$ 
+%         \Else 
+%             \State \textbf{break} \Comment{Terminate if the task is complete} 
+%         \EndIf
+%         \State $\mathcal{M} \gets \text{UpdateMemory}(c_t)$ 
+%     \EndWhile
+% \EndProcedure
+% \end{algorithmic}
+% \end{algorithm}
+
+
+\begin{algorithm}[H]
+\caption{\ours Online Inference}
+\label{alg:vla_video_cot}
+\begin{algorithmic}[1]
+\State \textbf{Input:} Observation video stream $\mathcal{O} = \{\mathbf{o}_1, \mathbf{o}_2, \dots, \mathbf{o}_t\}$, Instruction $I$
+\State \textbf{Initialize:} Memory $\mathcal{M} \gets \emptyset$, Visual Cache $\mathcal{V} \gets \emptyset$
+\Procedure{OnlineInference}{$I, \mathcal{O}$}
+    \While{\textbf{true}}
+        \State $\mathbf{E}^I \gets \text{Tokenizer}(I)$
+        \State $\mathbf{v}_t \gets \text{VisionEncoder}(\mathbf{o}_t)$ \Comment{Encode the current visual frame}
+        \State $\mathcal{V} \gets \text{Cache}(\mathcal{V}, \mathbf{v}_t)$ \Comment{Update visual cache with the new feature}
+        \State $\mathbf{E}^V \gets \text{Sampling\&Pooling}(\mathcal{V})$ \Comment{Obtain visual tokens from cache}
+        \State $\mathbf{E}^T \gets \text{RoPE}(\Delta t)$ \Comment{Create temporal-aware indicator token}
+        \State $\mathbf{E}^M \gets \text{Tokenizer}(\mathcal{M})$
+        \State $\mathbf{E}^{\text{CoT}} \gets \text{LLM.forward}(\mathbf{E}^I, \mathbf{E}^T, \mathbf{E}^V, \mathbf{E}^M)$
+        \If{$\mathbf{E}^{\text{CoT}} = \texttt{<think\_on>}$}
+            \State $c_t \gets \text{LLM.generate}(\mathbf{E}^I, \mathbf{E}^T, \mathbf{E}^V, \mathbf{E}^M, \mathbf{E}^{\text{CoT}})$
+            \State $\mathcal{M} \gets \text{UpdateMemory}(\mathcal{M}, c_t)$
+        \EndIf
+        \State $h_t^{\text{pred}} \gets \mathbf{E}^{\text{CoT}}[-1]$ \Comment{Use the hidden state of the last token as input for the action model}
+        \State $\hat{\tau}_t \gets A_{\theta}(h_t^{\text{pred}})$ \Comment{Generate the next trajectory}
+        
+        \If{$\hat{\tau}_t = \texttt{stop}$}
+            \State \textbf{break}
+        \Else
+            \State $\text{ExecuteAction}(\hat{\tau}_t)$
+        \EndIf
+    \EndWhile
+\EndProcedure
+
+\end{algorithmic}
+\end{algorithm}

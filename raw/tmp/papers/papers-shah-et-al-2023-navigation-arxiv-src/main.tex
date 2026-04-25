@@ -1,0 +1,390 @@
+\documentclass{article}
+
+\usepackage[table, dvipsnames]{xcolor}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage{multicol}
+\usepackage[bookmarks=true, pagebackref]{hyperref}
+\usepackage[square, numbers, sort&compress]{natbib}
+\usepackage{lipsum}
+\usepackage{xspace}
+\usepackage{todonotes}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage[toc,page,header]{appendix}
+\usepackage{minitoc}
+\usepackage[ruled, vlined, linesnumbered]{algorithm2e}
+\usepackage{wrapfig}
+\usepackage{array}
+\usepackage{xcolor, soul}
+\usepackage{subcaption}
+\usepackage{multirow}
+\usepackage{fontawesome5}
+\usepackage{algpseudocode}
+\usepackage{listings}
+
+\lstdefinestyle{negative}{
+    language=TeX,
+    breaklines=true,
+    basicstyle=\ttfamily,
+    backgroundcolor=\color{RedOrange!30},
+}
+
+\lstdefinestyle{positive}{
+    language=TeX,
+    breaklines=true,
+    basicstyle=\ttfamily,
+    backgroundcolor=\color{LimeGreen!40},
+}
+
+
+\input{math_commands}
+
+
+\usepackage[final]{corl_2023} %
+
+\usepackage{xcolor}
+
+
+\title{Navigation with Large Language Models Semantic Guesswork as a Heuristic for Planning}
+
+\newcommand{\MethodName}{LFG\xspace}
+
+
+\newcommand\blfootnote[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}\footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+
+
+\author{
+  Dhruv Shah$^{\beta \dagger}$,
+  Michael Equi$^{\beta \dagger}$,
+  Blazej Osinski$^{\omega}$,
+  Fei Xia$^{\gamma}$,
+  Brian Ichter$^{\gamma}$,
+  Sergey Levine$^{\beta \gamma}$ \\
+  $^\beta$UC Berkeley, $^\gamma$Google DeepMind, $^\omega$University of Warsaw
+}
+
+\newcommand{\temp}[0]{{\color{red}\xspace TODO}\xspace}
+\newcommand{\tempnote}[1]{{\color{red}\xspace [TODO #1]}\xspace}
+\newcommand{\pointer}[1]{\todo[color=red!30!white]{TODO: #1}}
+\newcommand{\noteSL}[1]{\todo[inline,color=green!30!white]
+{\textbf{Note to SL:} #1}}
+\newcommand{\noteME}[1]{\todo[inline,color=yellow!30!white]{\textbf{Note to Michael:} #1}}
+\newcommand{\noteBI}[1]{\todo[inline,color=magenta!30!white]{\textbf{Note to Brian:} #1}}
+\newcommand{\noteBO}[1]{\todo[inline,color=blue!20!white]{\textbf{Note to Blazej:} #1}}
+\newcommand{\BOcomment}[1]{\textcolor{Magenta}{Blazej: #1}}
+\newcommand{\newcolor}[1]{\textcolor{Mulberry}{#1}}
+\newcommand{\ours}[0]{\rowcolor{Cerulean!20}}
+\newcommand{\MyPara}[1]{\noindent\textbf{#1}}
+
+
+\begin{document}
+\maketitle
+
+
+\begin{abstract}
+Navigation in unfamiliar environments presents a major challenge for robots: while mapping and planning techniques can be used to build up a representation of the world, quickly discovering a path to a desired goal in unfamiliar settings with such methods often requires lengthy mapping and exploration. Humans can rapidly navigate new environments, particularly indoor environments that are laid out logically, by leveraging semantics --- e.g., a kitchen often adjoins a living room, an exit sign indicates the way out, and so forth. Language models can provide robots with such knowledge, but directly using language models to instruct a robot how to reach some destination can also be impractical: while language models might produce a narrative about how to reach some goal, because they are not grounded in real-world observations, this narrative might be arbitrarily wrong. Therefore, in this paper we study how the ``semantic guesswork'' produced by language models can be utilized as a guiding heuristic for planning algorithms. Our method, Language Frontier Guide (LFG), uses the language model to bias exploration of novel real-world environments by incorporating the semantic knowledge stored in language models as a search heuristic for planning with either topological or metric maps. We evaluate LFG in challenging real-world environments and simulated benchmarks, outperforming uninformed exploration and other ways of using language models.
+\end{abstract}
+
+
+\keywords{navigation, language models, planning, semantic scene understanding} 
+
+\blfootnote{$^\dagger$ These authors contributed equally. Videos and code: \href{https://sites.google.com/view/lfg-nav/}{sites.google.com/view/lfg-nav/}}
+
+\section{Introduction}
+\label{sec:introduction}
+
+
+Navigation in complex open-world environments is conventionally viewed as the largely geometric problem of determining collision-free paths that traverse the environment from one location to another. However, real-world environments possess \emph{semantics}. Imagine navigating an airport to get to a terminal: your prior knowledge about the way such buildings are constructed provides extensive guidance, even if this particular airport is unfamiliar to you. Large language models (LLMs) and various language embedding techniques have been studied extensively as ways to interpret the semantics in user-specified \emph{instructions} (e.g., parsing ``go to the television in the living room'' and grounding it in a specific spatial location), but such models can provide much more assistance in robotic navigation scenarios by capturing rich semantic knowledge about the world. For instance, when looking for a spoon in an unseen house, the LLM can produce a ``narrative'' explaining why going towards a dishwasher may eventually lead you to find the spoon, and that the robot should prioritize that direction. This is similar to how a person might imagine different ways that the available subgoals might lie on the path to the goal, and start exploring the one for which this "narrative" seems most realistic. However, since language models are not \emph{grounded} in the real world, such models do not know the spatial layout of the robot's surroundings (e.g., there is a couch that the robot needs to circumnavigate). To utilize the semantic knowledge in language models to aid in embodied tasks, we should not just blindly \emph{follow} the language model suggestions, but instead use them as proposals or navigational heuristics. In this paper, we study how that might be accomplished.
+
+
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/teaser.pdf}
+  \caption{In constrast to methods that use LLM plans directly, Language Frontier Guide (LFG) uses a language model to \emph{score} subgoal candidates, and uses these scores to guide a heuristic-based planner.}
+  \label{fig:teaser}
+
+\end{figure}
+
+
+
+
+We study this idea in the context of visual navigation, where a robot is tasked with reaching a goal denoted by a natural language query $q$ (see Fig.~\ref{fig:teaser}) in a \emph{novel} environment using visual observations. The robot has no prior experience in the target environment, and must explore the environment to look for the goal.
+While narratives generated by an LLM may not be sufficient for navigation by themselves, they contain useful cues that can be used to \emph{inform} or \emph{guide} the behavior of the underlying navigation stack for the language navigation task (e.g., by choosing between collision-free subgoal proposals that avoid the couch and lead to the ice tray).
+We show that this idea can be combined with frontier-based exploration, where the robot maintains a set of unvisited locations at its frontier, \emph{grounds} them in text using a vision-language model (VLM), and \emph{scores} the unvisited subgoals by using LLM reasoning. 
+
+
+
+We propose Language Frontier Guide, or \MethodName, a method for leveraging the reasoning capabilities of LLMs to produce a \emph{search heuristic} for guiding exploration of previously unseen real-world environments, combining the strengths of search-based planning with LLM reasoning.
+\MethodName is agnostic of the memory representation and planning framework, and can be combined with both (i) a geometric navigation pipeline, building a metric map of the environment for planning and using a hand-designed controller, as well as (ii) a learning-based navigation pipeline, building a topological map for planning and using a learned control policy, yielding a versatile system for navigating to open-vocabulary natural language goals. Our experiments show that \MethodName can identify and predict simple patterns in previously unseen environments to accelerate goal-directed exploration. We show that \MethodName outperforms other LLM-based approaches for semantic goal-finding in challenging real-world environments and on the Habitat ObjectNav benchmark.
+
+\section{Related Work}
+
+\MyPara{Vision-based navigation:} Navigation is conventionally approached as a largely geometric problem, where the aim is to map an environment and use that map to find a path to a goal location~\citep{desouza2002vision}. Learning-based approaches can exploit patterns in the training environments, particularly by learning vision-based navigation strategies through reinforcement or imitation~\citep{anderson2018vision,savinov2018semi,hirose2019deep,shah2022gnm, shah2023vint, ramakrishnan2022poni}. Our work is also related to PONI~\cite{ramakrishnan2022poni}, which uses a learned potential function to prioritize frontier points to explore; instead, we use a language model to rank these points. Notably, these methods do not benefit from prior semantic knowledge (e.g., from the web), and must rely entirely on patterns discovered from offline or online navigational data. Our aim is specifically to bring semantic knowledge into navigation, to enable robots to more effectively search for a goal in a new environment.
+
+\MyPara{Semantic knowledge-guided navigation:} Prior knowledge about the semantics of indoor environments can provide significantly richer guidance. With the advent of effective open-vocabulary vision models~\citep{chen2022pali,radford2021learning}, some works have recently explored incorporating their semantic knowledge into models for navigation and other robotic tasks with the express aim of improving performance at \emph{instruction following}~\citep{majumdar2020improving,majumdar2022zson,chen2022open,huang2022visual,shah2022lmnav}. In general within robotics, such methods have either utilized pre-trained vision-language representations~\citep{shridhar2021cliport,shafiullah2023clipfields,conceptfusion}, or used language models directly to make decisions~\citep{dorbala2023embodied,mees2023grounding, singh2022progprompt, xie2023translating, ding2023task, lin2023text2motion}. Our aim is somewhat different: while we also focus on language-specified goals, we are primarily concerned with utilizing the semantics in pre-trained language models to help a robot figure out how to actually reach the goal, rather than utilizing the language models to more effectively interpret a language instruction. While language models can output reasonable substeps for temporally extended tasks in some settings~\citep{huang2022zsp,ichter2022do}, there is contradictory evidence about their ability to actually plan~\citep{valmeekam2023large}, and because they are unaware of the observations and layout in a particular environment, their ``plans'' depend entirely on the context that is provided to them. In contrast to prior work, our approach does not rely on the language model producing a \emph{good} plan, but merely a heuristic that can bias a dedicated planner to reach a goal more effectively. In this way, we use the language models more to produce \emph{suggestions} rather than actual plans.
+
+\MyPara{LLM-guided navigation:} Some works have sought to combine predictions from language models with either planning or probabilistic inference~\citep{huang2023grounded,shah2022lmnav}, so as to not rely entirely on forward prediction from the language model to take actions. However, these methods are more aimed at filtering out \emph{infeasible} decisions, for example by disallowing actions that a robot is incapable of performing, and still focus largely on being able to interpret and process instructions, rather than using the language model as a source of semantic hints. In contrast, by incorporating language model suggestions as heuristics into a heuristic planner, our approach can completely override the language model predictions if they are incorrect, while still making use of them if they point the way to the goal.
+
+Another branch of recent research~\citep{jiang2022vima,huang2023language, driess2023palme}
+has taken a different approach to ground language models, by making it possible for them to read in image observations directly. While this represents a promising alternative approach to make language models more useful for embodied decision making, we believe it is largely orthogonal and complementary to our work: although vision-language models can produce more grounded inferences about the actions a robot should take, they are still limited only to \emph{guessing} when placed in unfamiliar environments. Therefore, although we use ungrounded language-only models in our evaluation, we expect that our method could be combined with vision-language models easily, and would provide complementary benefits.
+
+
+\section{Problem Formulation and Overview}
+\label{sec:formulation}
+
+Our objective is to design a high-level planner that takes as input a natural language query $q$ (e.g., ``find the bedside table''), explores the environment in search of the queried object, and commands a low-level policy to control a robotic agent. To do this, we maintain an episodic memory of the environment $\gM$ in the form of either (i) a 2D map of the environment, where grid cells contain information about occupancy and semantic labels, or (ii) a topological map of the environment, where nodes contain images captured by the robot and corresponding object labels. One way to solve this task is Frontier-Based Exploration (FBE)~\citep{yamauchi1997frontier}, where a robot maintains a set of unexplored \emph{frontiers} in it's memory, and explores randomly to reach the goal. \emph{Can we do better with access to LLMs?}
+
+We distill the language-guided exploration task to a heuristic-based search problem, where the robot must propose unvisited subgoals or waypoints, score them, and then use a search algorithm (e.g., A*) to plan a path to the goal. Thus, at the core of \MethodName is the task of \emph{scoring} subgoal proposals. Formally, let's assume we have the task by query $q$, a partially explored environment stored in $\gM$, and a set $\gS$ of $n$ textual subgoal proposals $s_1, s_2, \ldots, s_n$ (e.g., ``a corner with a dishwasher and refrigerator'', ``a hallway with a door'', etc.).
+Our goal is to score these subgoal proposals with $p(s_i, q, \gM)$, the probability that the candidate $s_i \in \gS$ will lead to the goal $q$ given the current state of the environment, described through $\gM$.
+
+
+We posit that we can leverage the semantic reasoning capabilities of LLMs by prompting them to construct narratives about which semantic regions of the environment are most (and least) likely to lead to the goal. While the narrative itself might be ungrounded, since the LLM knows very little about the environment, reasoning over objects and semantic regions of the environment
+often generalizes very broadly. For example, even without seeing a new apartment, a human would \emph{guess} that the dining area is close to the kitchen. Hence, rather than directly using LLM scores for planning~\cite{ichter2022do, lin2023text2motion}, we incorporate them as a goal-directed \emph{heuristic} to inform the search process. This has two distinct advantages: (i) when the LLM is right, it nudges the search towards the goal, and when it is wrong (or uncertain), we can still default to the underlying FBE algorithm, allowing recovery from LLM failures, and
+(ii) it allows us to combine the signal from LLMs with other scores that may be more grounded, e.g. distance to subgoals, making the system more versatile.
+
+
+\section{\MethodName: Scoring Subgoals by Polling LLMs}
+\label{sec:scoring}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{figures/scoring.pdf}
+    \vspace{-0.1in}
+    \caption{\MethodName scores subgoals with an empirical estimate of the likelihoods by sampling an LLM $n_s$ times with both positive and negative prompts, and uses chain-of-thought to obtain reliable scores. These scores are used by a high-level planner as \emph{heuristics} to guide search.
+    For full prompts, see Appendix~\ref{sec:app:prompts}.}
+    \label{fig:scoring}
+    \vspace{-0.5em}
+\end{figure}
+
+Our aim in this section is to derive a scoring function from LLMs that takes a textual description of subgoal candidates $s_i$ and the goal query $q$ as inputs, and predicts task-relevant probability $p(s_i, q, \gM)$, conditioned on the episodic memory $\gM$. While we may obtain this from next-token likelihoods (or ``logprobs''), they do not represent the desired task-relevant probability $p(s_i, q, \gM)$, and fail to assign similar scores, say, to different subgoals that are semantically similar but have different tokenizations (see our experiments in Section~\ref{sec:evaluation} for a comparison). Furthermore, most capable LLMs of today are available through APIs that do not expose the ability to query logprobs.\footnote{Most notably, OpenAI's Chat API for GPT-3.5 and GPT-4, Google's PaLM API, and Anthropic's Claude API all do not support logprobs.} And lastly, even if reliable logprobs were available, they are incompatible with chain-of-thought prompting~\cite{wei2022chain}, which we find to be crucial to success in spatial reasoning.
+
+
+To overcome these challenges, \MethodName uses a novel approach to extract task-relevant likelihoods from LLMs. Given candidate subgoal images, \MethodName uses a VLM to obtain a textual subgoal desriptor $s_i$, which must be scored with the LLM. \MethodName \emph{polls} the LLMs by sampling the most likely subgoal $n_s$ times, conditioned on a task-relevant prompt. We then use these samples to empirically estimate the likelihood of each subgoal. To get informative and robust likelihood estimates, we use a chain-of-thought prompting (CoT) technique~\cite{wei2022chain}, to improve the quality and interpretability of the scores, and use a combination of positive and negative prompts to gather unbiased likelihood estimates. Figure~\ref{fig:scoring} outlines our scoring technique, with the full prompt provided in Appendix~\ref{sec:app:prompts}. We now describe the details of our scoring technique.
+
+\MyPara{Structured query:} We rely on in-context learning by providing an example of a structured query-response pair to the LLM, and ask it to pick the most likely subgoal that satisfies the query. To sample a subgoal from $\gS$ using a language model, we prompt it to generate a structured response, ending with \texttt{``Answer: i''}. This structure allows us to always sample a \emph{valid} subgoal, without having to ground LLM generations in the environment~\cite{huang2022zsp}.
+
+\MyPara{Positives and negatives:} We find that only using positive prompts (e.g., ``which subgoal is most likely to reach the goal'') leads to likelihood estimates being uninformative for cases where the LLM is not confident about any subgoal. To overcome this, we also use negative prompts (e.g., ``which subgoal is least likely to be relevant for the goal''), which allows us to score subgoals by eliminating/downweighting subgoals that are clearly irrelevant. We then use the difference between the positive and negative likelihoods to rank subgoals.
+
+
+\begin{wrapfigure}{r}{0.52\textwidth}
+  \vspace{-1.2em}
+  \begin{algorithm}[H]
+    \label{alg:scoring_subgoal}
+    \KwData{Subgoal descriptors $\{l_i \forall s_i \in \gS \}$}
+    \caption{Scoring Subgoals with \MethodName}
+    pPrompt $\gets$ PositivePrompt($\{l_i\}$)  \\
+    nPrompt $\gets$ NegativePrompt($\{l_i\}$) \\
+    pSamples $\gets$ [sampleLLM(pPrompt) $*\,n_s$] \\ 
+    nSamples $\gets$ [sampleLLM(nPrompt) $*\,n_s$] \\
+    pScores $\gets$ sum(pSamples) / $n_s$ \\  
+    nScores $\gets$ sum(nSamples) / $n_s$ \\  
+    \Return pScores, nScores
+  \end{algorithm}
+  \vspace{-1.3em}
+\end{wrapfigure}
+
+
+
+\MyPara{Chain-of-thought prompting:} A crucial component of getting interpretable and reliable likelihood estimates is to encourage the LLM to \emph{justify} its choice by chain-of-thought prompting. As demonstrated in prior works, CoT elicits interpretability and reasoning capabilities in LLMs, and while we don't explicitly use the generated reasonings in our approach (great future work direction), we find that CoT improves the quality and consistency of the likelihood estimates. Additionally, it also helps maintain interpretability, to better understand why the \MethodName-equipped agent takes certain decisions.
+
+
+In summary, we score subgoals by sampling the LLM multiple times and empirically estimating the likelihood of each subgoal. We use a combination of positive and negative prompts to get unbiased  likelihood estimates, and use chain-of-thought prompting to improve the quality and interpretability of the scores (Figure~\ref{fig:scoring}). We will now discuss how these scores can be incorporated into a navigation system as \emph{search heuristics}. 
+
+
+\section{LLM Heuristics for Goal-Directed Exploration}
+\label{sec:instantiation}
+
+\begin{figure}
+  \centering
+  \includegraphics[width=\linewidth]{figures/overview.pdf}
+  \caption{Overview of \MethodName for language-guided exploration. Based on the pose and observations, \MethodName builds an episodic memory (topological or metric), which is used by the heuristic-based exploration policy to rank adjacent clusters, or subgoal frontiers. Navigation to the subgoal frontier is completed by a low-level policy.}
+  \label{fig:overview}
+\end{figure}
+
+
+Given the LLM scoring pipeline outlined in the previous section, our key insight is that we can incorporate these scores in a search-based planning pipeline to \emph{heuristically} guide the search process. We instantiate \MethodName
+using frontier-based exploration (FBE) and LLM scores generated via polling.
+
+\MyPara{FBE:} This method maintains a ``map'' of the seen parts of the environment, which may be geometric~\cite{gervet2023objectnav} or topological~\cite{shah2022viking}, and a frontier separating it from the unexplored parts. By navigating to the \emph{nearest} point of the frontier, the robot explores new areas of the environment until it finds the goal object or completes exploration without finding it. A standard FBE implementation is presented in Algorithm~\ref{alg:full_method} inblack text. The robot maintains either a 2D metric map of its surroundings, or a topological map whose nodes are comprised of the robot's visual observations and edges represent paths taken in the environment. Additionally, we also store semantic labels corresponding to objects detected in the robot's observations, which are used to ground the observations in text.
+
+At a fixed re-planning rate, the high-level planner computes its frontier $f_i$ (Line~\ref{alg:line:frontier}), and picks the frontier point that is \emph{closest} to the current location, i.e., maximizing the distance score (Line~\ref{alg:line:distscore}), and then navigates to this frontier (Line~\ref{alg:line:argmax}). At any point in this process, if the agent's semantic detector detects an object of the same category as the query $q$, it navigates directly to this object and the trajectory ends.
+
+\MyPara{Incorporating LLM scores:}
+Our method, \MethodName, extends FBE by using an additional search heuristic obtained by polling LLMs for semantic ``scores''. The modifications to FBE are marked in \newcolor{purple} in
+Algorithm~\ref{alg:full_method}. After enumerating the frontiers, \MethodName uses the semantic labels from a VLM~\cite{zhou2022detic} to \emph{ground} subgoal images at each frontier $f_i$ (Line~\ref{alg:line:clusters}).
+These images are converted into textual strings, and form the subgoal candidates $s_i$ that can be scored using Algorithm~\ref{alg:scoring_subgoal}. We associate each frontier point $f_i$ with the nearest object cluster $c_i$ (Line~\ref{alg:line:associate}), and compute LLM scores for each point as follows:
+\begin{equation}
+    h(f_i, q) = w_p\cdot \text{LLM}_\text{pos} (c_i) - w_n\cdot \text{LLM}_\text{neg} (c_i) - \text{dist}(f_i, p),
+\end{equation}
+where $p$ is the current position of the agent, and $w_p, w_n$ are hyperparameters (see Appendix~\ref{sec:app:hparams}). We then choose the frontier with the highest score to be the next subgoal (Line~\ref{alg:line:argmax}), navigate to it using a local controller, and repeat the planning process. Algorithm~\ref{alg:full_method} outlines the general recipe for integrating LLM scores as a planning heuristic. Please see Appendix~\ref{sec:app:implementation}
+for specific instantiations of this system with geometric and topological maps, and more details about the referenced subroutines. 
+
+
+\setlength{\textfloatsep}{0pt}%
+\begin{algorithm}[h]
+\caption{Instantiating \MethodName for Goal-Directed Exploration}
+\label{alg:full_method}
+\KwData{$o_0$, Goal language query $q$}
+  subgoal $\gets$ None \\
+\While {not done} {
+    $o_t$ $\gets$ getObservation() \\
+    episodicMemory $\gets$ mappingModule($o_t$) \\
+    \If {$q$ in semanticMap} {
+        subGoal $\gets$ getLocation(episodicMemory, q)
+    }
+    \Else {
+        \If{ numSteps $\%\,\,\tau == 0$} {
+            \tcp{replanning}
+            location $\gets$ getCurrentLocation() \\
+            frontier $\gets$ getFrontier(episodicMemory) \label{alg:line:frontier}\newcolor{\\
+            objectClusters $\gets$ getSemanticLabels(episodicMemory, frontier) \label{alg:line:clusters}\\
+            ${LLM}_{pos}, {LLM}_{neg} \gets$ ScoreSubgoals(objectClusters)} \\
+            scores $\gets$ [] \\
+            \For{point in frontier} {
+                distance $\gets$ DistTo(location, point) \\
+                scores[point] $\gets$ -- distance \label{alg:line:distscore} \newcolor{ \\
+                closestCluster $\gets$ getClosestCluster(objectClusters, point) \label{alg:line:associate} \\
+                $i \gets $ clusterID(closestCluster) \\
+                \If{dist(closestCluster, point) $< \delta $} {
+                    \tcp{incorporate language scores}
+                    scores[point] $\gets w_p \cdot$ ${LLM}_{pos}$ [$i$] - $w_n\cdot {LLM}_{neg}$ [$i$] - distance }
+                }
+            }
+            subgoal $\gets$ argmax(scores)\label{alg:line:argmax}
+        }
+    }
+    numSteps $\gets$ numSteps $ + 1$ \\
+    goTo(subGoal)
+}
+\end{algorithm}
+\setlength{\textfloatsep}{10pt}%
+
+
+\section{System Evaluation}
+\label{sec:evaluation}
+
+We now evaluate the performance of \MethodName for the task of goal-directed exploration in real-world environments, and benchmark its performance against baselines. We instantiate two systems with \MethodName: a real-world system that uses a topological map and a learned control policy, and a simulated agent that uses a geometric map and a deterministic control policy. Our experiments show that both these systems outperform existing LLM-based exploration algorithms by a wide margin, owing to the high quality scores incorporated as search heuristics.
+ 
+
+
+\subsection{Benchmarking ObjectNav Performance}
+
+We benchmark the performance of \MethodName for the task of object-goal navigation on the Habitat ObjectNav Challenge~\cite{habitatchallenge2022}, where the agent is placed into a simulated environment with photo-realistic graphics, and is tasked with finding a query object from one of 10 categories (e.g., ``toilet'', ``bed'', ``couch'' etc.). The simulated agent has access to egocentric RGBD observations and accurate pose information. We run 10 evaluation episodes per scene and report two metrics: the average success rate, and success weighted by optimal path length (SPL), the default metrics for the benchmark. Since \MethodName requires no training, we do not use the training scenes from HM3D.
+
+We compare to three classes of published baselines: (i) learning-based baselines that learn navigation behavior from demonstrations or online experience in the training scenes~\cite{wijmans2020ddppo} on up to 2.5B frames of experience, (ii) search-based baselines~\cite{chaplot2020semantic, gervet2023objectnav}, and (iii) LLM-based baselines that do not use the training data directly, but leverage the semantic knowledge inside foundation models to guide embodied tasks~\cite{yu2023l3mvn, dorbala2023embodied}.
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/qualitative_negative.pdf}
+    \caption{\textbf{Qualitative example of a negative score influencing the agent's decision. }\MethodName discourages the agent from exploring the bedroom and living room, leading to fast convergence toward the goal, whereas FBE fails. The CoT reasoning given by the LLM is shown in purple, justifying its score.}
+    \label{fig:qualitative_negative}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/real_find_toilet_new.pdf}
+    \caption{\textbf{Qualitative example of LFG in real.} LFG reasons about floor plans in the environment it is searching. In this apartment experiment, LFG believes that a bathroom is more likely to be found near a bedroom rather than a kitchen, and guides the robot towards the bedroom, successfully reaching the goal.}
+    \label{fig:qualitative_real}
+\end{figure}
+
+
+Evaluating \MethodName on the HM3D benchmark, we find that it significantly outperforms search and LLM-based baselines (Table~\ref{tab:all_baselines}). Greedy LLM struggles on the task due to several LLM planning failures, causing the episodes to fail. \MethodName significantly outperforms the vanilla FBE baseline by leveraging semantic priors from LLMs to score subgoals intelligently. Comparing to learning-based baselines, we find that \MethodName outperforms most of them and closely matches the state-of-the-art on the task, proving the competence of our polling and heuristic approach. Figure~\ref{fig:qualitative_negative} shows an example of the \MethodName agent successfully reaching the goal by using chain-of-thought and negative prompting.
+
+
+L3MVN~\cite{yu2023l3mvn}, which uses a combination of LLMs and search, performs slightly better than FBE, but is unable to fully leverage the semantics in LLMs. While being similar to \MethodName, it suffers from two key limitations: (i) it uses a small language model (GPT-2), which likely does not contain strong semantic priors for the agent to leverage, and (ii) it uses a simple likelihood-based scoring scheme, which we show below is not very effective. Another closely related work, LGX~\cite{dorbala2023embodied}, uses a variant of greedy LLM scoring, and hence fails to perform reliably on the benchmark.
+
+Probing deeper into the strong performance of \MethodName, we ablated various components of our scoring pipeline and studied the change in performance. Note that LGX (Greedy) and L3MVN (No CoT, Logprobs) can be seen as ablations of \MethodName. Table~\ref{tab:ablations} shows that modifying both the prompting and scoring mechanisms used by \MethodName lead to large drops in performance. Most notably, scoring via polling ($+7.8\%$) and CoT ($+6.6\%$) are both essential to the strong performance of \MethodName. Furthermore, we find that using only positive prompts also hurts performance ($-4.7\%$).
+Popular approaches for using LLMs for planning are significantly outperformed by \MethodName: Greedy ($-14.5\%$) and Logprobs ($-8.5\%$). Figure~\ref{fig:qualitative_negative} shows an example of the \MethodName agent successfully reaching the goal by using CoT and negative prompting.
+
+
+\MyPara{Setup:} For these experiments, we mimic the semantic mapping pipeline of the best-performing baseline on the benchmark~\cite{chaplot2020semantic, gervet2023objectnav}, and integrate \MethodName with the geometric map. The simulated agent builds a 2D semantic map of its environment, where grid cells represent both occupancy and semantic labels corresponding to objects detected by the agent. Prior work has shown that state-of-the-art vision models, such as DETIC, work poorly in simulation due to rendering artifacts~\cite{gervet2023objectnav}; hence, we use ground-truth semantic information for all simulated baselines to analyze navigation performance under perfect perception.
+
+
+\subsection{Real-world Exploration with \MethodName}
+
+To show the versatility of the \MethodName scoring framework, we further integrated it with a heuristic-based exploration framework that uses topological graphs for episodic memory~\cite{shah2022viking}. We compare two published baselines: a language-agnostic FBE baseline~\cite{shah2021rapid}, and an LLM-based baseline that uses the language model to greedily pick the frontier~\cite{dorbala2023embodied}.
+
+We evaluate this system in two challenging real-world environments: a cluttered cafeteria and an apartment building (shown in Figures~\ref{fig:overview} and \ref{fig:qualitative_real}).
+In each environment, the robot is tasked to reach an object described by a textual string (e.g., ``kitchen sink'' or ``oven''), and we measure the success rate and efficiency of reaching the goal. Episodes that take longer than 30 minutes are marked as failure. While we only tested our system with goal strings corresponding to the 20,000 classes supported by our object detector~\cite{zhou2022detic}, this can be extended to more flexible goal specifications with the rapid progress in vision-language models.
+
+We find that the complexity of real-world environments causes the language-agnostic FBE baseline to \emph{time out}, i.e., the robot is unable to reach the goal by randomly exploring the environment. Both LLM baselines are able to leverage the stored semantic knowledge to guide the exploration in novel environments, but \MethodName achieves 16\% better performance. Figure~\ref{fig:qualitative_real} shows an example rollout in a real apartment, where the robot uses \MethodName to reach the toilet successfully.
+
+
+\MyPara{Setup:} We instantiate \MethodName in the real-world using a previously published topological navigation framework~\cite{shah2022viking} that builds a topological map of the environment, where nodes correspond to the robot's visual observations and edges correspond to paths traversed in the environment. This system relies on omnidirectional RGB observations and does not attempt to make a dense geometric map of the environment. To obtain ``semantic frontiers'' from the omnidirectional camera, we generate $n_v=4$ \emph{views} and run an off-the-shelf object detector~\cite{zhou2022detic} to generate rich semantic labels describing objects in these views. The robot maintains a topological graph of these views and semantic labels, and picks the frontier view with the highest score (Algorithm~\ref{alg:full_method}, Line~\ref{alg:line:argmax}) according to \MethodName. The robot then uses a Transformer-based policy~\cite{shah2023vint, sridhar2023nomad} to reach this subgoal. For more implementation details, see Appendix~\ref{app:sec:realworld}.
+
+
+\begin{table}[t]
+  \begin{minipage}[b]{0.48\linewidth}
+    
+    \begin{tabular}{lccc}
+        \toprule
+        Method & Success & SPL & Data \\
+        \midrule
+        {DD-PPO~\cite{wijmans2020ddppo}}& 27.9 & 14.2 & 2.5B \\
+        FBE~\cite{gervet2023objectnav} &  61.1 & 34.0 & 0 \\
+        SemExp~\cite{chaplot2020semantic} & 63.1 & 0.29 & 10M \\
+        {OVRL-v2~\cite{yadav2023ovrlv2}} & 64.7 & 28.1 & 12M \\
+        \midrule
+        Greedy LLM~\cite{dorbala2023embodied} & 54.4 & 26.9 & \textbf{0} \\
+        L3MVN~\cite{yu2023l3mvn} & 62.4 & & \textbf{0} \\ %
+        \ours \MethodName (Ours)  & \textbf{68.9} & \textbf{36.0} & \textbf{0} \\
+        \bottomrule  \\
+    \end{tabular}
+    \captionof{table}{\MethodName outperforms all LLM-based baselines on HM3D ObjectNav benchmark, and can achieve close to SOTA performance without any pre-training.}
+    \label{tab:all_baselines}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[b]{0.50\linewidth}
+    \centering
+  \footnotesize
+  \begin{tabular}{llcc}
+      \toprule
+      & Method & Success & $\Delta$ \\
+      \midrule
+      \ours \multicolumn{2}{l}{\MethodName (Full)} & \textbf{68.9} & -- \\
+      \midrule
+      \multicolumn{2}{l}{\textbf{Prompting}} \\
+      & No CoT & 62.3 & (6.6)\\
+      & Only Positives & 64.2 & (4.7)\\
+      \midrule 
+      \multicolumn{2}{l}{\textbf{Scoring}} \\
+      & Random & 61.1 & (7.8) \\
+      & Logprobs & 60.4 & (8.5) \\
+      & Ask & 62.4 & (6.5) \\
+      \bottomrule \\
+  \end{tabular}
+  \captionof{table}{We find that CoT prompting with positives and negatives, combined with polling, are essential to achieve the best performance.}
+  \label{tab:ablations}
+  \end{minipage}
+\end{table}
+
+
+
+\section{Discussion}
+
+We presented \MethodName, a method for utilizing language models for \emph{semantic guesswork} to help navigate to goals in new and unfamiliar environments. The central idea in our work is that, while language models can bring to bear rich semantic understanding, their ungrounded inferences about how to perform navigational tasks are better used as suggestions and heuristics rather than plans. We formulate a way to derive a heuristic score from language models that we can then incorporate into a planning algorithm, and use this heuristic planner to reach goals in new environments more effectively. This way of using language models benefits from their inferences when they are correct, and reverts to a more conventional unguided search when they are not.
+
+\textbf{Limitations and future work:}
+While our experiments provide a validation of our key hypothesis, they have a number of limitations. First, we only test in indoor environments in both sim and real yet the role of semantics in navigation likely differs drastically across domains -- e.g., navigating a forest might implicate semantics very differently than navigating an apartment building. Exploring the applicability of semantics derived from language models in other settings would be another promising and exciting direction for future work.
+Second, we acknowledge that multiple requests to cloud-hosted LLMs with CoT is slow and requires an internet connection, severely limiting the extent of real-world deployment of the proposed method. We hope that ongoing advancements in quantizing LLMs for edge deployment and fast inference will address this limitation.
+
+
+\acknowledgments{This research was partly supported by AFOSR FA9550-22-1-0273 and DARPA ANSR. The authors would like to thank Bangguo Yu, Vishnu Sashank Dorbala, Mukul Khanna, Theophile Gervet, and Chris Paxton, for their help in reproducing baselines. The authors would also like to thank Ajay Sridhar, for supporting real-world experiments, and Devendra Singh Chaplot, Jie Tan, Peng Xu, and Tingnan Zhang, for useful discussions in various stages of the project.}
+
+
+\bibliography{references}  %
+
+\clearpage
+\input{appendix.tex}
+
+\end{document}

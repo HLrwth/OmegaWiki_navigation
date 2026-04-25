@@ -1,0 +1,101 @@
+%!TEX root = ../main.tex
+
+\newcommand{\figwidth}{0.475}
+
+\clearpage
+
+\section{Additional Experimental Results}
+\label{sec:results}
+Figure \ref{fig:baseline-plots} and Figure \ref{fig:dsg-ablation} provide sample trajectories from the multi-object search task described in Section 4.1 of the main paper.
+Policies must collect targets placed in semantically distinct rooms (visualized in green).
+This task implicitly requires successful policies to avoid visiting distractor rooms (visualized in orange), revisiting space, and colliding with obstacles.
+
+\textbf{Example Trajectories: Comparison with Baselines.}
+Figure \ref{fig:baseline-plots} provides visualizations of results from Section 4.2 of the main paper.
+Compared to baselines using RGB, RGB-D + Semantics, and ESDF data, our method collects more targets and explores more space.
+In Section 4.2 of the main paper we note that ESDF has the most collisions.
+Qualitatively, this policy is prone to colliding with object corners (\eg doorways, table corners) and sliding against obstacles (\eg walls).
+This collision-prone behavior manifests in shorter trajectories (\eg in Figure~\ref{fig:baseline-plots} (b, e)) as the policy uses episodes steps trying to unsuccessfully maneuver out of a collision, and trajectory segments that closely follow obstacle boundaries (\eg Figure~\ref{fig:baseline-plots} (a)).
+
+\textbf{Example Trajectories: On the Importance of Hierarchy and Explicit Memory.}
+Figure \ref{fig:dsg-ablation} provides visualizations of results from Section 4.3 of the main paper.
+Our method, which uses observations that provide trajectory history and are derived from multiple layers of the DSG, is compared to policies that use observations formed with only the Places layer (No Hierarchy) and without explicit memory (No Memory). Policies without hierarchical information spend less time exploring target rooms; policies without explicit memory revisit the same areas more often.
+
+\textbf{Training and Inference Times.}
+Table \ref{tab:timing} reports training and inference times for methods considered in Section 4.2 (Comparison with Baselines) of the main paper.
+Results were generated on a machine with an RTX A6000 GPU and AMD 3990X CPU.
+We report average train time per worker step to normalize across varying batch sizes.
+Our method takes 5.5 times longer to train than RGB, while this differential drops to 2.8 during inference.
+% We note that because RGB-D + Semantics uses ground truth from the simulator, timing results for that method do not account for latency from additional perception modules (\eg a semantic segmentation network). 
+% Inference time of RGB-D + Semantics would likely increase when deployed on a physical platform.
+% These results thus suggest that our method is capable of running onboard a physical robot. 
+
+\begin{table*}[!h]
+	\centering
+	\begin{tabular}{c c c}
+		\toprule
+		Method            & Mean Train Time (ms per worker step, $\downarrow$) & Mean Inference Time (ms, $\downarrow$) \\
+		\midrule
+		Our Method        & 30.33                                              & 8.50                                   \\
+		RGB-D + Semantics & 7.77                                               & 3.77                                   \\
+		RGB               & \textbf{5.56}                                      & \textbf{3.03}                          \\
+		ESDF              & 16.38                                              & 4.84                                   \\
+		\bottomrule
+	\end{tabular}
+	\caption{Training and inference times for the results reported in Section 4.2 (Comparison with Baselines) of the main paper.
+		%Our method takes 5.5 times longer to train than RGB and 2.8 times longer to infer. Because RGB-D + Semantics uses ground truth from the simulator, inference time does not account for external perception modules (\eg a semantic segmentation network) and  would likely increase when deployed on a physical platform.
+	}
+	\label{tab:timing}
+\end{table*}
+
+
+\begin{figure*}[]
+	\centering
+	\subfloat[]
+	{\includegraphics[width=\figwidth\textwidth, trim=25 5 25 10]{./includes_supplemental/baseline_traj_2/trajectory-1.png}}
+	\hfill
+	\subfloat[]
+	{\includegraphics[width=\figwidth\textwidth, trim=25 10 25 10]{./includes_supplemental/baseline_traj_2/trajectory-2.png}}
+	\\
+	\subfloat[]
+	{\includegraphics[width=\figwidth\textwidth, trim=25 10 25 10]{./includes_supplemental/baseline_traj_2/trajectory-3.png}}
+	\hfill
+	\subfloat[]
+	{\includegraphics[width=\figwidth\textwidth, trim=25 10 25 10]
+		{./includes_supplemental/baseline_traj_2/trajectory-4.png}}
+	\\
+	\subfloat[]
+	{\includegraphics[width=\figwidth\textwidth, trim=25 10 25 10]{./includes_supplemental/baseline_traj_2/trajectory-5.png}}
+	\hfill
+	\subfloat[]
+	{\includegraphics[width=\figwidth\textwidth, trim=25 10 25 10]{./includes_supplemental/baseline_traj_2/trajectory-6.png}}
+	\caption{Example trajectories comparing our method to policies using RGB, RGB-D + Semantics, and an ESDF slice, \highlight{with targets shown in red}. Rooms containing targets are labeled green, distractor rooms are orange. Our method spends more time exploring target rooms while minimizing revisited space.
+		See section 4.1 of the main paper for quantitative results.}
+	\label{fig:baseline-plots}
+\end{figure*}
+
+\begin{figure*}[]
+	\centering
+	\subfloat[]
+	{\includegraphics[width=\figwidth\textwidth, trim=25 10 25 10]{./includes_supplemental/dsg-ablation_2/trajectory-1.png}}
+	\hfill
+	\subfloat[]
+	{\includegraphics[width=\figwidth\textwidth, trim=25 10 25 10]{./includes_supplemental/dsg-ablation_2/trajectory-2.png}}
+	\\
+	\subfloat[]
+	{\includegraphics[width=\figwidth\textwidth, trim=25 10 25 10]{./includes_supplemental/dsg-ablation_2/trajectory-3.png}}
+	\hfill
+	\subfloat[]
+	{\includegraphics[width=\figwidth\textwidth, trim=25 10 25 10]{./includes_supplemental/dsg-ablation_2/trajectory-4.png}}
+	\\
+	\subfloat[]
+	{\includegraphics[width=\figwidth\textwidth, trim=25 10 25 10]{./includes_supplemental/dsg-ablation_2/trajectory-5.png}}
+	\hfill
+	\subfloat[]
+	{\includegraphics[width=\figwidth\textwidth, trim=25 10 25 10]{./includes_supplemental/dsg-ablation_2/trajectory-6.png}}
+	\caption{Example trajectories comparing our method to policies using only the Places layer of the DSG (No Hierarchy) and no explicit memory (No Memory), \highlight{with targets shown in red}.
+		Rooms containing targets are labeled green, distractor rooms are orange. Policies without hierarchical information spend less time exploring target rooms.
+		Policies without explicit memory spend more time revisiting space. % more space.
+		See Section 4.2 of the main paper for quantitative results.}
+	\label{fig:dsg-ablation}
+\end{figure*}

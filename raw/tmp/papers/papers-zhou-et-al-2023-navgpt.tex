@@ -1,0 +1,945 @@
+\title{NavGPT Explicit Reasoning in Vision-and-Language Navigation with Large Language Models}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Trained with an unprecedented scale of data, large language models (LLMs) like ChatGPT and GPT-4 exhibit the emergence of significant reasoning abilities from model scaling. Such a trend underscored the potential of training LLMs with unlimited language data, advancing the development of a universal embodied agent. In this work, we introduce the NavGPT, a purely LLM-based instruction- following navigation agent, to reveal the reasoning capability of GPT models in complex embodied scenes by performing zero-shot sequential action prediction for vision-and-language navigation (VLN). At each step, NavGPT takes the tex- tual descriptions of visual observations, navigation history, and future explorable directions as inputs to reason the agent’s current status, and makes the decision to approach the target. Through comprehensive experiments, we demonstrate NavGPT can explicitly perform high-level planning for navigation, including de- composing instruction into sub-goal, integrating commonsense knowledge relevant to navigation task resolution, identifying landmarks from observed scenes, tracking navigation progress, and adapting to exceptions with plan adjustment. Furthermore, we show that LLMs is capable of generating high-quality navigational instructions from observations and actions along a path, as well as drawing accurate top-down metric trajectory given the agent’s navigation history. Despite the performance of using NavGPT to zero-shot R2R tasks still falling short of train
+\end{abstract}
+
+\section{Recovered Text}
+NavGPT: Explicit Reasoning in Vision-and-Language
+Navigation with Large Language Models
+Gengze Zhou1
+Yicong Hong2
+Qi Wu1
+1The University of Adelaide
+2The Australian National University
+\{gengze.zhou, qi.wu01\}@adelaide.edu.au
+yicong.hong@anu.edu.au
+https://github.com/GengzeZhou/NavGPT
+Abstract
+Trained with an unprecedented scale of data, large language models (LLMs) like
+ChatGPT and GPT-4 exhibit the emergence of significant reasoning abilities from
+model scaling. Such a trend underscored the potential of training LLMs with
+unlimited language data, advancing the development of a universal embodied
+agent. In this work, we introduce the NavGPT, a purely LLM-based instruction-
+following navigation agent, to reveal the reasoning capability of GPT models in
+complex embodied scenes by performing zero-shot sequential action prediction
+for vision-and-language navigation (VLN). At each step, NavGPT takes the tex-
+tual descriptions of visual observations, navigation history, and future explorable
+directions as inputs to reason the agent’s current status, and makes the decision
+to approach the target. Through comprehensive experiments, we demonstrate
+NavGPT can explicitly perform high-level planning for navigation, including de-
+composing instruction into sub-goal, integrating commonsense knowledge relevant
+to navigation task resolution, identifying landmarks from observed scenes, tracking
+navigation progress, and adapting to exceptions with plan adjustment. Furthermore,
+we show that LLMs is capable of generating high-quality navigational instructions
+from observations and actions along a path, as well as drawing accurate top-down
+metric trajectory given the agent’s navigation history. Despite the performance
+of using NavGPT to zero-shot R2R tasks still falling short of trained models, we
+suggest adapting multi-modality inputs for LLMs to use as visual navigation agents
+and applying the explicit reasoning of LLMs to benefit learning-based models.
+1
+Introduction
+Amid the remarkable advances in large language model (LLM) training [54, 3, 9, 67, 61, 8, 4, 40],
+we note a shift towards integrating LLMs into embodied robotics tasks such as SayCan [1] and
+PaLM-E [13]. This trend stems from two primary considerations: the scale of training data and the
+scale of models. First, the development of techniques for processing textual information provides an
+abundant source of natural language training data for learning interdisciplinary and generalizable
+knowledge. Furthermore, by accessing unlimited language data, significant emergent abilities [62]
+are observed when scaling up the model, resulting in a remarkable enhancement in the reasoning
+capabilities when solving problems across wide domains. Consequently, training an LLM with
+unlimited language data is seen as a viable pathway toward realizing a universal embodied agent.
+This insight has spurred the integration of LLMs into vision-and-language navigation (VLN) [2],
+an exploratory task toward achieving real-world instruction-following embodied agents. The latest
+research attempt to leverage GPT models [40, 3] to benefit navigation. For example, using LLMs
+as a parser for diverse language input [50] — extracting landmarks from instruction to support
+visual matching and planning, or leveraging LLMs’ commonsense reasoning abilities [68, 11] to
+incorporate prior knowledge of inter-object correlations to extend agents’ perception and facilitate
+arXiv:2305.16986v3  [cs.CV]  19 Oct 2023
+Figure 1: The architecture of NavGPT. NavGPT synergizes reasoning and actions in LLMs to perform zero-shot
+Vision-and-Language Navigation following navigation system principles. It interactives with different visual
+foundation models to adapt multi-modality inputs, handle the length of history with a history buffer and a
+GPT-3.5 summarizer, and aggregate various sources of information through a prompt manager. NavGPT parse
+the generated results from LLMs (LLM Thoughts and LLM Action) to move to the next viewpoint.
+the decision making. However, we notice that the reasoning ability of LLMs in navigation is still
+under-explored, i.e. , can LLMs understand the interactive world, the actions, and consequences in
+text form, and use all the information to solve a navigation task?
+In light of this, we introduce NavGPT, a fully automatic LLM-based system designed for language-
+guided visual navigation, with the capability to handle multi-modality inputs, unconstrained language
+guidance, interaction with an open-world environment, and progress tracking with navigation history.
+NavGPT perceives the visual world by reading descriptions of observations generated by visual
+foundation models (VFMs), and synergizing Thoughts (reasoning) and Actions (decision making) in
+an explicit text form. To an extreme extent, we use NavGPT to perform zero-shot VLN1 to clearly
+reveal the reasoning process of LLMs during navigation.
+Through comprehensive experiments, we found that LLMs possess the capability to execute complex
+navigational planning. This includes the deconstruction of instructions into distinct sub-goals,
+assimilation of commonsense knowledge pertinent to navigational tasks, identification of landmarks
+within the context of observed environments, continuous monitoring of navigational progression, and
+responding to anomalies by modifying their initial plan. The aforementioned phenomenon reflects
+an astonishing reasoning ability in understanding and solving navigation problems. Furthermore,
+we show that LLMs have the ability to draw navigation trajectories in a metric map and regenerate
+navigation instruction based on navigation history, revealing the historical and spatial awareness
+of LLMs for navigation tasks. However, there remains a significant gap between the zero-shot
+performance of current open-sourced LLMs in VLN compared to the fine-tuned models, where
+the bottleneck of NavGPT lies in the information loss while translating visual signals into natural
+language and summarizing observations into history. As a result, we suggest the future direction of
+building general VLN agents to be LLMs with multi-modality inputs or a navigation system making
+use of high-level navigation planning, historical and spatial awareness from LLMs.
+Our contributions can be summarized as follow: (1) We introduce a novel instruction-following
+LLMs agent for visual navigation with a supportive system to interact with the environment and track
+navigation history. (2) We investigate the capabilities and limitations of current LLMs’ reasoning
+for making navigation decisions. (3) We reveal the capability of LLMs in high-level planning for
+1Our NavGPT is solely powered by off-the-shelf LLMs, without any learnable module or any prior experience
+in solving interactive navigation. Hence, all navigation tasks defined in this paper are novel to NavGPT.
+2
+navigation, by observing the thoughts of LLMs, making the planning process of navigation agents
+accessible and explainable.
+2
+Related Work
+Vision-and-Language Navigation
+Language-driven vision navigation is demanded by widely
+applicable embodied navigation agents. Previous study shows the essentials of modules to achieve
+such a goal [2, 46, 29, 30, 22, 19, 60, 72, 23, 25], whereas a large number of research reveal the
+crucial effect of training strategies [59, 53]. Importantly, the main problem lies in VLN is the
+generalizability of agents in unseen environments. Data augmentation [36, 58, 32, 53, 41, 15, 56],
+memory mechanism [6, 57, 42], pre-training [39, 21, 20, 65, 44] have been adopted to alleviate data
+scarcity. However, those augmentations and pre-training are limited to the sampled data from a
+fixed number of scenes, which is not enough to reflect a realistic application scene where objects
+could be out of the domains and language instructions are more diverse. In our work, we utilize the
+reasoning and knowledge storage of LLMs and perform VLN in a zero-shot manner as an initial
+attempt to reveal the potential usage of LLMs for VLN in the wild. A number of studies [5, 10, 7, 57]
+have presented compelling methodologies that underscore the significance of topological maps in
+facilitating long-term planning, specifically in the aspect of backtracking to prior locations. In
+addition, Dorbala et al. [12] use CLIP [47] to perform zero-shot VLN by chunking instructions
+into keyphrases and completely rely on the text-image matching capability from CLIP to navigate.
+However, the planning and decision making processes of the agents above are implicit and not
+accessible. On the contrary, benefiting from the intrinsic of LLMs, we are able to access the reasoning
+process of agents, making it explainable and controllable.
+Large language models.
+With the massive success in large-scale language model training [54,
+3, 9, 67, 61, 8], a new cohort of Large Language Models (LLMs) has shown evolutionary progress
+toward achieving Artificial General Intelligence (AGI) [4, 40]. This burgeoning class of LLMs,
+underpinned by increasingly sophisticated architectures and training methodologies [8, 48], has the
+potential to revolutionize various domains by offering unprecedented capabilities in natural language
+understanding and generation. The main concern for LLMs is that their knowledge is limited and
+confined after training is finished. The latest works study how to utilize LLMs interacting with
+tools to expand their knowledge as a plugin, including extending LLM to process multimodality
+content [64, 51], teaching LLMs to access the internet with correct API calls [49], and expanding their
+knowledge with local databases to accomplish QA tasks [43]. Another stream of works studies how
+to prompt LLMs in a hierarchical system to facilitate the alignment of reasoning and corresponding
+actions [66, 28] beyond the Chain of Thought (CoT) [63]. These works set up the preliminaries for
+building an embodied agent directly using LLMs.
+LLMs in Robotics Navigation.
+The employment of Large Language Models (LLMs) in the field
+of robotics remains in the primary stage [55, 4]. A handful of contemporary studies, however, have
+begun to explore the utilization of generative models for navigation. Shah et al.
+[50] employs
+GPT-3 [3] in an attempt to identify "landmarks" or subgoals, while Huang et al. [27] concentrates its
+efforts on the application of an LLM for the generation of code. Zhou et al. [68] use LLM to extract
+the commonsense knowledge of the relations between targets and objects in observations to perform
+zero-shot object navigation (ZSON) [16, 38]. Despite these recent advancements, our study diverges
+in its concentration on converting visual scene semantics into input prompts for the LLM, directly
+performing VLN based on the commonsense knowledge and reasoning ability of LLMs. The work
+closest to ours is LGX [11], but they are doing object navigation where agents are not required to
+follow the instruction and in their method, they use the GLIP [33] model to decide the stop probability
+and did not consider memorization of navigation history, action, and reasoning between LLM.
+3
+Method
+VLN Problem Formulation. We formulate the VLN problem as follows: Given a natural language
+instruction W, composed of a series of words tw1, w2, w3, . . . , wnu, at every step st, the agent
+interprets the current location via the simulator to obtain an observation O. This observation
+comprises N alternative viewpoints, representing the egocentric perspectives of agents in varying
+orientations.
+3
+Each unique view observation is denoted as oipi ď Nq, with its associated angle direction represented
+as aipi ď Nq. The observation can thus be defined as Ot fi rxo1, a1y, xo2, a2y, . . . , xoN, aNys.
+Throughout the navigation process, the agents’ action space is confined to the navigation graph G.
+The agent must select from the M “ |Ct`1| navigable viewpoints, where Ct`1 indicates the set of
+candidate viewpoints, by aligning the observation OC
+t fi rxoC
+1 , aC
+1 y, xoC
+2 , aC
+2 y, . . . , xoC
+M, aC
+Mys with
+the oracle W. The agent prognosticates the subsequent action by selecting the relative angle aC
+i
+from OC
+t , then enacts this action through interaction with the simulator to transition from the current
+state st “ xvt, θt, ϕty to st`1 “ xvt`1, θt`1, ϕt`1y, where v, θ and ϕ denotes the current viewpoint
+location, the current heading and elevation angle of the agent respectively. The agent also maintains
+a record of the state history ht and adjusts the conditional transition probability between states
+St “ Tpst`1|aC
+i , st, htq, where function T denotes the conditional transition probability distribution.
+In summary, the policy π parametrized by Θ that the agent is required to learn is based on the
+oracle W and the current observation OC
+t , which is πpat|W, Ot, OC
+t , St; Θq. In this study, NavGPT
+conducts the VLN task in a zero-shot manner, where the Θ is not learned from the VLN datasets, but
+from the language corpus that the LLMs are trained on.
+3.1
+NavGPT
+NavGPT is a system that interacts with environments, language guidance, and navigation history
+to perform action prediction. Let Hăt`1 fi rxO1, R1, A1y, xO2, R2, A2y, . . . , xOt, Rt, Atys be the
+navigation history of observation O, LLM reasoning R and action A triplets for the previous t steps.
+To obtain the navigation decision At`1, NavGPT needs to synergize the visual perception from
+VFMs F, language instruction W, history H and navigation system principle P with the help of
+prompt manager M, define as follow:
+xRt`1, At`1y “ LLMpMpPq, MpWq, MpFpOtqq, MpHăt`1qq
+(1)
+Navigation System Principle P. The Navigation System Principle formulates the behavior of LLM
+as a VLN agent. It clearly defines the VLN task and the basic reasoning format and rules for NavGPT
+at each navigation step. For example, NavGPT should move among the static viewpoints (positions)
+of a pre-defined graph of the environment by identifying the unique viewpoint ID. NavGPT should
+not fabricate nonexistent IDs. Details are discussed in section 3.4.
+Visual Foundation Models F. NavGPT as an LLM agent requires visual perception and expression
+ability from VFMs to translate the current environment’s visual observation into natural language
+description. The VFMs here play the role of translator, to translate visual observations using their
+own language, e.g. natural language, objects’ bounding boxes, and objects’ depth. Through the
+process of prompt management, the visual perception results will be reformated and translated into
+pure natural language for LLMs to understand, discussed in section 3.2.
+Navigation History Hăt`1. The navigation history is essential for NavGPT to evaluate the progress
+of the completion of the instruction, to update the current state, and make the following decisions.
+The history is composed of summarized descriptions of previous observations Oăt`1 and actions
+Aăt`1, along with the reasoning thoughts Răt`1 from LLM, discussed in section 3.3.
+Prompt Manager M. The key to using LLM as a VLN agent is to convert all the above content into
+a natural language that LLM can understand. This process is done by the prompt manager, which
+collects the results from different components and parses them into a single prompt for LLM to make
+navigation decisions, discussed in section 3.4.
+3.2
+Visual Perceptron for NavGPT
+In this section, we introduce the visual perception process of NavGPT. We take visual signals as a
+foreign language and handle the visual input using different visual foundation models to translate
+them into natural language, shown in figure 2.
+For an agent standing at any viewpoint in the environment, the observation is composed of egocentric
+views from different orientations. The number of total views is defined by the field of view of each
+view image and the relative angle of each view. In our work, we set the field of view of each view as
+45˝, and turn the heading angle θ 45˝ per view from 0˝ to 360˝, 8 directions in total. Besides, we
+4
+Figure 2: The process of forming natural language description from visual input. We used 8 directions to
+represent a viewpoint and show the process of forming the descriptions for one of the directions.
+turn the elevation angle ϕ 30˝ per view from 30˝ above the horizontal level to 30˝ below, 3 levels in
+total. As a result, we obtain 3 ˆ 8 “ 24 egocentric views for each viewpoint.
+To translate visual observation into natural language, we first utilize the BLIP-2 [31] model as the
+translator. With the strong text generation capability of LLMs, BLIP-2 can achieve stunning zero-shot
+image-to-text generation quality. By carefully setting the granularity of visual observation (field
+of views and the total view number in each observation), we prompt BILP-2 to generate a decent
+language description of each view with a detailed depiction of the shapes and color of objects and the
+scenes they are in while avoiding useless caption of views from a smaller FoV, from which partial
+observation is available and it is hard to recognize even for humans. See appendix for details.
+Notice that for the heading direction, the rotation interval is equal to the field of view, therefore there
+is no overlapping between each orientation. For the elevations, there is a 15˝’s overlapping between
+the top, middle, and down views. In NavGPT we mainly focus on the heading angle of agents during
+navigation, therefore, we prompt GPT-3.5 to summarize the scenes from the top, middle, and down
+views for each orientation into a sentence of description.
+Besides natural language descriptions of the scene from BLIP-2, we also excavate the lower-level
+feature extracted by other vision models. These vision models serve as auxiliary translators, translating
+visual input into their own "language" like the class of objects and corresponding bounding boxes.
+The detection results will be aggregated by the prompt manager into prompts for LLMs. In this
+work, we utilize Fast-RCNN [18] to extract the bounding boxes of objects in each egocentric view.
+After locating the objects, we calculate the relative heading angle for each object and the agent. We
+also extract the depth information of the center pixel of the object provided by the Matterport3D
+simulator [2]. With the depth, objects’ relative orientation, and class, we filter the detection results
+by leaving the object within 3 meters from the current viewpoint. The results from VFMs will be
+processed by the prompt manager into observation for the current viewpoint in natural language.
+3.3
+Synergizing reasoning and actions in LLMs
+In the VLN task, the agent needs to learn the policy πpat|W, Ot, OC
+t , St; Θq, which is difficult
+because the implicit connection between actions and observations and demain intensive computation.
+In order to explicitly access and enhance the agent’s comprehension of the current state during
+navigation, we follow the ReAct paper [66] to expand the agent’s action space to ˜
+A “ A Y R, where
+R P L is in the entire language space L, denoting the thought or reasoning trace of the agent.
+The reasoning traces R of the agent will not trigger any interaction with the external environment,
+therefore no observation will be returned when the agent is outputting the reasoning during each
+navigation step. We synergize the NavGPT’s actions and thoughts by prompting it to make navigation
+decisions after outputting the reasoning trace at each step. Introducing the reasoning traces aims to
+bootstrap the LLMs in two aspects:
+5
+Firstly, prompting the LLMs to think before choosing an action, enables LLMs to perform complex
+reasoning in planning and creating strategies to follow the instructions under the new observations.
+For example, as shown in figure 3, NavGPT can generate a long-term navigation plan by analyzing
+the current observation and the instruction, performing higher-level planning such as decomposing
+instruction and planning to reach the sub-goal, which is never seen explicitly in previous works.
+Secondly, including reasoning traces R in the navigation history Hăt enhances the problem-solving
+ability of NavGPT. By injecting reasoning traces into navigation history, NavGPT inherits from the
+previous reasoning traces, to reach a sub-goal with high-level planning consistently through steps,
+and can track the navigation progress with exception-handling abilities like adjusting the plan.
+3.4
+NavGPT prompt manager
+With the Navigation System Principle P, translated results from VFMs, and the History of Navigation
+Hăt, the prompt manager parses and reformates them into prompts for LLMs. Details of the prompt
+are presented in the appendix.
+Specifically, for Navigation System Principle P, NavGPT prompt manager will create a prompt to
+convey LLMs with the rules, declaring the VLN task definition, defining the simulation environment
+for NavGPT, and restricting LLMs’ behavior in the given reasoning format.
+For perception results from VFMs F, the prompt manager gathers the results from each direction and
+orders the language description by taking the current orientation of NavGPT as the front, shown in
+figure 2, arranging the description from 8 directions into prompt by concatenating them clockwise.
+For navigation history Hăt`1, the observation, reasoning, and actions triples xOi, Ri, Aiy are stored
+in a history buffer, shown in figure 1. Directly extracting all triples in the buffer will create too long a
+prompt for LLMs to accept. To handle the length of history, the prompt manager utilizes GPT-3.5 to
+summarize the observations from viewpoints in the trajectory, inserting the summarized observations
+into the observation, reasoning, and actions triples in the prompt.
+4
+Experiment
+Implementation Details. We evaluate NavGPT based on GPT-4 [40] and GPT-3.5 on the R2R-VLN
+dataset [2]. The R2R dataset is composed of 7189 trajectories, each corresponding to three fine-
+grained instructions. The dataset is separated into the train, val seen, val unseen, and test unseen splits,
+with 61, 56, 11, and 18 indoor scenes, respectively. We apply the 783 trajectories in the 11 val unseen
+environments in all our experiments and for comparison to previous supervised approaches. We
+utilize BLIP-2 ViT-G FlanT5XL [31] as images translator and Faster-RCNN [18] as object detector.
+The depth information of objects is extracted from the Mattport3D simulator [2] by taking the depth
+of the center pixel in the bounding box.
+Evaluation Metrics. The evaluation of NavGPT utilizes standardized metrics from the R2R dataset.
+These include Trajectory Length (TL), denoting the average distance traveled by the agent; Navigation
+Error (NE), representing the mean distance from the agent’s final location to the destination; Success
+Rate (SR), indicating the proportion of navigation episodes where the agent successfully reaches
+the target location within a 3-meter margin of error; Oracle Success Rate (OSR), the success rate
+of agent stopped at the closest point to the goal on its trajectory; and Success Rate weighted by the
+normalized inverse of Path Length (SPL), which is a more nuanced measure that balances navigation
+precision and efficiency by adjusting the success rate based on the ratio of the optimal path length to
+the agent’s predicted path length.
+4.1
+Qualitive Results
+We elaborately study the qualitative results of the reason trace from NavGPT. We reveal the potential
+high-level planning capability of GPT-4 under embodied navigation tasks.
+Reasoning capability of GPT-4 for Language-guide Navigation
+As shown in figure 3, with
+GPT-4, NavGPT can perform various types of reasoning and high-level planning during navigation.
+For short instructions, NavGPT can track the navigation progress through steps to accomplish a single
+action described in the instructions, similar to the self-monitoring VLN agents [37, 70]. For long
+6
+Instruction: Go forward past the bed and the stairs. Stop in the
+doorway straight ahead.
+Init observation: … A bedroom with hardwood floors, a bed, dresser,
+nightstand, and a picture hanging on a white ceiling …
+Thought: I need to go forward past the bed and the stairs, and stop
+in the doorway straight ahead. The rear navigable viewpoint seems to
+be in the direction of the bed, so I should move there first.
+Action: action\_maker("b0a6cf6e9b9043248ed1c1ed8db08436”)
+Observation: … A hallway with hardwood floors leads to a bathroom
+with a mirror and light fixtures …
+Thought: I have moved past the bed, and now I see a hallway leading
+to a bathroom. I should continue forward to find the stairs and the
+doorway straight ahead. The front navigable viewpoint seems to be in
+the direction of the hallway, so I should move there next.
+Action: action\_maker("c53934a9642942ae9b8d9766ee1e51ac”)
+Observation: … A view of a hallway with hardwood floors and a
+staircase…
+Thought: I have found the stairs, and now I need to find the doorway
+straight ahead. The front navigable viewpoint seems to be in the
+direction of the doorway, so I should move there next.
+Action: action\_maker("bf10ccfbb089402d9f3e606803dadb0d")
+Observation: … A view of a room with hardwood floors and a doorway
+leading to a hallway with another doorway…
+Thought: I have reached a viewpoint where I can see a doorway
+straight ahead. I should move to the front navigable viewpoint to get
+closer to the doorway and check if I have reached the destination.
+Action: action\_maker("df14f9089a6646f0bbf5054e18fb8951”)
+Observation: … A hallway with hardwood floors and white doors leads
+to a white doorway with a white frame …
+Thought: I have reached the destination of the doorway, I should stop
+now.
+Action: Finish!
+Instruction: Go up the stairs. Stop at the top of the stairs.
+Thought: I should start navigation according to the instruction,
+which is to go up the stairs. The stairs are visible to the right, so
+I should move to the viewpoint '659c84430ca14aa5bf83a61683649a89'.
+Action: action\_maker("659c84430ca14aa5bf83a61683649a89”)
+Observation: …A wooden staircase leads up to a room with wooden
+floors and a wooden ceiling...
+Thought: I am at the bottom of the stairs. I should continue going up
+the stairs by moving to the viewpoint
+'5b2de972faea4ca381cd72140f77b0c0'.
+Action: action\_maker("5b2de972faea4ca381cd72140f77b0c0")
+Observation: …A wooden staircase leads down to a room with beams in a
+large barn with a ladder leading up to a wooden ceiling...
+Thought: I am now on the stairs. I should continue going up the
+stairs by moving to the viewpoint '930cbd6da8f14dfba4d883c55a069f96'.
+Action: action\_maker("930cbd6da8f14dfba4d883c55a069f96")
+Observation: …A wooden staircase with a railing leads to a room with
+wooden floors, featuring wooden beams and stairs...
+Thought: I am almost at the top of the stairs. I should continue
+going up the stairs by moving to the viewpoint
+'2c9141f7b24547c3808608bf9ad54b4d'.
+Action: action\_maker("2c9141f7b24547c3808608bf9ad54b4d")
+Observation: …A wooden staircase leads down to a room with beams in a
+large barn with a ladder leading up to a wooden ceiling...
+Thought: I have reached the top of the stairs. I should stop now.
+Action: Finish!
+Instruction: Keep walking forward passing all the picture frames on
+the wall. Turn left at the corner before where the chairs are placed.
+Walk forward passing the big pots placed on the floor on your left.
+Turn left and stop in front of the sofa.
+Thought: I need to walk forward passing all the picture frames on the
+wall. The only navigable viewpoint in the forward direction is
+'bff5229aad06472f95d480577eb26d1d'. I will move there.
+Action: action\_maker("bff5229aad06472f95d480577eb26d1d")
+Observation: …A hallway with two bars, a fireplace, arches, and
+lights...
+Thought: I have passed some picture frames on the wall. I should
+continue walking forward. The only navigable viewpoint in the forward
+direction is 'b882d05cc8d842879c647824f537a17c' at left 2.32, 2.56m.
+I will move there.
+Action: action\_maker("b882d05cc8d842879c647824f537a17c")
+Observation: …A hallway with a large painting and vase on travertine
+tile flooring is being cleaned while wooden...
+Thought: I have passed more picture frames on the wall. Now, I need
+to look for a corner before where the chairs are placed and turn left.
+The only navigable viewpoint in the left direction is
+'041abeb88f4d4a9cb085e359686aa9ed' at left 86.65, 3.14m. I will move
+there.
+Action: action\_maker("041abeb88f4d4a9cb085e359686aa9ed")
+Observation: …and a large urn sitting on a tile floor...
+Thought: I have reached the corner before where the chairs are placed.
+Now, I need to turn left and walk forward passing the big pots placed
+on the floor on my left. The only navigable viewpoint in the left
+direction is '652f7a14dd5a4b4381a0316030bd0dde'…
+Instruction: Walk into the house, and go through the kitchen. Leave
+the kitchen through the door on the right of the large black bookcase.
+Go down the stairs. Stop on the third stair from the top.
+Init observation: …with hardwood floors and a dining table…
+Thought: First, I need to go through the kitchen. The kitchen is in
+the front left direction, so I should move to the viewpoint
+'68aafa779b9c41eca16156cfddcedd2b'.
+Action: action\_maker("68aafa779b9c41eca16156cfddcedd2b")
+Observation: …A dining room and kitchen with hardwood floors.
+Thought: I am now in the kitchen. Next, I need to find the door on
+the right of the large black bookcase. I should move to the viewpoint
+'e685b29863794f00b09c23e1536412d8' to get a better view of the
+kitchen and find the door.
+Action: action\_maker("e685b29863794f00b09c23e1536412d8")
+Observation: …A kitchen with white cabinets, varying flooring and
+counter top materials, and white ceiling lights.
+Thought: I can see the kitchen clearly now, but I still can't find
+the large black bookcase and the door on its right. I should move to
+the viewpoint '5b01ffae96874e60a9decd1fbac7e4ee' to explore the
+kitchen further.
+Action: action\_maker("5b01ffae96874e60a9decd1fbac7e4ee")
+Observation: …A kitchen with a marble top island, counter top, and
+fireplace.
+Thought: I found the large black bookcase in the rear left direction,
+and the door on its right. I should move to the viewpoint
+'e62661ec94d04adda7fee9a81d429d2b' to get closer to the door.
+Action: action\_maker("e62661ec94d04adda7fee9a81d429d2b")
+Observation: …A hallway with hardwood floors and a door leads to a
+room with a bookcase and a ceiling fan, while another hallway
+features a bookcase and a bookshelf.
+Thought: I am now closer to the door on the right of the large black
+bookcase. I should move to the viewpoint
+'ea374bef649549d8a12bb06d67ed206e' to go through the door and reach
+the stairs.
+Action: action\_maker("ea374bef649549d8a12bb06d67ed206e")
+Observation: …A hallway with hardwood floors, a staircase, a painting.
+Thought: I am now in the hallway with the staircase. I need to go
+down the stairs and stop on the third stair from the top. I should
+move to the viewpoint 'a8311575bf3d485a81af8350aa25bddb' to start
+going down the stairs.
+Action: action\_maker("a8311575bf3d485a81af8350aa25bddb")
+Observation: …A view of a staircase with a black railing, a hallway
+with a white railing and art, and a bathroom with a white ceiling and
+a light fixture.
+Thought: I am now on the stairs. I should move to the viewpoint
+'998dfb266ae84564b136c862fae09dd5' to go down the stairs and stop on
+the third …
+Thought: first I need to walk towards the sink. The sink is not visible
+in the current viewpoint, but there is a bathroom to the left, which
+might lead me closer to the sink.
+Thought: I am now in the living room area, and I can see the fireplace.
+I should move closer to the fireplace and look for the stool and table.
+I will move to the viewpoint 'faed19f97550433b958958f4df869251' to get
+closer to the fireplace.
+Long instruction with progress tracking
+Short instruction with sub-goal planning
+Long instruction with exceptions handling
+Short instruction with progress tracking
+Integrating commonsense knowledge
+Figure 3: The qualitative of NavGPT. NavGPT can explicitly perform high-level planning for sequential action
+prediction, including decomposing instruction into sub-goal, integrating commonsense knowledge, identifying
+landmarks from observed scenes, tracking navigation progress, exceptions handling with plan adjustment.
+instructions, NavGPT can break it down with sub-goals, similar to previous works on fine-graining
+R2R data [24, 22, 71], and plan to reach the destination by effectively identifying landmarks from
+observations, similar to works on utilizing objects information to perform cross-modality matching in
+VLN [17, 45, 44]. When navigating to a viewpoint with unexpected observation, NavGPT can plan
+to explore the environment and use commonsense knowledge to assist decision-making, similar to
+VLN methods incorporate external knowledge[35, 17, 34].
+7
+Top-down Map Drew by GPT-4
+Instruction Generated by GPT-4
+Trajectory of NavGPT
+Ground Truth Instruction
+Exit the sewing room. Turn right. Go toward the glass cabinet with the
+dolls in it. Turn into the doorway on the left. Pass the bed and go through
+the next doorway on the left into the bathroom. Wait by the sink.
+Start at the initial point, move to the hallway with the violin hanging
+from the ceiling, proceed to the building with chandeliers and wooden
+floors, then navigate to the room with a statue of a horse on a shelf,
+next, move towards the rooms with rugs and paintings, then proceed to the
+room with bathroom fixtures and framed pictures on the walls.
+Figure 4: We evaluate GPT-4 on a case where NavGPT successfully follows the ground truth path, using only
+the historical actions Aăt`1 and observations Oăt`1 to generate an instruction (without reasoning trace Răt`1
+to avoid information leaking), and using the entire navigation history Hăt`1 to draw a top-down trajectory.
+History and spatial relative relation awareness for LLMs during navigation
+We examined
+NavGPT’s awareness of historical and spatial relations by employing GPT-4 to delineate the trajectory
+in navigational history and to construct a map of visited viewpoints utilizing pyplot. The process
+involved extracting exclusively the actions At`1, observations Ot`1, and the entire navigation history
+Ht`1. The specifics of the prompt are presented in the appendix.
+As shown in figure 4, we observed that GPT-4 could effectively extract landmarks from the redundant
+observation descriptions and generate navigation history descriptions with actions. This could be
+a potential way of generating new trajectory instructions for VLN. Besides, the result shows GPT-
+4 can comprehensively understand the history of navigation, and thus can perform the essential
+progress tracking during navigation. Moreover, shown in figure 4, GPT-4 can successfully catch
+the relative position relations between viewpoints and draw a top-down view of the trajectory for
+visited viewpoints. By providing language descriptions of actions taken by the agents, including
+the turning angle and relative distances between viewpoints, GPT-4 shows a stunning awareness of
+spatial relations. Such impressive reasoning ability support NavGPT to perform high-level planning
+shown in figure 3, underlines the significant potential LLMs hold for embodied navigation tasks.
+4.2
+Comparison with Supervised Methods
+We compare the results of using NavGPT with GPT-4 to zero-shot the sequential navigation tasks
+with previous models trained on the R2R dataset. As shown in table 1, a significant discrepancy can
+be discerned. We suggest the limitations inhibiting the performance of LLMs in solving VLN can be
+primarily attributed to two factors: the precision of language-based depiction of visual scenes and the
+tracking capabilities regarding objects.
+Table 1: Comparison with previous methods on R2R validation unseen split.
+Training Schema
+Method
+TL
+NEÓ
+OSRÒ
+SRÒ
+SPLÒ
+Train Only
+Seq2Seq [2]
+8.39
+7.81
+28
+21
+-
+Speaker Follower [14]
+-
+6.62
+45
+35
+-
+EnvDrop [53]
+10.70
+5.22
+-
+52
+48
+Pretrain + Finetune
+PREVALENT [21]
+10.19
+4.71
+-
+58
+53
+VLN
+œ
+BERT [26]
+12.01
+3.93
+69
+63
+57
+HAMT [6]
+11.46
+2.29
+73
+66
+61
+DuET [7]
+13.94
+3.31
+81
+72
+60
+No Train
+DuET (Init. LXMERT [52])
+22.03
+9.74
+7
+1
+0
+NavGPT (Ours)
+11.45
+6.46
+42
+34
+29
+NavGPT’s functionality is heavily reliant on the quality of captions generated from VFMs. If the target
+object delineated in the instruction is absent in the observation description, NavGPT is compelled to
+explore the environment. The ideal circumstance entails all target objects being visible pursuant to
+the instruction. However, the inherent granularity of language description inevitably incurs a loss
+of information. Moreover, NavGPT must manage the length of the navigation history to prevent
+8
+excessively verbose descriptions as the steps accrue. To this end, a summarizer is implemented, albeit
+at the cost of further information loss. This diminishes NavGPT’s tracking ability, impeding the
+formation of seamless perceptions of the entire environment as the trajectory lengthens.
+4.3
+Effect of Visual Components
+We perform additional experiments to investigate the effectiveness of visual components in NavGPT,
+we construct a baseline with GPT-3.5 for its easier access and budget-friendly costs. To evaluate the
+zero-shot ability in various environments, we construct a new validation split sampling both from
+the original training set and the validation unseen set. The scenes from the training and validation
+unseen set are 61 and 11 respectively, 72 scenes in total. We randomly picked 1 trajectory from the
+72 environment, each is associated with 3 instructions. In total, we sample 216 samples to conduct
+the ablation study.
+Table 2: The effect of granularity in visual observation
+descriptions.
+Granularity
+\#
+TL
+NEÓ
+OSRÒ
+SRÒ
+SPLÒ
+FoV@60, 12 views
+1
+12.38
+9.07
+14.35
+10.19
+6.52
+FoV@30, 36 views
+2
+12.67
+8.92
+15.28
+13.89
+9.12
+FoV@45, 24 views
+3
+12.18
+8.02
+26.39
+16.67
+13.00
+Effect of granularity in visual obser-
+vation descriptions.
+The Field of View
+(FoV) of an image critically influences
+BILP-2’s captioning ability, with an overly
+large FoV leading to generalized room de-
+scriptions and an extremely small FoV hin-
+dering object recognition due to limited
+content. As shown in table 2, we investi-
+gate 3 granularity of visual representation from a viewpoint. Specifically, variant \#1 utilizes an
+image with 60 FoV, turn heading angle 30 degrees clock-wise to obtain 12 views from a viewpoint,
+while variant \#2 and \#3 utilize an image with 30, 45 FoV, turn elevation angle 30 degrees from top
+to down, and turn heading angle 30, 45 degrees clockwise to form 36 views, 24 views respectively.
+From the results, we found that using FoV 45 with 24 views for a viewpoint generates the most
+suitable natural language description for navigation from the BILP-2 model. Using description under
+such granularity surpasses variant \#1 and \#2 by 6.48\% and 2.78\% respectively.
+Table 3: The effect of semantic scene understanding
+and depth estimation.
+Agent Observation
+\#
+TL
+NEÓ
+OSRÒ
+SRÒ
+SPLÒ
+Baseline
+1
+16.11
+9.83
+15.28
+11.11
+6.92
+Baseline + Obj
+2
+11.07
+8.88
+23.34
+15.97
+11.71
+Baseline + Obj + Dis
+3
+12.18
+8.02
+26.39
+16.67
+13.00
+Effect of semantic scene understanding
+and depth estimation.
+In addition to the
+granularity of natural language description
+of the environment, NavGPT also collabo-
+rates with other visual foundation models
+like object detectors and depth estimators
+to enhance the perception of the current en-
+vironment. We investigate the effectiveness
+of adding the object information and the relative distance between the agent and the detected objects.
+We constructed a baseline method based on the caption results from BILP-2 and powered by GPT-3.5.
+As shown in table 3, by adding object information, the SR increase by 4.86\% compared with the
+baseline, for the additional object information emphasizes the salient object in the scenes. Moreover,
+we observed a phenomenon in that agents failed to reach the destination because they do not know
+how close they are to the destination. Once the target viewpoint is visible in sight, they tend to stop
+immediately. Therefore by adding depth information, the agent has a better understanding of the
+current position and further rise the SR by 0.7\% and SPL by 1.29.
+5
+Conclusion
+In this work, we explore the potential of utilizing LLMs in embodied navigation tasks. We present
+NavGPT, an autonomous LLM system specifically engineered for language-guided navigation,
+possessing the ability to process multi-modal inputs and unrestricted language guidance, engage with
+open-world environments, and maintain the navigation history. Limited by the quality of language
+description of visual scenes and the tracking abilities of objects, NavGPT’s zero-shot performance on
+VLN is still not compatible with trained methods. However, the reasoning trace of GPT-4 illuminates
+the latent potential of LLMs in embodied navigation planning. Interaction of LLMs with downstream
+specialized models or the development of multi-modal LLMs for navigation, heralding the future of
+versatile VLN agents.
+9
+References
+[1] M. Ahn, A. Brohan, N. Brown, Y. Chebotar, O. Cortes, B. David, C. Finn, C. Fu, K. Gopalakrishnan,
+K. Hausman, A. Herzog, D. Ho, J. Hsu, J. Ibarz, B. Ichter, A. Irpan, E. Jang, R. J. Ruano, K. Jeffrey,
+S. Jesmonth, N. Joshi, R. Julian, D. Kalashnikov, Y. Kuang, K.-H. Lee, S. Levine, Y. Lu, L. Luu, C. Parada,
+P. Pastor, J. Quiambao, K. Rao, J. Rettinghouse, D. Reyes, P. Sermanet, N. Sievers, C. Tan, A. Toshev,
+V. Vanhoucke, F. Xia, T. Xiao, P. Xu, S. Xu, M. Yan, and A. Zeng. Do as i can and not as i say: Grounding
+language in robotic affordances. In arXiv preprint arXiv:2204.01691, 2022. 1
+[2] P. Anderson, Q. Wu, D. Teney, J. Bruce, M. Johnson, N. Sünderhauf, I. Reid, S. Gould, and A. Van
+Den Hengel. Vision-and-language navigation: Interpreting visually-grounded navigation instructions in
+real environments. In Proceedings of the IEEE conference on computer vision and pattern recognition,
+pages 3674–3683, 2018. 1, 3, 5, 6, 8, 15
+[3] T. Brown, B. Mann, N. Ryder, M. Subbiah, J. D. Kaplan, P. Dhariwal, A. Neelakantan, P. Shyam, G. Sastry,
+A. Askell, et al. Language models are few-shot learners. Advances in neural information processing
+systems, 33:1877–1901, 2020. 1, 3
+[4] S. Bubeck, V. Chandrasekaran, R. Eldan, J. Gehrke, E. Horvitz, E. Kamar, P. Lee, Y. T. Lee, Y. Li,
+S. Lundberg, et al. Sparks of artificial general intelligence: Early experiments with gpt-4. arXiv preprint
+arXiv:2303.12712, 2023. 1, 3
+[5] K. Chen, J. K. Chen, J. Chuang, M. Vázquez, and S. Savarese. Topological planning with transformers for
+vision-and-language navigation. In Proceedings of the IEEE/CVF Conference on Computer Vision and
+Pattern Recognition, pages 11276–11286, 2021. 3
+[6] S. Chen, P.-L. Guhur, C. Schmid, and I. Laptev. History aware multimodal transformer for vision-and-
+language navigation. Advances in Neural Information Processing Systems, 34:5834–5847, 2021. 3,
+8
+[7] S. Chen, P.-L. Guhur, M. Tapaswi, C. Schmid, and I. Laptev. Think global, act local: Dual-scale graph
+transformer for vision-and-language navigation. In Proceedings of the IEEE/CVF Conference on Computer
+Vision and Pattern Recognition, pages 16537–16547, 2022. 3, 8
+[8] W.-L. Chiang, Z. Li, Z. Lin, Y. Sheng, Z. Wu, H. Zhang, L. Zheng, S. Zhuang, Y. Zhuang, J. E. Gonzalez,
+I. Stoica, and E. P. Xing. Vicuna: An open-source chatbot impressing gpt-4 with 90\%* chatgpt quality,
+March 2023. 1, 3
+[9] A. Chowdhery, S. Narang, J. Devlin, M. Bosma, G. Mishra, A. Roberts, P. Barham, H. W. Chung, C. Sutton,
+S. Gehrmann, et al. Palm: Scaling language modeling with pathways. arXiv preprint arXiv:2204.02311,
+2022. 1, 3
+[10] Z. Deng, K. Narasimhan, and O. Russakovsky. Evolving graphical planner: Contextual global planning for
+vision-and-language navigation. Advances in Neural Information Processing Systems, 33:20660–20672,
+2020. 3
+[11] V. S. Dorbala, J. F. Mullen Jr, and D. Manocha. Can an embodied agent find your" cat-shaped mug"?
+llm-based zero-shot object navigation. arXiv preprint arXiv:2303.03480, 2023. 1, 3
+[12] V. S. Dorbala, G. Sigurdsson, R. Piramuthu, J. Thomason, and G. S. Sukhatme. Clip-nav: Using clip for
+zero-shot vision-and-language navigation. arXiv preprint arXiv:2211.16649, 2022. 3
+[13] D. Driess, F. Xia, M. S. Sajjadi, C. Lynch, A. Chowdhery, B. Ichter, A. Wahid, J. Tompson, Q. Vuong,
+T. Yu, et al. Palm-e: An embodied multimodal language model. arXiv preprint arXiv:2303.03378, 2023. 1
+[14] D. Fried, R. Hu, V. Cirik, A. Rohrbach, J. Andreas, L.-P. Morency, T. Berg-Kirkpatrick, K. Saenko,
+D. Klein, and T. Darrell. Speaker-follower models for vision-and-language navigation. Advances in Neural
+Information Processing Systems, 31, 2018. 8
+[15] T.-J. Fu, X. E. Wang, M. F. Peterson, S. T. Grafton, M. P. Eckstein, and W. Y. Wang. Counterfactual
+vision-and-language navigation via adversarial path sampler. In European Conference on Computer Vision,
+pages 71–86. Springer, 2020. 3
+[16] S. Y. Gadre, M. Wortsman, G. Ilharco, L. Schmidt, and S. Song. Clip on wheels: Open-vocabulary models
+are (almost) zero-shot object navigators. arXiv, 2022. 3
+[17] C. Gao, J. Chen, S. Liu, L. Wang, Q. Zhang, and Q. Wu. Room-and-object aware knowledge reasoning for
+remote embodied referring expression. In Proceedings of the IEEE/CVF Conference on Computer Vision
+and Pattern Recognition, pages 3064–3073, 2021. 7
+10
+[18] R. Girshick. Fast r-cnn. In Proceedings of the IEEE international conference on computer vision, pages
+1440–1448, 2015. 5, 6
+[19] J. Gu, E. Stefani, Q. Wu, J. Thomason, and X. Wang. Vision-and-language navigation: A survey of
+tasks, methods, and future directions. In Proceedings of the 60th Annual Meeting of the Association for
+Computational Linguistics (Volume 1: Long Papers), pages 7606–7623, 2022. 3
+[20] P.-L. Guhur, M. Tapaswi, S. Chen, I. Laptev, and C. Schmid. Airbert: In-domain pretraining for vision-
+and-language navigation. In Proceedings of the IEEE/CVF International Conference on Computer Vision,
+pages 1634–1643, 2021. 3
+[21] W. Hao, C. Li, X. Li, L. Carin, and J. Gao. Towards learning a generic agent for vision-and-language
+navigation via pre-training. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+Recognition, pages 13137–13146, 2020. 3, 8
+[22] K. He, Y. Huang, Q. Wu, J. Yang, D. An, S. Sima, and L. Wang. Landmark-rxr: Solving vision-and-
+language navigation with fine-grained alignment supervision. Advances in Neural Information Processing
+Systems, 34:652–663, 2021. 3, 7
+[23] Y. Hong, C. Rodriguez, Y. Qi, Q. Wu, and S. Gould. Language and visual entity relationship graph for
+agent navigation. Advances in Neural Information Processing Systems, 33:7685–7696, 2020. 3
+[24] Y. Hong, C. Rodriguez-Opazo, Q. Wu, and S. Gould. Sub-instruction aware vision-and-language navigation.
+arXiv preprint arXiv:2004.02707, 2020. 7
+[25] Y. Hong, Z. Wang, Q. Wu, and S. Gould. Bridging the gap between learning in discrete and continuous
+environments for vision-and-language navigation.
+In Proceedings of the IEEE/CVF Conference on
+Computer Vision and Pattern Recognition, pages 15439–15449, 2022. 3
+[26] Y. Hong, Q. Wu, Y. Qi, C. Rodriguez-Opazo, and S. Gould. VLN
+œ
+BERT: A recurrent vision-and-
+language bert for navigation. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+Recognition, pages 1643–1653, 2021. 8
+[27] C. Huang, O. Mees, A. Zeng, and W. Burgard. Visual language maps for robot navigation. arXiv preprint
+arXiv:2210.05714, 2022. 3
+[28] E. Karpas, O. Abend, Y. Belinkov, B. Lenz, O. Lieber, N. Ratner, Y. Shoham, H. Bata, Y. Levine, K. Leyton-
+Brown, et al. Mrkl systems: A modular, neuro-symbolic architecture that combines large language models,
+external knowledge sources and discrete reasoning. arXiv preprint arXiv:2205.00445, 2022. 3
+[29] J. Krantz, E. Wijmans, A. Majumdar, D. Batra, and S. Lee. Beyond the nav-graph: Vision-and-language
+navigation in continuous environments. In European Conference on Computer Vision, pages 104–120.
+Springer, 2020. 3
+[30] A. Ku, P. Anderson, R. Patel, E. Ie, and J. Baldridge. Room-across-room: Multilingual vision-and-language
+navigation with dense spatiotemporal grounding. In Proceedings of the 2020 Conference on Empirical
+Methods in Natural Language Processing (EMNLP), pages 4392–4412, 2020. 3
+[31] J. Li, D. Li, S. Savarese, and S. Hoi. Blip-2: Bootstrapping language-image pre-training with frozen image
+encoders and large language models. arXiv preprint arXiv:2301.12597, 2023. 5, 6, 14
+[32] J. Li, H. Tan, and M. Bansal. Envedit: Environment editing for vision-and-language navigation. In
+Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 15407–
+15417, 2022. 3
+[33] L. H. Li, P. Zhang, H. Zhang, J. Yang, C. Li, Y. Zhong, L. Wang, L. Yuan, L. Zhang, J.-N. Hwang, et al.
+Grounded language-image pre-training. In Proceedings of the IEEE/CVF Conference on Computer Vision
+and Pattern Recognition, pages 10965–10975, 2022. 3
+[34] M. Li, Z. Wang, T. Tuytelaars, and M.-F. Moens. Layout-aware dreamer for embodied referring expression
+grounding. In AAAI, 2023. 7
+[35] X. Li, Y. Zhang, W. Yuan, and J. Luo. Incorporating external knowledge reasoning for vision-and-language
+navigation with assistant’s help. Applied Sciences, 12(14):7053, 2022. 7
+[36] C. Liu, F. Zhu, X. Chang, X. Liang, Z. Ge, and Y.-D. Shen. Vision-language navigation with random
+environmental mixup. In Proceedings of the IEEE/CVF International Conference on Computer Vision,
+pages 1644–1654, 2021. 3
+11
+[37] C.-Y. Ma, J. Lu, Z. Wu, G. AlRegib, Z. Kira, R. Socher, and C. Xiong. Self-monitoring navigation agent
+via auxiliary progress estimation. arXiv preprint arXiv:1901.03035, 2019. 6
+[38] A. Majumdar, G. Aggarwal, B. Devnani, J. Hoffman, and D. Batra. Zson: Zero-shot object-goal navigation
+using multimodal goal embeddings. arXiv preprint arXiv:2206.12403, 2022. 3
+[39] A. Majumdar, A. Shrivastava, S. Lee, P. Anderson, D. Parikh, and D. Batra. Improving vision-and-language
+navigation with image-text pairs from the web. In European Conference on Computer Vision, pages
+259–274. Springer, 2020. 3
+[40] OpenAI. Gpt-4 technical report, 2023. 1, 3, 6
+[41] A. Parvaneh, E. Abbasnejad, D. Teney, J. Q. Shi, and A. van den Hengel. Counterfactual vision-and-
+language navigation: Unravelling the unseen. Advances in Neural Information Processing Systems,
+33:5296–5307, 2020. 3
+[42] A. Pashevich, C. Schmid, and C. Sun. Episodic transformer for vision-and-language navigation. In
+Proceedings of the IEEE/CVF International Conference on Computer Vision, pages 15942–15952, 2021. 3
+[43] B. Peng, M. Galley, P. He, H. Cheng, Y. Xie, Y. Hu, Q. Huang, L. Liden, Z. Yu, W. Chen, et al. Check your
+facts and try again: Improving large language models with external knowledge and automated feedback.
+arXiv preprint arXiv:2302.12813, 2023. 3
+[44] Y. Qi, Z. Pan, Y. Hong, M.-H. Yang, A. van den Hengel, and Q. Wu. The road to know-where: An
+object-and-room informed sequential bert for indoor vision-language navigation. In Proceedings of the
+IEEE/CVF International Conference on Computer Vision, pages 1655–1664, 2021. 3, 7
+[45] Y. Qi, Z. Pan, S. Zhang, A. v. d. Hengel, and Q. Wu. Object-and-action aware model for visual language
+navigation. In European Conference on Computer Vision, pages 303–317. Springer, 2020. 7
+[46] Y. Qi, Q. Wu, P. Anderson, X. Wang, W. Y. Wang, C. Shen, and A. v. d. Hengel. Reverie: Remote embodied
+visual referring expression in real indoor environments. In Proceedings of the IEEE/CVF Conference on
+Computer Vision and Pattern Recognition, pages 9982–9991, 2020. 3
+[47] A. Radford, J. W. Kim, C. Hallacy, A. Ramesh, G. Goh, S. Agarwal, G. Sastry, A. Askell, P. Mishkin,
+J. Clark, et al. Learning transferable visual models from natural language supervision. In International
+Conference on Machine Learning, pages 8748–8763. PMLR, 2021. 3
+[48] T. L. Scao, T. Wang, D. Hesslow, L. Saulnier, S. Bekman, M. S. Bari, S. Bideman, H. Elsahar, N. Muen-
+nighoff, J. Phang, et al. What language model to train if you have one million gpu hours? arXiv preprint
+arXiv:2210.15424, 2022. 3
+[49] T. Schick, J. Dwivedi-Yu, R. Dessì, R. Raileanu, M. Lomeli, L. Zettlemoyer, N. Cancedda, and T. Scialom.
+Toolformer: Language models can teach themselves to use tools. arXiv preprint arXiv:2302.04761, 2023.
+3
+[50] D. Shah, B. Osi´nski, S. Levine, et al. Lm-nav: Robotic navigation with large pre-trained models of
+language, vision, and action. In Conference on Robot Learning, pages 492–504. PMLR, 2023. 1, 3
+[51] Y. Shen, K. Song, X. Tan, D. Li, W. Lu, and Y. Zhuang. Hugginggpt: Solving ai tasks with chatgpt and its
+friends in huggingface, 2023. 3
+[52] H. Tan and M. Bansal. Lxmert: Learning cross-modality encoder representations from transformers. In
+Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th
+International Joint Conference on Natural Language Processing (EMNLP-IJCNLP), pages 5100–5111,
+2019. 8
+[53] H. Tan, L. Yu, and M. Bansal. Learning to navigate unseen environments: Back translation with environ-
+mental dropout. In Proceedings of NAACL-HLT, pages 2610–2621, 2019. 3, 8
+[54] H. Touvron, T. Lavril, G. Izacard, X. Martinet, M.-A. Lachaux, T. Lacroix, B. Rozière, N. Goyal, E. Hambro,
+F. Azhar, et al. Llama: Open and efficient foundation language models. arXiv preprint arXiv:2302.13971,
+2023. 1, 3
+[55] S. Vemprala, R. Bonatti, A. Bucker, and A. Kapoor. Chatgpt for robotics: Design principles and model
+abilities. 2023, 2023. 3
+[56] H. Wang, W. Liang, J. Shen, L. Van Gool, and W. Wang. Counterfactual cycle-consistent learning for
+instruction following and generation in vision-language navigation. In Proceedings of the IEEE/CVF
+Conference on Computer Vision and Pattern Recognition, pages 15471–15481, 2022. 3
+12
+[57] H. Wang, W. Wang, W. Liang, C. Xiong, and J. Shen. Structured scene memory for vision-language
+navigation. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition,
+pages 8455–8464, 2021. 3
+[58] S. Wang, C. Montgomery, J. Orbay, V. Birodkar, A. Faust, I. Gur, N. Jaques, A. Waters, J. Baldridge, and
+P. Anderson. Less is more: Generating grounded navigation instructions from landmarks. In Proceedings
+of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 15428–15438, 2022. 3
+[59] X. Wang, Q. Huang, A. Celikyilmaz, J. Gao, D. Shen, Y.-F. Wang, W. Y. Wang, and L. Zhang. Reinforced
+cross-modal matching and self-supervised imitation learning for vision-language navigation. In Proceedings
+of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 6629–6638, 2019. 3
+[60] X. Wang, W. Xiong, H. Wang, and W. Y. Wang. Look before you leap: Bridging model-free and model-
+based reinforcement learning for planned-ahead vision-and-language navigation. In Proceedings of the
+European Conference on Computer Vision (ECCV), pages 37–53, 2018. 3
+[61] J. Wei, M. Bosma, V. Y. Zhao, K. Guu, A. W. Yu, B. Lester, N. Du, A. M. Dai, and Q. V. Le. Finetuned
+language models are zero-shot learners. arXiv preprint arXiv:2109.01652, 2021. 1, 3
+[62] J. Wei, Y. Tay, R. Bommasani, C. Raffel, B. Zoph, S. Borgeaud, D. Yogatama, M. Bosma, D. Zhou,
+D. Metzler, et al. Emergent abilities of large language models. arXiv preprint arXiv:2206.07682, 2022. 1
+[63] J. Wei, X. Wang, D. Schuurmans, M. Bosma, E. Chi, Q. Le, and D. Zhou. Chain of thought prompting
+elicits reasoning in large language models. arXiv preprint arXiv:2201.11903, 2022. 3
+[64] C. Wu, S. Yin, W. Qi, X. Wang, Z. Tang, and N. Duan. Visual chatgpt: Talking, drawing and editing with
+visual foundation models. arXiv preprint arXiv:2303.04671, 2023. 3
+[65] S. Wu, X. Fu, F. Wu, and Z.-J. Zha. Cross-modal semantic alignment pre-training for vision-and-language
+navigation. In Proceedings of the 30th ACM International Conference on Multimedia, pages 4233–4241,
+2022. 3
+[66] S. Yao, J. Zhao, D. Yu, N. Du, I. Shafran, K. Narasimhan, and Y. Cao. React: Synergizing reasoning and
+acting in language models. arXiv preprint arXiv:2210.03629, 2022. 3, 5
+[67] S. Zhang, S. Roller, N. Goyal, M. Artetxe, M. Chen, S. Chen, C. Dewan, M. Diab, X. Li, X. V. Lin, et al.
+Opt: Open pre-trained transformer language models. arXiv preprint arXiv:2205.01068, 2022. 1, 3
+[68] K. Zhou, K. Zheng, C. Pryor, Y. Shen, H. Jin, L. Getoor, and X. E. Wang. Esc: Exploration with soft
+commonsense constraints for zero-shot object navigation. arXiv preprint arXiv:2301.13166, 2023. 1, 3
+[69] D. Zhu, J. Chen, K. Haydarov, X. Shen, W. Zhang, and M. Elhoseiny. Chatgpt asks, blip-2 answers:
+Automatic questioning towards enriched visual descriptions, 2023. 18
+[70] F. Zhu, Y. Zhu, X. Chang, and X. Liang. Vision-language navigation with self-supervised auxiliary
+reasoning tasks. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition,
+pages 10012–10022, 2020. 6
+[71] W. Zhu, H. Hu, J. Chen, Z. Deng, V. Jain, E. Ie, and F. Sha. BabyWalk: Going farther in vision-and-
+language navigation by taking baby steps. In Proceedings of the 58th Annual Meeting of the Association
+for Computational Linguistics, pages 2539–2556. Association for Computational Linguistics, 2020. 7
+[72] W. Zhu, Y. Qi, P. Narayana, K. Sone, S. Basu, X. E. Wang, Q. Wu, M. P. Eckstein, and W. Y. Wang.
+Diagnosing vision-and-language navigation: What really matters. In NAACL, 2022. 3
+13
+Supplementary Material for NavGPT
+Section A provides additional details for NavGPT, including each component’s prompt and examples
+of observation descriptions. The experimental setup for prompting GPT-4 to generate instructions and
+draw top-down trajectory is described in Section B. Section C illustrates the limitation of NavGPT
+with some failure cases. Finally, Section D discusses the broader impacts of our work.
+A
+Implementation Details
+A.1
+Convert Visual Perception to Language Description (§3.22)
+For each viewpoint, given a heading direction θ, we use elevation angles ´30˝, 0˝ and 30˝ to
+capture three egocentric images from down, middle and top to form the observation for this direction.
+The field of view of each image is 45˝, so there is an overlapping of 15˝ of the there images in
+the same direction. The visual perception process for each direction includes two steps, including
+using BILP-2 [31] to caption the three images, then, summarizing the descriptions by the GPT-3.5
+summarizer.
+BILP-2 Prompt
+We tried various ways to prompt the BILP-2 model given the images from
+a viewpoint. Such as no prompt, prompting it with "Detailly describe the scene." or "This is a
+scene of". Ultimately, we selected "This is a scene of" as the preferred prompt for BILP-2 to
+generate descriptions for each image. Utilizing no prompt can lead to inconsistent description
+lengths, occasionally rendering the description excessively brief. When applying the prompt "Detailly
+describe the scene.", the resulting description primarily centers on the room type, neglecting object
+details. In contrast, our chosen prompt yields language descriptions that are highly pertinent to indoor
+scenes and emphasize object depictions. The examples of the caption results are shown in figure 5.
+Here is a single scene view from top, down and middle:
+down: a radiator in a room with a pool
+middle: a view of a pool from a window
+top: a window with a blind in it
+Summarize the scene in one sentence:
+A room with a pool features a radiator and a window
+with a blind, which offers a view of the pool outside.
+Here is a single scene view from top, down and middle:
+down: a kitchen with a yellow chair and black tiled
+floor
+middle: a kitchen with a refrigerator and a sink
+top: a large window with a white shade
+Summarize the scene in one sentence:
+A kitchen with a yellow chair and black tiled floor
+includes a refrigerator and a sink, with a large window
+featuring a white shade above.
+ChatGPT Summarizer Prompt
+Summarized Results
+Figure 5: The prompt for GPT-3.5 summarizer and the summarized results. The original descriptions from
+BLIP-2 are in orange.
+GPT-3.5 Summarizer Prompt
+Descriptions from BILP-2 could have a substantial amount of
+redund
+\end{document}

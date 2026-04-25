@@ -1,0 +1,19 @@
+\begin{table}[tp]
+\centering
+\tabcolsep=0.23cm
+\scriptsize
+\begin{tabular}{cccc|l|yc}
+\toprule
+\multicolumn{5}{c|}{CoW breeds} & \multicolumn{2}{c}{\robo}\\
+ID & Loc. & Arch. & Post  & Exp. Strategy  & \textsc{SPL} & \textsc{SR}\\\midrule
+\textcolor{tab:purple}{\Large{$\triangle$}} & CLIP-Grad. & B/32 & \checkmark  & photo & 9.5 & \textbf{15.2}\\
+\textcolor{tab:purple}{\Large{$\triangle$}} & CLIP-Grad. & B/32 & \checkmark  & prompt ens. & \textbf{9.7} & \textbf{15.2}\\
+\bottomrule
+
+\end{tabular}
+\vspace*{-1mm}
+\caption{\textbf{Prompt ablation.} For a fixed object localizers (CLIP-Grad. B/32 with post processing), we ablate over different choices of prompts. We find that the 80 prompt ensemble (prompt ens.), introduced by OpenAI, outperforms the simple prompt: ``a photo of a \{\}." (photo) in most cases. However, deltas are not large, suggesting that this is a less critical design decision in the CoW framework.
+}
+\label{tab:prompt}
+\vspace{-5mm}
+\end{table}

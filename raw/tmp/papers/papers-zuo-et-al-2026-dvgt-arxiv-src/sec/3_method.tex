@@ -1,0 +1,173 @@
+\section{Proposed Approach}
+\label{sec: method}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/e2e_vla_VGA.pdf}
+\vspace{-7mm}
+\caption{\textbf{Comparison of different paradigms for end-to-end autonomous driving}. Conventional end-to-end models rely on sparse perception representations for scene understanding. VLA models predict language descriptions to interpret driving scenarios. Our VGA model reconstructs dense 3D geometry to facilitate safe planning.}
+\label{fig:vga}
+\vspace{-6mm}
+\end{figure}
+
+\subsection{Vision-Geometry-Action Model}
+The fundamental objective of an autonomous driving system is to predict a safe and feasible future trajectory for the ego vehicle given historical and current sensor observations. 
+Formally, at the current time step $t$, given a sequence of multi-view image inputs $\mathbf{I}_{t-T:t}$ from the past $T$ frames and the current frame, the driving model $\mathcal{M}$ aims to predict the future ego-trajectory $\mathbf{A}_t$:
+\begin{equation}
+    \mathbf{A}_t = \mathcal{M}(\mathbf{I}_{t-T:t}).
+\end{equation}
+
+Conventional end-to-end models typically decompose this process into a sequential perception-prediction-planning pipeline~\cite{uniad, vad, gaussianad}. 
+The perception module $\mathcal{F}_{\text{perc}}$ first extracts high-level perceptual representations $\mathbf{Z}$ from the visual inputs. 
+The prediction module $\mathcal{F}_{\text{pred}}$ then forecasts the future motion $\mathbf{V}$ of surrounding agents. 
+Finally, the planning module $\mathcal{F}_{\text{plan}}$ utilizes these representations to generate the future ego-trajectory. 
+This process can be expressed as:
+\begin{align}
+    \mathbf{Z} = \mathcal{F}_{\text{perc}}(\mathbf{I}_{t-T:t}), \ \ 
+    \mathbf{V} = \mathcal{F}_{\text{pred}}(\mathbf{Z}), \ \ 
+    \mathbf{A}_t = \mathcal{F}_{\text{plan}}(\mathbf{Z}, \mathbf{V}).
+\end{align}
+However, this paradigm heavily relies on sparse perceptual representations like bounding boxes and map elements, which discard rich environmental context. 
+While some methods introduce 3D occupancy to provide a dense structural description, they inherently suffer from quantization errors due to voxel discretization. 
+Consequently, this incomplete and inaccurate modeling of scene structures fundamentally restricts the model's planning performance.
+
+Recently, Vision-Language-Action (VLA) models have emerged as a promising alternative, leveraging the strong semantic understanding capabilities of pre-trained Vision-Language-Models (VLMs) to facilitate driving~\cite{omnidrive, emma, doe-1, autovla}. 
+Given historical observations, a VLA model $\mathcal{M}_{\text{VLA}}$ typically outputs a textual description $\mathbf{L}_t$ of the current scene alongside the future trajectory prediction $\mathbf{A}_t$:
+\begin{equation}
+    \mathbf{A}_t, \mathbf{L}_t = \mathcal{M}_{\text{VLA}}(\mathbf{I}_{t-T:t}).
+\end{equation}
+Although VLA models demonstrate remarkable generalization, natural language is inherently ambiguous and coarse-grained. 
+It struggles to accurately and comprehensively capture the precise geometric details of driving scenes, thereby hindering high-fidelity scene understanding and robust trajectory planning.
+
+In this paper, we propose a novel \textbf{Vision-Geometry-Action (VGA)} framework, which identifies dense geometry as the critical bridge connecting visual inputs to driving actions. 
+Given multi-frame image inputs, our VGA model $\mathcal{M}_{\text{VGA}}$ jointly reconstructs the dense 3D pointmaps $\mathbf{P}_{t-T:t}$ and ego-poses $\mathbf{E}_{t-T:t}$, and predicts the future ego-trajectory $\mathbf{A}_t$:
+\begin{equation}
+    \mathbf{A}_t, \mathbf{P}_{t-T:t}, \mathbf{E}_{t-T:t} = \mathcal{M}_{\text{VGA}}(\mathbf{I}_{t-T:t}).
+\end{equation}
+This paradigm offers two fundamental advantages. 
+First, the continuous coordinate space of dense pointmaps eliminates quantization errors, providing a pixel-aligned, complete representation of both foreground objects and background environments. 
+Second, by explicitly modeling spatial geometry and camera poses across multi-frame inputs, the VGA model comprehensively captures temporally consistent static structures and coherent dynamic motions, thereby providing a more precise and reliable foundation for trajectory planning.
+
+
+\subsection{Streaming Geometry Reconstruction}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/streaming.pdf}
+\vspace{-7mm}
+\caption{\textbf{Comparison of different paradigms for geometry reconstruction}. Batch-processing models like DVGT~\cite{dvgt} compute pair-wise relations across all frames, incurring an overall $\mathcal{O}(T^2)$ complexity. Full-history streaming models like StreamVGGT~\cite{streamvggt} extract temporal cues from the entire history, leading to an $\mathcal{O}(T)$ per-frame complexity. In contrast, our sliding-window streaming strategy attends to a fixed-size cache of length $W$, achieving a constant $\mathcal{O}(W)$ per-frame complexity.}
+\label{fig:stream}
+\vspace{-6mm}
+\end{figure}
+
+In the VGA framework, dense geometry reconstruction from multi-frame inputs is essential for comprehensive scene understanding.
+Recently, numerous works~\cite{vggt, pi3, dvgt} have made progress by adopting a batch-processing paradigm. 
+Given a sequence of image inputs $\mathbf{I}_{t-T:t}$, these models jointly reconstruct global pointmaps and ego-poses for all frames, typically anchored to the first frame's coordinate system:
+\begin{equation}
+    \mathbf{P}_{t-T:t}, \mathbf{E}_{t-T:t} = \mathcal{G}_{\text{batch}}(\mathbf{I}_{t-T:t}),
+\end{equation}
+where $\mathcal{G}_{\text{batch}}$ denotes batch-processing reconstruction paradigm.
+However, this paradigm requires computing pairwise spatial interactions across all input frames, resulting in an $\mathcal{O}(T^2)$ computational complexity. 
+More severely, when processing online inputs frame-by-frame in driving scenarios, the model redundantly reprocesses the overlapping historical frames at every time step.
+This massive computational redundancy leads to prohibitive inference latency, making it entirely unsuited for online, real-time autonomous driving applications~\cite{dvgt}.
+
+To alleviate this redundant computation, recent works like StreamVGGT~\cite{streamvggt} introduce a full-history streaming reconstruction framework with a feature caching mechanism. 
+When receiving a new frame input $\mathbf{I}_{t}$, the model $\mathcal{G}_{\text{stream}}$ only computes the interaction between the current frame and the cached historical features $\mathbf{C}_{t-T:t-1}$, thereby reducing the computational complexity from $\mathcal{O}(T^2)$ to $\mathcal{O}(T)$. 
+After the prediction, the current frame's features are updated into the cache for the next-frame prediction.
+This process can be formulated as:
+\begin{equation}
+    \mathbf{P}_t, \mathbf{E}_t, \mathbf{C}_{t-T:t} = \mathcal{G}_{\text{stream}}([\mathbf{I}_{t}, \mathbf{C}_{t-T:t-1}]).
+\end{equation}
+Although this framework avoids repeatedly computing historical frames, it still relies on the first frame as the global reference coordinate system. 
+Consequently, the model must retain features of the entire history. 
+This causes memory and computational costs that scale linearly with the sequence length, rendering the approach prohibitive for continuous, infinite-horizon driving scenarios.     
+
+To overcome these bottlenecks, we propose a sliding-window streaming strategy, as shown in~\cref{fig:stream}. 
+The core idea is to maintain a historical feature cache $\mathcal{C}_{t-W:t-1}$ with a fixed window size of $W$, ensuring a constant $\mathcal{O}(W)$ per-frame complexity. 
+Crucially, to eliminate the dependency on the full historical sequence, we decouple the geometry reconstruction from the first-frame coordinate system. 
+Instead, we reconstruct the local geometry $\mathbf{P}_t$ in the current frame's ego-coordinate system and predict the ego-pose $\mathbf{E}_t$ relative to the previous frame. Our sliding-window streaming inference process can be formulated as:
+\begin{equation}
+    \mathbf{P}_t, \mathbf{E}_t, \mathbf{C}_{t-W+1:t} = \mathcal{G}_{\text{window}}([\mathbf{I}_{t}, \mathbf{C}_{t-W:t-1}]),
+\end{equation}
+where $\mathcal{G}_{\text{window}}$ denotes sliding-window streaming reconstruction paradigm.
+After processing the current frame, the cache is updated in a First-In-First-Out (FIFO) manner, discarding the earliest frame's features $\mathbf{C}_{t-W}$ and appending the current frame's features $\mathbf{C}_{t}$. 
+Our sliding-window streaming framework can efficiently process arbitrary-length video streams with constant overhead, adhering to the strict efficiency constraints of real-time autonomous driving systems.
+
+
+\subsection{Streaming Driving Visual Geometry Transformer}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/framework.pdf}
+\vspace{-7mm}
+\caption{\textbf{Overall archetecture of \model}. Our model consists of an image encoder, a geometry transformer with temporal causal attention, and a set of prediction heads to jointly output geometry reconstruction and trajectory planning. }
+\label{fig:arch}
+\vspace{-6mm}
+\end{figure}
+
+To realize the sliding-window streaming paradigm for efficient geometry reconstruction and trajectory planning, we propose \model, a Streaming Driving Visual Geometry Transformer.
+At time step $t$, given multi-view image inputs $\mathbf{I}_{t} \in \mathbb{R}^{V \times H \times W \times 3}$ from $V$ cameras and a historical feature cache $\mathbf{C}_{t-W:t-1}$ containing the past $W$ frames, the model predicts three components: 
+(1) the multi-view 3D pointmaps $\mathbf{P}_t \in \mathbb{R}^{V\times H\times W\times 3}$ in the current ego-coordinate system; 
+(2) the current ego-pose $\mathbf{E}_t \in \mathbb{R}^7$ (comprising a 3D translation and a 4D rotation quaternion) relative to the previous frame;
+(3) the future $N$-step planning trajectory $\mathbf{A}_t \in \mathbb{R}^{N\times 3}$ (representing x, y coordinates, and yaw angle).
+The cache is then updated to the current frame. 
+The overall process can be expressed as:
+\begin{equation}
+    \mathbf{A}_t, \mathbf{P}_t, \mathbf{E}_t, \mathbf{C}_{t-W+1:t} = \mathcal{M}_{\text{DVGT-2}}(\mathbf{I}_{t}, \mathbf{C}_{t-W:t-1}).
+\end{equation}
+
+\textbf{Overall Architecture}. 
+As shown in ~\cref{fig:arch}, our \model consists of an image encoder $\mathcal{E}$, a geometry transformer $\mathcal{G}$, and task-specific prediction heads $[\mathcal{H}^{\text{vis}}, \mathcal{H}^{\text{pose}}, \mathcal{H}^{\text{traj}}]$. 
+Given the multi-view images $\mathbf{I}_{t}$ of the current time step $t$, we first employ a pre-trained vision foundation model~\cite{dinov3} to extract visual tokens:
+\begin{equation}
+    \mathbf{F}_t^{\text{vis}} = \mathcal{E}(\mathbf{I}_t).
+\end{equation}
+To explicitly aggregate global representations for spatial reasoning and planning, we append learnable pose tokens $\mathbf{F}_t^{\text{pose}}$ and trajectory tokens $\mathbf{F}_t^{\text{traj}}$ to the visual tokens of each view, forming the unified input tokens:
+\begin{equation}
+    \mathbf{F}_t = [\mathbf{F}_t^{\text{vis}}, \mathbf{F}_t^{\text{pose}}, \mathbf{F}_t^{\text{traj}}].
+\end{equation}
+Subsequently, these combined tokens, along with the historical cache $\mathbf{C}_{t-W:t-1}$, are fed into the geometry transformer $\mathcal{G}$ for spatial-temporal reasoning:
+\begin{equation}
+    \mathbf{G}_t^{\text{vis}}, \mathbf{G}_t^{\text{pose}}, \mathbf{G}_t^{\text{traj}} = \mathcal{G}(\mathbf{F}_t, \mathbf{C}_{t-W:t-1}).
+\end{equation}
+Finally, the updated tokens are routed to their respective prediction heads to generate the 3D pointmaps $\mathbf{P}_t$, ego-pose $\mathbf{E}_t$, and future trajectory $\mathbf{A}_t$:
+\begin{equation}
+    \mathbf{P}_t = \mathcal{H}^{\text{vis}}(\mathbf{G}_t^{\text{vis}}), \ \
+    \mathbf{E}_t = \mathcal{H}^{\text{pose}}(\mathbf{G}_t^{\text{pose}}), \ \
+    \mathbf{A}_t = \mathcal{H}^{\text{traj}}(\mathbf{G}_t^{\text{traj}}).
+\end{equation}
+The overall pipeline of our model's efficient online inference is illustrated in~\cref{fig:infer}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/infer.pdf}
+\vspace{-7mm}
+\caption{\textbf{Efficient inference of \model}. Given the current frame multi-view input and the cache of past $W$ frames, our model performs efficient geometry reconstruction and trajectory planning in an online manner, avoiding recomputing historical frames.}
+\label{fig:infer}
+\vspace{-6mm}
+\end{figure}
+
+\textbf{Geometry Transformer.} 
+Following DVGT~\cite{dvgt}, we utilize a factorized attention mechanism to efficiently model the complex spatial-temporal relations across multiple views and frames. 
+The geometry transformer $\mathcal{G}$ comprises $L$ cascaded blocks, each executing three sequential attention operations:
+\begin{itemize}
+    \item \textbf{Intra-View Local Attention} facilitates fine-grained token interactions within individual images.
+    \item \textbf{Cross-View Spatial Attention} enables spatial reasoning across the $V$ views of the current frame.
+    \item \textbf{Temporal Causal Attention} performs temporal aggregation between the current frame and the historical cache.
+\end{itemize}
+In the Temporal Causal Attention module, the current frame's tokens serve as the query, while the cached features of past $W$ historical frames act as the keys and values. 
+Crucially, to support infinite-length streaming inference, we discard conventional absolute temporal positional encoding and adopt MRoPE-I~\cite{mrope} for relative temporal positional encoding instead. 
+This design ensures that the cached historical features remain invariant over time, allowing them to be reused directly for future interactions without recomputation.
+After processing the current frame, the cache is updated following a First-In-First-Out (FIFO) principle. 
+The earliest frame's features are discarded, and the current intermediate features $\mathbf{\hat{G}}_t$ of each transformer layer are pushed into the cache:
+\begin{equation}
+    \mathbf{C}_{t-W+1:t} = \text{FIFO}(\mathbf{C}_{t-W:t-1}, \mathbf{\hat{G}}_t),
+\end{equation}
+This sliding-window mechanism ensures that the model avoids redundant computation for historical frames, maintaining a constant and fast inference speed.
+
+\textbf{Prediction Heads}. 
+We employ three specialized heads to decode the output representations of the geometry transformer.
+The visual tokens are processed by a DPT head~\cite{dpt} $\mathcal{H}^{vis}$ to recover the dense 3D pointmaps $\mathbf{P}_t$. 
+For pose and trajectory prediction, we first aggregate the corresponding tokens across all views.
+Inspired by DiffusionDrive~\cite{diffusiondrive}, we then employ two anchor-based diffusion heads $\mathcal{H}^{\text{pose}}$ and $\mathcal{H}^{\text{traj}}$ to model the prior distributions of the ego-pose and ego-trajectory, respectively.
+By leveraging a truncated diffusion strategy, these heads robustly decode the relative pose $\mathbf{E}_t$ and the future driving trajectory $\mathbf{A}_t$.

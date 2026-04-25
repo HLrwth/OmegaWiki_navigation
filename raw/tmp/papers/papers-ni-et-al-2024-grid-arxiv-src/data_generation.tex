@@ -1,0 +1,19 @@
+% \subsubsection{Dataset Generation}\label{subsubsection-data-generation}
+
+% graph node edge可扩展
+To generate data, we constructed a dictionary including various node types, edge types, and their respective properties. The advantage of synthesizing the dataset with an algorithm is that nodes, edges, actions, and instructions can be easily managed. Simply by changing the content in the dictionary, the depicted scene in the graph can be altered. Currently, our emphasis is on generating domestic scenes. Thus, the nodes are the rooms and objects that are commonly found in houses.
+
+
+% How we generate scene 0
+We start by establishing a scene graph at state 0. Initially, a floor node is created as the foundational element of the scene hierarchy. Subsequently, we attach room nodes to the root node. This is done by randomly sampling a distinct set of room nodes from the dictionary, with the connecting edge between room nodes and the floor node signifying an \texttt{in} relationship. Currently, the scenario of a room inside another room is excluded. Finally, a selection of objects is randomly drawn from the dictionary. These selected objects, known as scene objects, are integrated into the scene. Their locations are defined in relation to rooms or other objects. The former indicates a relationship of \texttt{in}, and the latter depicts a \texttt{on} relationship, suggesting the act of stacking. 
+
+% How we generate instruction-subtask
+Once the scene graph for state 0 is established, the entire scene is viewed as a blueprint. From this, we generate a list of instructions and associated subtask pairs suitable for the scene. 
+A range of subtask sequences that the robot can execute are predefined as shown in Tab. \ref{tab-Subtask_Action_Count}. The corresponding instructions come in various expressive forms. Multiple expressions of the same instruction were generated using ChatGPT-4, which served as an instruction template. After selecting an instruction-subtask pair, we extract an instruction expression from the templates, then incorporate the names of the source and target objects into both the instruction templates and the subtask sequence. 
+% instruction, subtask 可扩展
+Tab. \ref{tab-instruction-subtask-examples} showcases examples of these instruction-subtask combinations. It's worth noting that both the instruction templates and subtasks are adaptable, enabling modifications based on a robot's capabilities.
+
+% How to update scene and robot accordingly 
+In practical scenarios, subtasks are the decision of the robot after viewing the scene graph and robot graph. As such, the synthesized subtasks serve as guidelines in the generation of robot and scene graphs across varying states. 
+For example, when the robot is at the state shown in Fig. \ref{fig-First_Pic}, after successfully executing the subtask GRID generated which is to pick up the teacup, the robot should have the teacup in its hand. Thus, the updated robot graph should have a cup with a \texttt{grasp} relationship, and the node should also be removed from the updated scene graph.
+For instance, referring to Fig. \ref{fig-First_Pic}, the current predicted subtask is pick tea cup 46. Consequently, the updated robot graph should depict the cup with a "grasp" relationship, and the teacup node should also be removed from the refreshed scene graph.

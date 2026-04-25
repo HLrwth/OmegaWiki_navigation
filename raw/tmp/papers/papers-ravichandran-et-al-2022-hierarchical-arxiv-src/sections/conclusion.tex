@@ -1,0 +1,28 @@
+%!TEX root = ../main.tex
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We proposed an approach to learn effective robot navigation policies using a 3D scene graph (in particular, a DSG).
+Our experiments show the advantages of explicit memory and hierarchical representations encoded in the DSG for learning high-quality policies
+compared to more typical visuomotor policies.
+%To our knowledge, this represents the first use of 3D DSGs\todo{claim to be defended in related work, against Kurenkov et al. and Sunderhauf} in reinforcement learning.
+%For this reason, 
+\highlight{Obstacle avoidance}
+% Low-level navigation 
+using solely graphical data remains a challenge; 
+future work could further refine the Action Layer or incorporate dense depth sources (\eg from the DSG's Mesh layer).
+We believe there are several other avenues for future work including developing more complex node feature
+embeddings and investigating other GNN message passing schemes.
+% , and testing on real robots. 
+\highlight{
+We are especially interested in integrating Hydra~\cite{Hughes2022Hydra}, a method for real-time DSG construction, 
+which was proposed in parallel to our work and would enable experiments on physical robots.
+}
+
+%Of particular interest is including
+%dynamic elements---such as humans---in the navigation policies, an aspect that should be facilitated by the expressive power of the DSG.
+%which should be relatively straightforward considering the expressive power of DSGs. 
+% As such, further investigation into 3D DSG processing (\eg, layer and feature selection), Action layer construction, and GNN policy design are all warranted.
+% In addition, future experiments should include non-simulated DSGs plus additional environments that include dynamic elements such as humans or other robots.

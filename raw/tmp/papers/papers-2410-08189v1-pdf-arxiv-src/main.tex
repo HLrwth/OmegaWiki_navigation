@@ -1,0 +1,119 @@
+\documentclass{article}
+
+\usepackage{graphicx} 
+% if you need to pass options to natbib, use, e.g.:
+%     \PassOptionsToPackage{numbers, compress}{natbib}
+% before loading neurips_2024
+
+
+% ready for submission
+\usepackage[final]{neurips_2024}
+\usepackage{color}
+\usepackage{natbib}
+\setcitestyle{numbers,square}
+
+
+% to compile a preprint version, e.g., for submission to arXiv, add add the
+% [preprint] option:
+    % \usepackage[preprint]{neurips_2024}
+
+
+% to compile a camera-ready version, add the [final] option, e.g.:
+%     \usepackage[final]{neurips_2024}
+
+
+% to avoid loading the natbib package, add option nonatbib:
+%    \usepackage[nonatbib]{neurips_2024}
+
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+\usepackage{amsmath} 
+\usepackage{arydshln}
+\usepackage{wrapfig}
+\usepackage{float}
+\usepackage{color}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{colortbl}
+\definecolor{mygray}{gray}{.85}
+\definecolor{myhighlight}{RGB}{193,210,240}
+\definecolor{newnodepurple}{RGB}{184,170,237}
+\definecolor{longedgered}{RGB}{192,0,0}
+\definecolor{shortedgegreen}{RGB}{0,176,80}
+\definecolor{verylightgray}{RGB}{240,240,240} 
+\usepackage{adjustbox}
+\usepackage{wrapfig}
+\usepackage{listings}  
+\usepackage[framemethod=TikZ]{mdframed}  
+  
+
+\newmdenv[  
+  backgroundcolor=verylightgray,  
+  hidealllines=true,  
+  innerleftmargin=8pt,  
+  innerrightmargin=8pt,  
+  innertopmargin=8pt,  
+  innerbottommargin=8pt  
+]{graybox}  
+  
+
+
+\title{SG-Nav: Online 3D Scene Graph Prompting for LLM-based Zero-shot Object Navigation}
+
+\author{
+  Hang Yin$^{1}$\thanks{~Equal contribution. $^\dag$ Project lead. $^\ddagger$ Corresponding author.}, Xiuwei Xu$^{1*\dagger}$, Zhenyu Wu$^2$, Zhou Jie$^1$, Jiwen Lu$^{1\ddagger}$ \\
+  $^1$Tsinghua University \\
+  $^2$Beijing University of Posts and Telecommunications \\
+  \texttt{\{yinh23, xxw21\}@mails.tsinghua.edu.cn} \\
+  \texttt{wuzhenyu@bupt.edu.cn, \{jzhou, lujiwen\}@tsinghua.edu.cn} \\
+}
+
+\begin{document}
+
+
+\maketitle
+
+
+\begin{abstract}
+  \input{tex/abstract}
+\end{abstract}
+
+
+\section{Introduction}
+    \input{tex/introduction}
+
+\section{Related Works}
+    \input{tex/related}
+
+\section{Approach}
+    \input{tex/approach}
+    
+\section{Experiment}
+    \input{tex/experiment}
+
+\section{Conclusion}
+    \input{tex/conclusion}
+    
+\section*{Acknowledgments}
+    \input{tex/acknowledgments}
+
+
+{
+  \small
+  \bibliographystyle{plain}
+  \bibliography{main}
+}
+
+
+\section{Appendix}
+    \input{tex/supp}
+
+\end{document}

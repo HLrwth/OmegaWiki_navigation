@@ -1,0 +1,120 @@
+\label{sec:approach}
+\begin{figure}[t]
+    \begin{center}
+    \includegraphics[width=\linewidth]{figures/pipeline.pdf}
+    \end{center}
+    \vspace{-2mm}
+    \caption{Pipeline of SG-Nav. We construct a hierarchical 3D scene graph as well as an occupancy map online. At each step, we divide the scene graph into several subgraphs, each of which is prompted to LLM with a hierarchical chain-of-thought for structural understanding of the scene context. We interpolate the probability score of each subgraph to the frontiers and select the frontier with highest score for exploration. This decision is also explainable by summarizing the reasoning process of the LLM. With the scene graph representation, we further design a re-perception mechanism, which helps the agent give up false positive goal object by continuous credibility judgement.}
+    \label{fig:pipeline}
+\end{figure}
+
+In this section, we first provide the definition of zero-shot object navigation and introduce the overall pipeline of SG-Nav. Then we describe how to construct an open-vocabulary and hierarchical 3D scene graph online. Finally we show how to prompt the LLM with 3D scene graph to achieve context-aware and robust object navigation.
+
+\subsection{Zero-shot Object Navigation}
+\textbf{Problem Definition.} A mobile agent is tasked with navigating to an object $o$ specified by its category $c$ in an unknown environment. The agent receives streaming RGB-D video as input along with its exploration and decides where to go until it finds the goal object. Formally, at each time instant $t$, the input to the agent is a posed RGB-D image and $o$ and the agent should execute an action $a\sim \mathcal{A}$, where $\mathcal{A}$ consists of \texttt{move\_forward, turn\_left, turn\_right} and \texttt{stop}. The task is successful if the agent stops within $d_s$ meters of the goal object in less than $T$ steps. Otherwise it fails.
+
+Different from conventional object navigation which requires training in simulation environment with fixed vocabulary of categories $c$, we study zero-shot object navigation: the goal category $c$ can be freely specified with text in an open-vocabulary manner, and the navigation system does not require any training or finetuning, which is of great generalization ability.
+
+
+
+\textbf{Overview.} Since performing open-vocabulary object navigation without training is very challenging, we resort to large language model (LLM)~\cite{touvron2023llama,achiam2023gpt} to solve this problem. 
+LLM demonstrates extensive knowledge and surprising generalization ability, which is a best choice to handle this zero-shot task. To make LLM aware of the visual observation of the environment, we propose to construct an online 3D scene graph, which contains rich context information about the environment and is suitable for interacting with LLM. At each step, we prompt the LLM with our 3D scene graph with hierarchical chain-of-thought and graph-based re-perception for decision making. The pipeline is shown in Figure~\ref{fig:pipeline}.
+
+\subsection{Online 3D Scene Graph Construction}
+In this subsection, we first provide formal definition of our 3D scene graph. Then we detail how to construct the scene graph in real time and online.
+
+\begin{wrapfigure}{r}{0.5\textwidth}
+    \begin{center}
+    \includegraphics[width=0.5\textwidth]{figures/SG.pdf}
+    \end{center}
+    \vspace{-2mm}
+    \caption{The incremental generation of edges. We densely connect \textcolor{newnodepurple}{newly registered nodes (purple)} to all other nodes by efficiently prompting the LLM. 
+    We divide the edges into \textcolor{longedgered}{long edges} and \textcolor{shortedgegreen}{short edges} and prune less informative ones with different strategies.}
+    \label{fig:SG}
+\end{wrapfigure}
+
+\textbf{Hierarchical 3D Scene Graph.} A 3D scene graph describe the 3D scene with nodes and edges between these nodes. We define three kinds of nodes: object, group and room, to represent the scenes in different graininess. Here group indicates a set of related objects, such as a dining table and its surrounding chairs, TV and TV cabinet. Edge can exist between any pair of nodes. If two nodes are not in the same level (e,g,\ chair and living room), the edge between them represents affiliation (i.e.\ this chair belongs to this living room). If two nodes are in the same level, the edge represents the relationship between them, which can be spatial relationship such as \emph{on the top of} between close objects, or functional relationship between far away objects like a TV and its opposite sofa.
+
+
+
+\textbf{Incremental Updating and Pruning.} Since there are many objects in the environment and the relationship between them are complicated, building the scene graph for the whole scene is time-consuming.
+To enable real-time online construction of the 3D scene graph, we propose to incrementally update it across frames. That is, at each time $t$, we register new nodes $\mathcal{N}_t$ from the RGB-D observation, and connect these nodes with the previous scene graph $\mathcal{G}_{t-1}$ to acquire $\mathcal{G}_t$.
+    
+We adopt different strategy to acquire different level of nodes.
+For object nodes, we leverage online open-vocabulary 3D instance segmentation method~\cite{gu2023conceptgraphs} to acquire the 3D instance. Formally, at each time $t$, the method detects and segments objects from the RGB-D observation and synchronously reconstruct the 3D point clouds for the environment. These newly detected objects will be matched with object nodes detected from the previous $t-1$ frames and merged into them. Objects that do not match with any previous one will be registered as a new object node. Each object node has a semantic category and its confidence score.
+Then group nodes are computed based on all object nodes up to time $t$. If two object nodes are connected by an edge and their categories are related, we register a group for them. This process will iterate until no new node can be assign to this group. We pre-define a dictionary to tell which pair of categories are related by LLM, which is detailed in Section~\ref{1}.
+For room nodes, we follow the same paradigm for acquiring object nodes, where room is regarded as instance and thus we can prompt the open-vocabulary 3D instance segmentation model with the room type.
+
+
+
+We also design different strategies to build edges between the nodes of different levels.
+We first connect high-level nodes with their affiliated low-level nodes. For room-object node pair, we think the object belongs to the room if the instance mask of this object on the point clouds is contained in the instance mask of this room.
+For room-group node pair, we connect them if all objects in this group belongs to the room.
+We do not additionally connect group and object nodes since the former is registered based on the latter.
+
+Then we connect related object nodes to build intra-level edges, as shown in Figure~\ref{fig:SG}. Note there is no intra-level edges between group and room nodes.
+For newly registered object nodes at time $t$, we first densely connect them with all object nodes, and then perform pruning to remove less informative edges. 
+We combine $m$ newly registered nodes and $n$ previous nodes to form $m(m+n)$ edges. 
+For each edge, we can prompt LLM with the categories of connected nodes and ask LLM to infer their relationship. However, traversing all $m(m+n)$ edges and feed prompts to LLM requires $\mathcal{O}(m(m+n))$ computational complexity. 
+To speed up the dense connecting process for real-time processing, we propose a new format of prompt: \textcolor{brown}{\textit{Predict the most likely relationships between these pairs of objects:} [$\{(a,b)|a\in S_{n},b \in S_{n} \cup S_{p} \}$]}, where $\mathcal{S}_{n}$ and $\mathcal{S}_{p}$ are the set of $m$ newly registered nodes and $n$ previous nodes. 
+This enables LLM to generate relationships between all pairs of nodes in one-shot with much less computational cost, for which we provide theoretical derivation below.
+
+
+According to~\cite{wang2020linformer}, complexity of processing $L$ tokens for LLM is $\mathcal{O}(L^r)$, where $1<r\le2$.
+Suppose $L_{pro}$ and $L_{res}$ represent the number of tokens of the prompt and LLM's response respectively.
+Then the computational complexity of processing $m(m+n)$ pairs of nodes for our method and the naive $\mathcal{O}(m(m+n))$ method are $T_{our}=\mathcal{O}\left(\left(L_{pro}+m(m+n) \cdot L_{res}+m(m+n) \cdot 2\right)^{r}\right)$ and $T_{naive}=m(m+n) \cdot \mathcal{O}\left((L_{pro}+L_{res})^{r}\right)$ respectively\footnote{We provide detailed proof process and illustrated examples in Section~\ref{B}.}.
+Since $L_{pro} \gg 2$ and $L_{pro} \gg L_{res}$, we can approximately treat $\frac{2}{L_{pro}}=0$ and $\frac{L_{res}}{L_{pro}}=\alpha$ ($\alpha\le0.01$). Assume that $1\le m\le5$, $1\le n\le100$. We then compute the ratio between them:
+\begin{equation}\label{eq1}
+    \frac{T_{our}}{T_{naive}}=\frac{\left(L_{pro}+m(m+n) \cdot L_{res}+m(m+n) \cdot 2\right)^{r}}{m(m+n) \cdot (L_{pro}+L_{res})^{r}} < \frac{c}{m+n}
+\end{equation}
+where $c$ is a small constant. Consequently, our method reduces the complexity from $\mathcal{O}(m(m+n))$ to $\mathcal{O}(m)$.
+In this way, the LLM can generate new edge proposals in fast speed.
+
+
+We further prune the dense connected edges to make the 3D scene graph more precise. We divide newly generated relationships into two categories: long-range and short-range. The basis for this division is whether there is a RGB-D image containing the two connected objects. If true, this edge is short-range, for which we can feed the RGB image to a vision language model (VLM) like LLaVA~\cite{liu2024visual} and ask whether this relationship exists. Nonexistent ones will be pruned.
+Otherwise the edge is a long-range one. We design two standards to validate it: (1) the line connecting two objects is unobstructed and parallel to the wall of room; (2) these two object nodes belong to the same room node. Only edges meet with both standards can be preserved.
+
+
+\subsection{Prompting LLM with 3D Scene Graph}
+In this subsection, we describe how to prompt LLM with the 3D scene graph at each step for decision making. Since directly predicting $a$ is hard for LLM, we adopt Frontier-based Exploration (FBE) strategy to divide the decision into two part: (1) synchronous with the 3D scene graph, we build an online occupancy map to indicate explored, unexplored and occupied area in BEV, based on which we compute the frontiers of explored area. In order to further explore the environment, the agent must go through one of the frontier. So in high level, the LLM is only required to select one of the frontier which has the highest probability to find $o$; (2) once the frontier to be explore is chosen, we simply apply local policy like Fast Marching Method~\cite{sethian1999fast} for path planning and output $a$.
+
+\textbf{Hierarchical Chain-of-thought Prompting.} 
+Different from previous methods~\cite{yu2023l3mvn,zhou2023esc} that prompt LLM with only categories of objects near each frontier, we compute the probability $P^{fro}$ of each frontier by prompting LLM with our 3D scene graph.
+At time $t$, we divide the scene graph $\mathcal{G}_t$ into subgraphs, each of which is determined by an object node with all its parent nodes and other directly connected object nodes.
+For each subgraph, we predict $P^{sub}$, the possibility of goal appearing near this subgraph. Then the probability $P^{fro}_i$ of the $i$-th frontier can be averaged by:
+\begin{equation}
+\label{CoT}
+    P^{fro}_i=\sum_{j=1}^{M}{\frac{P^{sub}_j}{D_{ij}}}~~(i\in\{1, 2, ..., N\})
+\end{equation}
+where $M$ is the total number of subgraphs and $D_{ij}$ is the distance between the center of the $i$-th frontier and the central object node of the $j$-th subgraph.
+
+In order to make the prediction of $P^{sub}$ accurate and explainable, we propose a hierarchical chain-of-thought method to prompt LLM, which fully exploits the structure information contained in the subgraphs.
+Specifically, for each subgraph, LLM is first prompted with \textcolor{brown}{\textit{Predict the most likely distance between} [object] \textit{and} [goal]}, where [object] means the category of the central object node.
+Then we prompt LLM to ask question related to the navigation goal, with the prompt: \textcolor{brown}{\textit{Ask questions about the } [object]\textit{ and } [goal] \textit{ for predicting their distance}}. 
+After obtaining the questions about goal, we prompt LLM to answer those questions according to the information of subgraph, with the prompt: \textcolor{brown}{\textit{Given} [nodes] \textit{and} [edges] \textit{ of subgraph, answer above }[questions]\textit{}}. 
+Therefore, from those answers we get all the necessary information required for inferring the position of goal.
+Finally, we prompt LLM to summarize the conversation and predict $P$, with the prompt \textcolor{brown}{\textit{Based on the above conversation, determine the most likely distance between this subgraph and }[goal]}. And $P^{sub}$ can be simply computed by taking the inverse of the outputted distance.
+The LLM also summarizes the analysis process of the nearest $3$ subgraphs to the selected frontier to explain the reason for decision.
+
+
+
+
+\textbf{Graph-based Re-perception.}
+Conventional object navigation framework does not take perception error into consideration.
+Once the agent detects out false positive objects of the goal category, it will not explore or perceive the environment any more and directly navigate to this object.
+
+To solve this problem, we enhance the current object navigation framework with graph-based re-perception mechanism.
+When the agent detects out a goal object, it will approach to this object, observe it from multiple perspectives and accumulate a credibility score $S$.
+For the $k$-th RGB-D observation since this moment, we compute the credibility of it by:
+\begin{equation}
+    S_k=C_k\cdot\sum_{j=1}^{M}{\frac{P^{sub}_j}{D_{j}}}
+\end{equation}
+where $C_k$ is the confidence score of this goal object, $D_j$ is the distance between the central object node of the $j$-th subgraph and this object. 
+The success condition for our re-perception mechanism is:
+\begin{equation}
+    \label{N_stop}
+    N_{stop}<N_{max},~~{\rm where}~~N_{stop}=N,~~{\rm s.t.}~~\sum_{i=1}^{N-1}{S_i}<S_{thres}\le\sum_{i=1}^{N}{S_i}
+\end{equation}
+where $N_{max}$ is a pre-defined maximum number of steps.
+If succeed, the agent will navigate to this goal object without any further exploration or perception. Otherwise, it will give up this object and continue the exploration.
+

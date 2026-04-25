@@ -1,0 +1,93 @@
+\section{\sysName: Instruction Following with Pre-Trained Models}
+\label{sec:method}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/overview1.jpg}
+    \caption{\textbf{System overview:} (a) \gcc uses a goal-conditioned distance function to infer connectivity between the set of raw observations and constructs a topological graph. (b) \llm translates natural language instructions into a sequence of textual landmarks. (c) \vlm infers a joint probability distribution over the landmark descriptions and nodes in the graph, which is used by (d) a graph search algorithm to derive the optimal walk through the graph. (e) The robot drives following the walk in the real world using the \gcc policy.}
+    \label{fig:components}
+\end{figure}
+
+\sysName combines the components discussed earlier to follow textual instructions in the real world. The \llm parses free-form instructions into a list of landmarks $\bar{\ell}$ (Sec.~\ref{sec:text2nav}), the \vlm associates these landmarks with nodes in the graph by estimating the probability that each node $\bar{v}$ corresponds to each $\bar{\ell}$, $P (\bar{v} | \bar{\ell})$ (Sec.~\ref{sec:landmark2loc}), and the \gcc is then used to infer how effectively the robot can navigate between each pair of nodes in the graph, which we convert into a probability $P(\overline{v_i, v_j})$ derived from the estimated temporal distances.
+To find the optimal ``walk'' on the graph that both (i) adheres to the provided instructions and (ii) minimizes traversal cost, we derive a probabilistic objective (Sec.~\ref{sec:problem}) and show how it can be optimized using a graph search algorithm (Sec.~\ref{sec:graph_search}). This optimal walk is then executed in the real world by using the actions produced by the \gcc model.
+
+\subsection{Problem Formulation}
+\label{sec:problem}
+
+Given a sequence of landmark descriptions $\bar{\ell} = \ell_1, \ell_2, ..., \ell_n$ extracted by the \llm from the language command, our method needs to determine a sequence of waypoints $\bar{v} = v_1, v_2, ..., v_k$ to command to the robot (typically, $k \geq n$, since each landmark needs to be visited, but the traversal might also require traversing other waypoints in-between the landmarks). We can formulate this as a probabilistic inference problem. A key element in this formulation is access to a distribution $p(v_i | \ell_j)$ for each graph vertex $v_i$ and landmark description $\ell_j$. Recall that the graph vertices correspond to images observed by the robot, and thus, $p(v_i | \ell_i)$ represents a distribution over images given a language description. This can be obtained directly from the \vlm. Intuitively, the full likelihood that we need to optimize to determine the robot's plan will now depend on two terms: likelihoods of the form $p(v_{t_i} | \ell_i)$ that describe how likely $v_{t_i}$ is to correspond to $\ell_i$ for an assignment $t_1, t_2, \ldots, t_n$, and traversability likelihoods $p(\overline{v_i, v_{i+1}})$ that describe how likely is the robot to be able to reach $v_{i+1}$ from $v_i$, which can be determined via the \gcc. 
+
+While we can use a variety of traversability likelihood functions, a simple choice is to use a discounted Markovian model, where the discount $\gamma$ models the probability of \emph{exiting} at each time step, leading to a termination probability of $1-\gamma$ at each step, and a probability of reaching $v_{i+1}$ given by $\gamma^{D(v_i, v_{i+1})}$, where $D(v_i, v_{i+1})$ is the estimated number of time steps the robot needs to travel from $v_i$ to $v_{i+1}$, which is predicted by the \gcc. While other traversability likelihoods could also be used, this choice is a convenient consequence of goal-conditioned reinforcement learning formulations~\citep{kaelbling1993learning, hartikainen2020}, and thus, the log-likelihood corresponds to $D(v_i, v_{i+1})$. We can use these likelihoods to derive the probability that a given sequence $\bar{v}$ can be traversed successfully, which we denote with the auxiliary Bernoulli random variable $c_{\bar{v}}$ (i.e., $c_{\bar{v}} = 1$ implies that $\bar{v}$ was traversed successfully):
+\begin{equation}
+    P(c_{\bar{v}} = 1 | \bar{v}) = \prod_{1 \le i < T} P(\overline{v_i, v_{i+1}}) = \prod_{1 \le i < T} {\gamma}^{D(v_i, v_{i+1})},
+    \label{eq:def:p_t}
+\end{equation}
+The full likelihood used for planning is then given by:%
+\begin{equation}
+    P(\text{success} | \bar{v}, \bar{\ell}) \propto P(c_{\bar{v}} = 1 | \bar{v}) P(\bar{v} | \bar{\ell})\; 
+    = \prod_{1 \le j < k} {\gamma}^{D(v_j, v_{j+1})} \max_{1 \le t_1 \le \ldots \le t_n \le k} \prod_{1 \le i \le n} P(v_{t_i} | \ell_i).
+    \label{eq:def:p_objective}
+\end{equation}
+
+
+
+
+\subsection{Parsing Free-Form Textual Instructions}
+\label{sec:text2nav}
+
+The user specifies the route they want the robot to take  using natural language, while the objective above is defined in terms of a sequence of desired landmarks. To extract this sequence from the user's natural language instruction we employ a standard large language model, which in our prototype is GPT-3 \cite{brown2020gpt3}. We used a prompt with 3 examples of correct landmarks' extractions, followed up by the description to be translated by the \llm. Such an approach worked for the instructions that we tested it on. Examples of instructions together with landmarks extracted by the model can be found in Fig.~\ref{fig:qualitative}. The appropriate selection of the prompt, including those 3 examples, was required for more nuanced cases. For details of the \emph{``prompt engineering''} please see Appendix~\ref{app:prompt_engineering}.
+
+
+\subsection{Visually Grounding Landmark Descriptions}
+\label{sec:landmark2loc}
+
+\begin{wrapfigure}[15]{R}{0.55\textwidth}
+\vspace{-1.5em}
+\begin{minipage}{0.54\textwidth}
+\begin{algorithm}[H]
+\caption{Graph Search}
+\begin{algorithmic}[1]
+\STATE \textbf{Input}: Landmarks $(\ell_1, \ell_2, \ldots, \ell_n)$.
+\STATE \textbf{Input}: Graph $\gG(V, E)$.
+\STATE \textbf{Input}: Starting node $S$.
+\STATE $\mathlarger{\mathlarger{\forall_{\substack{i = 0, \ldots, n \\ v \in V}}}} ~~ Q[i, v] = -\infty$
+\STATE $Q[0, S] = 0$
+\STATE $\text{Dijkstra\_algorithm}(\gG, Q[0, *])$
+\FOR{$i$ in $1, 2, \ldots, n$}
+\STATE $\mathlarger{\mathlarger{\forall{v \in V}}} Q[i, v] = Q[i-1, v] + \textrm{CLIP}(v, \ell_i)$
+\STATE Dijkstra\_algorithm($\gG, Q[i, *]$)
+\ENDFOR
+\STATE $\text{destination} = \mathrm{arg}\max(Q[n, *])$
+\STATE return $\mathrm{backtrack}(\text{destination}, Q[n, *])$
+\end{algorithmic}
+\label{alg:dynamic_programming}
+\end{algorithm}
+\end{minipage}
+\end{wrapfigure}
+
+As discussed in Sec.~\ref{sec:problem}, a crucial element of selecting the walk through the graph is computing $P(v_i | \ell_j)$, the probability that landmark description $v_i$ refers to node $\ell_j$ (see Eqn.~\ref{eq:def:p_objective}). With each node containing an image taken during initial data collection, the probability can be computed using CLIP \cite{radford2021learning} in the way described in Sec.~\ref{sec:preliminaries} as the retrieval task. As presented in Fig.~\ref{fig:models}, we apply CLIP to the image at node $v_i$ and caption prompt in the form of \textit{``This is a photo of a [$\ell_j$]''}.
+To go from CLIP model outputs, which are logits, to probabilities we use $P(v_i | \ell_j) = \frac{\exp \text{CLIP}(v_i, \ell_j)}{\sum_{v \in V} \exp \text{CLIP}(v, \ell_j)}$.
+The resulting probability $P(v_i | \ell_j)$, together with the inferred edges' distances will be used to select the optimal walk.
+
+\subsection{Graph Search for the Optimal Walk}
+\label{sec:graph_search}
+
+As described in Sec.~\ref{sec:problem}, \sysName aims at finding a walk $\bar{v} = (v_1, v_2, \ldots, v_k)$ that maximizes the probability of successful execution of $\bar{v}$ that adheres to the given list of landmarks $\bar{\ell}$. We can define a function $R(\bar{v}, \bar{t})$ for a monotonically increasing sequence of indices $\bar{t} = (t_1, t_2, \ldots, t_n)$:
+\begin{equation}
+  R(\bar{v}, \bar{t}) := \sum_{i=1}^{n} \text{CLIP}(v_{t_i}, \ell_i) - \alpha \sum_{j=1}^{T-1} D(v_j, v_{j+1}), \text{where}\, \alpha = - \log \gamma.
+  \label{eq:score_definition}
+\end{equation}
+$R$ has the property that $(\bar{v})$ maximizes $P(\text{success} | \bar{v}, \bar{\ell})$ defined in Eqn.~\ref{eq:def:p_objective}, if and only if there exists $\bar{t}$ such that $(\bar{v}, \bar{t})$ maximizes $R$.
+In order to find such $(\bar{v}$, $\bar{t})$, we employ dynamic programming. In particular we define a helper function $Q(i, v)$ for $i \in \{ 0, 1, \ldots, n\}$, $v \in V$:
+\begin{equation}
+    Q(i, v) = \max_{\substack{\bar{v} = (v_1, v_2, \ldots, v_j), v_j = v \\ \bar{t} = (t_1, t_2, \ldots, t_i)}} R(\bar{v}, \bar{t}).
+    \label{eq:q_definition}
+\end{equation}
+$Q(i, v)$ represents the maximal value of $R$ for a walk ending in $v$ that visited the landmarks up to index $i$. The base case $Q(0,v)$ visits none of the landmarks, and its value of $R$ is simply equal to minus the length of shortest path from the starting node $S$. For $i > 0$ we have:
+\begin{equation}
+    Q(i, v) = \max \bigg (
+        Q(i-1, v) + \text{CLIP} (v, \ell_i),
+        \max_{w \in \text{neighbors}(v)} Q(i, w) - \alpha \cdot D(v, w)
+    \bigg ).
+    \label{eq:q_update_rule}
+\end{equation}
+The base case for DP is to compute $Q(0, V)$. Then, in each step of DP $i = 1, 2, \ldots, n$ we compute $Q(i, v)$. This computation resembles the Dijkstra algorithm (\cite{dijkstra1959note}). In each iteration, we pick the node $v$ with the largest value of $Q(i, v)$ and update its neighbors based on the Eqn.~\ref{eq:q_update_rule}. Algorithm~\ref{alg:dynamic_programming} summarizes this search process. The result of this algorithm is a walk $\bar{v} = (v_1, v_2, \ldots, v_k)$ that maximizes the probability of successfully carrying out the instruction. Such a walk can be executed by \gcc, using its action estimates to sequentially navigate to these nodes.

@@ -1,0 +1,183 @@
+\label{setup}
+In this section, we first describe our datasets and implementation details. Then we compare our SG-Nav with state-of-the-art object navigation methods in different settings. We further conduct several ablation studies to validate the effectiveness of our design. Finally we demonstrate some qualitative results of SG-Nav.
+
+\begin{table}[t]
+    \centering
+    \setlength\tabcolsep{7pt}
+    \caption{Object-goal navigation results on MP3D, HM3D and RoboTHOR. We compare the SR and SPL of state-of-the-art methods in different settings.}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lccccccccc}
+        \toprule
+        \multirow{2}*{\textbf{Method}} & \multirow{2}*{\textbf{Unsupervised}} & \multirow{2}*{\textbf{Zero-shot}} &
+        \multicolumn{2}{c}{\textbf{MP3D}} & \multicolumn{2}{c}{\textbf{HM3D}} & \multicolumn{2}{c}{\textbf{RoboTHOR}} \\
+        \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+        & & & SR & SPL & SR & SPL & SR & SPL \\
+        \midrule
+        SemEXP~\cite{chaplot2020object} & No & No & 36.0 & 14.4 & -- & -- & -- & -- \\
+        PONI~\cite{ramakrishnan2022poni} & No & No & 31.8 & 12.1 & -- & -- & -- & -- \\
+        ProcTHOR~\cite{procthor} & No & No & -- & -- & 54.4 & 31.8 & 65.2 & 28.8 \\
+        \midrule
+        ZSON~\cite{majumdar2022zson} & Yes & No & 15.3 & 4.8 & 25.5 & 12.6 & -- & -- \\
+        ProcTHOR-ZS~\cite{procthor} & Yes & No & -- & -- & 13.2 & 7.7 & 55.0 & 23.7 \\
+        \midrule
+        CoW~\cite{gadre2023cows} & Yes & Yes & 7.4 & 3.7 & -- & -- & 26.7 & 16.9 \\
+        ESC~\cite{zhou2023esc} & Yes & Yes & 28.7 & 14.2 & 39.2 & 22.3 & 38.1 & 22.2 \\
+        L3MVN~\cite{yu2023l3mvn} & Yes & Yes & 34.9 & 14.5 & 48.7 & 23.0 & 41.2 & 22.5 \\
+        OpenFMNav~\cite{kuang2024openfmnav} & Yes & Yes & 37.2 & 15.7 & 52.5 & 24.1 & 44.1 & 23.3 \\
+        VLFM~\cite{yokoyama2024vlfm} & Yes & Yes & 36.2 & 15.9 & 52.4 & \textbf{30.3} & 42.3 & 23.0 \\
+        \rowcolor{mygray}SG-Nav-LLaMA & Yes & Yes & 40.1 & 16.0 & 53.9 & 24.8 & 47.3 & 23.7 \\
+        \rowcolor{mygray}SG-Nav-GPT & Yes & Yes & \textbf{40.2} & \textbf{16.0} & \textbf{54.0} & 24.9 & \textbf{47.5} & \textbf{24.0} \\
+        \bottomrule
+    \end{tabular}
+    }
+    \label{tab:main}
+\end{table}
+
+
+
+\subsection{Benchmarks and Implementation Details}
+\label{setting}
+We evaluate our method on three datasets: Matterport3D (MP3D)~\cite{Matterport3D}, HM3D~\cite{ramakrishnan2021habitatmatterport} and RoboTHOR~\cite{RoboTHOR}.
+MP3D is a large-scale 3D scene dataset, which is used in Habitat ObjectNav challenges. We test our SG-Nav on the validation set, which contains 11 indoor scenes, 21 object goal categories and 2195 object-goal navigation episodes.
+HM3D is used in Habitat 2022 ObjectNav challenge, containing 2000 validation episodes on 20 validation environments with 6 goal object categories. 
+RoboTHOR is used in RoboTHOR 2020, 2021 ObjectNav challenge, containing 1800 validation episodes on 15 validation environments with 12 goal object categories. 
+
+\vspace{0mm}
+\begin{minipage}[t]{1.0\textwidth}
+    \begin{minipage}[t]{0.5\textwidth}
+        \makeatletter\def\@captype{figure}
+        \centering
+        \begin{center}
+        \includegraphics[width=\textwidth]{figures/category_SR.pdf}
+        \end{center}
+        \vspace{-4mm}
+        \caption{Per category SR on MP3D.}
+        \label{fig:SR_catefory}
+    \end{minipage}
+    \begin{minipage}[t]{0.5\textwidth}
+        \makeatletter\def\@captype{figure}
+        \centering
+        \begin{center}
+        \includegraphics[width=\textwidth]{figures/time.pdf}
+        \end{center}
+        \vspace{-4mm}
+        \caption{Time cost of connecting $n$ edges.}
+        \label{fig:speed}
+    \end{minipage}
+\end{minipage}
+\vspace{4mm}
+
+\textbf{Evaluation Metrics:} We report three metrics including \emph{success rate (SR)}, \emph{success rate weighted by path length (SPL)} and \emph{SoftSPL}. 
+SR is the core metric of object-goal navigation task, representing the success rate of successful navigation episode. SPL measures the ability of agent to find the optimal path. If success, $\textrm{SPL}=\frac{\textrm{optimal path length}}{\textrm{path length}}$, otherwise $\textrm{SPL}=0$. SoftSPL~\cite{softspl} measures the navigation progress and navigation efficiency of the agent. Higher is better for all the three metrics.
+
+\textbf{Implementation Details:} We set $500$ as the maximal navigation steps. The farthest and closest perceived distances of the agent are $10m$ and $1.5m$. Each step of the agent takes $0.25m$, and each rotation takes $30^{\circ}$. The camera of agent is $0.90m$ above the ground, and perspective is horizontal. The camera outputs $640\times480$ RGB-D images. We maintain a $800\times800$ 2D occupancy map with the resolution of $0.05m$, which can represent a $40m\times40m$ large-scale scene. In equation~\ref{N_stop}, the hypre-parameters $N_{max}$ is $10$ and $S_{thres}$ is $0.8$.
+For the verification of short edge, we adopt LLaVA-1.6 (Mistral-7B)~\cite{liu2023llava} as the VLM for discrimination. 
+We choose LLaMA-7B~\cite{touvron2023llama} and GPT-4-0613 as the LLM for our SG-Nav, which are discriminated by SG-Nav-LLaMA and SG-Nav-GPT.
+
+
+\subsection{Comparison with State-of-the-art}
+We compare SG-Nav and with state-of-the-art object navigation methods of different setting, including supervised, unsupervised and zero-shot methods in Table~\ref{tab:main}. SG-Nav surpasses previous zero-shot methods by about 10\% on all three benchmarks. We also notice that on the challenging MP3D dataset, SG-Nav even outperforms supervised methods including SemEXP and PONI.
+Note that the improvement of SR is larger than SPL, this is because our graph-based re-perception mechanism can help the agent give up false positive goal object, which can significantly increase the success rate.
+However, during the process the re-perception, the agent still needs to approach to the goal to observe it from multi views. So this strategy cannot reduce the length of path.
+
+We also compare per-category success rate of different zero-shot methods in Figure~\ref{fig:SR_catefory}. For all goal categories, SG-Nav outperforms other methods by a large margin, especially on categories that have more relationships with other objects such as fireplace and towel.
+
+\begin{table}[]
+    \centering
+    \setlength\tabcolsep{7pt}
+    \caption{Effect of the 3D scene graph (SG) and re-perception mechanism (RP).}
+    \begin{tabular}{lccccccccccc}
+        \toprule
+        \multirow{2}*{\textbf{Method}} & \multicolumn{3}{c}{\textbf{MP3D}} & \multicolumn{3}{c}{\textbf{HM3D}} & \multicolumn{2}{c}{\textbf{RoboTHOR}} \\
+        \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-9}
+         & SR & SPL & SoftSPL & SR & SPL & SoftSPL & SR & SPL \\
+        \midrule
+        SG-Nav w/o SG\&RP & 25.7 & 12.9 & 22.6 & 38.6 & 18.9 & 27.7 & 34.9 & 21.1 \\
+        SG-Nav w/o RP & 36.5 & 15.0 & 23.9 & 49.6 & 23.6 & 33.0 & 41.9 & 22.6 \\
+        SG-Nav & \textbf{40.1} & \textbf{16.0} & \textbf{24.9} & \textbf{53.9} & \textbf{24.8} & \textbf{33.8} & \textbf{47.3} & \textbf{23.7} \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:ablation1}
+\end{table}
+
+\begin{minipage}{\textwidth}
+    \begin{minipage}[t]{0.5\textwidth}
+        \makeatletter\def\@captype{table}
+        \centering
+        \caption{Effect of the room level node and group level node on MP3D dataset.}
+        \vspace{2mm}
+        \begin{tabular}{cccccccccc}
+            \toprule
+            Room & Group & SR & SPL & SoftSPL \\
+            \midrule
+            $\times$ & $\times$ & 38.3 & 15.3 & 23.9 \\
+            \checkmark & $\times$ & 39.0 & 15.8 & 24.4 \\
+            $\times$ & \checkmark & 39.4 & 15.8 & 24.6 \\
+            \checkmark & \checkmark & \textbf{40.1} & \textbf{16.0} & \textbf{24.9} \\
+            \bottomrule
+        \end{tabular}
+        \label{tab:ablation2}
+    \end{minipage}
+    \begin{minipage}[t]{0.5\textwidth}
+        \makeatletter\def\@captype{table}
+        \caption{Effects of the edges in scene graph $\mathcal{G}$ on MP3D dataset.}
+        \vspace{2mm}
+        \begin{tabular}{ccc}
+            \toprule
+            Method & SR & SPL \\
+            \midrule
+            $\mathcal{G}$ with only nodes & 38.0 & 15.2 \\
+            Remove short edges from $\mathcal{G}$ & 39.0 & 15.5 \\
+            Remove long edges from $\mathcal{G}$ & 39.5 & 15.7 \\
+            \textbf{Complete $\mathcal{G}$} & \textbf{40.1} & \textbf{16.0} \\
+            \bottomrule
+        \end{tabular}
+        \label{tab:edge}
+    \end{minipage}
+\end{minipage}
+\vspace{4mm}
+
+\begin{wraptable}{r}{0.45\textwidth}
+	\centering
+    \vspace{-8mm}
+    \caption{Effects of the CoT prompting on MP3D dataset.}
+    \vspace{2mm}
+    \begin{tabular}{ccc}
+        \toprule
+        Method & SR & SPL \\
+        \midrule
+        Text prompting & 36.5 & 14.9 \\
+        Text prompting seperately & 37.0 & 15.0 \\
+        w/o Inter-level Edges $\mathcal{G}$ & 38.2 & 15.5 \\
+        \textbf{Raw} & \textbf{40.2} & \textbf{16.0} \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:cot}
+    \vspace{-2mm}
+\end{wraptable}
+
+\subsection{Ablation Study}
+\textbf{Scene Graph and Re-perception.} In Table~\ref{tab:ablation1}, we compare the design choices of scene graph (SG) and re-perception (RP). Without RP, SG-Nav will move to the goal once the detector finds a goal, even thought the goal is a false positive. Due to the complexity of the scene, it is common for detector to make mistakes, which leads to irreversible navigation. If we further remove the whole SG, our framework degenerates to a random exploration model. The agent randomly selects frontier, resulting in a significant performance degradation on all datasets.
+
+\textbf{Room Node and Group Node.} As shown in Table~\ref{tab:ablation2}, we compare the performance between different architectures of scene graph by ablating the design of group and room nodes. We remove the room or group node with the edges connected to it and obtain 4 different scene graph architecture. The removal of room node and group node results in 0.7\% and 1.1\% SR degradation on MP3D dataset respectively.
+We observe the group node is more important than room node, which is because the group nodes aggregate objects into a whole and thus reduce the redundant information and the complexity of scene graph.
+
+
+\textbf{Efficiency of Scene Graph Construction.} In Figure~\ref{fig:speed}, we show the speed of generating densely connected new edges for our proposed efficient prompt-based method and the naive $\mathcal{O}(m(m+n))$ method. The naive method requires time consumption that is linear to the number of edges, while our efficient prompt significantly reduces the computational complexity.
+
+\textbf{Effects of edges.} In Table~\ref{tab:edge}, we study the importance of different kinds of edges. The results validate that edges play an important role in our framework, which helps the hierarchical chain-of-thought better exploit the structural information contained in the environment.
+
+\textbf{Effects of CoT.} In Table~\ref{tab:cot}, we demonstrate the importance of CoT prompting. "Text prompting" refers to directly converting the 3D scene graph into text and prompting the LLM. "Text prompt separately" means converting the nodes and edges into text individually. Additionally, we removed the edges between layers to further validate the necessity of hierarchical graph structure. The experimental results show that our CoT prompting can effectively exploit the structure information contained in the 3D scene graph.
+
+
+\subsection{Qualitative Analysis}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figures/visualization.pdf}
+    \caption{Visualization of the navigation process of SG-Nav.}
+    \label{fig:visualization}
+\end{figure}
+
+We visualize the navigation process of SG-Nav in Figure~\ref{fig:visualization}. The upper example shows that SG-Nav is able to explain the reason for its decision based on the nearest 3 subgraphs to the selected frontier.
+The lower example demonstrates that SG-Nav can accumulate credibility of the detected goal object and utilize it to judge the authenticity of this goal, which effectively corrects perception error.

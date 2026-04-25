@@ -1,0 +1,27 @@
+    \begin{table}
+        \centering
+        \caption{Analysis of the different model behaviors. }
+        \label{tab:analysis}
+        \begin{threeparttable}
+        \begin{tabularx}{\linewidth}{l|YYY}
+          \toprule
+            Model & \# Object Interactions & Distance Travelled & Infeasible Actions\\
+          \midrule
+            Random               & 7.0 & 42.4 & --\\
+            Greedy               & 8.6 & 24.7 & --\\
+            Random w/ door-prior & 9.3 & 25.7 & --\\
+            Greedy w/ door-prior & 9.0 & 25.0 & --\\
+            \midrule
+            ESC                  & 5.8 & 28.2 & --\\
+            HIMOS                & 5.3 & 43.2 & --\\
+            \midrule
+            Unstructured LLM     & 3.9 & 19.2 & 0.51 \\
+            \ours{}              & 4.2 & 19.2 & 0.35 \\
+          \bottomrule
+        \end{tabularx}
+        \begin{tablenotes}[para,flushleft]
+           \footnotesize      
+           Notes: Average over all episodes (including failures). Distance travelled in meters. Infeasible Actions is the average number of steps in which the LLM produces an action that could not be executed.
+         \end{tablenotes}
+       \end{threeparttable}
+    \end{table}

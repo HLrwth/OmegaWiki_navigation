@@ -1,0 +1,8 @@
+\section{Limitations}
+
+As indicated in Sec.~\ref{sec:limitations}, there are a few failure modes of \coolname{} that remain to be addressed in subsequent work.
+In particular, the LLaVA-7B~\cite{llava} model used for node captioning misclassifies a non-negligible number of small objects as \emph{toothbrushes} or \emph{pairs of scissors}.
+We believe that using more performant vision-language models, including instruction-finetuned variants of LLaVA~\cite{llavarlhf} can alleviate this issue to a large extent.
+This will, in turn, improve the node and edge precisions of 3D scene graphs beyond what we report in Table~\ref{tab:sg-accuracy}.
+
+In this work, we do not explicitly focus on improving LLM-based planning over 3D scene graphs. We refer the interested reader to concurrent work, SayPlan~\cite{rana2023sayplan}, for insights into how one might leverage the hierarchy inherent in 3D scene graphs, for efficient planning.

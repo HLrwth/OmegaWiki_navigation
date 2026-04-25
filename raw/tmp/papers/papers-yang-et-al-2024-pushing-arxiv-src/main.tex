@@ -1,0 +1,203 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{times}
+
+% numbers option provides compact numerical references in the text. 
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{algorithmic}
+\usepackage{hhline}
+\usepackage{algorithm}
+% \usepackage{xcolor,colortbl}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{dsfont}
+\usepackage{booktabs}
+\usepackage{wrapfig}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage{tabularx}
+\usepackage{soul}
+\usepackage{stfloats}
+\usepackage{float}
+
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{xspace}
+\usepackage[T1]{fontenc}
+\usepackage{comment}
+\usepackage{enumitem}
+\usepackage{wrapfig}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{footnote}
+\newcommand{\footremember}[2]{%
+   \footnote{#2}
+    \newcounter{#1}
+    \setcounter{#1}{\value{footnote}}%
+}
+\newcommand{\footrecall}[1]{%
+    \footnotemark[\value{#1}]%
+} 
+
+\newcommand{\MethodName}{MethodName}
+\newcommand{\BAIR}{Office~}
+\usepackage[square, numbers, sort&compress]{natbib}
+\usepackage{natbib} 
+\usepackage{bbm}
+\usepackage[dvipsnames]{xcolor}
+
+\usepackage[bookmarks=true]{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=orange,
+    filecolor=orange,      
+    urlcolor=orange,
+    citecolor=orange,
+}
+
+\usepackage[capitalise, nameinlink]{cleveref}
+
+
+\pdfinfo{
+   /Author ()
+   /Title  (Heterogeneous Cross-Embodiment Learning for Manipulation and Navigation)
+   /CreationDate (D:20101201120000)
+   /Subject (Robots)
+   /Keywords (Robot Learning, Multi-Robot Transfer, Foundational Models)
+}
+
+\begin{document}
+
+% paper title
+%\title{Pushing the Limits of Cross-Embodiment Learning for Manipulation and Navigation}
+\title{Pushing the Limits of Cross-Embodiment Learning for Manipulation and Navigation}
+% Does Navigation Boost Robotic Manipulation Learning
+%Heterogeneous Cross-Embodiment Learning
+% XX-Embodiment
+% Alternatives:
+% Extreme Cross-Embodiment Learning for Manipulation and Navigation
+% Enabling Extreme Cross-Embodiment Learning for Manipulation and Navigation
+%%SL.1.17: While I think the "extreme cross-embodiment" thing might be OK to have, I think it's too terse to have just that be the title. Especially for RSS I think it will be perceived as rather shallow. Can we have something in the title that is more informative about what the paper is about?
+%%SL.1.28: I like this variant:
+% Extreme Cross-Embodied Robotic Learning from Manipulation and Navigation
+%However, the more I think about it, the more it seems to me like "extreme cross-embodiment" esp in the title will just get us in trouble...
+%% DS.01.31: Thinking of something on the lines of:
+% What Matters in Cross-Embodiment Robotic Learning: ______
+
+% You will get a Paper-ID when submitting a pdf file to the conference system
+%\author{Author Names Omitted for Anonymous Review. Paper-ID 155}
+
+\author{Jonathan Yang\IEEEauthorrefmark{1}, Catherine Glossop\IEEEauthorrefmark{2}, Arjun Bhorkar\IEEEauthorrefmark{2}, Dhruv Shah\IEEEauthorrefmark{2}, Quan Vuong\IEEEauthorrefmark{3}, \\ Chelsea Finn\IEEEauthorrefmark{1}, Dorsa Sadigh\IEEEauthorrefmark{1}, Sergey Levine\IEEEauthorrefmark{2} \\
+\IEEEauthorblockA{\IEEEauthorrefmark{1} Stanford University}%
+\IEEEauthorblockA{\IEEEauthorrefmark{2} University of California, Berkeley}%
+\IEEEauthorblockA{\IEEEauthorrefmark{3} Google Deepmind}}
+
+
+\begin{comment}
+\author{\authorblockN{Jonathan Yang} \\
+\authorblockA{Department of Computer Science\\ Stanford University \\
+Email: jyang27@cs.stanford.edu}
+\and
+\authorblockN{Catherine Glossop} \\
+\authorblockA{Department of Electrical Engineering\\ and Computer Sciences \\ University of California, Berkeley \\
+Email: cglossop@berkeley.edu}
+\and
+\authorblockN{Arjun Bhorkar} \\
+\authorblockA{Department of Electrical Engineering\\ and Computer Sciences \\ University of California, Berkeley \\
+Email: cglossop@berkeley.edu}
+\and
+\authorblockN{Arjun Bhorkar} \\
+\authorblockA{Department of Electrical Engineering\\ and Computer Sciences \\ University of California, Berkeley \\
+Email: cglossop@berkeley.edu}}
+\end{comment}
+
+% avoiding spaces at the end of the author lines is not a problem with
+% conference papers because we don't use \thanks or \IEEEmembership
+
+
+% for over three affiliations, or if they all won't fit within the width
+% of the page, use this alternative format:
+% 
+%\author{\authorblockN{Michael Shell\authorrefmark{1},
+%Homer Simpson\authorrefmark{2},
+%James Kirk\authorrefmark{3}, 
+%Montgomery Scott\authorrefmark{3} and
+%Eldon Tyrell\authorrefmark{4}}
+%\authorblockA{\authorrefmark{1}School of Electrical and Computer Engineering\\
+%Georgia Institute of Technology,
+%Atlanta, Georgia 30332--0250\\ Email: mshell@ece.gatech.edu}
+%\authorblockA{\authorrefmark{2}Twentieth Century Fox, Springfield, USA\\
+%Email: homer@thesimpsons.com}
+%\authorblockA{\authorrefmark{3}Starfleet Academy, San Francisco, California 96678-2391\\
+%Telephone: (800) 555--1212, Fax: (888) 555--1212}
+%\authorblockA{\authorrefmark{4}Tyrell Inc., 123 Replicant Street, Los Angeles, California 90210--4321}}
+\maketitle
+\mbox{}
+\vspace{-1.1cm}
+\begin{figure}[H]
+\begin{minipage}{\textwidth}\includegraphics[width=\textwidth]{images/teaservF.pdf}
+\caption{\textbf{Heterogeneous cross-embodiment learning.} We test the limits of cross-embodiment learning by training a \emph{single goal-conditioned policy} across 18 manipulation, navigation, and driving datasets. Our policy can control a variety of manipulators, wheeled, and legged robots, as well as novel embodiments such as drones and mobile manipulators, in challenging real-world environments.}
+\end{minipage}
+    \label{fig:teaser}
+\end{figure}
+
+%\vspace{-3pt}
+\begin{abstract}
+Recent years in robotics and imitation learning have shown remarkable progress in training large-scale foundation models by leveraging data across a multitude of embodiments. The success of such policies might lead us to wonder: just how diverse can the robots in the training set be while still facilitating positive transfer? In this work, we study this question in the context of heterogeneous embodiments, examining how even seemingly very different domains, such as robotic navigation and manipulation, can provide benefits when included in the training data for the same model. We train a single goal-conditioned policy that is capable of controlling robotic arms, quadcopters, quadrupeds, and mobile bases.
+%% DS TODO: Alternative way to emphasize this: ... capable of controlling three different robotic arms with varying [], and a variety of mobile platforms --- wheeled, legged, and aerial..
+We then investigate the extent to which transfer can occur across navigation and manipulation on these embodiments by framing them as a single goal-reaching task. We find that co-training with navigation data can enhance robustness and performance in goal-conditioned manipulation with a wrist-mounted camera. We then deploy our policy trained only from navigation-only and static manipulation-only data on a mobile manipulator, showing that it can control a novel embodiment in a zero-shot manner. These results provide evidence that large-scale robotic policies can benefit from data collected across various embodiments. Further information and robot videos can be found on our project \href{http://extreme-cross-embodiment.github.io}{website.\footnote{https://extreme-cross-embodiment.github.io}}
+\end{abstract}
+
+%%SL.1.17: As written, I would worry that the abstract doesn't really come across as very scholarly. It kind of just makes up a term that sounds cool and appeals to the popularity of foundation models. Perhaps we can phrase it more like this (after some standard opener sentence):
+% The recent success of learned policies trained on a variety of robot platforms might lead us to wonder: just how diverse can the different robots in the training set be while still facilitating positive transfer? In this work, we study the extremes of this question, examining how even seemingly very different domains such as robotic navigation and manipulation can provide complementary benefits when included in the training data for the same model.
+
+%\IEEEpeerreviewmaketitle
+
+\mbox{}
+\vspace{8.2cm}
+\input{text/1-introduction}
+\input{text/2-relatedwork}
+\input{text/3-preliminaries}
+\input{text/4-method}
+\input{text/5-evaluation}
+
+\section{Conclusion} 
+\label{sec:conclusion}
+
+In this paper, we analyze the effect of dataset diversity in cross-embodiment learning by blurring the boundary between navigation and manipulation. We hypothesize that projecting the different robotic tasks into a unified goal-reaching framework can lead to improved transfer of learned behaviors across embodiments, as well as to novel embodiments. We train the first \emph{heterogeneous} cross-embodiment policy capable of controlling a variety of diverse robots --- robotic arms, wheeled and legged mobile platforms, drones, and mobile manipulators --- in diverse real-world environments. We conduct over 1000 experiments to empirically characterize the effects of dataset size and variability, model size, and architecture choices. Our experiments reveal that policies co-trained with all manipulation and mobile data demonstrate an average of $20\%$ improvement over 5 different manipulation tasks than training with manipulation data alone, and a $5-7\%$ improvement over 4 different navigation platforms.
+% In this paper, we train the first extreme cross-embodiment policy capable of controlling robotic arms, mobile platforms, quadrupeds, drones, and mobile manipulators. We design our method to exploit the similarities in the structure of navigation and manipulation tasks, while being able to ingest data from a wide range of real-world robotic datasets in a scalable manner. Our experiments demonstrate that co-training on navigation and manipulation demonstrate an average of $21\%$ higher performance across $5$ manipulation tasks than training with manipulation data alone. In addition, our joint manipulation-navigation policies demonstrate higher correlation with distance to the goal compared to manipulation-only policies in novel domains. 
+We believe such results are not merely quirks of the chosen datasets, but signs that there exists valuable information to transfer across seemingly different robot embodiments. Generalist manipulation agents would benefit from the large perceptual diversity and rich spatial relationships captured by navigation datasets, and generalist navigation agents would benefit from more the rich object-centric interactions present in manipulation datasets.
+
+Our methodology does have a number of limitations. First, although we show that our policies can control both manipulators and mobile robots, our framework does not support systems that require controlling varying degrees of freedom. For example, although we show control of a quadrupedal robot, we are still controlling it at the level of overall heading rather than at the individual joints. Some robots, such as multi-fingered hands, do not readily support such abstraction, and extending our framework to handle varying numbers of degrees of freedom is an exciting direction for future. Second, all of our results focus on goal-conditioned policies that are tasked with a goal image. This modality is pragmatic and easy to evaluate, but not necessarily the most convenient for human users. Other task modalities, such as language, might be more useful in practice, and extending our framework to support this would also be valuable. These future improvements would make cross-embodiment training even more useful, and we hope that our work represents a step toward achieving greater synergy between robotic embodiments in the future, towards the goal of a true ``robot foundation model'' that can leverage data from all robots and control any robot out of the box.
+
+\section*{Acknowledgments}
+This research was supported by ONR grants N00014-22-1-2621 and N00014-22-1-2293, ARL DCIST CRA W911NF-17-2-0181, and NSF IIS-2150826, Ford, and Volkswagen. The authors would like to thank Pete Florence, Laura Smith, and Colin Li, for their helpful feedback on the paper. In addition, the authors would like to thank the IRIS, ILIAD, and RAIL labs for the numerous discussions about training generalist robotic policies and cross-embodiment learning.
+
+\section{Contributions}
+\noindent \textbf{Jonathan Yang:} Led model development and tuning, wrote dataloader/data processing, wrote manipulation controllers, ran manipulation evaluations, ran experiments on the mobile manipulator.\\
+\textbf{Catherine Glossop:} Tuned cross-embodiment models, implemented and trained ablations models, evaluated runs for the locobot, created plots/videos for the paper.  \\
+\textbf{Arjun Bhorkar:} Worked on data processing and model training for navigation, created navigation pipelines and ran evaluations for the DJI Tello, Clearpath Jackal and Unitree Go1. \\
+\textbf{Dhruv Shah:} Provided guidance for the project and technical report, helped resolve issues with navigation. \\
+\textbf{Quan Vuong:} Provided guidance for the project, helped with utilizing and dataloading from RT-X. \\
+\textbf{Chelsea Finn, Dorsa Sadigh, Sergey Levine:} Provided guidance for the project and the technical report.
+
+
+
+
+
+% \newpage
+%% Use plainnat to work nicely with natbib. 
+
+\bibliographystyle{IEEEtran}
+\bibliography{references.bib}
+
+\newpage
+\input{text/7-appendix}
+
+
+\end{document}
+
+

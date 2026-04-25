@@ -1,0 +1,156 @@
+\begin{table*}[t]
+    \centering
+	\begin{tabular}{ llp{0.2\textwidth} }
+        \hline
+        \textbf{Task Type} & \textbf{Instruction Example} & \textbf{Subtasks Example} \\
+        \hline
+        \multirow{3}{0.2\textwidth}{Move-Place-Finish} 
+        &\multirow{3}{0.3\textwidth}{Please move to the green dining table and place the object there}
+        & move 22 (dining table) \\
+        & & place to 22 (dining table) \\
+        & & finish 0 (floor)\\
+        
+        \hline
+        %  pick place\_to finish
+        \multirow{3}{0.2\textwidth}{Pick-Place-Finish}
+        &\multirow{3}{0.3\textwidth}{Please pick up the tea cup and place it on the green dining table.}
+        & pick 45 (tea cup)\\
+        && place to 22 (dining table)\\
+        && finish 0 (floor)\\
+        \hline
+
+        \multirow{3}{0.2\textwidth}{Move-Pick-Finish}
+        &\multirow{3}{0.3\textwidth}{Can you please go to tea cup and pick it up?}
+        & move 45 (tea cup)\\
+        && pick 45 (tea cup)\\
+        && finish 0 (floor)\\
+        \hline
+
+        \multirow{4}{0.2\textwidth}{Move-Pick-Place-Finish}
+        &\multirow{4}{0.3\textwidth}{Move to tea cup, pick it up, then place it on the dining table.}
+        & move 45 (tea cup)\\
+        && pick 45 (tea cup)\\
+        && place to 22 (dining table)\\
+        && finish 0 (floor)\\
+        \hline
+
+        \multirow{4}{0.2\textwidth}{Pick-Move-Place-Finish}
+        & \multirow{4}{0.3\textwidth}{Pick up the tea cup. Then, proceed towards dining table. Once there, place it.}
+        & pick 45 (tea cup)\\
+        && move 22 (dining table)\\
+        && place to 22 (dining table)\\
+        && finish 0 (floor)\\
+        \hline
+
+        \multirow{5}{0.2\textwidth}{Pick-Move-Place-Move-Finish}
+        &\multirow{5}{0.3\textwidth}{Please pick up the tea cup, move to the dining table, place it there, then proceed to the kitchen.}
+        & pick 45 (tea cup) \\
+        && move 22 (dining table)\\
+        && place to 22 (dining table)\\
+        && move 1 (kitchen)\\
+        && finish 0 (floor)\\
+        \hline
+
+        \multirow{5}{0.2\textwidth}{Move-Pick-Place-Move-Finish}
+        &\multirow{5}{0.3\textwidth}{Could you first move to the tea cup, pick it up, then take it to the dining table and place it there? After doing so, please proceed to the kitchen.}
+        & move 45 (tea cup)\\
+        && pick 45 (tea cup)\\
+        && place to 22 (dining table)\\
+        && move 1 (kitchen)\\
+        && finish 0 (floor)\\
+        \hline
+
+        \multirow{5}{0.2\textwidth}{Pick-Move-Place-Move-Pick-Finish}
+        &\multirow{5}{0.3\textwidth}{Please pick up the tea cup, move to the dining table, and place it there. Then proceed to the kitchen.}
+        & pick 45 (tea cup)\\
+        && move dining table 11\\
+        && place to 45 (tea cup)\\
+        && move 1 (kitchen)\\
+        && finish 0 (floor)\\
+        \hline
+
+        \multirow{6}{0.2\textwidth}{Place-Move-Pick-Move-Place-Finish}
+        &\multirow{6}{0.3\textwidth}{Put the object at the dining table. Then go to the tea cup and pick it up. At the end, go to kitchen table and put it there.}
+        & place to 22 (dining table)\\
+        && move 45 (tea cup)\\
+        && pick 45 (tea cup)\\
+        && move 7 (kitchen table)\\
+        && place to 7 (kitchen table)\\
+        && finish 0 (floor)\\
+        \hline
+
+
+
+        % Revolute open/close
+        \multirow{5}{0.2\textwidth}{Move-RevOpen-Pick-RevClose-Finish}
+        &\multirow{5}{0.3\textwidth}{Please proceed to the fridge, open it up, grab the apple inside, then make sure to close it.}
+        & move 35 (fridge)\\
+        && revolute open 35 (fridge)\\
+        && pick apple 30\\
+        && revolute close 35 (fridge)\\
+        && finish 0 (floor)\\
+        \hline
+        % longitudinal open/close
+        \multirow{5}{0.2\textwidth}{Move-LongOpen-Pick-LongClose-Finish}
+        &\multirow{5}{0.3\textwidth}{Please proceed to the draw, open it up, grab the tea cup inside, then make sure to close it.}
+        & move 9 (draw)\\
+        && longitudinal open 9 (draw)\\
+        && pick 45 (tea cup)\\
+        && longitudinal close 9 (draw)\\
+        && finish 0 (floor)\\
+        \hline
+
+        \multirow{5}{0.2\textwidth}{Move-RevOpen-Place-RevClose-Finish}
+        &\multirow{5}{0.3\textwidth}{Head to the fridge, open it up, place the object inside, and then secure it shut.}
+        & move 35 (fridge)\\
+        && revolute open 35 (fridge)\\
+        && place to 35 (fridge)\\
+        && revolute close 35 (fridge)\\
+        && finish 0 (floor)\\
+        \hline
+        \multirow{5}{0.2\textwidth}{Move-LongOpen-Place-LongClose-Finish}
+        &\multirow{5}{0.3\textwidth}{Head to the draw, open it up, place the object inside, and then secure it shut.}
+        & move 9 (draw)\\
+        && longitudinal open 9 (draw)\\
+        && place to 9 (draw)\\
+        && longitudinal close 9 (draw)\\
+        && finish 0 (floor)\\
+        \hline
+
+
+
+        
+
+
+        \multirow{6}{0.2\textwidth}{Move-RevOpen-Place-Revclose-Move-Finish}
+        &\multirow{6}{0.3\textwidth}{Please head to the fridge, open it, place the object inside, close it, then proceed to the kitchen.}
+        & move 35 (fridge)\\
+        && revolute open 35 (fridge)\\
+        && place to 35 (fridge)\\
+        && revolute close 35 (fridge)\\
+        && move 1 (kitchen)\\
+        && finish 0 (floor)\\
+        \hline
+        \multirow{6}{0.2\textwidth}{Move-LongOpen-Place-Longclose-Move-Finish}
+        &\multirow{6}{0.3\textwidth}{Please head to the draw, open it, place the object inside, close it, then proceed to the kitchen.}
+        & move 9 (draw)\\
+        && longitudinal open 9 (draw)\\
+        && place to 9 (draw)\\
+        && longitudinal close 9 (draw)\\
+        && move 1 (kitchen)\\
+        && finish 0 (floor)\\
+        \hline
+        % Removed task type of length 7
+        % \multirow{7}{0.2\textwidth}{move open pick close move place\_to finish}
+        % &\multirow{7}{0.3\textwidth}{Please move to the fridge, open it, pick up an tea cup inside, close it, then move to the dining table and place it there.}
+        % & move 35 (fridge)\\
+        % && revolute open 35 (fridge)\\
+        % && pick 45 (tea cup)\\
+        % && revolute close 35 (fridge)\\
+        % && move 22 (dining table)\\
+        % && place to 22 (dining table)\\
+        % && finish 0 (floor)\\
+        % \hline
+	\end{tabular}
+    \caption{Instruction-subtask examples.}\label{tab-instruction-subtask-examples}
+\end{table*}

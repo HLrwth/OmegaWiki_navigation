@@ -1,0 +1,27 @@
+\section{Related Work}
+\label{sec:related}
+\mypara{Mapping and exploration.}
+Exploring effectively with a mobile robot is a long-standing problem in vision and robotics.  
+Classical methods often decompose the task into map reconstruction~\cite{henry2014rgb,moravec1985high,KinectFusion, gupta2017cognitive,song2015robot}, agent localization~\cite{davison1998mobile,olson1998maximum,dellaert1999monte}, and planning~\cite{kuipers1991robot,wilcox1992robotic}.
+Recent work investigates learned alternatives for exploration~\cite{Pathak2017CuriosityDrivenEB,chen2018learning,Burda2019ExplorationBR,Raileanu2020RIDERI,Parisi2021InterestingOC}.
+Here, agents are often trained end-to-end with self-supervised rewards (e.g., curiosity \cite{Pathak2017CuriosityDrivenEB}) or supervised rewards (e.g., state visitation counts~\cite{Strehl2008AnAO,weihs2021visual, gadre2022continuous}).
+Learning-based methods typically need less hand-tuning, but require millions of training steps and reward engineering.
+We test both classical and learnable exploration strategies in the context of CoW to study their applicability to L-ZSON.
+
+\mypara{Goal-conditioned navigation.}
+Apart from open-ended exploration, many navigation tasks are goal-conditioned, where the agent needs to navigate to a specified position (i.e., point goal \cite{savva2017minos,xia2018gibson,yan2018chalet,Wijmans2019DDPPOLN,Chaplot2020LearningTE,gordon2019splitnet,Chattopadhyay2021RobustNavTB,Hahn2021NoRN}), view of the environment (i.e., image goal \cite{zhu2017target,Mezghani2021MemoryAugmentedRL,Ramakrishnan2022PONIPF}), or object category (i.e., object goal \cite{wortsman2019learning,chaplot2020object,chang2020semantic,yang2018visual,liang2021sscnav,AlHalah2022ZeroER, wani2020multion,Chattopadhyay2021RobustNavTB,procthor}).  
+We consider an object goal navigation task.
+
+\mypara{Instruction following in Navigation.}
+Prior work investigates language-based navigation, where language provides step-by-step instructions for the task~\cite{huang2022visual,krantz2020beyond, ku2020room}. 
+This line of work demonstrates the benefits of additional language input for robot navigation, especially for long-horizon tasks (e.g., room-to-room navigation~\cite{ku2020room}). However, providing detailed step-by-step instructions (e.g., move 3 meters south~\cite{huang2022visual}) could be challenging and time-consuming. 
+In contrast, in our L-ZSON task, an algorithm gets natural language as the goal description instead of low-level instructions.
+Our task is more challenging as it requires the agent to infer its own exploration and searching strategies. 
+
+\mypara{Zero-shot object navigation (ZSON).}
+Recent work studies object navigation in zero-shot settings, where agents are evaluated on object categories that they are not explicitly trained on~\cite{Khandelwal2021Simple,majumdar2022zson}.
+Our task encompasses ZSON; however it also considers cases where more information---object attributes or hidden objects descriptions---is specified.
+Khandelwal~\etal~\cite{Khandelwal2021Simple} train on a subset of \robo categories and evaluate on a held-out set.
+In concurrent work, Majumdar \etal~\cite{majumdar2022zson} train on an image goal navigation task and evaluate on object navigation downstream by leveraging CLIP multi-modal embeddings. 
+Both algorithms necessitate navigation training for millions of steps and train separate models for each simulation domain.
+In contrast, CoW baselines do not necessitate any simulation training and can be deployed in multiple environments.

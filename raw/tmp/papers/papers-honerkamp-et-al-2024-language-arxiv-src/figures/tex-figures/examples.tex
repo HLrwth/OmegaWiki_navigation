@@ -1,0 +1,14 @@
+\setlength{\tabcolsep}{0pt}
+\begin{figure*}[t]
+	\centering
+	\resizebox{\linewidth}{!}{%
+ \begin{tabular}{c}
+ \includegraphics[width=\linewidth,trim={0cm 0cm 0cm 0cm},clip,angle =0,valign=c]{figures/raw/examples.png} \\
+ % \includegraphics[width=\linewidth,trim={0cm 2cm 0cm 2.2cm},clip,angle =0,valign=c]{figures/raw/example2.png} \\
+ % \includegraphics[width=\linewidth,trim={0cm 2cm 0cm 1cm},clip,angle =0,valign=c]{figures/raw/example3.png} \\
+ \end{tabular}}
+	% \vspace{-0.2cm}
+     \caption{Examples of the reasoning of Voronoi graph and identified frontiers (left), scene graph (middle), \ours{} (left). The green environment feedback is not provided to the LLM. Black-white: agent trace, red crosses: closed doors, red rectangles: undiscovered target objects, green stars: next selected navigation / interaction points. The bottom figure illustrates a subpotimal room clustering, which results in a very large room. We find the model to be robust against these clusterings.} 
+  	\label{fig:examples}
+\end{figure*}
+\setlength{\tabcolsep}{6pt}

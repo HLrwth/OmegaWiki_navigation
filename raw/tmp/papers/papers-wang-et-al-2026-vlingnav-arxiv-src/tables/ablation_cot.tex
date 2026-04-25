@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Ablation study on Chain-of-Thought strategies. $r_{CoT}$ indicates the average percentage of steps where CoT reasoning is activated.}
+    \label{tab:ablation_cot}
+    
+    \scalebox{1}{
+        \setlength{\tabcolsep}{8pt}
+        \begin{tabular}{l cc ccc cc c}
+            \toprule
+            \multirow{2}{*}{\textbf{CoT Strategy}} & \multicolumn{2}{c}{\textbf{ObjNav}} & \multicolumn{3}{c}{\textbf{Track}} & \multicolumn{2}{c}{\textbf{ImageNav}} & \multirow{2}{*}{$\boldsymbol{r_{CoT}}$ (\%)} \\
+            \cmidrule(lr){2-3} \cmidrule(lr){4-6} \cmidrule(lr){7-8}
+             & SR$\uparrow$ & SPL$\uparrow$ & SR$\uparrow$ & TR$\uparrow$ & CR$\downarrow$ & SR$\uparrow$ & SPL$\uparrow$ & \\
+            \midrule
+            
+            w/o CoT & 36.2 & 16.5 & 62.7 & 68.5 & 6.28 & 56.3 & 27.3 & 0.0 \\
+            Dense CoT (Per-step) & 25.3 & 13.0 & 59.8 & 70.1 & 26.3 & 19.6 & 13.2 & 100.0 \\
+            Fixed Interval ($k=5$) & 42.5 & 23.5 & \textbf{68.5} & \textbf{74.2} & 9.18 & 48.2 & 28.7 & 20.0 \\
+            Fixed Interval ($k=20$) & 39.7 & 19.4 & 66.2 & 70.8 & 11.9 & 51.3 & 31.2 & 5.0 \\
+            
+            \midrule
+            \rowcolor{gray!20}
+            \textbf{Adaptive CoT (Ours)} & \textbf{50.1} & \textbf{24.6} & 67.6 & 73.5 & \textbf{5.51} & \textbf{60.8} & \textbf{37.4} & \textbf{2.1} \\
+            \bottomrule
+        \end{tabular}
+    }
+\end{table}

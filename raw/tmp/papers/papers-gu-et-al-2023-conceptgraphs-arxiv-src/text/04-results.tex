@@ -1,0 +1,183 @@
+\section{Experiments}
+\label{sec:results}
+
+
+\subsection{Scene Graph Construction}
+\label{sec:sg_construct}
+
+
+We first evaluate the accuracy of the 3D scene graphs output by the \coolname{} system in Table~\ref{tab:sg-accuracy}. For each scene in the Replica dataset~\cite{replica}, we report scene graph accuracy metrics for both \emph{CG} and the detector-variant \emph{CG-D}.
+The open-vocabulary nature of our system makes automated evaluation of the quality of nodes and edges in the scene graph challenging.
+We instead evaluate the scene graph by engaging human evaluators on Amazon Mechanical Turk (AMT).
+For each node, we compute precision as the fraction of nodes for which at least 2 of 3 human evaluators deem the node caption correct.
+We also report the number of valid objects retrieved by each variant by asking evaluators whether they deem each node a valid object.
+Both CG and CG-D identify a number of valid objects in each scene, and incur only a small number (0-5) of duplicate detections.
+The node labels are accurate about $70\%$ of the time; most of the errors are incurred due to errors made by the LVLM employed (LLaVA~\cite{llava}).
+The edges (spatial relationships) are labeled with a high degree of accuracy ($90\%$ on average).
+
+
+\begin{table}[!t]
+    \adjustbox{max width=\linewidth}{%
+    \centering
+    \begin{tabular}{lccccc}
+        \toprule
+        & scene & node prec. & valid objects & duplicates & edge prec. \\
+        \midrule
+        \multirow{8}{*}{CG}
+        & room0 & 0.78 & 54 & 3 & 0.91 \\
+        & room1 & 0.77 & 43 & 4 & 0.93 \\
+        & room2 & 0.66 & 47 & 4 & 1.0 \\
+        & office0 & 0.65 & 44 & 2 & 0.88  \\
+        & office1 & 0.65 & 23 & 0 & 0.9 \\
+        & office2 & 0.75 & 44 & 3 & 0.82 \\
+        & office3 & 0.68 & 60 & 5 & 0.79 \\
+        & \cellcolor{gray!25} \textbf{Average} & \cellcolor{gray!25} \textbf{0.71} & \cellcolor{gray!25} - & \cellcolor{gray!25} - & \cellcolor{gray!25} \textbf{0.88} \\
+        \midrule
+        \multirow{8}{*}{CG-D}
+        & room0 & 0.56 & 60 & 4 & 0.87 \\
+        & room1 & 0.70 & 40 & 3 & 0.93 \\
+        & room2 & 0.54 & 49 & 2 & 0.93 \\
+        & office0 & 0.59 & 35 & 0 & 1.0 \\
+        & office1 & 0.49 & 24 & 2 & 0.9 \\
+        & office2 & 0.67 & 47 & 3 & 0.88 \\
+        & office3 & 0.71 & 59 & 1 & 0.83 \\
+        & \cellcolor{gray!25} \textbf{Average} & \cellcolor{gray!25} \textbf{0.61} & \cellcolor{gray!25} - & \cellcolor{gray!25} - & \cellcolor{gray!25} \textbf{0.91} \\ 
+        \bottomrule
+    \end{tabular}
+    } %
+    \caption{\textbf{Accuracy of constructed scene graphs}: node precision indicates the accuracy of the label for each node (as measured by a human evaluator); valid objects is the number of human-recognizable objects (mturkers used) discovered by our system; duplicates are the number of redundant detections; edge precision indicates the accuracy of each estimated spatial relationship (again, as evaluated by an mturker)}
+    \label{tab:sg-accuracy}
+    \vspace{-2em}
+\end{table}
+
+\subsection{3D Semantic Segmentation}
+
+\coolname~focuses on the construction of the open-vocabulary 3D scene graphs for scene understanding and planning. For completeness, in this section, we also use an open-vocabulary 3D semantic segmentation task to evaluate the quality of the obtained 3D maps. 
+To generate the semantic segmentation, given a set of class names, we compute the similarity between the fused semantic feature of each object node and the CLIP text embeddings of the phrase \verb|an image of {class}|. Then the points associated with each object are assigned to the class with the highest similarity, which gives a point cloud with dense class labels. 
+In Table~\ref{tab:semseg}, we report the semantic segmentation results on the Replica~\cite{replica} dataset, following the evaluation protocol used in ConceptFusion~\cite{conceptfusion}. We also provide an additional baseline, ConceptFusion+SAM, by replacing the Mask2Former used in ConceptFusion with the more performant SAM~\cite{kirillov2023sam} model. As shown in Table~\ref{tab:semseg}, the proposed \coolname~performs comparably with or better than ConceptFusion, 
+which has a much larger memory footprint. 
+
+\begin{table}[!t]
+    \centering
+    \begin{tabular}{llrr}\toprule
+                            & Method                         & mAcc                & F-mIoU \\ \midrule
+\multirow{3}{*}{Privileged} & CLIPSeg (rd64-uni)~\cite{clipseg}        & 28.21              & 39.84  \\
+                            & LSeg~\cite{lseg}                           & 33.39                     & 51.54                      \\
+                            & OpenSeg~\cite{openseg}         & 41.19                     & 53.74                      \\ \midrule
+\multirow{6}{*}{Zero-shot}  & MaskCLIP~\cite{maskclip}       & 4.53                      & 0.94                       \\
+                            & Mask2former + Global CLIP feat & 10.42                     & 13.11                      \\
+                            & ConceptFusion~\cite{conceptfusion}  & 24.16                & 31.31                      \\
+                            & ConceptFusion~\cite{conceptfusion} + SAM~\cite{kirillov2023sam}  & 31.53                     & \textbf{38.70}                      \\
+                            & \coolname~(Ours)                &  \textbf{40.63}       &   35.95                    \\
+                            & \coolnamedetect~(Ours)        &   38.72                 &   35.82                   \\ \bottomrule
+\end{tabular}
+    \caption{Open-vocabulary semantic segmentation on the Replica~\cite{replica} dataset. \textbf{Privileged} methods specifically finetune the pretrained models for semantic segmentation. \textbf{Zero-shot} approaches do not need any finetuning and are evaluated off the shelf. }
+    \label{tab:semseg}
+    \vspace{-2em}
+\end{table}
+
+\subsection{Object Retrieval based on Text Queries}
+
+
+We assess the capability of \coolname~to handle complex semantic queries, focusing on three key types.
+\begin{itemize}
+    \item Descriptive: E.g., \emph{A potted plant}.
+    \item Affordance: E.g., \emph{Something to use for temporarily securing a broken zipper}.
+    \item Negation: E.g., \emph{Something to drink other than soda}.
+\end{itemize}
+
+
+We evaluate on the Replica dataset~\cite{replica} and a real-world scan of the \href{https://montrealrobotics.ca/}{REAL Lab}, where we staged a number of items including clothes, tools, and toys. 
+For Replica, human evaluators on AMT annotate captions for SAM mask proposals, which serve as both ground truth labels and descriptive queries.
+We created 5 affordance and negation queries for each scene type (office \& room) in Replica and 10 queries of each type for the lab scan, ensuring that each query corresponds to at least one relevant object. We manually select relevant objects as ground truth for each query. 
+
+We use two object retrieval strategies: CLIP-based and LLM-based. CLIP selects the object with the highest similarity to the query's embedding, while the LLM goes through the scenegraph nodes to identify the object with the most relevant caption.
+Table~\ref{tab:objret} shows that CLIP excels with descriptive queries but struggles with complex affordance and negation queries \cite{du2020compositional}. For example, CLIP inaccurately retrieves a backpack for the broken zipper query, whereas the LLM correctly identifies a roll of tape. The LLM performs well across the board, but is limited by the accuracy of the node captions, as discussed in Section~\ref{sec:sg_construct}. Since the lab has a larger variety of objects to choose from, the LLM finds compatible objects for complex queries more reliably there.
+
+
+
+
+\subsection{Complex Visual-Language Queries}
+
+To assess the performance of~\coolname~in a real-world environment, we carry out navigation experiments in the \href{https://montrealrobotics.ca/}{REAL Lab} scene with a Clearpath Jackal UGV. The robot is equipped with a VLP-16 LiDAR and a forward-facing Realsense D435i camera. 
+
+The Jackal needs to respond to abstract user queries and navigate to the most relevant object (Figure~\ref{fig:splash}). By using an LVLM~\cite{llava} to add a description of the current camera image to the text prompt, the robot can also answer visual queries. For example, when shown a picture of Michael Jordan and prompted with \texttt{Something this guy would play with}, the robot finds a basketball.
+
+\subsection{Object Search and Traversability Estimation}
+
+
+
+
+In this section, we showcase how the interaction between the~\coolname~representation and an LLM can enable a mobile robot to access a vast knowledge base of everyday objects. Specifically, we prompt an LLM to infer two additional object properties from~\coolname~captions: i)~the location where a given object is typically found,  and ii)~if the object can be safely pushed or traversed by the Jackal robot. We design two tasks around the LLM predictions.
+
+
+\textbf{Object search}: The robot receives an abstract user query and must navigate to the most relevant object in the~\coolname~map. Using an  LVLM~\cite{llava}, the robot then checks if the object is at the expected location. If not, it queries an LLM to find a new plausible location given the captions of the other objects in the representation. In our prompt, we nudge the LLM to consider typical containers or storage locations. We illustrate two such queries where the target object is moved in Figure~\ref{fig:jackal_queries}.
+
+\begin{table}[!t]
+    \centering
+\begin{tabular}{lllrrrrc}
+    \toprule
+    Dataset & Query Type  & Model & R@1 & R@2 & R@3 & \# Queries \\
+    \midrule
+    \multirow{6}{*}{Replica} & \multirow{2}{*}{Descriptive} & \cellcolor{gray!25} CLIP & \cellcolor{gray!25} 0.59 & \cellcolor{gray!25} 0.82 & \cellcolor{gray!25} 0.86 & \multirow{2}{*}{20} \\
+                             &                              & \cellcolor{gray!25} LLM  & \cellcolor{gray!25} 0.61 & \cellcolor{gray!25} 0.64 & \cellcolor{gray!25} 0.64 & \\
+                             & \multirow{2}{*}{Affordance}  & \cellcolor{gray!50} CLIP & \cellcolor{gray!50} 0.43 & \cellcolor{gray!50} 0.57 & \cellcolor{gray!50} 0.63 & \multirow{2}{*}{5}  \\
+                             &                              & \cellcolor{gray!50} LLM  & \cellcolor{gray!50} 0.57 & \cellcolor{gray!50} 0.63 & \cellcolor{gray!50} 0.66 & \\
+                             & \multirow{2}{*}{Negation}    & \cellcolor{gray!25} CLIP & \cellcolor{gray!25} 0.26 & \cellcolor{gray!25} 0.60 & \cellcolor{gray!25} 0.71 & \multirow{2}{*}{5}  \\
+                             &                              & \cellcolor{gray!25} LLM  & \cellcolor{gray!25} 0.80 & \cellcolor{gray!25} 0.89 & \cellcolor{gray!25} 0.97 & \\
+    \midrule
+    \multirow{6}{*}{Lab}     & \multirow{2}{*}{Descriptive} & \cellcolor{gray!25} CLIP & \cellcolor{gray!25} 1.00 & \cellcolor{gray!25} --   & \cellcolor{gray!25} --   & \multirow{2}{*}{10} \\
+                             &                              & \cellcolor{gray!25} LLM  & \cellcolor{gray!25} 1.00 & \cellcolor{gray!25} --   & \cellcolor{gray!25} --   & \\
+                             & \multirow{2}{*}{Affordance}  & \cellcolor{gray!50} CLIP & \cellcolor{gray!50} 0.40 & \cellcolor{gray!50} 0.60 & \cellcolor{gray!50} 0.60 & \multirow{2}{*}{10} \\
+                             &                              & \cellcolor{gray!50} LLM  & \cellcolor{gray!50} 1.00 & \cellcolor{gray!50} -- & \cellcolor{gray!50} -- & \\
+                             & \multirow{2}{*}{Negation}    & \cellcolor{gray!25} CLIP & \cellcolor{gray!25} 0.00 & \cellcolor{gray!25} --   & \cellcolor{gray!25} --   & \multirow{2}{*}{10} \\
+                             &                              & \cellcolor{gray!25} LLM  & \cellcolor{gray!25} 1.00 & \cellcolor{gray!25} --   & \cellcolor{gray!25} --   & \\
+    \bottomrule
+\end{tabular}
+
+    \caption{Object retrieval from text queries on the Replica and REAL Lab scenes. We measure the top-1, top-2, and top-3 recall. CLIP refers to object retrieval using cosine similarity, whereas LLM refers to having an LLM parse the scene graph and return the most relevant object.
+    }
+
+    \label{tab:objret}
+    \vspace{-2em}
+\end{table}
+
+\textbf{Traversability estimation}: As shown in Fig.~\ref{fig:traversability}, we design a real-world scenario where the robot finds itself enclaved by objects. In this scenario, the robot must push around multiple objects and create a path to the goal state.
+While traversability can be learned through experience~\cite{levine2023learning}, we show that grounding LLM knowledge in a 3D map can grant similar capabilities to robotic agents.
+
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/jackal_figure_3.jpg}
+    \caption{A Jackal robot answering user queries using the~\coolname~representation of a lab environment. We first query an LLM to identify the most relevant object given the user query, then validate with an LVLM if the target object if is at the expected location. If not, we query the LLM again to find a likely location or container for the missing object. (Blue)~When prompted with \texttt{something to wear for a space party}, the Jackal attempts to find a grey shirt with a NASA logo. After failing to detect the shirt at the expected location, the LLM reasons that it could likely be in the laundry bag. (Red)~The Jackal searches for red and white sneakers after receiving the user query ~\texttt{footwear for a Ronald McDonald outfit}. The LLM redirects the robot to a shoe rack after failing to detect the sneakers where they initially appeared on the map.}
+    \vspace{-1em}
+    \label{fig:jackal_queries}
+\end{figure*}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figures/traversability_3.png}
+    \caption{The Jackal robot solving a traversability challenge. All paths to the goal are obstructed by objects. We query an LLM to identify which objects can be safely pushed or traversed by the robot (green) and which objects would be too heavy or hinder the robot's movement (red). The LLM relies on the~\coolname~node captions to make traversability predictions and we add the non-traversable objects to the Jackal costmap for path planning. The Jackal successfully reaches the goal by going through a curtain and pushing a basketball, while also avoiding contact with bricks, an iron dumbbell, and a flower pot.}
+    \label{fig:traversability}
+    \vspace{-1.5em}
+\end{figure}
+
+
+
+\subsection{Open-Vocabulary Pick and Place}
+
+
+To illustrate how~\coolname~can act as the perception backbone for open-vocabulary mobile manipulation, we conducted a series of experiments with a Boston Dynamics Spot Arm robot. Using an onboard RGBD camera and a~\coolname~representation of the scene, the Spot robot responds to the query \texttt{cuddly quacker} by grabbing a duck plush toy and placing it in a nearby box~(Figure~\ref{fig:splash}). In the supplementary video, Spot completes a similar grasping maneuver with a mango when prompted with the query \texttt{something healthy to eat}.
+
+
+\subsection{Localization and Map Updates}
+
+\coolname~can also be used for object-based localization and map updates. We showcase this with a 3-DoF ($x$, $y$ and yaw) localization and remapping task in the AI2Thor~\cite{ai2thor, procthor} simulation environment, where a mobile robot uses a particle filter to localize in a pre-built \coolname~map of the environment. During the observation update step of particle filtering, the robot's detections are matched against the objects in the map based on the hypothesized pose, in a similar way as described in Section~\ref{sec:objectmapping}. The matching results are aggregated into a single observation score for weighting the pose hypothesis.
+During this process, previously observed objects are removed if they are not observed by the robot and new objects can also be added. We provide a demonstration of this localization and map updating approach in the supplementary video material. 
+
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+Despite its impressive performance, \coolname{} has failure modes that remain to be addressed in future work. First, node captioning incurs errors due to the current limitations of LVLMs like LLaVA~\cite{llava}. Second, our 3D scene graph occasionally misses small or thin objects and makes duplicate detections. This impacts downstream planning, particularly when the incorrect detection is crucial to planning success. Additionally, the computational and economic costs of our system include multiple LVLM (LLaVA~\cite{llava}) and one or more proprietary LLM inference(s) when building and querying the scenegraph, which may be significant.

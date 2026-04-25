@@ -1,0 +1,28 @@
+\newcommand{\cmark}{\scalebox{1}{$\checkmark$}}
+\newcommand{\xmark}{\scalebox{1}{$\times$}}
+
+\begin{table*}[t]
+    \centering
+    \small
+    \caption{Comparison of existing navigation datasets. Nav-AdaCoT-2.9M is the first dataset to integrate three navigation tasks (ObjNav, Track, ImageNav) and provide adaptive chain-of-thought reasoning.}
+    \label{tab:datasets_comp}
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{l cc c cccc c c c}
+        \toprule
+        \multirow{2}{*}{Dataset} & \multicolumn{3}{c}{Scenes} & \multicolumn{4}{c}{Instruction Capability} & \multirow{2}{*}{$N_{step}$} & \multirow{2}{*}{$N_{cot}$} & \multirow{2}{*}{Action} \\
+        \cmidrule(lr){2-4} \cmidrule(lr){5-8}
+        & HM3D & MP3D & $N_{scene}$ & ObjNav & Track & ImageNav & Modality & & & \\
+        \midrule
+        HM3D ObjNav~\citep{ramakrishnan2021habitat} & \cmark & \xmark & 80 & \cmark & \xmark & \xmark & L & - & - & Des. \\
+        MP3D ObjNav~\citep{chang2017matterport3d} & \xmark & \cmark & 56 & \cmark & \xmark & \xmark & L & - & - & Des. \\
+        SOON~\citep{zhu2021soon} & \cmark & \xmark & 90 & \cmark & \xmark & \xmark & L & 30K & - & Des. \\
+        HM3D OVON~\citep{yokoyama2024hm3d} & \cmark & \xmark & 181 & \cmark & \xmark & \xmark & L & 53K & - & Des. \\
+        EVT-Bench~\citep{wang2025trackvla} & \cmark & \cmark & 703 & \xmark & \cmark & \xmark & L & 855K & - & Traj. \\
+        HM3D ImgNav~\citep{krantz2023navigating} & \cmark & \xmark & 145 & \xmark & \xmark & \cmark & L & - & - & Des. \\
+        OctoNav-Bench~\citep{gao2025octonav} & \cmark & \cmark & 438 & \cmark & \xmark & \cmark & V, L & 45K & 10K & Des. \\
+        Nav-CoT-110K~\citep{liu2025nav} & \cmark & \cmark & 342 & \cmark & \xmark & \xmark & V, L & 110K & 110K & Des. \\
+        \rowcolor{gray!20}
+        \textbf{Nav-AdaCoT-2.9M (Ours)} & \cmark & \cmark & \textbf{718} & \cmark & \cmark & \cmark & V, L & \textbf{2.9M} & \textbf{472K} & Traj. \\
+        \bottomrule
+    \end{tabular}
+\end{table*}

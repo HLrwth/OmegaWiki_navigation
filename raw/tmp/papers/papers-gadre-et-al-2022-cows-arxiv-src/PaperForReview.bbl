@@ -1,0 +1,499 @@
+\begin{thebibliography}{10}\itemsep=-1pt
+
+\bibitem{AlHalah2022ZeroER}
+Ziad Al-Halah, Santhosh~K. Ramakrishnan, and Kristen Grauman.
+\newblock Zero experience required: Plug \& play modular transfer learning for
+  semantic visual navigation.
+\newblock {\em arXiv}, 2022.
+
+\bibitem{Baek_2021_ICCV}
+Donghyeon Baek, Youngmin Oh, and Bumsub Ham.
+\newblock Exploiting a joint embedding space for generalized zero-shot semantic
+  segmentation.
+\newblock {\em ICCV}, 2021.
+
+\bibitem{bansal2018zero}
+Ankan Bansal, Karan Sikka, Gaurav Sharma, Rama Chellappa, and Ajay Divakaran.
+\newblock Zero-shot object detection.
+\newblock {\em ECCV}, 2018.
+
+\bibitem{Batra2020ObjectNavRO}
+Dhruv Batra, Aaron Gokaslan, Aniruddha Kembhavi, O. Maksymets, R. Mottaghi, M.
+  Savva, A. Toshev, and Erik Wijmans.
+\newblock Objectnav revisited: On evaluation of embodied agents navigating to
+  objects.
+\newblock {\em arXiv}, abs/2006.13171, 2020.
+
+\bibitem{NEURIPS2019_0266e33d}
+Maxime Bucher, Tuan-Hung VU, Matthieu Cord, and Patrick P\'{e}rez.
+\newblock Zero-shot semantic segmentation.
+\newblock {\em NeurIPS}, 2019.
+
+\bibitem{Burda2019ExplorationBR}
+Yuri Burda, Harrison Edwards, Amos~J. Storkey, and Oleg Klimov.
+\newblock Exploration by random network distillation.
+\newblock {\em ICLR}, 2018.
+
+\bibitem{Carion2020EndtoEndOD}
+Nicolas Carion, Francisco Massa, Gabriel Synnaeve, Nicolas Usunier, Alexander
+  Kirillov, and Sergey Zagoruyko.
+\newblock End-to-end object detection with transformers.
+\newblock {\em ECCV}, 2020.
+
+\bibitem{chang2020semantic}
+Matthew Chang, Arjun Gupta, and Saurabh Gupta.
+\newblock Semantic visual navigation by watching youtube videos.
+\newblock {\em NeurIPS}, 2020.
+
+\bibitem{chaplot2020object}
+Devendra~Singh Chaplot, Dhiraj Gandhi, Abhinav Gupta, and Ruslan Salakhutdinov.
+\newblock Object goal navigation using goal-oriented semantic exploration.
+\newblock {\em NeurIPS}, 2020.
+
+\bibitem{Chaplot2020LearningTE}
+Devendra~Singh Chaplot, Dhiraj Gandhi, Saurabh Gupta, Abhinav~Kumar Gupta, and
+  Ruslan Salakhutdinov.
+\newblock Learning to explore using active neural slam.
+\newblock {\em ICLR}, 2020.
+
+\bibitem{Chattopadhyay2021RobustNavTB}
+Prithvijit Chattopadhyay, Judy Hoffman, Roozbeh Mottaghi, and Aniruddha
+  Kembhavi.
+\newblock Robustnav: Towards benchmarking robustness in embodied navigation.
+\newblock {\em ICCV}, 2021.
+
+\bibitem{Chefer2021TransformerIB}
+Hila Chefer, Shir Gur, and Lior Wolf.
+\newblock Transformer interpretability beyond attention visualization.
+\newblock {\em CVPR}, 2021.
+
+\bibitem{chen2018learning}
+Tao Chen, Saurabh Gupta, and Abhinav Gupta.
+\newblock Learning exploration policies for navigation.
+\newblock {\em ICLR}, 2019.
+
+\bibitem{Cheng_2021_ICCV}
+Jiaxin Cheng, Soumyaroop Nandi, Prem Natarajan, and Wael Abd-Almageed.
+\newblock Sign: Spatial-information incorporated generative network for
+  generalized zero-shot semantic segmentation.
+\newblock {\em ICCV}, 2021.
+
+\bibitem{Cho2014OnTP}
+Kyunghyun Cho, Bart van Merrienboer, Dzmitry Bahdanau, and Yoshua Bengio.
+\newblock On the properties of neural machine translation: Encoder–decoder
+  approaches.
+\newblock In {\em SSST@EMNLP}, 2014.
+
+\bibitem{davison1998mobile}
+Andrew~J Davison and David~W Murray.
+\newblock Mobile robot localisation using active vision.
+\newblock {\em ECCV}, 1998.
+
+\bibitem{Deitke2020RoboTHOR}
+Matt Deitke, Winson Han, Alvaro Herrasti, Aniruddha Kembhavi, Eric Kolve,
+  Roozbeh Mottaghi, Jordi Salvador, Dustin Schwenk, Eli VanderBilt, Matthew
+  Wallingford, Luca Weihs, Mark Yatskar, and Ali Farhadi.
+\newblock Robothor: An open simulation-to-real embodied ai platform.
+\newblock {\em CVPR}, 2020.
+
+\bibitem{procthor}
+Matt Deitke, Eli VanderBilt, Alvaro Herrasti, Luca Weihs, Jordi Salvador, Kiana
+  Ehsani, Winson Han, Eric Kolve, Ali Farhadi, Aniruddha Kembhavi, and Roozbeh
+  Mottaghi.
+\newblock Procthor: Large-scale embodied ai using procedural generation.
+\newblock {\em NeurIPS}, 2022.
+
+\bibitem{dellaert1999monte}
+Frank Dellaert, Dieter Fox, Wolfram Burgard, and Sebastian Thrun.
+\newblock Monte carlo localization for mobile robots.
+\newblock {\em ICRA}, 1999.
+
+\bibitem{Demirel2018ZeroShotOD}
+Berkan Demirel, Ramazan~Gokberk Cinbis, and Nazli Ikizler-Cinbis.
+\newblock Zero-shot object detection by hybrid region embedding.
+\newblock {\em BMVC}, 2018.
+
+\bibitem{Deng2009ImageNetAL}
+Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, K. Li, and Li Fei-Fei.
+\newblock Imagenet: A large-scale hierarchical image database.
+\newblock {\em CVPR}, 2009.
+
+\bibitem{dosovitskiy2020image}
+Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn,
+  Xiaohua Zhai, Thomas Unterthiner, Mostafa Dehghani, Matthias Minderer, Georg
+  Heigold, Sylvain Gelly, et~al.
+\newblock An image is worth 16x16 words: Transformers for image recognition at
+  scale.
+\newblock {\em arXiv}, 2020.
+
+\bibitem{Dosovitskiy2021AnII}
+Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn,
+  Xiaohua Zhai, Thomas Unterthiner, Mostafa Dehghani, Matthias Minderer, Georg
+  Heigold, Sylvain Gelly, Jakob Uszkoreit, and Neil Houlsby.
+\newblock An image is worth 16x16 words: Transformers for image recognition at
+  scale.
+\newblock {\em ICLR}, 2020.
+
+\bibitem{gadre2022continuous}
+Samir~Yitzhak Gadre, Kiana Ehsani, Shuran Song, and Roozbeh Mottaghi.
+\newblock Continuous scene representations for embodied ai.
+\newblock {\em CVPR}, 2022.
+
+\bibitem{gordon2019splitnet}
+Daniel Gordon, Abhishek Kadian, Devi Parikh, Judy Hoffman, and Dhruv Batra.
+\newblock Splitnet: Sim2sim and task2task transfer for embodied visual
+  navigation.
+\newblock {\em CVPR}, 2019.
+
+\bibitem{Gu2021ZeroShotDV}
+Xiuye Gu, Tsung-Yi Lin, Weicheng Kuo, and Yin Cui.
+\newblock Zero-shot detection via vision and language knowledge distillation.
+\newblock {\em arXiv}, 2021.
+
+\bibitem{Gupta2019LVISAD}
+Agrim Gupta, Piotr Doll{\'a}r, and Ross~B. Girshick.
+\newblock Lvis: A dataset for large vocabulary instance segmentation.
+\newblock {\em CVPR}, 2019.
+
+\bibitem{Gupta2018RobotLI}
+Abhinav~Kumar Gupta, Adithyavairavan Murali, Dhiraj Gandhi, and Lerrel Pinto.
+\newblock Robot learning in homes: Improving generalization and reducing
+  dataset bias.
+\newblock {\em NeurIPS}, 2018.
+
+\bibitem{gupta2017cognitive}
+Saurabh Gupta, James Davidson, Sergey Levine, Rahul Sukthankar, and Jitendra
+  Malik.
+\newblock Cognitive mapping and planning for visual navigation.
+\newblock {\em CVPR}, pages 2616--2625, 2017.
+
+\bibitem{Hahn2021NoRN}
+Meera Hahn, Devendra~Singh Chaplot, and Shubham Tulsiani.
+\newblock No rl, no simulation: Learning to navigate without navigating.
+\newblock {\em NeurIPS}, 2021.
+
+\bibitem{henry2014rgb}
+Peter Henry, Michael Krainin, Evan Herbst, Xiaofeng Ren, and Dieter Fox.
+\newblock Rgb-d mapping: Using depth cameras for dense 3d modeling of indoor
+  environments.
+\newblock {\em Experimental robotics}, 2014.
+
+\bibitem{NEURIPS2020_f73b76ce}
+Ping Hu, Stan Sclaroff, and Kate Saenko.
+\newblock Uncertainty-aware learning for zero-shot semantic segmentation.
+\newblock {\em NeurIPS}, 2020.
+
+\bibitem{huang2022visual}
+Chenguang Huang, Oier Mees, Andy Zeng, and Wolfram Burgard.
+\newblock Visual language maps for robot navigation.
+\newblock {\em arXiv preprint arXiv:2210.05714}, 2022.
+
+\bibitem{jia2021scaling}
+Chao Jia, Yinfei Yang, Ye Xia, Yi-Ting Chen, Zarana Parekh, Hieu Pham, Quoc~V
+  Le, Yunhsuan Sung, Zhen Li, and Tom Duerig.
+\newblock Scaling up visual and vision-language representation learning with
+  noisy text supervision.
+\newblock {\em ICML}, 2021.
+
+\bibitem{Kamath2021MDETRM}
+Aishwarya Kamath, Mannat Singh, Yann LeCun, Ishan Misra, Gabriel Synnaeve, and
+  Nicolas Carion.
+\newblock Mdetr - modulated detection for end-to-end multi-modal understanding.
+\newblock {\em ICCV}, 2021.
+
+\bibitem{Kato_2019_ICCV}
+Naoki Kato, Toshihiko Yamasaki, and Kiyoharu Aizawa.
+\newblock Zero-shot semantic segmentation via variational mapping.
+\newblock {\em ICCV-W}, 2019.
+
+\bibitem{Khandelwal2021Simple}
+Apoorv Khandelwal, Luca Weihs, Roozbeh Mottaghi, and Aniruddha Kembhavi.
+\newblock Simple but effective: Clip embeddings for embodied ai.
+\newblock {\em arXiv}, 2021.
+
+\bibitem{krantz2020beyond}
+Jacob Krantz, Erik Wijmans, Arjun Majumdar, Dhruv Batra, and Stefan Lee.
+\newblock Beyond the nav-graph: Vision-and-language navigation in continuous
+  environments.
+\newblock In {\em European Conference on Computer Vision}, pages 104--120.
+  Springer, 2020.
+
+\bibitem{ku2020room}
+Alexander Ku, Peter Anderson, Roma Patel, Eugene Ie, and Jason Baldridge.
+\newblock Room-across-room: Multilingual vision-and-language navigation with
+  dense spatiotemporal grounding.
+\newblock {\em arXiv preprint arXiv:2010.07954}, 2020.
+
+\bibitem{kuipers1991robot}
+Benjamin Kuipers and Yung-Tai Byun.
+\newblock A robot exploration and mapping strategy based on a semantic
+  hierarchy of spatial representations.
+\newblock {\em Robotics and autonomous systems}, 1991.
+
+\bibitem{Li2019ZeroShotOD}
+Zhihui Li, Lina Yao, Xiaoqin Zhang, Xianzhi Wang, Salil~S. Kanhere, and
+  Huaxiang Zhang.
+\newblock Zero-shot object detection with textual descriptions.
+\newblock {\em AAAI}, 2019.
+
+\bibitem{liang2021sscnav}
+Yiqing Liang, Boyuan Chen, and Shuran Song.
+\newblock Sscnav: Confidence-aware semantic scene completion for visual
+  semantic navigation.
+\newblock {\em ICRA}, 2021.
+
+\bibitem{lin_2015}
+Tsung-Yi Lin, Michael Maire, Serge Belongie, Lubomir Bourdev, Ross Girshick,
+  James Hays, Pietro Perona, Deva Ramanan, C.~Lawrence Zitnick, and Piotr
+  Dollár.
+\newblock Microsoft coco: Common objects in context.
+\newblock {\em ECCV}, 2014.
+
+\bibitem{majumdar2022zson}
+Arjun Majumdar, Gunjan Aggarwal, Bhavika Devnani, Judy Hoffman, and Dhruv
+  Batra.
+\newblock Zson: Zero-shot object-goal navigation using multimodal goal
+  embeddings.
+\newblock {\em arXiv preprint arXiv:2206.12403}, 2022.
+
+\bibitem{Mao2020ZeroShotOD}
+Qiaomei Mao, Chong Wang, Sheng Yu, Ye Zheng, and Yuqi Li.
+\newblock Zero-shot object detection with attributes-based category similarity.
+\newblock {\em IEEE Transactions on Circuits and Systems II: Express Briefs},
+  2020.
+
+\bibitem{Mezghani2021MemoryAugmentedRL}
+Lina Mezghani, Sainbayar Sukhbaatar, Thibaut Lavril, Oleksandr Maksymets, Dhruv
+  Batra, Piotr Bojanowski, and Alahari Karteek.
+\newblock Memory-augmented reinforcement learning for image-goal navigation.
+\newblock {\em arXiv}, 2021.
+
+\bibitem{Minderer2022SimpleOO}
+Matthias Minderer, Alexey~A. Gritsenko, Austin Stone, Maxim Neumann, Dirk
+  Weissenborn, Alexey Dosovitskiy, Aravindh Mahendran, Anurag Arnab, Mostafa
+  Dehghani, Zhuoran Shen, Xiao Wang, Xiaohua Zhai, Thomas Kipf, and Neil
+  Houlsby.
+\newblock Simple open-vocabulary object detection with vision transformers.
+\newblock {\em ECCV}, 2022.
+
+\bibitem{montavon2017explaining}
+Gr{\'e}goire Montavon, Sebastian Lapuschkin, Alexander Binder, Wojciech Samek,
+  and Klaus-Robert M{\"u}ller.
+\newblock Explaining nonlinear classification decisions with deep taylor
+  decomposition.
+\newblock {\em Pattern recognition}, 65:211--222, 2017.
+
+\bibitem{moravec1985high}
+Hans Moravec and Alberto Elfes.
+\newblock High resolution maps from wide angle sonar.
+\newblock {\em ICRA}, 1985.
+
+\bibitem{KinectFusion}
+Richard~A Newcombe, Shahram Izadi, Otmar Hilliges, David Molyneaux, David Kim,
+  Andrew~J Davison, Pushmeet Kohi, Jamie Shotton, Steve Hodges, and Andrew
+  Fitzgibbon.
+\newblock Kinectfusion: Real-time dense surface mapping and tracking.
+\newblock {\em ISMAR}, 2011.
+
+\bibitem{Nicholson2019QuadricSLAMDQ}
+Lachlan Nicholson, Michael Milford, and Niko S{\"u}nderhauf.
+\newblock Quadricslam: Dual quadrics from object detections as landmarks in
+  object-oriented slam.
+\newblock {\em RA-L}, 2019.
+
+\bibitem{olson1998maximum}
+Clark~F Olson and Larry~H Matthies.
+\newblock Maximum likelihood rover localization by matching range maps.
+\newblock {\em ICRA}, 1998.
+
+\bibitem{Parisi2021InterestingOC}
+Simone Parisi, Victoria Dean, Deepak Pathak, and Abhinav~Kumar Gupta.
+\newblock Interesting object, curious agent: Learning task-agnostic
+  exploration.
+\newblock {\em NeurIPS}, 2021.
+
+\bibitem{Pathak2017CuriosityDrivenEB}
+Deepak Pathak, Pulkit Agrawal, Alexei~A. Efros, and Trevor Darrell.
+\newblock Curiosity-driven exploration by self-supervised prediction.
+\newblock {\em ICML}, 2017.
+
+\bibitem{pham2021scaling}
+Hieu Pham, Zihang Dai, Golnaz Ghiasi, Hanxiao Liu, Adams~Wei Yu, Minh-Thang
+  Luong, Mingxing Tan, and Quoc~V. Le.
+\newblock Combined scaling for zero-shot transfer learning.
+\newblock {\em arXiv}, 2021.
+
+\bibitem{Pratt2022TheIA}
+Sarah Pratt, Luca Weihs, and Ali Farhadi.
+\newblock The introspective agent: Interdependence of strategy, physiology, and
+  sensing for embodied agents.
+\newblock {\em arXiv}, 2022.
+
+\bibitem{Radford2021LearningTV}
+Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh,
+  Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark,
+  Gretchen Krueger, and Ilya Sutskever.
+\newblock Learning transferable visual models from natural language
+  supervision.
+\newblock {\em ICML}, 2021.
+
+\bibitem{Rahman2018ZeroShotOD}
+Shafin Rahman, Salman~Hameed Khan, and Fatih~Murat Porikli.
+\newblock Zero-shot object detection: Learning to simultaneously recognize and
+  localize novel concepts.
+\newblock {\em ACCV}, 2018.
+
+\bibitem{Raileanu2020RIDERI}
+Roberta Raileanu and Tim Rockt{\"a}schel.
+\newblock Ride: Rewarding impact-driven exploration for procedurally-generated
+  environments.
+\newblock {\em ICLR}, 2020.
+
+\bibitem{Ramakrishnan2022PONIPF}
+Santhosh~K. Ramakrishnan, Devendra~Singh Chaplot, Ziad Al-Halah, Jitendra
+  Malik, and Kristen Grauman.
+\newblock Poni: Potential functions for objectgoal navigation with
+  interaction-free learning.
+\newblock {\em CVPR}, 2022.
+
+\bibitem{russakovsky_2015}
+Olga Russakovsky, Jia Deng, Hao Su, Jonathan Krause, Sanjeev Satheesh, Sean Ma,
+  Zhiheng Huang, Andrej Karpathy, Aditya Khosla, Michael Bernstein,
+  Alexander~C. Berg, and Li Fei-Fei.
+\newblock Imagenet large scale visual recognition challenge.
+\newblock {\em IJCV}, 2015.
+
+\bibitem{savva2017minos}
+Manolis Savva, Angel~X Chang, Alexey Dosovitskiy, Thomas Funkhouser, and
+  Vladlen Koltun.
+\newblock Minos: Multimodal indoor simulator for navigation in complex
+  environments.
+\newblock {\em arXiv}, 2017.
+
+\bibitem{habitat19iccv}
+Manolis Savva, Abhishek Kadian, Oleksandr Maksymets, Yili Zhao, Erik Wijmans,
+  Bhavana Jain, Julian Straub, Jia Liu, Vladlen Koltun, Jitendra Malik, Devi
+  Parikh, and Dhruv Batra.
+\newblock Habitat: {A} {P}latform for {E}mbodied {AI} {R}esearch.
+\newblock {\em ICCV}, 2019.
+
+\bibitem{schuhmann2022laion}
+Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross
+  Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell
+  Wortsman, et~al.
+\newblock Laion-5b: An open large-scale dataset for training next generation
+  image-text models.
+\newblock {\em NeurIPS}, 2022.
+
+\bibitem{Schulman2017ProximalPO}
+John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov.
+\newblock Proximal policy optimization algorithms.
+\newblock {\em arXiv}, 2017.
+
+\bibitem{Selvaraju2019GradCAM}
+Ramprasaath~R. Selvaraju, Abhishek Das, Ramakrishna Vedantam, Michael Cogswell,
+  Devi Parikh, and Dhruv Batra.
+\newblock Grad-cam: Visual explanations from deep networks via gradient-based
+  localization.
+\newblock {\em IJCV}, 2019.
+
+\bibitem{song2015robot}
+Shuran Song, Linguang Zhang, and Jianxiong Xiao.
+\newblock Robot in a room: Toward perfect object recognition in closed
+  environments.
+\newblock {\em arXiv}, 2015.
+
+\bibitem{Strehl2008AnAO}
+Alexander~L. Strehl and Michael~L. Littman.
+\newblock An analysis of model-based interval estimation for markov decision
+  processes.
+\newblock {\em J. Comput. Syst. Sci.}, 2008.
+
+\bibitem{wani2020multion}
+Saim Wani, Shivansh Patel, Unnat Jain, Angel~X. Chang, and Manolis Savva.
+\newblock Multion: Benchmarking semantic map memory using multi-object
+  navigation.
+\newblock {\em NeurIPS}, 2020.
+
+\bibitem{weihs2021visual}
+Luca Weihs, Matt Deitke, Aniruddha Kembhavi, and Roozbeh Mottaghi.
+\newblock Visual room rearrangement.
+\newblock {\em CVPR}, 2021.
+
+\bibitem{Weihs2020AllenActAF}
+Luca Weihs, Jordi Salvador, Klemen Kotar, Unnat Jain, Kuo-Hao Zeng, Roozbeh
+  Mottaghi, and Aniruddha Kembhavi.
+\newblock Allenact: A framework for embodied ai research.
+\newblock {\em arXiv}, 2020.
+
+\bibitem{Wijmans2019DDPPOLN}
+Erik Wijmans, Abhishek Kadian, Ari~S. Morcos, Stefan Lee, Irfan Essa, D.
+  Parikh, Manolis Savva, and Dhruv Batra.
+\newblock Dd-ppo: Learning near-perfect pointgoal navigators from 2.5 billion
+  frames.
+\newblock {\em ICLR}, 2019.
+
+\bibitem{wilcox1992robotic}
+Brian~H Wilcox.
+\newblock Robotic vehicles for planetary exploration.
+\newblock {\em Applied Intelligence}, 1992.
+
+\bibitem{wortsman2019learning}
+Mitchell Wortsman, Kiana Ehsani, Mohammad Rastegari, Ali Farhadi, and Roozbeh
+  Mottaghi.
+\newblock Learning to learn how to learn: Self-adaptive visual navigation using
+  meta-learning.
+\newblock {\em CVPR}, 2019.
+
+\bibitem{Wu2020PhraseCutLI}
+Chenyun Wu, Zhe Lin, Scott~D. Cohen, Trung Bui, and Subhransu Maji.
+\newblock Phrasecut: Language-based image segmentation in the wild.
+\newblock {\em CVPR}, 2020.
+
+\bibitem{xia2018gibson}
+Fei Xia, Amir~R Zamir, Zhiyang He, Alexander Sax, Jitendra Malik, and Silvio
+  Savarese.
+\newblock Gibson env: Real-world perception for embodied agents.
+\newblock {\em CVPR}, 2018.
+
+\bibitem{Yamauchi1997Frontier}
+Brian Yamauchi.
+\newblock A frontier-based approach for autonomous exploration.
+\newblock {\em CIRA}, 1997.
+
+\bibitem{yan2018chalet}
+Claudia Yan, Dipendra Misra, Andrew Bennnett, Aaron Walsman, Yonatan Bisk, and
+  Yoav Artzi.
+\newblock Chalet: Cornell house agent learning environment.
+\newblock {\em arXiv}, 2018.
+
+\bibitem{yang2018visual}
+Wei Yang, Xiaolong Wang, Ali Farhadi, Abhinav Gupta, and Roozbeh Mottaghi.
+\newblock Visual semantic navigation using scene priors.
+\newblock {\em arXiv}, 2018.
+
+\bibitem{zhai2022lit}
+Xiaohua Zhai, Xiao Wang, Basil Mustafa, Andreas Steiner, Daniel Keysers,
+  Alexander Kolesnikov, and Lucas Beyer.
+\newblock Lit: Zero-shot transfer with locked-image text tuning.
+\newblock {\em CVPR}, 2022.
+
+\bibitem{Zhou2021DenseCLIPEF}
+Chong Zhou, Chen~Change Loy, and Bo Dai.
+\newblock Denseclip: Extract free dense labels from clip.
+\newblock {\em arXiv}, 2021.
+
+\bibitem{Zhu2020ZeroSD}
+Pengkai Zhu, Hanxiao Wang, and Venkatesh Saligrama.
+\newblock Zero shot detection.
+\newblock {\em IEEE Transactions on Circuits and Systems for Video Technology},
+  2020.
+
+\bibitem{zhu2017target}
+Yuke Zhu, Roozbeh Mottaghi, Eric Kolve, Joseph~J Lim, Abhinav Gupta, Li
+  Fei-Fei, and Ali Farhadi.
+\newblock Target-driven visual navigation in indoor scenes using deep
+  reinforcement learning.
+\newblock {\em ICRA}, 2017.
+
+\end{thebibliography}

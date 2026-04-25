@@ -1,0 +1,139 @@
+\documentclass[tikz]{standalone}
+
+\input{./preamble_packages}
+\input{./preamble_symbols}
+\input{./preamble_tikz_definitions}
+\input{../sections/shortcuts} % local to this paper
+
+
+\begin{document}
+
+\begin{tikzpicture}
+	\addLayer{\scene}{cscene}{};
+	\addImage{\scene}{.//Render.png};
+	\addImage{\layertwo}{.//Wire.png};
+	\addImage{\layerthree}{.//Arch.png};
+
+
+
+
+	\begin{scope}
+		\myGlobalTransformation{0}{\layertwo};
+		\node (l2n1a) at (0.9,3.6) [style=node2] {};
+		\node (l2n2a) at (0.4,3.0) [style=node2] {};
+
+		\node (l2n3a) at (2.9,2.4) [style=node2] {};
+		\node (l2n4a) at (3.4,1.4) [style=node2] {};
+
+		\node (l2n5a) at (1.6,1.2) [style=node2] {};
+		\node (l2n6a) at (2.1,1.2) [style=node2] {};
+		\node (l2n8a) at (2.7,0.9) [style=node2] {};
+
+		\node (l2n7a) at (2.1,2.4) [style=node2] {};
+
+		\node (l2n1b) at (0.7,3.6) [style=node2] {};
+		\node (l2n2b) at (1.1,3.3) [style=node2] {};
+
+		\node (l2n3b) at (3.3,2.5) [style=node2] {};
+		\node (l2n4b) at (3.7,1.3) [style=node2] {};
+
+		\node (l2n5b) at (1.3,1.1) [style=node2] {};
+		\node (l2n6b) at (2.3,1.5) [style=node2] {};
+		\node (l2n8b) at (2.5,0.9) [style=node2] {};
+
+		\node (l2n7b) at (2.1,2.6) [style=node2] {};
+	\end{scope}
+
+	\begin{scope}
+		\myGlobalTransformation{0}{\layerthree};
+		\node (l3n1) at (1.2,3.5) [style=node3] {};
+		\node (l3n2) at (0.7,3.2) [style=node3] {};
+
+		\node (l3n3) at (3.0,2.4) [style=node3] {};
+		\node (l3n4) at (3.4,1.5) [style=node3] {};
+
+		\node (l3n5) at (1.5,1.2) [style=node3] {};
+		\node (l3n6) at (2,1.2) [style=node3] {};
+		\node (l3n8) at (2.8,0.8) [style=node3] {};
+
+		\node (l3n7) at (2,2.4) [style=node3] {};
+	\end{scope}
+
+	\addAgentLayer{\layeragent}{cagent}{Actions}{2.8}{1.5};
+
+	\begin{scope} [cm={1,0,\cma,\cmb,(0,\layeragent)}]
+		\node [circle, minimum size=\layerwidth/3, cm={1,0,\cma,\cmb,(0,0)}] at (2.8,1.5) (c) {};
+		\node (lan1) at (c.0) [style=nodeagent] {};
+		\node (lan2) at (c.60) [style=nodeagent] {};
+		\node (lan3) at (c.120) [style=nodeagent] {};
+		\node (lan4) at (c.180) [style=nodeagent] {};
+		\node (lan5) at (c.240) [style=nodeagent] {};
+		\node (lan6) at (c.300) [style=nodeagent] {};
+	\end{scope}
+
+
+	\begin{scope}
+		\myGlobalTransformation{0}{\layerfour};
+		\node (l4n1) at (1,3.5) [style=node4] {};
+		\node (l4n2) at (3.4,2.4) [style=node4] {};
+		\node (l4n3) at (2,1.2) [style=node4] {};
+	\end{scope}
+
+	\draw[style=inter] (l2n1a) -- (l3n1);
+	\draw[style=inter] (l2n2a) -- (l3n2);
+	\draw[style=inter] (l2n3a) -- (l3n3);
+	\draw[style=inter] (l2n4a) -- (l3n4);
+	\draw[style=inter] (l2n5a) -- (l3n5);
+	\draw[style=inter] (l2n6a) -- (l3n6);
+	\draw[style=inter] (l2n7a) -- (l3n7);
+	\draw[style=inter] (l2n8a) -- (l3n8);
+
+	\draw[style=inter] (l2n1b) -- (l3n1);
+	\draw[style=inter] (l2n2b) -- (l3n2);
+	\draw[style=inter] (l2n3b) -- (l3n3);
+	\draw[style=inter] (l2n4b) -- (l3n4);
+	\draw[style=inter] (l2n5b) -- (l3n5);
+	\draw[style=inter] (l2n6b) -- (l3n6);
+	\draw[style=inter] (l2n7b) -- (l3n7);
+	\draw[style=inter] (l2n8b) -- (l3n8);
+
+
+	\draw[style=same, color=c3] (l3n1) -- (l3n2);
+	\draw[style=same, color=c3] (l3n7) -- (l3n2);
+	\draw[style=same, color=c3] (l3n7) -- (l3n1);
+	\draw[style=same, color=c3] (l3n7) -- (l3n3);
+	\draw[style=same, color=c3] (l3n4) -- (l3n5);
+	\draw[style=same, color=c3] (l3n5) -- (l3n6);
+	\draw[style=same, color=c3] (l3n8) -- (l3n6);
+	\draw[style=same, color=c3] (l3n8) -- (l3n4);
+
+	\draw[style=inter] (l3n1) -- (l4n1);
+	\draw[style=inter] (l3n2) -- (l4n1);
+
+	\draw[style=inter] (l3n3) -- (l4n2);
+	\draw[style=inter] (l3n4) -- (l4n2);
+
+	\draw[style=inter] (l3n5) -- (l4n3);
+	\draw[style=inter] (l3n6) -- (l4n3);
+	\draw[style=inter] (l3n8) -- (l4n3);
+
+
+	\draw[style=highlight] (lan6) -- (l3n8);
+	\draw[style=highlight] (lan6) -- (l3n4);
+	\draw[style=highlight] (lan1) -- (l3n4);
+	\draw[style=highlight] (lan5) -- (l3n6);
+
+	\draw[style=highlight] (l2n4a) -- (lan6);
+	\draw[style=highlight] (l2n4a) -- (lan1);
+	\draw[style=highlight] (l2n6a) -- (lan5);
+	\draw[style=highlight] (l2n8a) -- (lan6);
+
+	\draw[style=highlight] (l2n4b) -- (lan1);
+	\draw[style=highlight] (l2n6b) -- (lan5);
+
+	\addLayer{\layertwo}{c2}{Objects};
+	\addLayer{\layerthree}{c3}{Places};
+	\addLayer{\layerfour}{c4}{Rooms};
+
+\end{tikzpicture}
+\end{document}

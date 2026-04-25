@@ -1,0 +1,31 @@
+\section{Related Work}
+
+{\parskip=0pt
+\noindent\textit{3D Scene Graphs}
+serve as sparse environment representations that abstract from dense semantic maps~\cite{werby23hovsg}. The disassembly of large scenes into objects, regions, etc., and their representation as nodes thus provides hierarchical and object-centric representations. In addition, nodes and edges may contain semantic attributes~\cite{hughes2022hydra, armeni20193d, greve2023curb, wu_scenegraphfusion}. 
+Despite the lower geometric fidelity compared to dense maps, scene graphs prove particularly successful in the realm of high-level reasoning and planning, while providing a powerful interface with mapping~\cite{greve2023curb, rana2023sayplan}. 
+Orthogonally, Hydra~\cite{hughes2022hydra} focuses on representing dynamically changing scenes.
+Multiple works have explored the use of scene graphs for reasoning in mobile robotics. Most build a hierarchical scene graph of the form (building, floors, rooms, objects). Different variants add edges among objects~\cite{gu2023conceptgraphs}, add a Voronoi graph~\cite{wu2024voronav} for storing observations, or separate the set of objects into static and potentially moving objects~\cite{rajvanshi2023saynav}. While ConceptGraphs~\cite{gu2023conceptgraphs} and VoroNav~\cite{wu2024voronav} investigate the use of zero-shot perception inputs for task planning, others such as SayPlan~\cite{rana2023sayplan}, SayNav~\cite{rajvanshi2023saynav}, and Taskography~\cite{agia2022taskography} focus on the reasoning task itself by utilizing ground truth semantic scene graphs~\cite{ni2023grid, chalvatzaki2023learning}. 
+
+Realizing object navigation using both dynamic and interactive scene graphs has not been tackled thus far in the aforementioned works.}
+
+{\parskip=3pt
+\noindent\textit{Language Models for Planning}: Several recent works have investigated language models' abilities to generate task plans for robotic manipulation. These largely focus either on static table-top scenes of limited size and a limited number of objects~\cite{huang2023voxposer, li2023interactive, lin2023text2motion}, or a fully observable scene.
+On the other side of the spectrum, vision-language-navigation investigates pure navigation tasks in large apartments to either navigate along a described path or towards a specific instance of an object~\cite{gu2022vision, song2023llm}. 
+%NavGPT~\cite{song2023llm} extracts language descriptions of the panoramic views around the robot with BLIP2, then uses an LLM to aggregate them into a single language description of the local surrounding of the robot for a vision-and-language navigation task.
+A smaller number of works have investigated apartment-wide mobile manipulation tasks. LLM-Planner~\cite{song2023llm} uses information retrieval of the closest matching known task. Chalvatzaki~\textit{et~al.}~\cite{chalvatzaki2023learning} finetune an LLM to encode object-object relations extracted from a scene graph.
+SayCan~\cite{ichter2022do} combines affordance values with language scores.
+However, all of these methods focus on tasks restricted to single rooms.
+SayPlan~\cite{rana2023sayplan} focuses on identifying relevant subgraphs in large known scene graphs by iteratively extracting or collapsing nodes. Ni~\textit{et~al.}~\cite{ni2023grid} learn a transformer-based model on top of a frozen LLM to predict subtasks from fully known scene graphs. 
+In contrast, we focus on interactive search in large fully unexplored environments.
+As a result, simple prompting strategies, such as lists of observed objects~\cite{song2023llm, gu2023conceptgraphs, ni2023grid} or raw JSON input~\cite{rana2023sayplan} of a full scene graph to a language model becomes insufficient, as we demonstrate in our experiments.} 
+
+{\parskip=3pt
+\noindent\textit{Object Search} has been tackled via a wide range of methods, including classical methods such as frontier exploration~\cite{yamauchi1997frontier}, vision-based reinforcement learning~\cite{chaplot2020learning}, or auditory signals~\cite{younes2023catch}. Graph Neural networks (GNNs) have been used with scene graphs to find specific object instances with hierarchical and relational constraints~\cite{lingelbach2023task} or in frequently changing, dynamic scenes~\cite{kurenkov2023modeling, ying2023rp}.
+Schmalstieg~\textit{et~al.}~\cite{schmalstieg2023learning} introduced the interactive search task, in which an agent has to open doors and search through cabinets and drawers. While they focus on random target placements and a restricted number of objects and receptacles, we introduce a semantic single-object search variation of this task, which uses all objects in the scene and keeps the semantic co-occurrences in the scene intact.}
+
+Non-interactive semantic search has been previously tackled. Most recent methods used language models to extract similarities or co-occurrences with the target object to score frontiers~\cite{zhou2023esc, chen2023not, yokoyama2023vlfm} or predict potential functions towards a target object with supervised learning~\cite{ramakrishnan2022poni}. While these works focus on pairwise score calculations, we treat it as a planning problem in which the full scene is encoded jointly.
+In contrast to these works, we consider objects that are not freely accessible and require interaction with the environment and thereby reasoning over multiple steps such as opening doors and receptacles instead of pure directional reasoning.
+
+Lastly, \myworries{given object detections,} our \myworries{representation and reasoning} is fully open-vocabulary - both in terms of room and object categories.
+Conceptually most similar to our work, SayNav~\cite{rajvanshi2023saynav} utilizes a scene graph together with an LLM. However, it focuses on non-interactive search, restricting the LLM's access to a room subgraph, assumes restrictions such as knowledge about scene graph edges, and relies on a hardcoded heuristic of when to go to the next (already open) door.\looseness=-1 

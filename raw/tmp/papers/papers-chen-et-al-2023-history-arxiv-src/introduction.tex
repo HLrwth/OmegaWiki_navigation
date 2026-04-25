@@ -1,0 +1,48 @@
+\section{Introduction}
+\label{sec:intro}
+
+% 1. introduce VLN task
+Vision-and-language navigation (VLN) has recently received growing attention~\cite{anderson2018evaluation,chen2019touchdown,jain2019stay,zhang2020diagnosing,hong2020recurrent}. 
+VLN requires an agent to understand natural language instructions, perceive the visual world, and  perform navigation actions to arrive at a target location.
+A number of datasets have been proposed to support various VLN tasks such as indoor and outdoor navigation with fine-grained instructions \cite{chen2019touchdown,anderson2018vision,ku2020room}, language-driven remote object finding \cite{qi2020reverie} and navigation in dialogs \cite{thomason2020vision}.
+
+% 2. challenge 1) history encoding
+VLN agents are faced with several challenges.
+First, as opposed to static vision-text grounding \cite{yu2018mattnet}, the agent continuously receives new visual observations and should align them with instructions. 
+Most of existing works adopt recurrent neural networks (RNNs) \cite{anderson2018vision,fried2018speaker,tan2019learning,ma2019self,wang2019reinforced,hong2020language,lin2021scene} to encode historical observations and actions within a fixed-size state vector to predict the next action. Such condensed states might be sub-optimal for capturing essential information in extended trajectories~\cite{fang2019scene}.
+For instance, \emph{``bring the spoon to me''} requires the agent to remember its start location after navigating to the \emph{``spoon''}, while early memories are prone to fade in the recurrent state. 
+Few endeavors \cite{deng2020evolving,wang2021structured} construct external map-like memories for received observations. Nevertheless, these approaches still rely on RNNs to track the navigation state.
+As the history plays an important role in environment understanding and instruction grounding, we propose to explicitly encode the history as a sequence of previous actions and observations instead of using recurrent states.
+
+% 3. challenge 2) representations learning 
+Another VLN challenge concerns the generalizations of agents to new environments that have not been observed during training~\cite{zhang2020diagnosing}.
+One direction is to learn more generic text-image representations. 
+The PRESS model \cite{li2019robust} improves language representation with a pretrained BERT encoder \cite{devlin2019bert}, and PREVALENT \cite{hao2020towards} uses pairs of instruction and single-step observations to pretrain a multimodal transformer. 
+Though achieved promising results, these works do not optimize visual representation for the target navigation task. 
+Moreover, lack of history in training~\cite{hao2020towards} makes it hard to learn cross-modal alignment and increases the risk of overfitting to training environments.
+%more prone to memorize the structure of seen environments.
+Another direction towards better generalization is to overcome exposure bias \cite{ranzato2015sequence} due to discrepancy between training and inference.
+Different methods have been adopted for VLN including DAgger \cite{anderson2018vision,ross2011reduction} and scheduled sampling \cite{li2019robust,bengio2015scheduled}. Reinforcement Learning (RL) \cite{tan2019learning,sutton2018reinforcement} is one of the most effective approach among them, but it is considered unstable to directly train large-scale transformers via RL \cite{parisotto2020stabilizing}.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=.99\linewidth]{figures/model_architecture}
+	\caption{\small The architecture of History Aware Multimodal Tranformer (HAMT). HAMT jointly encodes textual instruction, full history of previous observations and actions, and current observation to predict the next action.}
+	\label{fig:model_architecture}
+% 	\vspace{-1.em}
+\end{figure}
+
+% 4. our proposed approach
+To address the above challenges, we propose the History Aware Multimodal Transformer (HAMT), a fully transformer-based architecture for multimodal decision making in VLN tasks.
+As illustrated in Figure~\ref{fig:model_architecture}, HAMT consists of unimodal transformers for text, history and observation encoding, and a cross-modal transformer to capture long-range dependencies of the history sequence, current observation and instruction.
+Since our history contains a sequence of all previous observations, its encoding is computationally expensive.
+To resolve complexity issues, we propose a hierarchical vision transformer as shown in Figure~\ref{fig:history_encoding}, which progressively learns representations for a single view, spatial relationships among views within a panorama and, finally, the temporal dynamics across panoramas of the history.
+In order to learn better visual representations, we propose auxiliary proxy tasks for end-to-end training. Such tasks include single-step action prediction based on imitation learning, self-supervised spatial relationship reasoning, masked language and image predictions and instruction-trajectory matching.
+We empirically show that our training facilitates the subsequent fine-tuning of our model with RL~\cite{mnih2016asynchronous}.
+We carry out extensive experiments on various VLN tasks, including VLN with \emph{fine-grained instructions} (R2R \cite{anderson2018vision} and RxR \cite{ku2020room}), \emph{high-level instructions} (REVERIE \cite{qi2020reverie} and our proposed R2R-Last), \emph{dialogs} \cite{thomason2020vision} as well as \emph{long-horizon VLN} (R4R \cite{jain2019stay} and our proposed R2R-Back which requires the agent to return back after arriving at the target location).
+HAMT outperforms state of the art on both seen and unseen environments in all the tasks. 
+
+We summarize our contributions as follows: 
+(1)~We introduce HAMT to efficiently model long-horizon history of observed panoramas and actions via hierarchical vision transformer;
+(2)~We train HAMT with auxiliary proxy tasks in an end-to-end fashion and use RL to improve the navigation policy;
+(3)~We validate our method and outperform state of the art in a diverse range of VLN tasks, while demonstrating larger gains for long-horizon navigation.

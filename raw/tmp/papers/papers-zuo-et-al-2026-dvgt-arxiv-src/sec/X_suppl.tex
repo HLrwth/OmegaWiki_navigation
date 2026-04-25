@@ -1,0 +1,108 @@
+
+\appendix
+
+\setcounter{figure}{0}
+\setcounter{table}{0}
+\renewcommand{\thefigure}{A.\arabic{figure}}
+\renewcommand{\thetable}{A.\arabic{table}}
+
+\clearpage
+
+\vspace{-3mm}
+\begin{center}
+    \centering
+    \includegraphics[width=1.0\linewidth]{figures/teaser_supp.pdf}
+    \vspace{-7mm}
+    \captionof{figure}{\textbf{Video demonstration of \model's geometry reconstruction and trajectory planning based on online multi-view inputs on the validation set.}  
+}
+\label{fig:demo}
+\end{center}%
+\vspace{-5mm}
+
+
+\section{Additional Experiments}
+
+
+
+
+
+\subsection{Ablation on Window size}
+\cref{tab:window_size} details the impact of window size on streaming inference. Increasing the window size from 2 to 6 improves the global point accuracy (Acc) by enlarging the temporal receptive field, which helps model inter-frame relations and global structures. However, a larger window size of 8 slightly degrades the Acc metric. This occurs because the accumulated error of predicted relative ego-poses during the local-to-global point transformation outweighs the benefits of a broader temporal context. Conversely, the ray depth prediction (Abs Rel) remains constant across all settings, indicating that the window size exclusively affects inter-frame and global geometry modeling, rather than local geometry accuracy.
+
+\subsection{Planning on All Datasets}
+\cref{tab:planning_L2} presents the 1-second future trajectory prediction performance (L2 error) of \model on the validation sets of five datasets. The model achieves the lowest L2 error of 0.20m on OpenScene, since it makes up over 75\% of the training data. It also maintains competitive performance on NuScenes and Waymo. However, the errors on KITTI and DDAD are notably higher (>2.0m). We attribute this to a significant domain gap in ego-vehicle trajectory distributions, primarily due to much higher driving speeds in these two datasets compared to the others. Since our model employs anchor-based diffusion heads, both the anchor clustering and trajectory distribution modeling are heavily biased towards the dominant OpenScene dataset. Consequently, this leads to sub-optimal performance on KITTI and DDAD in both ego-pose prediction and trajectory planning.
+
+\input{tables/window_size_planning}
+
+\subsection{Geometry Reconstruction on KITTI}
+\input{tables/kitti_geometry}
+\cref{tab:kitti_geometry} presents the quantitative geometry reconstruction results on KITTI. \model achieves state-of-the-art performance in ray depth estimation, significantly outperforming other methods in both the Abs Rel and 
+$\delta$\textless{}$1.25$ metrics. This superiority stems from our model's inherent design of predicting local pointmaps, which enables effective modeling of local geometry. However, as discussed earlier, the significant domain gap in ego-vehicle trajectories, along with the fact that KITTI accounts for only a small portion of the training data, leads to sub-optimal ego-pose prediction. Furthermore, because the evaluation of global point accuracy relies on these predicted ego-poses to transform local points into global coordinates, accumulated ego-pose errors inevitably degrade the overall performance of global point reconstruction.
+
+
+
+\section{Additional Implementation Details}
+
+\textbf{Architecture}.
+Building upon the overall architecture in the main paper, our model comprises approximately 1.8 billion parameters. To ensure training stability, we incorporate QKNorm~\cite{qknorm} and LayerScale~\cite{layerscale} (initialized at 0.01) into each attention layer of the geometry transformer. For dense prediction, we follow~\cite{depthanything2} by feeding intermediate tokens from the 4th, 11th, 17th, and 23rd blocks into a DPT~\cite{dpt} head. For ego-pose prediction and trajectory planning, we augment the visual tokens of each view and frame with one pose token and eight trajectory tokens to aggregate global context in the subsequent geometry transformer. Following DiffusionDrive~\cite{diffusiondrive}, we then utilize two anchor-based diffusion heads for decoding, which comprise four self-attention layers for inter-frame interactions and two cross-attention layers for diffusion decoding. We employ 20 anchors for both ego-poses and trajectories, which are pre-computed by clustering the training data.
+
+\textbf{Training}. 
+We train the general \model on the mixed dataset for 160K and 80K iterations in the first and second stages, respectively. Subsequently, we finetune the model for 40K iterations on NAVSIM to obtain the specialized \textbf{DVGT-2-NAVSIM}. Across all stages, we optimize using AdamW~\cite{adamw} with a cosine learning rate scheduler, setting the peak learning rate to 1e-4 with an 8K-iteration linear warmup. To ensure training stability and efficiency, we employ gradient norm clipping with a threshold of 1.0, bfloat16 precision, and gradient checkpointing. 
+During the first two stages, we train \model on sequences with random views (ranging from 2 to 8) and frames (ranging from 2 to 24) from the mixed dataset. We then finetune \textbf{DVGT-2-NAVSIM} on NAVSIM, where the sequence is fixed to 8 views and 4 frames to align with the standard NAVSIM planning setting. 
+For image preprocessing, we first resize the long edge of the input images to 512 pixels while keeping the original aspect ratio. We then center-crop the short edge to a random size between 144 and 320 pixels (ensuring it is divisible by 16). Finally, we apply strong per-frame augmentations—such as color jittering, Gaussian blur, and grayscale conversion—to make the model robust to lighting changes.
+
+
+
+
+
+
+
+
+
+\section{Dataset Details}
+
+\begin{table}[t]
+    \centering
+    \caption{\textbf{Detailed statistics of the datasets used in our experiments.} All temporal statistics are reported at a 2Hz sampling rate.}
+    \vspace{-3mm}
+    \label{tab:dataset_info}
+    \footnotesize 
+    \setlength{\tabcolsep}{3pt} %
+     \scalebox{1.0}{
+    \begin{tabular}{cccccccc}
+        \toprule
+        \textbf{Dataset} & 
+        \makecell{\textbf{Train} \\ \textbf{Scenes}} & 
+        \makecell{\textbf{Test} \\ \textbf{Scenes}} & 
+        \makecell{\textbf{Min} \\ \textbf{Frames}} & 
+        \makecell{\textbf{Max} \\ \textbf{Frames}} & 
+        \makecell{\textbf{Avg} \\ \textbf{Frames}} & 
+        \makecell{\textbf{Avg Aspect} \\ \textbf{Ratio}} & 
+        \makecell{\textbf{Num of} \\ \textbf{Views}} \\ 
+        \midrule
+        nuScenes  & 700   & 150  & 32 & 41   & 40 & 1.77 & 6 \\
+        OpenScene & 19376 & 2026 & 1  & 41   & 38 & 1.77 & 8 \\
+        Waymo     & 798   & 202  & 34 & 40   & 40 & 1.77 & 5 \\
+        KITTI     & 138   & 13   & 2  & 1033 & 62 & 3.31 & 2 \\
+        DDAD      & 150   & 50   & 10 & 20   & 17 & 1.59 & 6 \\ 
+        \bottomrule
+    \end{tabular}}
+    \vspace{-7mm}
+\end{table}
+
+\label{sec:dataset_details}
+Following DVGT~\cite{dvgt}, we train and evaluate our model on a mixture of five driving datasets: nuScenes, OpenScene, Waymo, KITTI, and c DDAD. \cref{tab:dataset_info} shows their detailed statistics.
+All videos are downsampled to 2Hz, and the frame counts in the table are based on this rate.
+During training of our general \model, we select datasets for each batch using the following ratio: nuScenes : OpenScene : Waymo : KITTI : DDAD = 6:77:6:5:6.
+To make the model robust to different sensor setups, we apply a dynamic sampling strategy in each iteration:
+\begin{enumerate}
+    \item Randomly pick an image aspect ratio from [1.6, 3.3].
+    \item Randomly choose the number of camera views from [2, 8].
+    \item Calculate the maximum sequence length $T_{max}$ based on a hardware limit of 48 images per GPU.
+    \item Randomly select a sequence length from [2, $T_{max}$] and set the batch size to fill the GPU memory.
+\end{enumerate}
+When finetuning \textbf{DVGT-2-NAVSIM} on NAVSIM, the input sequence from OpenScene is fixed to 8 views and 4 frames with an aspect ratio of 1.6, while the batch size is set to 1.
+ 
+
+\section{Video Demonstration}
+\cref{fig:demo} shows a sampled image from the video demo that demonstrates our model's predictions on the validation set. Given multi-view image sequences as input, \model performs robust geometry reconstruction and trajectory planning with high fidelity and consistency in an online manner, validating the effectiveness and efficiency of our VGA paradigm.

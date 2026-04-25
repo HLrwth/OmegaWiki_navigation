@@ -1,0 +1,402 @@
+\section{Introduction}
+% TODO: segregating 改掉
+% 会议要点：
+% 进度核对
+% 实验效果
+% 特哥和张浩师兄的建议
+% intro章节的内容讨论
+% RW章节的内容讨论
+% dataset章节的内容讨论
+% 实验章节的内容讨论
+% 下一步进度规划
+
+\begin{comment}
+    
+    
+    Intro:
+        第一句话列举几个应用的例子（
+        加only design
+        把challenge移动到key的位置
+        第二段
+        每种类别只讲一种，然后就进入讲缺点
+        直接说现在task plan主要集中在用视觉模型
+        or视觉模型在task 取得巨大进展
+        some怎么做，others怎么做，然后就是他们有什么缺点
+        视觉缺点用一句话写，都罗列出来:
+            这些模型需要大规模数据收集和大模型，and difficult to 提高泛化性
+            然后讲为什么有这样的缺点（vision的稀疏性）
+        为了克服这些缺点(低语义等)，有人将sg用于机器人，一句话解释sg
+        可不讲sg前人工作，留到rw讲
+        sg做了哪些工作，但目前sg没能很好地考虑instruct(或者别的缺点)
+        把对sg的解释放在这一段，并仅用一句话
+        (实验部分:对比实验的表后面写参数量，以体现出我们的lightweight)
+        rg在图例讲，正文不讲
+        method段不要对比别人的，直接说自己怎么干即可。这一段要比method中的概括段要短
+        intro中的输出缩短，一句话说别人的缺点即可，具体的放到method讲
+    
+    ！！张浩师兄：
+    最重要的是contribution，然后是intro、头图、method图
+        头图：
+            左边sg不用那么详细，只用展示出是个graph的结构即可
+            输出跟instruction对应（一个样例），张浩师兄的自己的喜好是右边放各个步骤
+        task plan的表述需要在别人论文里找找，找到这个任务具体叫什么
+            PaLM-E:robotic manipulation planning\cite{}
+        contribution重点
+        第一条（最重要）突出我们在什么任务上解决了视觉解决不了的什么问题（因为解决问题有意义，提出任务没有大意义）解决了viosn缺点的问题，而不说提出新任务(还需要想想具体缺点的表述)
+        第二条说网络base on graph input，lightweight太笼统
+        第三条说实验和数据集
+        网络图挺好看，但是信息量太大。拆成3个
+    
+
+    Palm-E可参考的表述：
+    intro中：
+        Continuous inputs: directly incorporate continuous inputs from sensor modalities of an embodied agent
+\end{comment}
+
+% 任务规划问题，挑战是环境信息如何给LLM利用
+Recent advancements in large language models (LLMs) have shown promising outcomes in robotic task planning with instructions\cite{shridhar_cliport_2022, driess_palm-e_2023, brohan_rt-2_2023}.
+LLM-based robotic task planning necessitates a cohesive comprehension of instructions and semantic knowledge of the environment. 
+The primary challenge lies in adequately representing environmental information for LLM-based approaches to leverage, given that LLMs are designed for processing textual content.
+
+% Vision的缺陷；当前sg研究对instruction的欠缺
+In recent years, several studies have concentrated on integrating the visual modality to convey environmental knowledge. 
+Some efforts combined the outcomes of vision models and LLMs in parallel \cite{ahn_as_2022, nair_r3m_2022, huang_voxposer_2023}, while others reasonably aligned the two modalities using vision-language models (VLMs) \cite{driess_palm-e_2023, brohan_rt-2_2023, jin_alphablock_2023, mees_grounding_2023, mu_embodiedgpt_2023}.
+However, employing images as input limits the comprehension of global scenario information, and the feature alignment between pixels and instructions is challenging.
+
+% sg的发展与优点
+To overcome the limitations of images, a widely observed and rich-semantic representation of a scene, called the scene graph, has been introduced to robotics research \cite{armeni_3d_2019, rosinol_3d_2020}.
+Recently, faster and more precise methods for scene graph generation \cite{wald_learning_2020, wu_scenegraphfusion_2021, wu2023incremental, koch2024open3dsg} facilitated the widespread utilization of graphs for long-term task planning \cite{zhu_hierarchical_2021, amiri_reasoning_2022, han_scene_2022}.
+The applications of scene graphs \cite{kenghagho_robotvqa_2020, liu_bird_2023} have demonstrated that the introduction of graphs effectively addresses issues such as catastrophic forgetting, hallucination predictions, language ambiguity, and the lack of real-world environmental experience in LLM models.
+However, graph-based task planning with natural language instructions has not garnered sufficient attention.
+
+% Scene graphs were widely used for long-term task planning \cite{zhu_hierarchical_2021, amiri_reasoning_2022, han_scene_2022}, with its generation methods having become faster, more precise, and more robust \cite{wald2020learning, wu2021scenegraphfusion, wu2023incremental, koch2024open3dsg}, dynamically providing comprehensive semantic information, but graph-based task planning with natural language instructions has not received sufficient attention.
+% Different from end-to-end models such as RT-2 \cite{brohan_rt-2_2023}, the graph-based model's fast and powerful scene understanding capability benefits from the scene graph. 
+% Compared to directly inputting scene descriptions as text, the highly structured representation of object semantics and spatial information provided by scene graphs prevents catastrophic forgetting during LLMs's processing of long text.
+
+% 原文：While scene graphs were widely used for long-term task planning \cite{zhu_hierarchical_2021, amiri_reasoning_2022, han_scene_2022}, graph-based task planning with natural language instructions has not received sufficient attention.
+
+% 网络
+% Unlike previous works, we employ scene graphs to represent the environment combined with instructions for robotic task planning, as shown in Fig. \ref{fig-First_Pic}. 
+% The objects and their relationships in a scene are structured into nodes and edges in graph form.
+% To provide a precise portrayal of the robot's status, we segregate the robot from the scene graph into a robot graph, which contains the robot's located room, nearby objects, and grasped objects.
+% We design a lightweight transformer-based model \textbf{GRID}, which can be deployed to offline embodied agents.
+% The model takes instructions, scene graph, and robot graph as inputs, and then plans the most suitable subtask for the next stage.
+% The instruction and two graphs are mapped into a unified latent space by a shared-weight LLM encoder called $INSTRUCTOR$\cite{su_one_2023}.
+% Then the relationships between objects are processed by graph attention network (GAT) modules.
+% We design a cross-attention-based feature enhancer and a transformer-based task decoder to produce robot subtask, which is decomposed into \texttt{<action>-<object id>} pairs.
+% Compared with the holistic-sentence form, the pairs form subtask requires less enumeration to cover diverse object categories.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figure/introduction/frist_pic.drawio.pdf}
+    \caption{
+    Our network, GRID, leverages instructions, scene graphs, and robot graphs as inputs for robotic task planning.
+    Both environmental knowledge and the robot’s state are densely represented through graphs.
+    The robot iteratively updates the graphs and executes the subtasks planned by GRID until completing the entire task.
+    GRID can be deployed to robots in different forms,  operating effectively in various environments. 
+    }
+    \vspace{-10pt}
+    \label{fig-First_Pic}
+\end{figure}
+
+% 方法
+Unlike previous works, we utilize scene graphs to represent the environment for robotic task planning.
+In scene graphs, objects and their relationships within a scene are structured into graph nodes and edges.
+To provide a precise portrayal of the robot's status, we separate the robot from the scene graph to create a robot graph, which contains the robot's location, nearby objects, and grasped objects.
+We introduce a lightweight transformer-based model \textbf{GRID}, designed for deployment on offline embodied agents. 
+As illustrated in Fig. \ref{fig-First_Pic}, the model takes instruction, scene graph, and robot graph as inputs, subsequently determining the subtask for the robot to execute.
+In GRID, the instruction and both graphs are mapped into a unified latent space by a shared-weight LLM encoder named $INSTRUCTOR$\cite{su_one_2023}.
+Then the encoded graph nodes and their relationships are refined by graph attention network (GAT) modules. 
+Integrating the outputs from GAT and the encoded instruction with a cross-attention-based feature enhancer, the resultant enhanced features are fed into a transformer-based task decoder to yield the robot subtask.
+Compared with the holistic sentence form, our subtask expressed as \texttt{<action>-<object>} pair form requires less enumeration to cover diverse object categories.
+GRID iteratively plans the subtask, enabling it to respond to real-time scene changes and human interference, thereby correcting unfinished tasks.
+
+% 实验
+Since existing scene graph datasets are not designed for robotic task planning \cite{mees_calvin_2022}, we develop a synthetic dataset construction pipeline to generate scene graph datasets for instruction-driven robotic task planning.
+We use subtask accuracy and task accuracy as evaluation metrics. 
+Subtask accuracy is the proportion of the subtasks that simultaneously predict the correct action and object.
+Task accuracy refers to the proportion of instruction tasks for which all associated subtasks are predicted correctly and sequentially.
+Evaluations on our datasets have shown that our method outperforms GPT-4 by over 25.4\% in subtask accuracy and 43.6\% in task accuracy.
+The small parameter size of GRID enables real-time offline inference with a time consumption of 0.11s per inference.
+To test the model's generalization ability, we constructed five datasets with scenes of different sizes and an unseen scenes dataset (i.e. all the scenes were unseen during the training phase).
+The maximum decrease in task accuracy on these datasets was only 3.8\% without additional training.
+Tests in simulated environments and the real world demonstrate that our approach enables cross-room task planning, which is challenging for visual-based approaches.
+
+% outperforms GPT-4 by over 25.4\% in subtask accuracy and 43.6\% in task accuracy.
+
+% 贡献点
+\textbf{Summary of Contributions:}
+\begin{itemize}
+    \item We first introduce scene graphs to facilitate instruction-driven robotic task planning by leveraging the graphs' ability to comprehend wide-perspective and rich semantic knowledge of the environment.
+    \item We propose a novel GAT-based network called GRID, which takes instructions, robot graphs, and scene graphs as inputs.
+    GRID outperforms GPT-4 by over 43.6\% in task accuracy while maintaining a low inference time cost of only 0.11s.
+    \item We construct a synthetic dataset generation pipeline to produce datasets for scene-graph-based instruction-driven robotic task planning. 
+\end{itemize}
+
+\begin{comment}
+% 任务规划问题，挑战是环境信息如何给LLM利用
+Recent progress in large language models (LLMs) have produced promising results in robot task planning with instructions\cite{shridhar_cliport_2022, driess_palm-e_2023, brohan_rt-2_2023, chalvatzaki_learning_2023}.
+One of the challenges in LLMs-based task planning is to understand instructions and semantic knowledge of the world jointly.
+Since LLMs are designed to deal with the content in text modality, the key is representing environmental information properly for model to utilize.
+
+% VLM的规模缺陷；当前sg研究对LLM的欠缺
+Over the past few years, there have been mainly three types of environment representation methods used in robotic manipulation planning.
+(1) It is feasible to describe the environment with human language prompt, but this representation is not precise enough in robot task\cite{vemprala_chatgpt_2023}. 
+% TODO 精简： 
+% Numerous research efforts have integrated visual modalities into instruction-based task planning. 
+% This necessitates either the evaluation of outputs across different modalities or the harmonization of these modalities within a singular model. 
+% Such models, aiming to extract valuable robotic insights from low-salience semantics in pixels, typically mandate large-scale data and expansive models. 
+% Challenges such as the variations in object materials, lighting conditions, and textures further complicate(这个单词改掉也许好点) generalization.
+(2) A large body of instruction-based manipulation planning research focused on adding visual modality\cite{ahn_as_2022, brohan_rt-2_2023, jin_alphablock_2023}. 
+Cross-modality requires assessing the outputs from different modality algorithms\cite{ahn_as_2022, nair_r3m_2022, huang_voxposer_2023}, or reasonably aligning the two modalities into a single model\cite{driess_palm-e_2023, brohan_rt-2_2023, jin_alphablock_2023, mees_grounding_2023, mu_embodiedgpt_2023}. 
+Since the model needs to learn to extract useful information for robotics from weak semantics pixels, this type of works typically requires large-scale data collection efforts and large-scale models\cite{ahn_as_2022, lynch_interactive_2022, brohan_rt-1_2022}. 
+Furthermore, the impact of object material, textures, lighting conditions in different scenes, etc. is the difficulty in improving generalization\cite{brohan_rt-1_2022}.
+(3) Scene graph is a concise high-level description of the environment. Benefits from wider observable domains of scene graph, robots can get more contextual information than single image. This enables long-term and long-horizon manipulation planning\cite{zhu_hierarchical_2021, amiri_reasoning_2022, han_scene_2022}. 
+But most works did not consider verbalized instructions\cite{sepulveda_deep_2018, ravichandran_hierarchical_2022}, and few works have explored the manipulation planning with instructions using scene graph and LLMs jointly. 
+% \cite{chalvatzaki_learning_2023}
+% sg表示的没有能很好与LLM结合的
+% 固定的inst文本格式输入（我们利用LLM的能力，允许较为自由、符合口语的inst格式）；
+% 没有有机融合sg和inst特征，而是将sg映射到文本域（我们将两者映射到同一特征空间，并用专门的模块融合两者特征）
+
+% 我们的工作概述，解释sg、rg
+% TODO 避免scene graph定义重复：
+% Diverging from these traditional methods(nz:这个表述不用改成这种复杂的，Unlike prior works是我抄别的ICRA的), we advocate（nz：感觉这个用词不合适） the use of scene graphs over（nz:用词不对吧） images for task planning with instructions, as illustrated in Fig. 1. 
+% Our approach accepts instructions along with scene and robot graphs, subsequently(不是序列化的) outlining the most suitable subtask for the subsequent stage. （其他的表述还行，感觉可改）
+% This method is compatible with diverse robotic configurations, from mobile robots to robotic arms. 
+% Scene graphs provide a unified, intricate, and densely-packed representation of an environment, capturing object properties and interrelations seamlessly. （感觉可改）
+% We also present the robot's current state via a graph structure to ensure input uniformity. （感觉可改）
+
+Unlike prior works, we propose using scene graphs instead of images to perform manipulation planning with instructions, as shown in Fig. \ref{fig-First_Pic}. 
+Our method takes in instructions, the scene graph and the robot graph, then plans the most likely subtask in next step.
+It can be deployed to mobile robots, robotic arms, mobile-pick robots, etc.
+Scene graph is an unified, structured and dense representation of a scene. 
+It hosts diverse types of semantics, and represent the properties and relationships of objects in a scene. 
+The current state of the robot is also represented by graph structure in order to unify inputs form.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figure/introduction/frist_pic.drawio.png}
+    \caption{We use graph structure to represent the environment instead of images, which enables wider-observable-domain and higher-semantic-level scene understanding. We introduce a lightweight model GRID, using scene graphs for robot manipulation planning with instructions. And it can be deployed to robots with different forms.}
+    \label{fig-First_Pic}
+\end{figure}
+
+% 网络
+We design a lightweight transformer-based model called GRID (Robot Instructions Decomposer with Scene Graphs), which can be deployed to offline embodied agents. 
+Different from SayCan\cite{ahn_as_2022} or PaLM-E\cite{driess_palm-e_2023}, we map the instruction and two graphs into a unified latent space by a shared-weight LLM encoder without additional visual-text alignment.
+In contrast to Chalvatzaki \emph{et al.}\cite{chalvatzaki_learning_2023}, we leverage the instructions together with the relationships between objects in scene graphs through graph attention modules (GATs).
+We design a cross-attention-based feature enhancer and a DETR-like task decoder to plan the robot subtask in next step.
+Inspired by Grounding DINO\cite{liu_grounding_2023}, the instructions and graphs information is fused in all phases (feature extractor, feature extractor and task decoder) in order to emphasize overlapped information.
+Specifically, the subtask are divided into separately-outputed \texttt{<action>-<object>} pairs instead of a single-outputed subtask text in prior works.
+This enables diverse combinations of robot "atomic" skills with objects in the scene, without being limited by the types of objects like SayCan\cite{ahn_as_2022} (551 subtasks span only 17 objects), or enumerating a large number of subtasks like LAVA\cite{lynch_interactive_2022} (87K subtasks). 
+Using textual descriptions to identify object may leads to ambiguities for downstream modules\cite{driess_palm-e_2023, chalvatzaki_learning_2023, dorbala_can_2023}. 
+In contrast, we use object IDs that uniquely identify objects in scene graph without confusion.
+
+% 数据集
+% TODO 精简：
+% Existing datasets for task planning often lack scene graphs [21](有点口语化？), and those encompassing scene graphs seldom cater to robot task planning [22] （怪怪的，是我词汇量不够吗）. 
+% Thus, we've developed a synthetic dataset construction pipeline addressing these gaps. （妙蛙）
+% Unlike traditional methodologies that rely heavily on vast robot vision data, our pipeline swiftly produces copious synthetic data featuring diverse objects across varied scenes. （感觉可改）
+% The elevated semantics of scene graphs ensure a negligible gap between synthetic and realistic data（其实当时我不敢说这么绝对，这说得sg太牛了，我们没有实验或者啥东西证明仿真和真实差距这么小）, minimizing the efforts to bridge this disparity.
+
+% Since most task planning datasets do not contain scene graphs \cite{gong_arnold_2023} and few scene graphs datasets specifically designed annotations for robot task planning \cite{mees_calvin_2022}, a new task planning dataset with scene graph is needed to evaluate our method.
+% So we provide a synthetic dataset construction pipeline with physical constraints and construct scene-graph-for-robot dataset.
+% Prior works suffer from the demand for massive robot vision data(e.g. RT-1\cite{brohan_rt-1_2022} collected 130k episodes in 17 months with 13 robots).
+% In contrast, our dataset construction pipeline can generate large amounts of synthetic data with diverse objects in varied scenes just in minutes.
+% Benefiting from the high-level semantic abstraction of scene graphs, the domain gap between synthetic data and realistic data is small enough without requiring dedicated efforts to narrow the sim-to-real gap\cite{brohan_rt-1_2022}.
+
+% 贡献点
+\textbf{Summary of Contributions:}% TODO 更新实验数据，评价指标名称可能需要改，如果改成task acc之类的，则还需要在上一段解释一下什么意思。
+\begin{itemize}
+    \item We introduce a new task: instruction-based robotic manipulation planning using scene graph, and we present a dataset construction pipeline together with the synthetic dataset in this task.
+    \item We designed a novel lightweight network, GRID, which achieved a success rate of 79.5\%, outperforming GPT-3.5 (20\%) and GPT-4 (40\%).
+    \item We demonstrate the effectiveness of our approach in different robots in simulated environments and real-world. 
+\end{itemize}
+
+\end{comment}
+
+\begin{comment}
+
+
+[Hierarchical Planning]
+% 机器人决策问题，挑战
+日常环境中的长期机器人自主性要求机器人在长时间内做出自主决策。这是一个典型的顺序决策问题，机器人在有限的时间范围内搜索可行的计划。在机器人操作中，一个基本的挑战来自于连续机器人动作的高维搜索空间，这种挑战由于规划复杂性相对于任务长度的组合增长而加剧。
+
+% 常见方法，方法特点与存在的问题
+处理长时间任务的一种常见方法是任务和运动规划(TAMP)，它将规划过程分解为离散的符号推理和连续的运动生成[16]。然而，现有方法中存在的几个挑战阻碍了它们在现实世界领域中的适用性:1)这些方法依赖于手动指定的符号规则，即规划领域；2)他们通常用已知的物理状态抽象出原始感知；3)在，复杂领域中用离散符号和连续运动进行搜索仍然是极其昂贵的。
+
+% 过往的发展，过往的缺点
+在过去的几年里，越来越多的数据驱动方法被开发出来用于机器人规划。最值得注意的是，深度学习技术已经证明了它们在用于规划和控制的传感器空间模型[9，27]或潜在空间模型[8，11，38]的端到端学习中的有效性。这些方法在整合原始感觉输入和生成反应行为方面表现出色，但与夯实算法相比，在长期任务的泛化能力方面有所欠缺。这种二分法引发了一系列研究将学习整合到TAMP范式中，以加速可行计划的搜索[3，17，37]或从初始图像直接预测计划的可行性[6]。然而，这些模型仍然依赖于强大的领域知识和篡改方法所需的昂贵的搜索过程
+
+% 我们提出的算法，实现流程，优势
+为了解决长期规划问题中存在的挑战，我们介绍了一种用于长期操作任务的基于视觉的分层规划算法。
+我们的算法直接在视觉观察上操作，并根据任务目标的规范执行高级任务规划和低级运动生成。通过基于神经网络的学习和符号推理的新组合，这种方法消除了TAMP中预定义符号规则和复杂运动规划过程的需要。通过对我们提出的基于图的表示进行操作，它获得了对较长任务实例的强泛化形式，这对于端到端学习方法是困难的。
+
+% 我们方法的核心，如何运行的
+我们方法的核心是可视化场景的结构化的以对象为中心的表示。我们建议将操作场景表示为一对场景图[1，29]，这是一个两级抽象，如图1所示。低层是描述环境中实体的6-DoF姿态及其相对空间关系的几何场景图。
+高层是描述实体和机器人之间抽象语义关系的符号场景图。
+我们用最新的6自由度姿态获得了真实世界家用物体的两级以物体为中心的场景图来自RGB相机的估计方法[35]和符号映射。这种分层场景图表示与我们的分层规划算法一起运行。
+
+% 方法如何运行
+在操纵过程中的每一步，当前符号场景图被用于神经符号回归规划器，以从最终目标规范中确定下一个直接子目标。回归方法将我们从大量的搜索时间中解放出来，同时不需要像TAMP中那样预先定义符号规则。然后，该子目标被用于以几何场景图为基础，使用基于图的运动生成打开了预测运动参数的大门，以在该基础的几何场景图上直接到达子目标。为了实现神经符号任务规划和基于图形的运动生成，我们整合了基于学习的神经符号推理[4，40]和以对象为中心的动力学模型学习[18，42]的最新进展。任务规划和运动生成模型都基于图形神经网络(GNNs) [13]，它是图形处理的深度学习模块
+
+% 贡献分条列举
+贡献概述:1)我们介绍了一种基于视觉的分层规划算法，通过使用两级场景图表示，该算法可以扩展到长时间的任务；2)我们设计基于图的学习模型和训练程序，使我们的模型能够推广到新的任务；3)我们在模拟环境和真实世界中演示了我们的方法在桌面操作任务中的有效性。
+
+[Hierarchical Representations]
+% 领域：机器人导航，关键目标是什么。相关研究关注什么，历史是怎么发展的。最近的研究提出使用中级表示（深度、语义分割）
+% 两个点：中级表示、历史记忆
+学习机器人导航策略的一个关键目标是设计出样本高效并推广到未知空间的技术。大量的强化学习研究集中在将原始观察直接映射到行动的学习策略上[1]，[2]。最近的研究表明，使用中级表示(提供世界的抽象视图(例如，深度或2D语义分割)作为策略的输入)通常更具样本效率，并且概括得更好[3]-[7]。类似地，早期的深度强化学习研究涉及堆叠先前的观察来表示历史和保留记忆[2]，[8].然而，最近的工作通过依赖递归神经网络架构来隐式学习环境状态，或使用类似于定位和映射方法产生的显式空间结构记忆来实现高质量的策略[9]-[11]。
+
+% 中级表示缺陷，仍然需要映射到高级表示。
+% 两个点：中级表示、历史记忆
+虽然中级表示的使用使得能够设计更有效的导航策略，但是这些策略仍然需要机器人学习如何将中级表示映射到更合适的高级概念(例如，占用、环境的拓扑、感兴趣的现象和3D位置之间的相关性)以支持导航。这些映射可能非常复杂。同样，机器人必须学会如何以对给定任务有用的方式保留记忆。如果一个机器人已经获得了更高层次的表达和适当的历史，那么训练可能会更有样本效率，更能推广到看不见的空间。
+
+% 提出sg可以给出高级描述，介绍sg
+机器人感知和计算机视觉方面的最新进展为建立明确的空间记忆提供了前所未有的机会，这种空间记忆产生了对环境的简明的高级描述。现代SLAM系统可以从语义标记的图像中实时构建3D度量语义图[12]–[26]。空间感知的最新算法1 arXiv:208.01176 v2[cs。RO]5 May 2022可以从中间表示[27]或直接从传感器数据[26]，[28]构建3D场景图。3D场景图是环境的强大的高级表示，它捕捉环境的几何、拓扑和语义。
+3D场景图中的节点对应于环境中的实体(例如，对象、地点、房间、建筑物)，而边描述这些实体之间的关系(例如，“对象I在房间j中”)。场景图在多个抽象层次上对环境进行编码，这有助于捕捉依赖于任务的规律性(例如，给定的对象比其他对象更有可能出现在某些房间中)。
+
+% 本文贡献 提出在sg上学习导航的框架
+贡献。我们提出了一个在三维场景图上学习导航策略的强化学习框架。
+特别是，我们使用Rosinol等人[26]，[28]的3D动态场景图(DSG)，它包括一个地点的拓扑图，是专门为导航而设计的。
+我们的方法，在第三节中描述，使用图形神经网络来计算导航策略。我们建议中的一个关键要素是将全局定义的DSG嵌入到以代理为中心的特征空间中的机制。这种机制使我们能够从DSG导出的观测中学习用于导航(例如，直行、转弯)的平台不可知的策略。相比之下，大多数使用图进行机器人导航的相关工作仅预测图上的子目标(然后依赖外部低级控制器)，需要环境的先验知识，或者是针对特定任务定制的[29]-[32]
+
+% 实验做了什么，结果如何
+我们在一个模拟的办公室环境中演示了一个具有挑战性的多目标搜索任务(第四节)。机器人需要搜索以前看不见的环境，同时优先搜索更有可能发现物体的区域。我们的结果表明，我们的方法优于流行的视觉运动导航策略。
+我们的实验表明，DSG中的层次信息有助于机器人将其搜索集中在更有可能找到目标对象的地方。特别是，如果我们删除代表房间和对象的DSG节点，那么机器人找到的目标对象的数量就会减少；这意味着机器人学会将房间和物体与最有可能找到目标物体的地方联系起来。我们的实验还表明，通过DSG保留显式记忆有助于机器人避免重新访问它已经搜索过的区域。我们打算发布我们的软件和模拟器。
+
+[Grounding Language]
+% 提出问题难点
+大规模语言建模的最新进展在将他们对世界的语义知识与机器人指令跟随和规划联系起来方面产生了有希望的结果[1]、[2]、[3]。实际上，使用大型语言模型(LLM)进行规划需要大量不同的底层行为，这些行为可以无缝地结合在一起，以便在现实世界中智能地行动。学习这种感觉运动技能并以语言为基础通常需要大量的大规模数据收集工作[1]、[2]、[4]、[5]，需要频繁的人工干预，将技能局限于模板化的取放操作[6]、[7]，或者在更简单的模拟环境中部署策略[8]、[9]、[10]。
+对于人类来说似乎很容易的任务，例如向杯子里倒水，却很难教会机器人去做，这种现象也被称为莫拉维克悖论[11]。这就提出了一个问题:我们如何在现实世界中以一种可扩展的和数据有效的方式学习多种多样的视觉运动技能，以便遵循指令？
+
+% 构思思路
+先前的研究表明，将机器人操作分解为语义和空间路径[12]，[13]，[6]，可以提高泛化能力、数据效率和对多模态信息的理解。受这些通路结构的启发，我们提出了一种新颖的、样本有效的学习方法通过利用自我监督的视觉语言启示模型，从现实世界中的非结构化、离线和免重置数据中获得通用语言条件机器人技能。
+我们的主要观察结果是，我们可以用一个基于语义概念的高级流和一个基于3D空间交互知识的低级流来分层分解目标达成问题，而不是通过一个单一的端到端模型来扩展数据收集以了解如何从任何当前状态[14]达到任何可达到的目标状态，如图1所示。
+
+% 我们的工作实现方案，在这里可以讲前人缺点和我们优点。实验结果
+具体来说，我们提出了分层通用语言条件化策略2.0 (HULC++)，这是一个分层语言条件化代理，它集成了HULC [10]的任务不可知控制和VAPO [13]的以对象为中心的语义理解。
+HULC是一个最先进的语言条件模仿学习代理，端到端地学习7自由度的目标达成策略。但是，为了共同学习语言、视觉和控制，它需要大量的机器人交互数据，类似于其他端到端代理[4]、[9]、[15]。VAPO提取非结构化数据的自我监督视觉启示模型，不仅可以加速学习，还可以促进下游控制策略的推广。
+我们表明，通过扩展VAPO来学习语言条件启示，并将其与基于HULC的7自由度低级策略相结合，我们的方法能够直接从图像中连续跟踪多个长视野操纵任务，同时需要数量级更少的数据比以前的方法。
+与之前的工作不同，之前的工作依赖于昂贵的专家演示和完全注释的数据集来学习现实世界中的语言条件代理，我们的方法利用了更可扩展的数据收集方案:非结构化、免重置和可能次优的遥控游戏数据[16]。
+此外，我们的方法只需要用语言注释总数据的1。大量实验表明，当与将抽象自然语言指令翻译成一系列子目标的LLM配对时，HULC++能够在现实世界中完成长时间、多阶段的自然语言指令。最后，我们表明，我们的模型在具有挑战性的CALVIN基准[8]上建立了一个新的艺术状态，通过7-DoF控制，从高维感知观察，并通过自然语言指定，连续跟踪多个长时间操作任务。据我们所知，我们的方法是第一个明确旨在从真实世界中的纯离线、免重置和非结构化数据中解决语言限制的长水平、多层任务的方法，同时只需要1的语言注释。
+
+
+\end{comment}
+
+
+
+
+
+
+% Recent advances in large-scale language modeling have
+% produced promising results in bridging their semantic knowledge of the world to robot instruction following and planning [1], [2], [3].
+
+
+% 这项努力的关键挑战是一般化:机器人必须处理新的环境，识别和操纵它以前从未见过的物体，并理解它从未被要求执行的命令的意图。
+
+% To achieve sufficient generalization to real-world scenarios, these models require vast amounts of data collection and the use of large-scale models.
+
+% 前人工作
+
+
+\begin{comment}
+vlm常用于任务规划，核心是什么，挑战在哪里，引出现有方法
+
+用多模态输入试图让模型理解环境
+palm等模型用了巨大参数量用于理解来自image的稀疏特征
+为了让llm增加对环境理解的能力，还需要新收集大量机器人相关数据
+
+VLMs缺陷：
+
+
+
+我们的主要改进：
+    采用sg替代image来感知环境
+    输出解耦的act和obj，唯一指定obj，降低预测难度的同时可对应到机器人API
+
+提纲：
+
+
+输入：SG
+输出：明确指定的动作API与操作对象
+
+目前用Transformer把LLM和机器人相结合的方法非常流行，有工作进行，我们的工作将变形金刚的应用向前推进了一步，首次在机器人任务中结合SG和LLM进行任务分解。
+
+输入，对环境的感知：
+    google系列工作针对特定环境要重新训练（某个厨房），要大量数据训练
+    介绍先前工作都是结合图像，少量工作结合SG。
+    先前用图像，我们用SG。
+
+    sg应用的一些文章：Graph-to-3D: End-to-End Generation and Manipulation of 3D Scenes Using Scene Graphs
+
+新任务的提出？数据集？：
+    先前的任务采用原始感知数据（图像），输出文本形式的低级指令或者底层的关节角参数。
+    已有的SG数据集只包含场景SG信息（3DSSG、），探索了物品可操作类型（可打开、可拿起），不包含机器人动作信息标注，也不包含可被机器人操作变化的SG。
+    我们提出的新任务采用SGG方法得到的数据（处理后的数据SG），输出动作、客体API级别的指令。给出了首个结合SG-机器人任务的数据集。
+
+    ARNOLD数据集的Instruct用的是固定模板，我们的是GPT生成，更灵活接近口语
+
+输出类型：
+    有的工作使用两步法：Decoder输出文本低级指令。由于文本低级指令的模糊性，其到实际执行需要使用大量训练的强化学习。
+    有的工作将上述两步合并成端到端：输出机器人关节角等底层参数直接执行。但限制了机器人型号，可解释性、安全性难以得到保证。（是运动参数级别的端到端）
+    
+    我们的工作先前的某些工作一样（找到这些工作），预定义机器人可以执行的指令，输出的低级指令显式从SG中指定客体。是动作API级别的端到端。
+        1、能够避免大量的强化学习，避免文本的模糊性导致指令歧义，预测的指令明确无歧义，解释性强
+        2、可直接接入机器人已有的动作API，安全性强，能泛化到各种型号的机器人上。
+
+\subsection{对环境的感知}
+先前的；我们的
+
+输入视觉和文本指令；输入SG和文本指令
+    视觉：图像数据体积大，信息稀疏，人造数据与真实数据domian差异会显著影响结果，真实数据标注成本高。
+    SG：数据体积小，信息密集；人造数据与真实数据domian差异小，可直接采用人造数据，快速自动生成，0成本。
+
+仅能关注眼前的环境信息；能够关注大尺度的环境信息
+花费大量的经历对齐视觉与文本特征；本身也是文本表示，无需额外与文本对齐
+模型容量不可避免地大；模型可训练参数容量小，可直接使用冻结LLM
+        
+
+
+
+
+
+In recent years, robotics has seen a remarkable transformation, driven by advancements in vision and natural language processing (NLP). Robots have become increasingly sophisticated in their ability to understand and perform complex tasks guided by natural language instructions. However, a significant challenge that persists is the limitation imposed by pre-trained environments that hinder the generalization ability of the model.
+
+
+% {Limitation: 分行列举列举 1) 2), 最好给出例子，比如reference一些之前的研究的限制，或者在我们的problem statement的基础上列举之前的method为什么效果不好, 例子可以比较通俗，可以给一个具体的场景，比如让机器人拿个杯子}
+% 挑战：利用VLM的模型期望利用LLM的强大能力进行任务分解推理和视觉理解
+% VLM有缺点-应用sg，sg现在方法不完善-结合LLM
+
+% 基于VLM模型的缺点
+% 已有的sg和LLM的缺点：固定的inst文本格式输入（我们利用LLM的能力，允许较为自由、符合口语的inst格式）；没有有机融合sg和inst特征，而是将sg映射到文本域（我们将两者映射到同一特征空间，并用专门的模块融合两者特征）
+% PaLM-E、\cite{chalvatzaki_learning_2023} \cite{dorbala_can_2023}等工作用文本指代客体，这可能产生一定的歧义。我们用sg的id指代物体，不存在歧义
+% sg的优点可以参考Hierarchical Representations
+The conventional approaches to language-driven robotic systems involve the combination of vision models with large language models (LLMs) to interpret and execute high-level task instructions. There are xx limitations to these methods: 1) they typically require a vast amount of prior knowledge and specialized training, leading to constraints in flexibility and adaptability to novel scenarios 2) the implementation of low-level actions often involves enumerating every possible action-object combination, an approach that becomes cumbersome and restricts the system's potential.
+For example, xxx.
+
+%  {Our method: 开始motivation, 中间project overall structure, 例如，we approach the key problem from two perspectives, 1) 网络 2）数据集（scene graph)， 这里可以给展示scene graph和网络的图片，并且粗略提及sg生成的方式，解释怎么实现，这样文章之后就不用可以解释了）}
+
+% In contrast to the ...method of prior work, our pipeline ...
+% [Grounding DINO] 我们在模型的3个阶段都做了特征融合，其他工作大多只在一个阶段，或将特征往一个模态对齐。
+
+Motivated by xxx, we propose GRID, a novel method that enables LLMs to reference dynamic scene graphs as cues for predictions. This method simplifies task decomposition and enriches low-level action possibilities by decoupling actions from operation objects. 
+
+%  {contribution + experimental results: 可以说we observe this structure...有什么样的优势，contribution分行列举， 最后experimental result对比优势 + 给具体数据（例如gpt的accuracy和我们的accuracy）}
+% - (最后两句话）experiment result, 对比gpt
+Our key contributions include the definition of a new task using graphs for robotic task decomposition, the creation of a large-scale dataset and generation method, and the development of a novel network combining LLM and Graph Neural Networks (GNN). Our method not only surpasses existing models in performance but also offers considerable advantages in terms of cost, time, and efficiency. Specifically, xxx.
+
+% CONTRIBUTION
+% 提出了一种新任务：利用graph的机器人任务分解
+% 给出了一个大规模数据集以及数据集生成方法：graph-指令对。（与其他实现方法枚举所有低级动作不同（拿苹果、拿杯子是两个不同的低级动作），我们把动作和操作对象解耦，无需为每个对象单独指定一个低级动作，极大丰富低级动作可能性的同时降低了任务预测的难度，增强了任务的泛化性）数据集生成使得数据及标注十分廉价，相比起Google系列的需要大量现实世界数据以及大量人工标注具有极大的成本、时间优势。
+% 提出一个结合了LLM和GNN的novel network，完成指令分解任务，以小得多的参数量在性能上超过GPT了
+% 1. Long horizon task decomposition
+% 2. Combining language model with scene graphs 
+
+
+% - Scene graph + LLM
+% - 轻量化
+
+% ICRA一般没有介绍论文结构的这一段
+% In the following sections, we delve into the related work that forms the background of our research, describe our approach in detail, present our experimental setup, and discuss the results. Ultimately, our work opens up exciting new possibilities for robotic systems, making them more accessible, adaptable, and capable of handling complex, real-world scenarios.
+
+\end{comment}

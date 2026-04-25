@@ -1,0 +1,57 @@
+%!TEX root = ../main.tex
+
+\section{Implementation Details} %Limitations}
+\label{sec:policy}
+
+\textbf{Software Libraries Used.}
+We use PyTorch Geometric~\cite{pytorch_geometric} to implement our Graph Neural Networks (GNNs).
+Other learned components (\eg Convolutional Neural Networks (CNNs), Multi-layer Perceptrons (MLPs)) are built with PyTorch~\cite{pytorch}.
+We use RLlib's~\cite{rllib} implementation of Proximal Policy Optimization~\cite{schulman2017ppo} for policy training and evaluation.
+We implement our object search task using the OpenAI Gym~\cite{openai_gym} framework.
+
+\textbf{Policy Architecture.}
+We experiment with various GNN iterations $K$ (\eg 2, 3, 4) and hidden dimensions (\eg 32, 64, 128) and find 3 iterations of 64 hidden dimensions to be optimal.
+All layers of our GNN use the Graph Convolutional Operator~\cite{kipf2017iclr}, and we defer an exploration of more complex architectures to future work.
+
+\textbf{2D ESDF Slice.}
+In order to efficiently perform occupancy checking as described in Section 3.2 of the main paper, we extract a 2D slice from the full ESDF (Euclidean Signed Distance Function).
+To extract this slice, we first consider ESDF voxels with z coordinates corresponding the robots's vertical profile plus a small buffer;
+this vertical profile is 0.475\,m to 0.925\,m in our experiments.
+Each pixel in the 2D ESDF thus corresponds to a set of voxels of varying heights and the same x and y coordinates as that pixel.
+We then populate each pixel with the minimum value across the corresponding voxels.
+The resulting 2D ESDF slice provides occupancy information useful for robot navigation in the 2D plane (recall that our action space consists of ``move forward'', ``turn left'', ``turn right'' actions).
+
+\textbf{Baseline Architectures.}
+Similarly to our policy architecture discussed in Section 3.3 of the main paper, our baseline policies use an Actor-Critic method with an identical backbone function $f(o^t)$ where $o^t$ is the observation at time $t$ as discussed in Section 4.2 of the main paper.
+
+Backbone function $f(o^t)$ is comprised of a Convolutional Neural Network (CNN), Multi-Layer Perception (MLP), and Recurrent Neural Network (RNN).
+The CNN is modeled after the AtariNet~\cite{Mnih2015Nature} architecture.
+All input images have a height and width of 120 and 160 pixels, respectively.
+The CNN has three convolutional layers with kernel sizes 8$\times$8, 4$\times$4, 3$\times$3, channels 32, 64, 64, strides 4, 2, 1, and padding 4, 1, 1. Each convolutional layer is followed by a ReLU activation function.
+The CNN output is flattened and then passed to an MLP of length 512.
+The output feature vector is concatenated with ground truth pose which consists of the robot's x position, y position, and heading, and is then given to a Gated Recurrent Unit with a hidden dimension of 256.
+The resulting feature vector is used by the actor and critic networks, each consisting of a single-layer MLP mapping the feature vector to an action distribution and return estimate, respectively.
+
+\textbf{Hyperparameters.}
+We start with RLlib's default PPO-specific configuration,\footnote{\url{https://docs.ray.io/en/releases-1.2.0/rllib-algorithms.html?highlight=ppo\#proximal-policy-optimization-ppo}}
+then focus our hyperparameter tuning on the following parameters: learning rate, batch size, SGD (stochastic gradient descent) minibatch size, number of SGD iterations, discount factor, and GAE (Generalized Advantage Estimator) parameter.
+We find that the same discount factor and GAE parameter of 0.99 and 0.9 is optimal across models.
+We list the remaining parameters in Table~\ref{tab:hp}; we generally find that similar parameter ranges work well across approaches. Notably, a relatively large batch size is important for stable GNN training.
+
+\begin{table*}[h]
+	\centering
+	\begin{tabular}{c c c c c c }
+		\toprule
+		Method            & Learning Rate & Batch Size & SGD Minibatch Size & Num. SGD Iter. \\
+		\midrule
+		Proposed Method   & 1e-4          & 4096       & 128                & 30             \\
+		RGB-D + Semantics & 1e-5          & 512        & 128                & 8              \\
+		RGB               & 1e-5          & 512        & 128                & 8              \\
+		ESDF              & 1e-4          & 512        & 128                & 8              \\
+		\bottomrule
+	\end{tabular}
+	\caption{Relevant hyperparameters used in the proposed approach and compared baselines.}
+	%. We generally found similar parameter ranges to be optimal across policies.}
+	\label{tab:hp}
+\end{table*}
+

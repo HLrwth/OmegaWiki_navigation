@@ -1,0 +1,26 @@
+\section{Related Works}
+\label{sec:related}
+
+Robot navigation methods can be broadly categorized into classical, end-to-end learning, and modular learning methods.
+
+\paragraph{Classical Approaches:}
+Classical methods for navigation, including Simultaneous Localization and Mapping (SLAM)-based techniques, have been extensively studied over the last three decades \cite{elfes1989using,fennema1990experiments,thrun1999minerva,yamauchi1997frontier}. 
+These methods typically build geometric maps of an environment using depth sensors or monocular RGB cameras \cite{thrun2001robust,newcombe2011kinectfusion,davison2007monoslam,sattler2018benchmarking}, while simultaneously localizing the robot relative to the growing map. 
+Exploration is often guided by heuristic strategies like frontier-based methods \cite{yamauchi1997frontier,freda2005frontier}, while analytical planners are employed for obstacle avoidance and path planning. 
+Although effective for traditional navigation tasks, these classical methods lack the ability to integrate vision-language features, making them insufficient for human-collaboration tasks like vision-language navigation.
+
+\paragraph{End-to-End Learning:}
+End-to-end learning methods seek to directly map sensory inputs and instructions to navigation actions. Traditionally, these approaches relied on deep neural networks trained via imitation learning (IL) or reinforcement learning (RL) \cite{mirowski2016learning,savva2017minos,codevilla2018end,singh2023scene,ramrakhya2022habitat}. More recently, Vision-Language-Action (VLA) models \cite{zhang2024uni,cheng2024navila,zhang2025embodied} have emerged, attempting to unify vision, language, and continuous control into single massive transformer architectures. 
+Despite their ability to inherently learn semantic priors for goal-directed exploration, these end-to-end approaches suffer from significant limitations when applied to real-world, multi-target VLN. 
+They are notoriously data-hungry, computationally expensive to run in real-time, and lack interpretability. Most critically, they frequently fail to generalize beyond their training distributions, leading to severe performance degradation during sim2real transfer \cite{gervet2023navigating}.
+
+
+
+\paragraph{Modular Learning:}
+Modular learning approaches seek to combine the advantages of classical and end-to-end methods by replacing specific components of the classical pipeline with learned modules. This modularity allows for the integration of semantic priors while maintaining system interpretability and efficiency \cite{mcallister2017concrete,muller2018driving,chaplot2020learning,chaplot2007object}. For example, semantic maps generated from RGB-D data have been used to guide navigation toward specific objects \cite{chaplot2020object,ramakrishnan2020occupancy,ramakrishnan2022poni,hahn2021no}. Modular methods have shown promise in addressing Sim-to-Real transfer challenges by abstracting raw sensor data into higher-level representations, mitigating the impact of domain gaps \cite{muller2018driving, chaplot2007object, chaplot2020learning}. However, existing modular approaches often rely heavily on real-world training data and struggle to utilize vision-language features.
+
+\paragraph{Foundation Model-Based Modular Learning Methods:}
+Recent advances in foundation models like large Vision-Language Models (VLMs) and Large Language Models (LLMs) have further enhanced semantic navigation by incorporating natural language understanding into modular learning approaches \cite{gadre2023cows, yin2025sg, yokoyama2024vlfm,zhang2025apexnav}. 
+For instance, the Vision-Language Frontier Maps (VLFM) method \cite{yokoyama2024vlfm} leverages a pre-trained VLM to extract semantic values directly from RGB images, enabling zero-shot semantic prior understanding for frontier-based exploration. 
+Other methods like ApexNav \cite{zhang2025apexnav} and SG-Nav \cite{yin2025sg} build open-vocabulary representations to find novel categories. However, these systems inherently operate under the premise of naive instruction following---where the ``target'' is explicitly named (e.g., ``go to the L-shape sofa''). They lack the complex logic required for Reasoning-based VLN needed in abstract and multi-target tasks where explicit targets are not provided (e.g., inferring that ``rain'' requires an ``rain jacket'' instead of a random coat). Furthermore, executing heavy foundation models all the time during the navigation process bottlenecks real-time operation on resource-constrained platforms.
+

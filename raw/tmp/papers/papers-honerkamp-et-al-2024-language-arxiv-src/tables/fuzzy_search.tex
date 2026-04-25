@@ -1,0 +1,28 @@
+    \begin{table*}
+        \scriptsize
+        \centering
+        \caption{Results on the fuzzy search tasks in the Real World. }
+        \label{tab:fuzzy_search}%
+        \begin{threeparttable}
+        \begin{tabularx}{\linewidth}{l|cY}
+          \toprule
+            Task & Success & Reasoning \\
+          \midrule
+            I am hungry. Find me something for breakfast.      & \cmark & Found cereals, toast, coffee. Then opened fridge to look for milk or eggs. Found milk in the fridge and decided these are sufficient items.\\
+            Find me something to wash my hands.                & \cmark & Searched kitchen for a sink. When not finding one, searches for storage room or bathroom until it finds the sink in the bathroom.\\
+            I feel sleepy. Find me something to wake up.       & \cmark & The teapot is associated with tea that contains caffeine and can help someone wake up.\\
+            Find things to set the kitchen table.              & \cmark & Explored kitchen, opening cabinets. Found knife, glasses, plates. Continued to look for forks or spoons. When not finding them, called done. (No forks or spoons existed).\\
+            Find me the book in the living room.               & \cmark & Explored until finding living room, then opened cabinet looking for book, found it inside. \\
+          \midrule
+            Pour me a glass of milk.                           & \cmark & Finds milk in fridge, glass on table. Navigates between the two, assuming to transport the last object. Then terminates, reasoning that it has found and navigated to both.\\
+            Turn on the oven.                                  & \cmark & Finds the oven and calls done(): "Turning on oven is implied as completion of the task".\\
+            What's the time?                                   & \cmark & Finds the clock and calls done(): "The clock is the object that will provide the time".\\
+          \bottomrule
+        \end{tabularx}
+        \begin{tablenotes}[para,flushleft]
+           \footnotesize      
+           Notes: Top: fuzzy search queries. Bottom: infeasible task queries. Success in these tasks is evaluated by human judgment as a reasonable response. The reasoning has been qualitatively paraphrased for brevity.
+         \end{tablenotes}
+       \end{threeparttable}
+       \vspace{-0.3cm}
+    \end{table*}

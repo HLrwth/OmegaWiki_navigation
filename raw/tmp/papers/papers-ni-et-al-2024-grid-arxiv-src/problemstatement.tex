@@ -1,0 +1,68 @@
+\section{Problem Statement}
+% Given time frame $t$, GRID takes an instruction $I$, a scene graph $\mathbf{s}$ and a robot graph $\mathbf{r}$ as inputs, predicts the subtask $\mathbf{\pi}$ as output. 
+% In each step of this example, the inputs include three parts: the human-language instruction, the robot graph, and the scene graph.
+% The expected output is the subtask that the robot is required to execute in the current step.
+% Then the robot and scene graph will be updated by the robot's perception module to conduct the next step of task planning.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figure/method/grid.drawio.pdf}
+    \caption{
+        The architecture diagram of GRID. 
+        The instruction, robot graph, and scene graph are all transformed into tokens through $INSTRUCTOR$\cite{su_one_2023}. 
+        Subsequently, GAT modules extract structural information from the graphs. 
+        The resulting tokens undergo reinforcement by a feature enhancer and are then fed into a task decoder, ultimately generating outputs for action and object in ID form.
+    }
+    \vspace{-10pt}
+    \label{fig-Model_Overview}
+\end{figure*}
+
+We frame the graph-based instruction-driven task planning problem as follows: given an instruction, a robot graph, and a scene graph, our objective is to predict the subtask required for the robot to execute in the current stage. 
+Typically, the instruction is a human-language task that can be decomposed into a series of subtasks.  
+
+The scene graph $\mathbf{s}$ and robot graph $\mathbf{r}$ comprise multiple nodes $\mathbf{n}$ and edges $\mathbf{e}$. 
+Nodes denote the objects within the environment characterized by attributes such as colors, positions, and other properties.
+Edges depict the relationships between objects. 
+They are formulated as:
+\vspace{-2pt}
+\begin{equation}
+    \begin{aligned}
+        \mathbf{s} &= \langle \mathbf{n}^S, \mathbf{e}^S \rangle ,\\
+        \mathbf{r} &= \langle \mathbf{n}^R, \mathbf{e}^R \rangle , 
+    \end{aligned}
+\end{equation}
+where $\mathbf{n}^S, \mathbf{e}^S$ represent the nodes and edges of the scene graph respectively, while $\mathbf{n}^R, \mathbf{e}^R$ denote the nodes and edges of the robot graph.
+
+
+Let $\mathbb{I}$ denote the space of instructions, $\mathbb{A}$ be the action space of robot skills, and $\mathbb{O} = \left[{0, M} \right)$ represent the set of IDs of all nodes in the scene graph, where $M$ is the number of nodes in the scene graph. 
+The output subtask space $\mathbb{P} = \mathbb{A}\times \mathbb{O}$, where $\times$ denotes the Cartesian product.
+
+At stage $t$, 
+given $\mathbf{r}^t, \mathbf{s}^t$ and a human-language instruction $I \in \mathbb{I}$, let $\hat{\pi}^t \in \mathbb{P}$ represent the predicted subtask, $\hat{a}^t \in \mathbb{A}$ denote the predicted action, and $\hat{o}^t \in \mathbb{O}$ be the ID of the predicted node in $\mathbf{s}^t$.
+The objective function is formulated as follows:
+\vspace{-2pt}
+\begin{equation}\label{eqn-objective-pi}
+    % \mathbb{I} \times \mathbb{R} \times \mathbb{S} \rightarrow \mathbb{A} \times \mathbb{O}
+    I, \mathbf{r}^t, \mathbf{s}^t \xrightarrow[]{infer\ subtask} \hat{\pi}^t = \langle \hat{a}^t, \hat{o}^t \rangle 
+\end{equation}
+
+After the robot interacts with the environment by executing the subtask predicted at stage $t$, the graphs are updated to the next stage $\mathbf{r}^{t+1}, \mathbf{s}^{t+1}$. 
+The robot graph can be updated by the robot sensor algorithm, while the scene graph can be constructed and updated using scene graph generation methods \cite{armeni_3d_2019, rosinol_3d_2020, wald_learning_2020, wu_scenegraphfusion_2021, wu2023incremental, koch2024open3dsg}.
+\vspace{-2pt}
+\begin{equation}
+    \begin{aligned}
+        \mathbf{r}^{t} \xrightarrow[]{update}  \mathbf{r}^{t+1}\\
+        \mathbf{s}^{t} \xrightarrow[]{update}  \mathbf{s}^{t+1}
+    \end{aligned}
+\end{equation}
+
+The prediction iterates until all subtasks associated with the given instruction $I$ have been executed.
+
+
+
+
+% In practical execution, the information of the robot located region, nearby objects, grasped objects, etc. are constructed into a graph format to become the robot graph. 
+% The scene graph is obtained from scene graph generation (SGG) methods, wherein the pose of objects can be obtained by a 6-DoF pose estimation model \cite{armeni_3d_2019, kim_3-d_2020, rosinol_3d_2020, zhu_hierarchical_2021}.
+% In the majority of situations, a given instruction needs to be completed through multiple subtasks. 
+% Our model first obtains the current input state and predicts the subtask to be executed by the robot under this state. 
+% Then the input states changed by robot execution are transformed into the next subtask continuously by the model, until completing the entire task specified in the instruction.

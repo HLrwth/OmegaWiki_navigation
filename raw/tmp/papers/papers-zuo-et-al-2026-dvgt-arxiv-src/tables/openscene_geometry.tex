@@ -1,0 +1,35 @@
+\begin{table*}[t] \small
+    \caption{\textbf{Quantitative 3D geometry reconstruction results on OpenScene~\cite{openscene}.} * denotes performing post-alignment with sparse LiDAR to recover the metric scale.}
+    \vspace{-3mm}
+    \label{tab:openscene_geometry}
+    \centering
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\tabcolsep}{4pt}     %
+    \scalebox{0.9}{
+    \begin{tabular}{cc|c|c|c|c|c|c}
+        \toprule
+        
+         {\textbf{Method}} & Paradigm & {Acc $\downarrow$} & {Comp $\downarrow$} & {Abs Rel $\downarrow$} & {$\delta$\textless{}$1.25\uparrow$} & {AUC $\uparrow$} & {Time} \\ 
+        \midrule
+
+        VGGT*~\cite{vggt} & Full-Seq. & 1.705 & 1.711 & 0.280 & 0.669 & \underline{74.4} & $\sim$5.31s \\
+        
+        MapAnything~\cite{mapanything} & Full-Seq. & 3.269 & 4.214 & 0.476 & 0.253 & 69.5 & $\sim$2.28s \\
+
+        DVGT~\cite{dvgt} & Full-Seq. & \textbf{0.412} & \underline{0.491} & \underline{0.048} & \underline{0.971} & \textbf{76.6} & $\sim$1.88s \\
+
+        \midrule
+        
+        CUT3R*~\cite{cut3r} & Streaming & 1.858 & 2.245 & 0.275 & 0.596 & 36.9 & $\sim$\underline{0.35}s \\
+
+        StreamVGGT*~\cite{streamvggt} & Streaming & 2.209 & 2.060 & 0.303 & 0.620 & 74.1 & $\sim$1.94s \\
+
+        Driv3R*~\cite{driv3r} & Streaming & 0.884 & 1.693 & 0.188 & 0.740 & - & $\sim$0.56s \\
+
+        \model & Streaming & \underline{0.440} & \textbf{0.450} & \textbf{0.040} & \textbf{0.977} & 70.3 & $\sim$\textbf{0.27}s \\
+        
+        \bottomrule
+    \end{tabular}
+    }
+    \vspace{-3mm}
+\end{table*}

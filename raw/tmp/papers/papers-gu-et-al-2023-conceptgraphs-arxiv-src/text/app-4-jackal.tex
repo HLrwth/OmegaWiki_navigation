@@ -1,0 +1,34 @@
+
+\section{Navigation Experiments}
+\label{app:sec:jackal}
+
+For our navigation experiments with the Jackal robot. Our robot is equipped with a VLP-16 lidar and a foward-facing Realsense D435i camera. We begin by building a pointcloud of the \href{https://montrealrobotics.ca/}{REAL Lab} using the onboard VLP-16 and Open3d SLAM~\cite{jelavic2022open3d}. The initial Jackal pointcloud does not include task-relevant objects and is downprojected to a 2D costmap for navigation using the base Jackal ROS stack.
+
+We then stage two separate scenes with different objects: one for object search and another for traversability estimation. In both cases, we map the scene with an Azure Kinect Camera and rely on~RTAB-Map~\cite{labbe2019rtab} to obtain camera poses and the scene point cloud. We proceed to build a \coolname~representation and register the scene point cloud with the initial Jackal map. For our navigation experiments, we only use the objects $\objset_T$.
+
+For object search queries, we use the LLM Planner described in Section \ref{app:sec:llm-planner-details} as part of a simple state machine. The robot first attempts to go look at the 3D coordinates of the most relevant object identified in $\objset_T$ by the LLM Planner. We then pass the onboard camera image to LLaVA~\cite{llava} and ask if the target object is in view. If not, we remove the target object from the scene graph and ask the LLM Planner to provide a new likely location for the object in the scene with the following GPT-4 system prompt:
+
+\begin{lstlisting}[language=gptprompt, caption=GPT system prompt for object localization., escapeinside={(*@}{@*)}]
+(*@
+\begin{minipage}{\linewidth}
+The object described as `{description}' is not in the scene. Perhaps someone has moved it, or put it away. Let's try to find the object by visiting the likely places, storage or containers that are appropriate for the missing object (eg: a a cabinet for a wineglass, or closet for a broom). The new query is: find a likely container or storage space where someone typically would have moved the object described as `{description}'?
+\end{minipage}
+@*)
+\end{lstlisting}
+
+
+For traversability estimation, we task GPT to classify a given object as traversable or non-traversable based on its description and possible tags. The system prompt is:
+
+\begin{lstlisting}[language=gptprompt, caption=GPT-4 system prompt for traversability estimation., escapeinside={(*@}{@*)}]
+(*@
+\begin{minipage}{\linewidth}
+ You are a wheeled robot that can push a maximum of 5 pounds or 2.27 kg. Can you traverse through or push an object identified as `{description}' with possible tags `{possible\_tags}'? Specifically, is it possible for you to push the object out of its path without damaging yourself?
+\end{minipage}
+@*)
+\end{lstlisting}
+
+We then take the pointclouds of each non-traversable objects and downproject them in the Jackal costmap before launching the navigation episode. The goal is provided in this case as a specific pose in the room.
+
+For all experiments in this section, we run a local instance of LLaVA offboard on a desktop when needed and otherwise use the GPT-4 API for LLM queries.
+
+

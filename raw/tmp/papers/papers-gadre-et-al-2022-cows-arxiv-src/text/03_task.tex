@@ -1,0 +1,15 @@
+\section{The L-ZSON Task}
+\label{sec:task}
+
+Language-driven zero-shot object navigation (L-ZSON) involves navigating to goal objects, specified in language, without explicit training to do so.
+Let $\mathcal{O}$ denote a set of natural language descriptions of target objects with potentially many attributes (e.g., ``plant", ``snake plant", ``plant under the bed", etc.).
+This contrasts with definitions studied in prior object navigation~\cite{Batra2020ObjectNavRO,Deitke2020RoboTHOR} and ZSON~\cite{Khandelwal2021Simple,majumdar2022zson} tasks, which focus on high-level categories like ``plant".
+Let $\mathcal{S}$ denote the set of navigation scenes.
+Let $p_0$ describe the initial pose of an agent.
+A navigation episode $\tau \in \mathcal{T}$ is written as a tuple $\tau = (s, o, p_0)$, $s \in \mathcal{S}, o \in \mathcal{O}$.
+Each $\tau$ is a \emph{zero-shot task} as tuples of this form are not seen during training.
+Starting at $p_0$, an embodied agent's goal is to find $o$.
+The agent receives observations and sensor readings $I_t$ (e.g., RGB-D images).
+At each timestep $t$, the agent executes a navigation action $a \in \mathcal{A}$.
+A special action $\textsc{Stop} \in \mathcal{A}$ terminates the episode.
+If the agent is within $c$ units of $o$ and $o$ meets a visibility criteria, the episode is successful.

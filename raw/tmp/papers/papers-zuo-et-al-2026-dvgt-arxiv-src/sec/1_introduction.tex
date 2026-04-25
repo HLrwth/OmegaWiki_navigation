@@ -1,0 +1,25 @@
+\section{Introduction}
+\label{sec: intro}
+End-to-end autonomous driving has recently seen remarkable progress, fundamentally changing how vehicles perceive and navigate complex environments~\cite{uniad, vad, vadv2, transfuser, diffusiondrive}. 
+Conventional methods typically rely on sparse perception representations (e.g., 3D object detection~\cite{bevformer, bevdet, sparse4d, sparse4dv2, sparse4dv3, streampetr,tigdistillbev} and map segmentation~\cite{bevformer, bevfusion, bevfusion-2}) to guide scene understanding and trajectory planning. 
+Recently, the emerging Vision-Language-Action (VLA) models leverage the general understanding and reasoning capabilities of pre-trained Vision-Language Models (VLMs), focusing on learning natural language descriptions to interpret driving scenarios and facilitate robust decision-making~\cite{omnidrive, emma, autovla, recogdrive,luo2025adathinkdrive}.
+
+As vehicles inherently operate in a 3D world, we argue that understanding the dense 3D geometry of the environment provides the most direct and comprehensive information for safe decision-making.
+Although language descriptions offer valuable high-level context, they can sometimes be too coarse to capture complete and accurate geometric details when precise spatial control is required.
+Considering this, we explore an alternative Vision-Geometry-Action (VGA) paradigm for end-to-end autonomous driving.
+Rather than rely on sparse perception representations or coarse language descriptions, VGA advocates for dense 3D geometry as the foundational representation for driving.
+By explicitly recovering pixel-aligned 3D pointmaps, VGA extracts comprehensive and precise geometric cues from visual inputs, directly empowering trajectory planning.
+
+However, integrating high-fidelity geometry reconstruction into an end-to-end planning framework presents significant computational challenges. 
+Existing methods~\cite{vggt, pi3, dvgt} typically rely on computationally expensive batch processing of the entire multi-frame sequence.
+When processing online inputs frame-by-frame, they have to recalculate features for overlapping historical frames at every time step.
+Such redundant computation incurs unacceptable latency and makes them unsuitable for online, real-time autonomous driving.
+To address this, we introduce a streaming Driving Visual Geometry Transformer (\model), designed to jointly output dense geometry and trajectory planning in an online manner, as shown in ~\cref{fig:teaser}. 
+Instead of reprocessing the entire historical sequence, \model employs temporal causal attention and caches historical intermediate features to support efficient on-the-fly inference. 
+To further enhance efficiency and bound the computational overhead for continuous driving, we propose a sliding-window streaming strategy that only utilizes historical caches within a fixed interval. 
+We achieve this by introducing relative temporal positional encoding and jointly predicting dense points in the local coordinate system alongside the ego-pose relative to the previous frame. 
+This design allows the model to continuously aggregate historical geometric cues and avoid repetitive computations. 
+
+To build a robust foundation model for the VGA paradigm, we train \model on a large mixture of diverse driving datasets, including nuScenes~\cite{nuscenes}, OpenScene~\cite{openscene}, Waymo~\cite{waymo}, KITTI~\cite{kitti}, and DDAD~\cite{ddad}.
+Extensive experiments demonstrate that, despite its significantly faster inference speed, our model achieves superior geometry reconstruction performance on various datasets.
+More importantly, the same trained \model can be directly applied to trajectory planning across diverse datasets without the need for finetuning, achieving strong performance on both the closed-loop NAVSIM~\cite{navsim-v1,navsim-v2} and open-loop nuScenes~\cite{nuscenes} benchmarks, validating the effectiveness of the VGA paradigm.

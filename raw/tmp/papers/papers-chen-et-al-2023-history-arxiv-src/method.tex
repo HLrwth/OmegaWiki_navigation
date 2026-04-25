@@ -1,0 +1,133 @@
+\section{Method}
+\label{sec:method}
+
+\paragraph{Problem definition}
+The VLN problem \cite{anderson2018vision} is formulated as a partially observable Markov decision process, where future observations are independent of the past conditioning on current state $s_t$.
+Given an instruction $\mathcal{W}$ containing a sequence of $L$ words $(w_1, w_2, \cdots, w_{L})$, an agent should follow the instruction to move in a connectivity graph to reach the goal location.
+At each step $t$, the agent receives an observation $\mathcal{O}_t$, a panorama of its surrounding environment. The $\mathcal{O}_t$ consists of $K$ single view images split from the panorama $\mathcal{O}_t \triangleq ([v^o_1; a^o_1], \cdots, [v^o_{K};a^o_K])$, where $v^o_i$ is the visual feature of the $i$-th view and $a^o_i$ denotes the relative angle to face the view (subscript $t$ is omitted for simplicity).
+There are $n$ navigable viewpoints among all the $K$ views\footnote{A navigable view can lead to one or multiple viewpoints. We follow \cite{hong2020recurrent,tan2019learning} to use different features for these viewpoints. The viewpoints share the same visual features but differ in angle features.}, denoted as $\mathcal{O}_t^c \triangleq ([v_1^c;a_1^c], \cdots, [v_n^c;a_n^c])$.
+We follow the setup in \cite{fried2018speaker} and use $\mathcal{O}_t^c$ as the decision space, so the agent only needs to select a candidate in $\mathcal{O}_t^c$ at each step.
+All observations $\mathcal{O}_i$ and performed actions $a_i^h$ before step $t$ form the history $\mathcal{H}_t \triangleq ([\mathcal{O}_1; a^h_1], \cdots, [\mathcal{O}_{t-1}; a^{h}_{t-1}])$, where $a_i^h$ denotes the turned angles at step $i$.
+The goal is to learn a policy $\pi$ parametrized by $\Theta$ to predict the next action based on the instruction, history and the current observation, which is $\pi(a_t | \mathcal{W}, \mathcal{H}_t, \mathcal{O}_t, \mathcal{O}_t^c; \Theta)$.
+
+Unlike dominant recurrent approaches to condense $\mathcal{H}_t$ into a fixed-size vector, in this section, we present the History Aware Multimodal Transformer (HAMT) that jointly encodes text,  long-horizon history, and observation for sequential action prediction.
+The model architecture is described in Section~\ref{sec:transformer_model}. %As large-scale transformers are hard to optimize in RL objectives \cite{parisotto2020stabilizing}, 
+We propose end-to-end training for HAMT in Section~\ref{sec:model_pretrain} to learn unimodal and multimodal representations, and then use RL to fine-tune the navigation policy in Section~\ref{sec:model_finetune}.
+
+\subsection{HAMT: History Aware Multimodal Transformer}
+\label{sec:transformer_model}
+Figure~\ref{fig:model_architecture} illustrates the model architecture of HAMT. 
+The inputs text $\mathcal{W}$, history $\mathcal{H}_t$ and observation $\mathcal{O}_t$ are first encoded via the corresponding unimodal transformers respectively, and then fed into the cross-modal transformer encoder to capture multimodal relationships.
+
+
+\noindent\textbf{Text Encoding.}
+For each token $i$ in the instruction $\mathcal{W}$, we embed it as the summation of its word embedding $w_i$, position embedding $E^P_i$ and type embedding of text $E^T_0$. 
+Then we employ a transformer with $N_L$ layers to obtain contextual representation $x_i$ following the standard BERT \cite{devlin2019bert}.
+
+\noindent\textbf{Observation Encoding.}
+For each view $[v^o_i;a^o_i]$ in the panoramic observation $\mathcal{O}_t$, we first represent the relative angle $a^o_i$ as $E^A_{a^o_i} = (\sin \theta_i, \cos \theta_i, \sin \phi_i, \cos \phi_i)$ where $\theta_i$ and $\phi_i$ are the relative heading and elevation angle to the agent's orientation. Then the observation embedding $o_i$ is as follows:
+\begin{equation}
+	\label{eqn:obs_embed}
+	o_i = \mathrm{LN}(W^o_v v^o_i) + \mathrm{LN}(W^o_a E^A_{a^o_i}) + E^N_{o_i} +  E^T_{1}
+\end{equation}
+where $W^o_v, W^o_a$ are learnable weights. The $E^N_{o_i}$ denotes the navigable embedding to differentiate types of views, with $E^N_0$ for non-navigable view,  $E^N_1$ for navigable view and $E^N_2$ for stop view (we append a stop token in observation to support stop action). The $E^T_{1}$ is the type embedding of observation. We omit bias terms for simplicity.
+The $\mathrm{LN}$ denotes layer normalization \cite{ba2016layer}. Because $a^o_i$ has much lower feature dimensions than $v^o_i$, we apply $\mathrm{LN}$ to balance the encoded $a^o_i$ and $v^o_i$.
+
+
+\noindent\textbf{Hierarchical History Encoding.}
+As $\mathcal{H}_t$ consists of all the past panoramic observations $\mathcal{O}_{i}$ and performed actions $a^h_{i}$ before step $t$, it is important to encode $\mathcal{H}_t$ efficiently as context.
+Figures~\ref{fig:history_encoding_flatten}-\ref{fig:history_encoding_tepmoral_only} depict the flattened and temporal-only history encoding approaches used in VLN-BERT \cite{majumdar2020improving} and E.T. \cite{pashevich2021episodic} respectively.
+The flattened approach treats each view image in $\mathcal{O}_{i}$ as a token, so the history sequence contains $tK$ tokens. Though it enables to learn relationships among all image views, the computation cost quadratically increases with the sequence length, making it inefficient for long-horizon tasks. 
+In the temporal-only approach, only the oriented view of the agent in each $\mathcal{O}_{i}$ is taken as inputs instead of the whole panorama, so only $t$ temporal tokens are encoded. However, this approach can lose critical information in past observations. For example, in the instruction \emph{``with the windows on your left, walk through the large room past the sitting areas''}, the object  \emph{``window''} does not appear in the oriented view of the agent. Therefore, the encoded history is insufficient to tell whether the agent passed the window or not, making the model confused to take the next action.
+%it is hard to align the trajectory with the instruction correctly and accumulate sufficient knowledge of the environment.
+
+In order to balance computational efficiency and information integrity, we propose a hierarchical history encoding approach as illustrated in Figure~\ref{fig:history_encoding_hierarchical}. It hierarchically encodes view images within each panorama and then temporal relationships across panoramas, similar to the factorized spatial-temporal video transformer \cite{arnab2021vivit}.
+For each $\mathcal{O}_i$, its constituent view images are first embeded via ViT and Eq~(\ref{eqn:obs_embed}), and then encoded via a panoramic transformer with $N_h$ layers to learn spatial relationships within the panorama.
+We apply average pooling to obtain panorama embedding, and add it with the oriented view image feature in residual connection. 
+The parameters in ViT and panoramic transformer are shared for different steps.
+In this way, each historical observation $\mathcal{O}_i$ is represented as $v^h_i$, and the final temporal token $h_i$ is computed as:
+\begin{equation}
+	h_i = \mathrm{LN}(W^h_v v^h_i) + \mathrm{LN}(W^h_a E^A_{a^h_i}) + E^S_i + E^T_2
+\end{equation}
+where $E^S_i$ denotes the $i$-th step embedding, $E^T_2$ is the type embedding of history.
+The computational cost is $O(t K^2 + t^2)$, which significantly reduces from $O(t^2 K^2)$ in the flattened approach.
+To be noted, we add a special token \verb|[cls]| to the start of the history sequence to obtain a global representation.
+The embedding of \verb|[cls]| is a parameter to learn, which is initialized from a zero vector. 
+
+\noindent\textbf{Cross-modal Encoding.}
+We concatenate history and observation as the vision modality, and use cross-modal transformer with $N_x$ layers to fuse features from text, history and observation as shown in the right of Figure~\ref{fig:model_architecture}.
+The reason of using such dual-stream architecture rather than one-stream is that the length of different modalities can be highly imbalanced, and the dual-stream architecture can balance the importance of intra- and inter-modal relationships by model design~\cite{cao2020behind}.
+In each cross-modal layer, a vision-text cross-attention is firstly performed for vision modality to attend relevant text information and vice versa for text modality. Then each modality uses self-attention to learn intra-modal relationship such as interaction between observation and history, followed by a fully-connected neural network.
+Finally, the HAMT model outputs embeddings $X^{'}=(x'_{\mathrm{cls}}, x'_{1}, \cdots, x'_{L}), H_t^{'}=(h'_{\mathrm{cls}}, h'_1, \cdots, h'_{t-1}), O^{'}_t=(o'_1, \cdots, o'_{K}, o'_{\mathrm{stop}})$ for tokens in text, history and observation respectively.
+
+\subsection{End-to-end training with proxy tasks}
+\label{sec:model_pretrain}
+As it is difficult to train large-scale transformers with RL due to sparse supervision \cite{parisotto2020stabilizing}, we propose to first end-to-end train HAMT via several proxy tasks to learn unimodal and multimodal representation.
+
+Table~\ref{tab:pretrain_cmpr} compares our HAMT with previous VLN transformers PREVALENT~\cite{hao2020towards} and VLN-BERT~\cite{majumdar2020improving} in inputs and proxy tasks.
+As neither PREVALENT nor VLN-BERT jointly encodes text, history and observation, a limited choice of proxy tasks can be applied in training.
+Our model instead can take advantage of various proxy tasks to learn cross-modal alignment, spatial and temporal reasoning, and history-aware action prediction.
+Given the input pair $(\mathcal{W}, \mathcal{H}_T)$ where $T$ is the length of full trajectory, we can apply common proxy tasks as in vision-and-language pretraining \cite{lu2019vilbert,majumdar2020improving}, including Masked Language Modeling (MLM), Masked Region Modeling (MRM) and Instruction Trajectory Matching (ITM). Details of the three proxy tasks are presented in the supplementary material.
+In the following, we introduce new proxy tasks given the triplet input $(\mathcal{W}, \mathcal{H}_t, \mathcal{O}_t)$ specifically for VLN tasks. 
+
+\begin{table}
+	\small
+	\centering
+	\caption{Comparison of HAMT and previous VLN transformers.}
+	\label{tab:pretrain_cmpr}
+	\begin{tabular}{ccccccccc} \toprule
+		\multirow{2}{*}{Models} & \multicolumn{3}{c}{Inputs} & \multicolumn{5}{c}{Proxy Tasks} \\
+		& Text & History & Observation & MLM & MRM & ITM & SAP/SAR & SPREL \\ \midrule
+		PREVALENT \cite{hao2020towards} & \checkmark &  & \checkmark & \checkmark &  &  & \checkmark &  \\
+		VLN-BERT \cite{majumdar2020improving} & \checkmark & \checkmark &  & \checkmark & \checkmark & \checkmark &  &  \\
+		HAMT (Ours) & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark &  \checkmark \\ \bottomrule
+	\end{tabular}
+% 	\vspace{-2em}
+\end{table}
+
+
+\noindent\textbf{Single-step Action Prediction/Regression (SAP/SAR).}
+The task deploys imitation learning to predict the next action based on instruction, history from expert demonstration and the current observation.
+We formulate it as a classification and a regression task respectively. 
+In the SAP classification task, we predict action probability for each navigable view in $\mathcal{O}^c_t$ which is $p_t(o'_i) = \frac{\mathrm{exp}(f_{\text{SAP}}(o'_i \odot x'_{\mathrm{cls}}))}{\sum_{j} \mathrm{exp}(f_{\text{SAP}}(o'_j \odot x'_{\mathrm{cls}}))}$, where $f_{\text{SAP}}$ is a two-layer fully-connected network, $\odot$ is element-wise multiplication and $x'_\mathrm{cls}$ is output embedding of special text token \verb|[cls]|.
+The objective is to minimize negative log probability of the target view action $o'_*$: $L_{\mathrm{SAP}} = - \mathrm{log}\ p_t(o'_*)$.
+In SAR regression task, we directly predict the action heading and elevation angles based on the text token \verb|[cls]| which is $\hat{\theta_t}, \hat{\phi_t} = f_{\text{SAR}}(x'_{\mathrm{cls}})$.
+The loss function is $L_{\mathrm{SAR}} = (\hat{\theta_t} - \theta_t)^2 + (\hat{\phi_t} - \phi_t)^2$.
+The two proxy tasks enable the model to learn how to make action decision conditioning on instruction and contextual history.
+
+\noindent\textbf{Spatial Relationship Prediction (SPREL).}
+Expressions of egocentric and allocentric spatial relations are frequent in navigational instructions, such as \emph{``walk into the room on your left''} and \emph{``enter the bedroom next to the stairs''}.
+In order to learn spatial relation aware representations, we propose the SPREL self-supervised task to predict relative spatial position of two views in a panorama based on only visual feature, angle feature or both.
+Assume $[v^o_i;a^o_i]$ and $[v^o_j;a^o_j]$ are two views in $\mathcal{O}_t$, we randomly zero out $v^o_*$ or $a^o_*$ with probability of 0.3. Their encoded representations are $o'_i$ and $o'_j$, and their relative heading and elevation angles are $\theta_{ij}, \phi_{ij}$.
+We then predict $\hat{\theta}_{ij}, \hat{\phi}_{ij} = f_{\text{SPREL}}([o'_i; o'_j])$ where $[;]$ denotes vector concatenation and optimize $L_{\mathrm{SPREL}} = (\hat{\theta}_{ij} - \theta_{ij})^2 + (\hat{\phi}_{ij} - \phi_{ij})^2$.
+The task helps for spatial relationship reasoning in the observation.
+
+\noindent\textbf{Training Strategy.}
+Instead of directly training the whole HAMT model at once, we propose to progressively train HAMT in two stages. 
+In the first stage, we freeze ViT pretrained on ImageNet \cite{deng2009imagenet} and train the rest of the modules which are randomly initialized. This aims to avoid catastrophic forgetting of the pretrained weights in ViT.
+Then we unfreeze ViT and train the whole model end-to-end. The learning rate for ViT is set to be higher than for others modules to avoid vanishing gradients and to speedup convergence.
+We empirically show that the proposed two-stage training outperforms one-stage training in the supplementary material.
+
+
+\subsection{Fine-tuning for sequential action prediction}
+\label{sec:model_finetune}
+\noindent\textbf{Structure Variants.}
+We present two variants of HAMT for action prediction in the following.
+1)~MLP action head: we directly reuse the action prediction network $f_{\text{SAP}}$ in the SAP task to predict navigable views. We use it as default for VLN tasks.
+2) MLP action head based on encoder-decoder structure: the original HAMT model applies cross-modal attention for both vision-to-text and text-to-vision, which is computationally expensive when instructions are long. Therefore, we remove the cross-modal attention from text to vision. In this way, we separate the cross-modal transformer into an encoder which only takes instruction as input, and a decoder that inputs history and observation as query and attends over encoded text tokens.
+Please see supplementary material for details.
+
+\noindent\textbf{RL+IL Objective.}
+We combine Reinforcement Learning (RL) and Imitation Learning (IL) to fine-tune HAMT for sequential action prediction. The IL relies on the SAP loss defined in Section~\ref{sec:model_pretrain} and follows the expert action at each step while RL samples actions according to the policy $\pi$.
+Specifically, we use the Asynchronous Advantage Actor-Critic (A3C) RL algorithm \cite{mnih2016asynchronous}.
+At each step $t$, the agent samples an action based on policy $\pi$: $\hat{a}^h_t \sim \pi(a_t | \mathcal{W}, \mathcal{H}_t, \mathcal{O}_t, \mathcal{O}^c_t)$ and receives an immediate reward $r_t$.
+For non-stop actions, we set $r_t$ as the reduced distance of taking the action to the target and the increased alignment score~\cite{jain2019stay} compared to expert demonstration as defined in~\cite{hong2020recurrent}; for the stop action, $r_t=2$ if the agent successfully arrives at the target otherwise -2.
+A critic network is trained to estimate the value of each state $s_t$, which is $R_t=\sum_{k=0}^{T-t} \gamma^{k} r_{t+k}$ where $\gamma$ is discount factor. We implement it as $V_t=f_{\text{critic}}(x'_{\mathrm{cls}} \odot h'_{\mathrm{cls}})$. 
+%The A3C updates the weights $\Theta$ of policy $\pi$ as $\Theta \leftarrow \Theta + \mu \frac{1}{T} \sum_{t=1}^{T}\nabla_{\Theta} \mathrm{log}\ \pi(\hat{a}^h_t; \Theta) (R_t - V_t)$, where $\mu$ is the learning rate. 
+As the reward signal favors shortest distance, we empirically find it benefits to combine A3C RL with IL weighted by $\lambda$, which is:
+\begin{equation}
+    % \vspace{-1em}
+    \label{eqn:finetune_objective}
+	\Theta \leftarrow \Theta + \underbrace{\mu \frac{1}{T} \sum_{t=1}^{T}\nabla_{\Theta} \mathrm{log}\ \pi(\hat{a}^h_t; \Theta) (R_t - V_t)}_{\text{Reinforcement Learning (RL)}} + \underbrace{\lambda \mu \frac{1}{T^*} \sum_{t=1}^{T^*} \nabla_{\Theta} \text{log}\ \pi(a^*_t;\Theta)}_{\text{Imitation Learning (IL)}}
+\end{equation}
+where $\mu$ is the learning rate, $a^*_t$ is the expert action at step $t$ of the expert trajectory of length $T^*$.

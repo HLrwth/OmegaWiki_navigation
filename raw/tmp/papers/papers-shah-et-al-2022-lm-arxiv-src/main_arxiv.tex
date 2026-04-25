@@ -1,0 +1,90 @@
+\documentclass[table]{article}
+
+\usepackage[table, dvipsnames]{xcolor}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage{multicol}
+\usepackage[bookmarks=true, pagebackref]{hyperref}
+\usepackage[square, numbers, sort&compress]{natbib}
+\usepackage{lipsum}
+\usepackage{xspace}
+\usepackage{todonotes}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{algorithmic}
+\usepackage[toc,page,header]{appendix}
+\usepackage{minitoc}
+\usepackage[ruled, vlined, linesnumbered]{algorithm2e}
+\usepackage{wrapfig}
+\usepackage{array}
+\usepackage{soul}
+\usepackage{subcaption}
+\usepackage{multirow}
+\input{math_commands}
+ 
+ 
+\usepackage[preprint]{corl_2022} %
+
+\title{LM-Nav Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action}
+
+\newcommand{\sysName}[0]{LM-Nav\xspace}
+
+\author{
+  Dhruv Shah$^{\dagger\beta}$, Błażej Osiński$^{\dagger\beta\omega}$, Brian Ichter$^\gamma$, Sergey Levine$^{\beta\gamma}$ \\ 
+  $^\beta$UC Berkeley, $^\omega$University of Warsaw, $^\gamma$Robotics at Google
+}
+
+\newcommand{\temp}[0]{{\color{red}\xspace TODO}\xspace}
+\newcommand{\tempnote}[1]{{\color{red}\xspace [TODO #1]}\xspace}
+\newcommand{\tocite}[0]{{\color{blue} [XX]\xspace}}
+\newcommand{\tocitethis}[1]{{\color{blue} [#1]\xspace}}
+\newcommand{\pointer}[1]{\todo[color=red!30!white]{TODO: #1}}
+\newcommand{\noteSL}[1]{\todo[inline,color=green!30!white]{\textbf{Note to SL:} #1}}
+
+\newcommand{\llm}[0]{\textbf{LLM}\xspace}
+\newcommand{\vlm}[0]{\textbf{VLM}\xspace}
+\newcommand{\gcc}[0]{\textbf{VNM}\xspace}
+\newcommand{\gcp}[0]{\textbf{VNM}\xspace}
+\newcommand{\gccd}[0]{\textbf{VNM-D}\xspace}
+\newcommand{\gccp}[0]{\textbf{VNM-P}\xspace}
+
+\newcommand{\projectwebsite}{\href{https://sites.google.com/view/lmnav}{\texttt{sites.google.com/view/lmnav}}}
+
+\begin{document}
+\maketitle
+\doparttoc %
+\faketableofcontents %
+
+\newcommand\blfootnote[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}\footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+\input{sections/0_abstract}
+
+\keywords{instruction following, language models, vision-based navigation} 
+
+\blfootnote{$^\dagger$ These authors contributed equally, order decided by a coin flip. Check out the project page for experiment videos, code, and a user-friendly Colab notebook that runs in your browser: \projectwebsite
+}
+\input{sections/1_introduction}
+
+\input{sections/2_related_work}
+
+\input{sections/3_preliminaries}
+
+\input{sections/3_method}
+
+\input{sections/4_experiments}
+
+\input{sections/5_discussion}
+
+\vspace*{-0.5em}
+\acknowledgments{This research was supported by DARPA Assured Autonomy, DARPA RACER, Toyota Research Institute, ARL DCIST CRA W911NF-17-2-0181, and AFOSR. BO was supported by the Fulbright Junior Research Award granted by the Polish-U.S. Fulbright Commission. We would like to thank Alexander Toshev for pivotal discussions in early stages of the project. We would also like to thank Kuan Fang, Siddharth Karamcheti, and Albertyna Osińska for useful discussions and feedback.}
+
+\bibliography{references}  %
+
+\input{sections/appendix}
+
+\end{document}

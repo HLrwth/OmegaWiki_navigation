@@ -1,0 +1,163 @@
+\section{Method}
+\label{sec:approach}
+
+\setlength{\abovedisplayskip}{0pt}
+\setlength{\belowdisplayskip}{3pt}
+
+
+
+
+\newcommand{\obs}{I}           %
+\newcommand{\orgb}{\obs^{\text{rgb}}}  %
+\newcommand{\odep}{\obs^{\text{depth}}} %
+\newcommand{\opos}{\theta}  %
+\newcommand{\omask}{\mathbf{m}} %
+\newcommand{\mfeat}{\mathbf{f}} %
+\newcommand{\objf}{\mathbf{f_o}} %
+\newcommand{\mbsp}{\mathbf{p}}  %
+\newcommand{\objp}{\mathbf{p_o}} %
+
+\newcommand{\ibox}{\mathbf{b}} %
+\newcommand{\pbox}{\ibox^{\text{3D}}} %
+
+\newcommand*{\seg}{\ensuremath{\text{Seg}}} %
+\newcommand{\SE}{\text{Embed}}        %
+\newcommand{\lang}{\text{LVLM}}        %
+\newcommand{\glang}{\text{LLM}}        %
+
+\newcommand{\objmap}{\mathcal{M}} %
+\newcommand{\obj}{\mathbf{o}}      %
+\newcommand{\objset}{\mathbf{O}}   %
+\newcommand{\edg}{\mathbf{e}}      %
+\newcommand{\edgeset}{\mathbf{E}}  %
+\newcommand{\capp}{\mathbf{c}}      %
+\newcommand{\rcapp}{\hat{\capp}}      %
+
+
+\newcommand{\semSim}{\phi_{\text{sem}}}  %
+\newcommand{\geoSim}{\phi_{\text{geo}}}  %
+\newcommand{\nnratio}{\text{nnratio}}  %
+\newcommand{\overallSim}{\phi}          %
+\newcommand{\simMat}{\mathbf{\phi}}     %
+\newcommand{\newofeat}{\objf_{\text{new}}}  %
+\newcommand{\bbodt}{\epsilon_b} %
+\newcommand{\bbmat}{\mathbf{\psi}} %
+\newcommand{\oldofeat}{\objf_{\text{old}}}  %
+\newcommand{\numDet}{n}              %
+\newcommand{\sminus}{\text{-}}  %
+
+\newcommand{\imgseq}{\mathcal{I}} %
+
+\newcommand{\wedgev}{w}      %
+\newcommand{\ovThresh}{\alpha}  %
+
+\newcommand{\mstree}{\mathcal{T}}  %
+
+
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=\textwidth, trim={0 0 1.4cm 0}]{figures/concept-graph-pipeline-v1.pdf}
+    \vspace{-2.5em}
+    \caption{\coolname{} builds an open-vocabulary 3D scene graph from a sequence of posed RGB-D images. We use generic instance segmentation models to segment regions from RGB images, extract semantic feature vectors for each, and project them to a 3D point cloud. These regions are incrementally associated and fused from multiple views, resulting in a set of 3D objects and associated vision (and language) descriptors. Then large vision and language models are used to caption each mapped 3D objects and derive inter-object relations, which generates the edges to connect the set of objects and form a graph. The resulting 3D scene graph provides a structured and comprehensive understanding of the scene and can further be easily translated to a text description, useful for LLM-based task planning.
+    }
+    \label{fig:pipeline}
+    \vspace{-1.5em}
+\end{figure*}
+
+
+
+
+\coolname~builds a compact, semantically rich representation of a 3D environment. 
+Given a set of posed RGB-D frames, we run a class-agnostic segmentation model to obtain candidate objects, associate them across multiple views using geometric and semantic similarity measures, and instantiate nodes in a 3D scene graph.
+We then use an LVLM to caption each node and an LLM to infer relationships between adjoining nodes, which results in edges in the scene graph.
+This resultant scene graph is open-vocabulary, encapsulates object properties, and can be used for a multitude of downstream tasks including segmentation, object grounding, navigation, manipulation, localization, and remapping.
+The approach is illustrated in Fig.~\ref{fig:pipeline}.
+
+\subsection{Object-based 3D Mapping}
+\label{sec:objectmapping}
+
+\textbf{Object-centric 3D representation}: Given a sequence of RGB-D observations $\imgseq = \{ \obs_1, \obs_2, \ldots, \obs_t \}$, \coolname~constructs a map, a 3D scene graph, $\objmap_t = \langle \objset_t, \edgeset_t \rangle$, where $\objset_t = \{\obj_{j}\}_{j=1...J}$ and $\edgeset_t = \{\edg_{k}\}_{k=1...K}$ represent the sets of objects and edges, respectively. Each object $\obj_{j}$ is characterized by a 3D point cloud $\objp_j$ and a semantic feature vector $\objf_j$. 
+This map is built incrementally, incorporating each incoming frame $\obs_t = \langle \orgb_t, \odep_t, \opos_t \rangle$ (color image, depth image, pose) into the existing object set $\objset_{t-1}$, 
+by either adding to existing objects or instantiating new ones.
+
+\textbf{Class-agnostic 2D Segmentation}:
+When processing frame $\obs_t$, a class-agnostic segmentation model $\seg(\cdot)$ is used 
+to obtain a set of masks $\{\omask_{t,i}\}_{i=1...M} = \seg(\orgb_t)$ corresponding to candidate objects\footnote{Without loss of generality, $\seg(\cdot)$ may be replaced by open-/closed-vocabulary models to build category-specific mapping systems.}.
+Each extracted mask $\omask_{t,i}$ is then passed to a visual feature extractor (CLIP~\cite{clip}, DINO~\cite{oquab2023dinov2}) to obtain a visual descriptor $\mfeat_{t,i}=\SE(\orgb_t, \omask_{t,i})$.
+Each masked region is projected to 3D, denoised using DBSCAN clustering, and transformed to the map frame.
+This results in a pointcloud $\mbsp_{t,i}$
+and its corresponding unit-normalized semantic feature vector $\mfeat_{t,i}$.
+
+\textbf{Object Association}: For every newly detected object $\langle \mbsp_{t,i}, \mfeat_{t,i} \rangle$, we compute semantic and geometric similarity with respect to all objects $\obj_{t\sminus1,j}=\langle \objp_j, \objf_j \rangle$ in the map that shares any partial geometric overlap.
+The geometric similarity $\geoSim(i, j) =  \nnratio (\mbsp_{t,i} , \objp_{j} )$ is the proportion of points in point cloud $\mbsp_{t,i}$ that have nearest neighbors in point cloud $\objp_{j}$, within a distance threshold of $\delta_{\text{nn}}$.
+The semantic similarity $\semSim(i, j) = \mfeat_{t,i}^T \objf_{j} /2+1/2$ is the normalized cosine distance between the corresponding visual descriptors.\footnote{For the sake of brevity, we only describe the best-performing geometric and semantic similarity measures. For an exhaustive list of alternatives, please see our project website and code.}
+The overall similarity measure $\overallSim(i, j)$ is a sum of both: $ \overallSim(i, j) = \semSim(i, j) + \geoSim(i, j) $.
+We perform object association by a greedy assignment\footnote{While we also experimented with optimal assignment strategies such as the Hungarian algorithm, we experimentally determined them to be slower and offer only a minuscule improvement over greedy association.} strategy where each new detection is matched with an existing object with the highest similarity score.
+If no match is found with a similarity higher than $\delta_{\text{sim}}$, we initialize a new object.
+
+\textbf{Object Fusion}: If a detection $\obj_{t\sminus1,j}$ is associated with a mapped object $\obj_j$, we fuse the detection with the map. 
+This is achieved by updating the object semantic feature as $\objf_j = (\numDet_{\obj_j} \objf_j + \mfeat_{t,i}) / (\numDet_{\obj_j}+1)$, where $\numDet_{\obj_j}$ is the number of detections that have been associated to $\obj_j$ so far;
+and updating the pointcloud as $\mbsp_{t,i} \cup \objp_{j}$, followed by down-sampling to remove redundant points. 
+
+
+\textbf{Node Captioning}: 
+Once the entire image sequence has been processed, a vision-language model, denoted $\lang ( \cdot )$, is used to generate object captions. For each object, the associated image crops from the \emph{best}\footnote{We maintain a running index of the number of noise-free points each view contributes to the object point cloud.} 10 views are passed to the language model with the prompt ``\textit{describe the central object in the image}'' to generate a set of initial rough captions $\rcapp_j = \{\rcapp_{j,1}, \rcapp_{j,2}, \dots , \rcapp_{j,10} \} $ for each detected object $\obj_j$. Each set of captions is then refined to the final caption by passing $\rcapp_j$ to another language model $\glang (\cdot)$ with a prompt instruction to summarize the initial captions into a coherent and accurate final caption $\capp_j$.
+
+\relax{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+\subsection{Scene Graph Generation}
+
+
+
+
+Given the set of 3D objects $\objset_T$ obtained from the previous step, we estimate their spatial relationships, i.e., the edges $\edgeset_T$, to complete the 3D scene graph. 
+We do this by first estimating potential connectivity among object nodes based on their spatial overlaps. We compute the 3D bounding box IoU between every pair of object nodes to obtain a similarity matrix (i.e., a dense graph), which we prune by estimating a minimum spanning tree (MST), resulting
+in a refined set of potential edges among the objects. 
+To further determine the semantic relationships, for each edge in the MST, we input the information about the object pair, consisting of object captions and 3D location, to a language model $\glang$. The prompt instructs the model to describe the likely spatial relationship between the objects, such as ``\textit{a on b}'' or ``\textit{b in a}'', along with the underlying reasoning. 
+The model outputs a relationship label with an explanation detailing the rationale. 
+The use of an LLM allows us to extend the nominal edge type defined above to other output relationships a language model can interpret, such as
+``a backpack \emph{may be stored in} a closet'' and ``sheets of paper \emph{may be recycled in} a trash can''. 
+This results in an open-vocabulary 3D scene graph $\objmap_T = (\objset_T, \edgeset_T)$, a compact and efficient representation for use in downstream tasks.
+
+
+\subsection{Robotic Task Planning through LLMs}
+
+
+To enable users to carry out tasks described in natural language queries, we interface the scene graph $\objmap_T$ with an LLM.
+For each object in $\objset_T$, we construct JSON-structured text descriptions that include information about its 3D location (bounding box) and its node caption.
+Given a text query, we task the LLM to identify the most relevant object in the scene.
+We then pass the 3D pose of this object to the appropriate pipeline for the downstream task (e.g., grasping, navigation). This integration of \coolname{} with an LLM is easy to implement, and enables a wide range of open-vocabulary tasks by giving robots access to the semantic properties of surrounding objects\footnote{For large scenes where the description length of the scene graph exceeds the context length of the LLM, one can easily substitute in alternative (concurrent) LLM planners~\cite{rana2023sayplan}.} (see Sec.~\ref{sec:results}).
+
+
+
+\subsection{Implementation Details}
+
+The modularity of \coolname{} enables any appropriate open/closed-vocabulary segmentation model, LLM, or LVLM to be employed.
+Our experiments use Segment-Anything (SAM)~\cite{kirillov2023sam} as the segmentation model $\seg(\cdot)$, and the CLIP image encoder~\cite{clip} as the feature extractor $\SE(\cdot)$. We use LLaVA~\cite{llava} as the vision-language model $\lang$ and GPT-4~\cite{gpt4} (\texttt{gpt-4-0613}) for our $\glang$. The voxel size for point cloud downsampling and nearest neighbor threshold $\delta_{\text{nn}}$ are both $2.5$cm. We use $1.1$ for the association threshold $\delta_{\text{sim}}$. 
+
+We also develop a variant of our system, \coolnamedetect~(\coolabbrdetect), where we employ an image tagging model (RAM~\cite{zhang2023ram}) to list the object classes present in the image and an open-vocabulary 2D detector (Grounding DINO~\cite{liu2023grounding}) to obtain object bounding boxes\footnote{We discard the (often noisy) \emph{tags} produced by the image tagging model, relying instead on our node captions.}.
+In this variant, we need to separately handle detected background objects (wall, ceiling, floor) by
+merging them regardless of their similarity scores. 
+
+
+
+

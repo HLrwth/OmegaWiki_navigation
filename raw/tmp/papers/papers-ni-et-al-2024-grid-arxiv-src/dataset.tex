@@ -1,0 +1,127 @@
+% \section{Dataset}\label{Sec-Dataset}
+% \begin{table*}[t]
+%     \center
+%     \begin{tabular}{cccccccc}
+%         \hline
+%         \multirow{2}{*}{\textbf{Model}} & \multirow{2}{*}{\textbf{\#Params}} & \textbf{30-object}           & \textbf{40-object}           & \textbf{50-object}           & \textbf{60-object}           & \textbf{70-object}           & \multirow{2}{*}{\textbf{\begin{tabular}[c]{@{}c@{}}Avg. \\ Infer Time\end{tabular}}} \\ \cline{3-7}
+%                                         &                                    & \textbf{S. A./T. A.} & \textbf{S. A./T. A.} & \textbf{S. A./T. A.} & \textbf{S. A./T. A.} & \textbf{S. A./T. A.} &                                           \\ \hline
+%         \multirow{2}{*}{LLM-As-Planner(LLaMA2)}                          & \multirow{2}{*}{{7B}}                                 & \multirow{2}{*}{{21.0\%/1.5\%}}                             &\multirow{2}{*}{{24.8\%/0.0\%}}                              &\multirow{2}{*}{{20.5\%/0.0\%}}                               &\multirow{2}{*}{{22.5\%/0.0\%}}                               &\multirow{2}{*}{{22.0\%/0.0\%}}                               &4.33s (Online)\\
+%         &&&&&&&3.10s(Offline)                                           \\
+%         LLM-As-Planner(LLaMA2) & {70B} &{31.0\%/3.0\%} &{31.0\%/4.3\%} &{27.5\%/4.3\%} &{28.5\%/2.2\%} &{27.5\%/0.0\%} &4.87s (Online)\\
+%         LLM-As-Planner(GPT-4)                           & >1T                                & {55.3\%/16.7\%}       & {57.7\%/14.3\%}       & {54.5\%/11.1\%}       & {49.6\%/10.0\%}       & {47.5\%/8.0\%}        & 2.52s (Online)                               \\
+%         \textbf{GRID}                   & \textbf{2.3M+1.5B}                 & \textbf{81.6\%/60.3\%}       & \textbf{83.1\%/63.2\%}       & \textbf{82.8\%/63.0\%}       & \textbf{82.2\%/62.1\%}       & \textbf{83.0\%/64.1\%}       & \textbf{0.11s (Offline)}                  \\ \hline
+%     \end{tabular}
+%     \caption{Comparison between GRID and LLM-As-Planner on datasets with different numbers of objects in each scene. The offline inferences are performed on one NVIDIA RTX4090 GPU. \textbf{S. A.} denotes subtask accuracy, \textbf{T. A.} denotes task accuracy. \textbf{Bold} values represent the optimal data.}
+%     \vspace{-10pt}
+%     \label{tab-Less_Obj}
+% \end{table*}
+
+\section{Dataset}\label{Sec-Dataset}
+\begin{table*}[t]
+    \center
+    \begin{tabular}{cccccccc}
+        \hline
+        \multirow{2}{*}{\textbf{Model}} & \multirow{2}{*}{\textbf{\#Params}} & \textbf{30-object}           & \textbf{40-object}           & \textbf{50-object}           & \textbf{60-object}           & \textbf{70-object}           & \multirow{2}{*}{\textbf{\begin{tabular}[c]{@{}c@{}}Avg. \\ Infer Time\end{tabular}}} \\ \cline{3-7}
+                                        &                                    & \textbf{S. A./T. A.} & \textbf{S. A./T. A.} & \textbf{S. A./T. A.} & \textbf{S. A./T. A.} & \textbf{S. A./T. A.} &                                           \\ \hline
+        {LLM-As-Planner(LLaMA2)}                          & {{7B}}                                 & {{21.0\%/1.5\%}}                             &{{24.8\%/0.0\%}}                              &{{20.5\%/0.0\%}}                               &{{22.5\%/0.0\%}}                               &{{22.0\%/0.0\%}}                               &3.10s(Offline)                                        \\
+        LLM-As-Planner(LLaMA2) & {70B} &{31.0\%/3.0\%} &{31.0\%/4.3\%} &{27.5\%/4.3\%} &{28.5\%/2.2\%} &{27.5\%/0.0\%} &4.87s (Online)\\
+        LLM-As-Planner(GPT-4)                           & >1T                                & {55.3\%/16.7\%}       & {57.7\%/14.3\%}       & {54.5\%/11.1\%}       & {49.6\%/10.0\%}       & {47.5\%/8.0\%}        & 2.52s (Online)                               \\
+        \textbf{GRID}                   & \textbf{2.3M+1.5B}                 & \textbf{81.6\%/60.3\%}       & \textbf{83.1\%/63.2\%}       & \textbf{82.8\%/63.0\%}       & \textbf{82.2\%/62.1\%}       & \textbf{83.0\%/64.1\%}       & \textbf{0.11s (Offline)}                  \\ \hline
+    \end{tabular}
+    \caption{Comparison between GRID and LLM-As-Planner on datasets with different numbers of objects in each scene. The offline inferences are conducted on one NVIDIA RTX4090 GPU. \textbf{S. A.} denotes subtask accuracy, \textbf{T. A.} denotes task accuracy. \textbf{Bold} values indicate the optimal data.}
+    \vspace{-10pt}
+    \label{tab-Less_Obj}
+\end{table*}
+
+\begin{table*}[t]
+    \center
+    \begin{tabular}{cccccc}
+        \hline
+        \textbf{Model}                            & \textbf{\#Params}  & \textbf{Act. Acc.} & \textbf{Obj. Acc.} & \textbf{Sub. Ac.} & \textbf{Task Acc.} \\ \hline
+        \textbf{GRID}                            & \textbf{2.3M+1.5B} & \textbf{84.8}            & \textbf{94.1}            & \textbf{83.0}             & \textbf{64.1}          \\
+        GRID w/o Feature Enhancer                & 2.2M+1.5B          & 83.2                     & 93.1                     & 81.0                      & 56.2                   \\
+        GRID w/o GAT modules                     & 314K+1.5B          & 83.1                     & 93.3                     & 80.2                      & 55.5                   \\
+        GRID w/o GAT modules \& Feature Enhancer & 245K+1.5B          & 76.2                     & 92.0                     & 73.0                      & 28.4                   \\ \hline
+    \end{tabular}
+    \caption{Ablation studies of key modules. 
+            The number of parameters is recorded as the sum of trainable parameters and the parameters in the frozen LLM ($INSTRUCTOR$\cite{su_one_2023}).
+            % \textbf{Act. Acc.}, \textbf{Obj. Acc.}, \textbf{Sub. Acc.}, and \textbf{Task Acc.} denote action accuracy, object accuracy, subtask accuracy, and task accuracy, respectively.
+            }
+    \vspace{-10pt}
+    \label{tab-Ablation}
+\end{table*}
+
+% Composition of dataset: Write the motivation for generating our own dataset(Why not use other datasets)
+Graph-based robotic task planning takes an instruction, robot graph, and scene graph as inputs and plans the subtask in the current state as output. 
+Similar datasets (ALFRED \cite{shridhar_alfred_2020}, CALVIN \cite{mees_calvin_2022}, ARNOLD\cite{gong_arnold_2023}, etc.) provide instructions and corresponding subtasks.
+However, these datasets lack scene graphs and robot graphs corresponding to the subtasks or metrics indicating the completion of the entire task.
+Thus, we developed a synthetic dataset construction pipeline to generate datasets consisting of four components: instructions, subtasks, robot graphs, and scene graphs. 
+The subtasks in the dataset serve as the ground truth and are used for network training and evaluation. 
+We pioneered the construction of datasets that establish the interconnections between instructions, robot graphs, scene graphs, and subtasks providing fundamental benchmarks for task planning in this domain.
+
+%% Graphs
+% Graphs serve as a structured and condensed representation of environments. Due to the lightweight and transferable nature of graphs, we utilise it to illustrate the robot's status and scenes. 
+%% Graph nodes and edges
+% Fundamentally, a graph is made up of nodes $\mathbf{n}$ and edges $\mathbf{e}$. Nodes represent objects within an environment and come with attributes such as colours, positions, and other properties. Edges, on the other hand, describes the relationships between these objects. 
+% Our graphs feature a range of edge types including \texttt{in}, \texttt{on}, \texttt{beside}, and \texttt{grasp}; these are elaborated in Tab. \ref{tab edge definition}. The combination of nodes and edges provides a hierarchical view of the environment. 
+%% Different state of scene graph and robot graph
+% To provide a precise portrayal of the robot's status, we segregate the robot from the scene graph to robot graph. Nodes of the objects either held or conveyed by the robot are presented in the robot graph and is removed from the scene graph. Upon the robot releasing the object, the corresponding node is reintegrated into the scene graph. Thus, as the robot engages in various activities, both the scene and robot graphs exhibit dynamic states.
+
+% Instruction
+% Instructions refer to commands provided by humans. These often describe long-horizon tasks that are segmented into actionable steps, termed as subtasks, for the robot's execution. Examples of instruction-subtask pairs can be found in Tab. \ref{tab-instruction-subtask-examples}. Typically, subtask are formatted in \texttt{\texttt{<action>}} \texttt{\texttt{<object id>}}, where \texttt{\texttt{<object id>}} is the node id in the scene graph, \texttt{\texttt{<action>}} is one of the actions in the supported subtask actions as shown in Tab. \ref{tab-Subtask_Action_Count}.
+
+% shorten data generation and put it here
+% The detail of data generation can be found in Appendix \ref{Sec-Dataset_Details}. 
+
+To generate one set of data, we use a randomly generated domestic environment to initialize a scene graph, $\mathbf{s}_0$, as a blueprint. 
+Meanwhile, the robot graph, $\mathbf{r}_0$, is initialized with a predefined robot state.
+We then generate a list of feasible subtasks in this scene, e.g., pick-teacup.  
+For each set of subtasks, corresponding human-language instructions are synthesized with the assistance of ChatGPT-4 in diverse expressions. 
+These subtasks are used to iteratively update the blueprint $\mathbf{r}_0, \mathbf{s}_0$, obtaining the robot graphs and scene graphs for different stages.
+
+% Add dataset statistics here, eg number of nodes, etc.
+We generated five datasets containing different object counts in each scene ranging from 30 to 70.
+The dataset with 70 objects in each scene (70-object dataset) includes about 20K instruction tasks. 
+These tasks can be decomposed into 82K subtasks, as shown in Tab. \ref{tab-Subtask_Action_Count}.
+Additionally, we constructed an unseen scene dataset in which all scenes are not seen during the training phase.
+
+% \begin{table}[h]
+%     \centering
+%     \begin{tabular}{ll}
+%         \hline
+%         \textbf{Task Type}                                        & \textbf{Count} \\ \hline
+%         Move-Place-Finish                                       & 1634 \\ 
+%         Pick-Place-Finish                                       & 1634 \\
+%         Move-Pick-Finish                                        & 1634 \\
+%         Move-Pick-Place-Finish                                  & 1634 \\
+%         Pick-Move-Place-Finish                                  & 1634 \\
+%         Pick-Move-Place-Move-Finish                          & 1634 \\
+%         Place-Move-Pick-Move-Place-Finish                    & 1634 \\
+%         Pick-Move-Place-Move-Pick-Finish                     & 1584 \\
+%         Move-LongOpen-Place-LongClose-Finish                 & 1634 \\
+%         Move-LongOpen-Place-LongClose-Move-Finish            & 1634 \\
+%         Move-RevOpen-Pick-RevClose-Finish                       & 188  \\
+%         Move-RevOpen-Place-RevClose-Finish                   & 1634 \\
+%         Move-RevOpen-Place-RevClose-Move-Finish              & 1634 \\
+%         Move-LongOpen-Pick-LongClose-Finish                     & 235  \\ \hline
+%         \textbf{Total}                                      & \textbf{19981} \\ \hline
+
+%     \end{tabular}
+%     \caption{The list of Instruction types in the default dataset together with their counts.}
+%     \label{tab-Task_Type_Count}
+% \end{table}
+
+
+
+
+
+% \begin{figure}[t]
+%     \centering
+%     \includegraphics[width=\columnwidth]{figure/evaluation/Less_Obj.pdf}
+%     \caption{
+%         Comparison between GRID and GPT-4 on datasets with different numbers of objects in each scene.
+%     }
+%     \vspace{-10pt}
+%     \label{fig-Less_Obj}
+% \end{figure}
+

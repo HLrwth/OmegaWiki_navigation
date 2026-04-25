@@ -1,0 +1,20 @@
+\section{Problem Formulation}
+\label{sec:problem}
+% link prediction problem for dynamic graphs 
+The standard temporal link prediction problem for dynamic graphs is defined as follows~\citep{liben2003link,divakaran2020temporal}:
+The state of a dynamic graph at time $t$ is represented as $G_t = (V, E_t)$, where $E_t$ is the set of edges present at time $t$ and $V$ are the nodes. Given past observations of the state of $G$ from time step $0$ to $t$, $G_0,...,G_t$, the goal is to predict the presence of all future edges in the next step, $E_{t+1}$.
+
+% link prediction problem for dynamic graphs with partial observability
+Our problem formulation (see Fig.~\ref{fig:main}) is a derivation of the above with three major differences. First, the set of nodes in the graph can change between timesteps, so that $V_t\neq V_{t+1}$. Second, we assume partial observability; instead of having full access to past graph states, $G_0,...,G_t$, our agent has only access to partial observations of these states, $O_0,...,O_t$. Each partial observation, $O_t = (V^O_t, E^O_t)$, contains the current state of a subset of the nodes, $V^O_t \subseteq V$, and the edges, $E^O_t \subseteq E_t$. The content of an observation, $O$, is task-dependent; in our embodied AI context it will be the result of agent actions, representing a realistic sensing operation. 
+
+The third difference is in the scope of the prediction: instead of attempting at estimating the state of \textit{all} edges, our goal is to predict the state of \textit{a subset} of the edges, $E^Q_t \subseteq E_{t+1}$. We assume this subset is associated with query nodes $V^Q_t$ of interest for a downstream task. The query edges as well as the query node may or may not have been seen in a past observation and may or may not change from $G_t$ to $G_{t+1}$. This is a natural setup in several embodied AI tasks such as object search, where the agent does not need to infer the state of the entire environment but only the relevant information to find a specific target objects.
+
+% To summarize, this problem involves receiving and producing a subset of information compared to standard dynamic link prediction, in which $E^O_t = E_t$ and $E_q = E_{t+1}$.
+
+% Household setup
+\textbf{Object search with temporal link prediction in dynamic, partially observable graphs:} While our method is applicable to temporal link prediction with any form of graph information, we focus on the problem of reasoning about scene graphs in household environments. In this domain, the nodes in a given scene graph are hierarchically organized: at the top are the room nodes, then furniture nodes, and then object nodes. The edges represent the kinematic relations between nodes, such as \texttt{inside} and \texttt{onTop}. The edges between furniture nodes and object nodes are dynamic, and the underlying environment dynamics modify the edges according to some unknown probability distribution. In other words, objects ``move'' over time as they do in real household settings populated by humans. 
+%These modifications result in a sequence of scene graphs $SG_0,...,SG_t$ representing the state of the environment. 
+
+Given this household context, the observations $O_0,...,O_t$ consist of one or more furniture nodes along with the objects connected to these furniture nodes with an edge. The goal of our agent is to correctly predict the furniture node that is connected to a target object node. The agent can choose furniture nodes to receive an observation from, which represents it exploring to observe where objects are. The agent's observations are noisy: some objects may not be observed even if connected to the chosen furniture node. This simulates  realistic perception that may fail to detect objects due to occlusions or other factors. 
+%The contents of observations depend on the task and agent actions and will be discussed in sec. \ref{s:es}.
+

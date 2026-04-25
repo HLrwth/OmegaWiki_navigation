@@ -1,0 +1,139 @@
+\newpage
+\appendix
+
+
+\part*{Appendix}
+
+\section{Prompt Engineering}
+\label{app:prompt_engineering}
+
+To use large language models for a particular task, as opposed to a general text completion, one needs to encode the task as a part of the text input to the model. There exist many ways to create such encoding and the process of the representation optimization is sometimes referred to as \emph{prompt engineering} \cite{radford2021learning}. In this section, we discuss the prompts we used for \llm and \vlm.
+
+\subsection{\llm Prompt Engineering}
+
+\sethlcolor{green}
+
+All our experiments use GPT-3 \cite{brown2020gpt3} as the \llm, accessible via OpenAI's API: \texttt{https://openai.com/api/}. We used this model to extract a list of landmarks from free-form instructions. The model outputs were very reliable and robust to small changes in the input prompts. For parsing simple queries, GPT-3 was surprisingly effective with a single, zero-shot prompt. See the example below, where the model output is highlighted:
+
+\begin{quote}
+\texttt{First, you need to find a stop sign. Then take left and right and continue until you reach a square with a tree. Continue first straight, then right, until you find a white truck. The final destination is a white building. \\
+Landmarks: \\
+1.\hl{ Stop sign \\
+2. Square with a tree \\
+3. White truck \\
+4. White building \\}
+}
+\end{quote}
+
+While this prompt is sufficient for simple instructions, more complex instructions require the model to reason about occurrences such as re-orderings, e.g. \emph{Look for a glass building after after you pass by a white car}. We leverage GPT-3 ability to perform \emph{in-context learning}~\cite{rong2021context} by adding three examples in the prompt:
+
+\begin{quote}
+\texttt{Look for a library, after taking a right turn next to a statue.\\
+Landmarks:\\
+1. a statue\\
+2. a library\\}
+\\
+\texttt{Look for a statue. Then look for a library. Then go towards a pink house.\\
+Landmarks:\\
+1. a statue\\
+2. a library\\
+3. a pink house\\}
+\\
+\texttt{
+[Instructions] \\
+Landmarks:\\
+1.\hl{~~~}}
+\end{quote}
+
+We use the above prompt in all our experiments (Section~\ref{sec:experiments},  \ref{sec:quantitative_analysis}), and GPT-3 was successfully able to extract all landmarks. The comparison to other extraction methods is described in Section~\ref{sec:ablations} and Appendix~\ref{app:sec:llm_ablation}.
+
+
+
+
+
+\subsection{\vlm Prompt Engineering}
+In the case of our \vlm --- CLIP \cite{radford2021learning} --- we use a simple family of prompts: \emph{This is a photo of \_\_\_}, appended with the landmark description. This simple prompt was sufficient to detect over $95\%$ of the landmarks encountered in our experiments. While our experiments did not require more careful prompt engineering, \citet{radford2021learning} and \citet{zeng2022socraticmodels} report improved robustness by using an ensemble of slightly varying prompts.
+
+
+\section{Building the Topological Graph with \gcc}
+\label{app:graph}
+This section outlines finer details regarding how the topological graph is constructed using \gcc. We use a combination of learned distance estimates (from \gcc), spatial proximity (from GPS), and temporal proximity (during data collection), to deduce edge connectivity. If the corresponding timestamps of two nodes are close ($<2s$), suggesting that they were captured in quick succession, then the corresponding nodes are connected --- adding edges that were physically traversed. If the \gcc estimates of the images at two nodes are close, suggesting that they are \emph{reachable}, then the corresponding nodes are also connected --- adding edges between distant nodes along the same route and giving us a mechanism to connect nodes that were collected in different trajectories or at different times of day but correspond to the nearby locations. To avoid cases of underestimated distances by the model due to aliased observations, e.g. green open fields or a white wall, we filter out prospective edges that are significantly further away as per their GPS estimates --- thus, if two nodes are nearby as per their GPS, e.g. nodes on different sides of a wall, they may not be disconnected if the \gcc does not estimate a small distance; but two similar-looking nodes 100s of meters away, that may be facing a white wall, may have a small \gcc estimate but are not added to the graph to avoid \emph{wormholes}. Algorithm~\ref{alg:graph_building} summarizes this process --- the timestamp threshold $\epsilon$ is 1 second, the learned distance threshold $\tau$ is 80 time steps (corresponding to $\sim 20$ meters), and the spatial threshold $\eta$ is 100 meters.
+
+\begin{algorithm}
+\caption{Graph Building}
+\begin{algorithmic}[1]
+\label{alg:graph_building}
+\STATE \textbf{Input}: Nodes $n_i, n_j \in \gG$ containing robot observations; \gcc distance function $f_d$; hyperparameters $\{\tau, \epsilon, \eta\}$
+\STATE \textbf{Output}: Boolean $e_{ij}$ corresponding to the existence of edge in $\gG$, and its weight
+\STATE $\text{learned distance}\; D_{ij} = f_d(n_i[\text{`image'}], n_j[`\text{image}'])$
+\STATE $\text{timestamp distance}\; T_{ij} = \lvert n_i[\text{`timestamp'}] - n_j[\text{`timestamp'}] \rvert$
+\STATE $\text{spatial distance}\; X_{ij} = \| n_i[\text{`GPS'}] - n_j[\text{`GPS'}]) \|$
+\STATE \textbf{if} ( $ T_{ij} < \epsilon$) \textbf{then} return \textit{\{True, $D_{ij}$\}}
+\STATE \textbf{else if} ($D_{ij} < \tau$)  AND  ($ X_{ij}<\eta$) \textbf{then} return \textit{\{True, $D_{ij}$\}}
+\STATE \textbf{else} return \textit{False}
+\end{algorithmic}
+\end{algorithm}
+Since a graph obtained by such an analysis may be quite dense, we perform a \emph{transitive reduction} operation on the graph to remove redundant edges.
+
+
+\section{Miscellaneous Ablation Experiments}
+\label{app:ablations}
+
+
+
+
+\subsection{Ablating the Search Objective}
+
+The graph search objective described in Section~\ref{sec:graph_search} can be factored into two components: visiting the required landmarks (denoted by $P_{l} (\bar{v} | \bar{l})$) and minimizing distance traveled (denoted by $P_{t} (\bar{v})$). To analyze the importance of these two components, we ran a set of experiments where the nodes to be visited are selected based only on $P_{l}$. This corresponds to a \textit{Max Likelihood} planner, which only picks the most likely node for each landmark, without reasoning about their relative topological positions and traversability. This approach leads to a simpler algorithm: for each of the landmark descriptions, the algorithm selects the node with the highest CLIP score and connects it via the shortest path to the current node. The shortest path between each pair of nodes is computed using the Floyd–Warshall algorithm.
+
+
+Table~\ref{tab:max_likelihood} summarizes the performance metrics for the two planners. Unsurprisingly, the max likelihood planner suffers greatly in the form of efficiency, because it does not incentivize shorter paths (see Figure~\ref{fig:two_paths} for an example). Interestingly, the planning success suffers as well, especially in complex environments. Further analysis of these failure modes reveals cases where \vlm returns erroneous detections for some landmarks, likely due to the contrastive objective struggling with variable binding (see Figure~\ref{fig:failed_clip} for an example). While \sysName suffers from these failures as well, the second factor in the search objective $P_{t} (\bar{v})$ imposes a \emph{soft constraint} on the search space of the landmarks, eliminating most of these cases and resulting in a significantly higher planning success rate.
+
+
+\begin{figure}[t]
+    \begin{subfigure}{.5\textwidth}
+        \centering
+        \includegraphics[width=0.9\textwidth]{figures/path_short.jpg}
+    \end{subfigure}%
+    \begin{subfigure}{.5\textwidth}
+        \centering
+        \includegraphics[width=0.9\textwidth]{figures/path_long.jpg}
+    \end{subfigure}
+    \caption{Examples of path planned by \sysName (left) and maximum likelihood planning (right). The start nodes and detected nodes are indicated with black arrows. In order to represent overlapping paths, we use colors interchangeably (start $\rightarrow L_1$: blue, $L_1 \rightarrow L_2$: orange, $L_2 \rightarrow L_3$: blue).  The path taken by \sysName is significantly shorter, resulting in a $5\times$ more efficient plan.}
+    \label{fig:two_paths}
+\end{figure}
+
+\begin{figure}[t]
+    \begin{subfigure}{.5\textwidth}
+        \centering
+        \includegraphics[width=0.9\textwidth]{figures/blue_dumpster_ok.png}
+    \end{subfigure}%
+    \begin{subfigure}{.5\textwidth}
+        \centering
+        \includegraphics[width=0.9\textwidth]{figures/blue_dumpster.png}
+    \end{subfigure}
+    \caption{An example of failure to pick the correct image by maximum likelihood planning. Both images were selected for a prompt \textit{A photo of a blue dumpster}. The left one was selected as a part of the \sysName's graph search and the right was selected by maximum likelihood planning. In the latter case, the selected image contains a blue semi-truck and an orange trailer, but no blue dumpsters. This might be an example of an issue with the variable binding. The left image was edited to maintain anonymity.}
+    \label{fig:failed_clip}
+\end{figure}
+
+\subsection{Ablating the LLM}
+\label{app:sec:llm_ablation}
+
+As described in Section~\ref{sec:ablations} we run experiments comparing performance of different methods on extracting landmarks. Here we provide more details on the experiments. The source code to run this experiments is available in the file \texttt{ablation\_text\_to\_landmark.ipynb} in the repository (see Appendix~\ref{app:code_release}).
+
+As the \textbf{metric of performance} we used average extraction success. For a query with a ground truth list of landmarks $L_{gt}$, where a method extracts list $L_{m}$, we define the methods extraction success as:
+\[
+    \frac{|\text{LCS}(L_{m}, L_{gt})|}{|L_{gt}|},
+\]
+where LCS is longest common subsequence and $|\cdot|$ denotes a length of a sequence or a list. This metric is measuring not only if correct landmarks were extracted, but also whether they are in the same order as in the ground truth sequence. When comparing landmarks we ignore articles, as we don't expect them to have impact on the downstream tasks.
+
+All the experiments were run using APIs serving models. We used OpenAI's API  (\url{https://beta.openai.com/}) for GPT-3 and GooseAI (\url{https://goose.ai}) for the other open-source models. Both providers conveniently share the same API. We used the same, default parameters, apart from setting \texttt{temperature} to $0$: we don't expect that landmark extractions to require creativity and model's determinism improves reputability. For all the reported experiments, we used the same prompt as described in Appendix~\ref{app:prompt_engineering}. Please check out the released code for the exact prompts used.
+
+\section{Code Release}
+\label{app:code_release}
+We released the code corresponding to the \llm interface, \vlm scoring, and graph search algorithm --- along with a user-friendly Colab notebook capable of running quantitative experiments from Section~\ref{sec:quantitative_analysis}. The links to the code and pickled graph objects can be found at our project page: \projectwebsite.
+
+
+
+\section{Experiment Videos}
+We are sharing experiment videos of \sysName deployed on a Clearpath Jackal mobile robotic platform --- please see \projectwebsite. The videos highlight the behavior learned by \sysName for the task of following free-form textual instructions and its ability to navigate complex environments and disambiguate between fine-grained commands.

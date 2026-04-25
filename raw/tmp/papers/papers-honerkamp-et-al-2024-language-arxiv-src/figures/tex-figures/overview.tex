@@ -1,0 +1,11 @@
+\setlength{\tabcolsep}{1pt}
+\begin{figure*}[!ht]
+	\centering
+	\resizebox{\textwidth}{!}{%
+ \includegraphics[width=\textwidth,trim={0cm 0cm 0cm 0cm},clip,angle =0,valign=c]{figures/raw/overview-march11.pdf}}
+
+     \caption{\ours{}: From posed RGB-D images and semantics, we construct a semantic 3D map from which we extract a various occupancy maps in the BEV space and construct a navigational Voronoi graph. Through room clustering and room-object assigments we then build up a hierarchical scene graph. From this scalable scene representation, we extract the task-relevant knowledge and encode it into a structured language representation. A large language model then produces high-level commands which are executed by low-level subpolicies. These in turn draw on and update the scene representations.}
+  	\label{fig:scene-llm}
+   \vspace{-0.3cm}
+\end{figure*}
+\setlength{\tabcolsep}{6pt}

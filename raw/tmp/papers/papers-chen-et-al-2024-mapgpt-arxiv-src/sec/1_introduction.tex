@@ -1,0 +1,55 @@
+\section{Introduction}
+\label{sec:intro}
+
+\begin{figure}[t]
+\begin{center}
+ \includegraphics[width=1.0\linewidth]{fig/intro.pdf}
+\end{center}
+\vspace{-5mm}
+  \caption{
+  A comparison of the thinking process of the GPT agent without and with topological maps. Given only a local action space, the agent may explore aimlessly, especially when navigation errors have already occurred. Incorporating topological maps enables the agent to understand spatial structures and engage in global exploration and path planning.
+  }
+\vspace{-5mm}
+\label{fig:intro}
+\end{figure}
+
+% LLM background, GPT-based agents
+Large language models (LLMs) \cite{touvron2023llama,touvron2023llama2, chowdhery2022palm,anil2023palm} have demonstrated strong performance in various domains.
+As the most powerful LLMs, the GPT series models \cite{brown2020language,openai2023gpt4,openai2023gpt4v-system,openai2023gpt4v-technical} can even serve as the brains of embodied agents \cite{huang2023voxposer,mu2023embodiedgpt,ahn2022can}, enabling them to engage in explicit thinking and decision-making process.
+Moreover, these GPT-based agents are typically zero-shot or few-shot, eliminating the burdensome tasks of data annotation and model training, and they also demonstrate remarkable sim-to-real abilities.
+
+% VLN task
+Recently, LLMs have also been adopted in vision-and-language navigation (VLN), where agents are given human instructions that require them to visually perceive and navigate an indoor environment.
+Previous learning-based VLN methods \cite{anderson2018vision,fried2018speaker,qi2020Object,chen2022think,qiao2022hop,wang2023scaling} relied on the training on large-scale domain-specific data with expert instruction annotations to execute navigation tasks.
+To address their reliance on training data and potential sim-to-real gap, some GPT-based zero-shot agents \cite{zhou2023navgpt,long2023discuss} with explainable decision-making abilities have been proposed. These methods translated visual observations into textual prompts and required GPT-4 to act as an agent to select the correct position or direction. Besides, they also employed multiple additional experts to handle various subtasks in text form, such as summarizing the history and fusing repeated expert predictions.
+
+However, such zero-shot VLN agents face some challenges. 
+Firstly, these methods are developed for a multi-expert pure language system based on GPT-4, necessitating the conversion of visual observations into text and multiple rounds of text summarizations, which inevitably lead to information loss and hinder the application to multimodal LLMs (e.g., GPT-4V). 
+More importantly, these agents make decisions based solely on the observations of the local environment.
+As shown in Figure~\ref{fig:intro} (left), given only the local action space, when an agent realizes that it has engaged in an erroneous exploration, it can only continue to explore surrounding environment aimlessly.
+
+
+In this paper, we propose MapGPT which contains a topological map in the linguistic form to assist in global exploration and adaptive path planning. 
+We first develop a simple yet efficient prompt system with only one navigation expert that can be applied to both GPT-4 and multimodal GPT-4V flexibly.
+To encourage global exploration, we propose a map-guided prompting method for the GPT model, to build a ``global-view'' for the agent. 
+Specifically, for an online constructed map, we have discarded the precise GPS coordinates that are difficult for GPT to understand, while preserving the topological relationships between nodes and incorporating them into prompts to assist in understanding the navigation environment,
+as shown in Figure~\ref{fig:intro} (right).
+Given this tailored map, we further propose an adaptive planning mechanism to activate GPT's multi-step path planning ability. 
+Instead of documenting the thinking process of each step as in previous works, MapGPT generates a multi-step planning similar to a human work plan, and updates it iteratively to achieve strategic exploration of potential objectives.
+Benefiting from this, the agent can adaptively perform path planning based on the map, systematically explore multiple candidate nodes or sub-goals step by step, and backtrack to a specific node for re-exploration when necessary.
+
+
+We conduct experiments on two popular VLN benchmarks, namely R2R~\cite{anderson2018vision} and REVERIE~\cite{qi2020reverie}, which contain step-by-step and high-level instructions respectively. Experimental results show the superiority of MapGPT over existing zero-shot VLN agents. Especially in REVERIE, MapGPT exhibits enhanced competitiveness (31.6\% SR), surpassing even some learning-based methods trained on REVERIE. Extensive ablation studies reveal the advantage of our introduced map and adaptive path planning mechanism in encouraging systematic exploration to improve navigation. 
+
+Our contributions can be summarized as follows.
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\setlength{\parsep}{0pt}
+\setlength{\parskip}{0pt}
+  \item We propose a novel map-guided prompting method, which introduces an online linguistic-formed map including node information and topological relationships to encourage GPT's global exploration.
+  \item
+  An adaptive planning mechanism is utilized to activate GPT's multi-step path-planning ability, enabling systematic exploration of multiple potential objectives.
+  \item MapGPT can be applied to both GPT-4 and GPT-4V and is more unified as it can adapt to varying instruction styles effortlessly, achieving state-of-the-art zero-shot performance on both the R2R and REVERIE datasets.
+
+  
+\end{itemize}

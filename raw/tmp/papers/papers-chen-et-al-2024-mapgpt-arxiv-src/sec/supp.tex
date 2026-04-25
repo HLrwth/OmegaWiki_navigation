@@ -1,0 +1,99 @@
+\renewcommand\thesection{\Alph{section}}
+
+\section*{Appendices}
+
+\section{More Details}
+\label{sec:supp_details}
+
+\subsection{Prompts}
+\label{sec:supp_prompt}
+
+\paragraph{Task Description}
+We provide specific task description prompts that are directly fed into the system content of GPT-4V~\cite{openai2023gpt4v-system,openai2023gpt4v-technical} API. As shown in Figure~\ref{fig:prompt}, our unified prompts consist of three parts, namely task background, input definitions, and output requirements.
+
+We have achieved effortless adaptation between fine-grained R2R~\cite{anderson2018vision} instructions and high-level REVERIE~\cite{qi2020reverie} instructions with only a few intuitive and necessary modifications. These modifications are primarily utilized for ignoring the extensive interactive actions with objects in REVERIE, since our unified agent is designed to focus on the navigation task. The stopping conditions also differ, as R2R only requires the agent to stop at the destination, while REVERIE demands the agent to check the target object in its surroundings before stopping. 
+
+
+\paragraph{Templates}
+All of the environmental information collected at each step (including observations, history, maps, etc.) will be incorporated into the user messages of GPT.
+
+For a two-stage prompt system, we formulate the observations that have been converted into text as $O_t=\{o_{t,i}\}_{i=1}^N$, where $N$ is the number of navigable viewpoints at step $t$. Each $o_{t,i}$  represents the observation towards a specific navigable point and is formulated using the prompt template:  
+
+\begin{quote}
+\textit{``\textless\{scene\}\textgreater,\,which\,also\,includes\,\textless\{objects\}\textgreater}''.
+\end{quote}
+Besides, we have defined six directional concepts, namely \textit{``go forward to''}, \textit{``turn left to''}, \textit{``turn right to''}, \textit{``turn around to''}, \textit{``go up to''},  and \textit{``go down to''}, according to the directions of navigable viewpoints. 
+Thus, a complete action $a_{t}$ could be \textit{``B. turn around to Place 1: \textless a room with blue walls\textgreater, which also includes \textless bed, curtain, picture\textgreater''}.
+
+
+For a one-stage system based on GPT-4V, we directly require the agent to refer to images corresponding to various places. At the beginning of the user messages, we input the image IDs and observed images in an interleaved format, such as \textit{``Image 0: <Img0> Image 1: <Img1> ...''}. 
+Therefore, these images can be directly referenced in subsequent prompts. 
+For example, when used in the action space, an action $a_{t}$ could be \textit{``C. turn around to Place 2 which is corresponding to Image 2''}. Prompts in history and maps also employ similar templates.
+ 
+ 
+
+
+\subsection{Implementation Details}
+\label{sec:supp_implementation}
+
+We conduct experiments in the Matterport3D simulator~\cite{chang2017matterport3d}, which provides a discrete navigation environment with predefined navigable viewpoints. At each viewpoint, the agent can obtain visual observations and some connected navigable candidate viewpoints which are incorporated into prompts for GPT. Once GPT has selected one of these candidates by predicting the corresponding label in the prompts, we can convert it into the candidate's ID which can be executed in the simulator and teleport the agent to the selected viewpoint.
+
+In this work, we have built the first GPT-4V-based~\cite{openai2023gpt4v-system,openai2023gpt4v-technical} agent in the VLN field, directly processing multimodal inputs in one stage. 
+For a fair comparison with previous methods specifically designed for GPT-4~\cite{openai2023gpt4}, we have also implemented a two-stage system, where we follow NavGPT~\cite{zhou2023navgpt} and utilize BLIP-2 \cite{li2023blip} to provide a caption for the observation, and employ Faster R-CNN \cite{ren2015faster} to detect existing objects. 
+Our core contributions, namely map-guided prompting and adaptive path planning, can be applied to both of these systems.
+To adapt our MapGPT to the REVERIE dataset, we only make some simple yet necessary modifications, which demonstrates that our MapGPT is more unified in the VLN field.
+
+
+\begin{figure*}[t]
+\begin{center}
+ \includegraphics[width=1.0\linewidth]{fig/prompt.pdf}
+\end{center}
+% \vspace{-7mm}
+  \caption{
+  Task description prompts for the R2R and REVERIE datasets. We make some simple yet necessary modifications to transfer MapGPT from the R2R task to REVERIE. This work focuses on unified navigation, while instructions in REVERIE often require some interactive actions on objects. Therefore, we require the agent to ignore these actions.
+  }
+% \vspace{-5mm}
+\label{fig:prompt}
+\end{figure*}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+\section{More Qualitative Examples}
+
+We provide additional successful and failure cases to qualitatively analyze the capabilities and limitations of our proposed MapGPT. 
+
+Figure \ref{fig:success1} demonstrates a successful case on the R2R dataset. In step 6, after thoroughly exploring places 3 and 4 connected to place 1, the agent decides to backtrack to place 1 and subsequently explore currently inaccessible places 6 and 7. Ultimately, the agent successfully terminates at place 7 in step 10.
+
+As shown in Figure~\ref{fig:fail}, we further summarize two typical types of failure cases, which are also common challenges for other zero-shot VLN agents. (a) The agent may fail to follow the details in the instructions accurately. For instance, instead of walking straight into a bedroom in the eleven o'clock direction as instructed, it turns left in step 1 and enters another incorrect bedroom, and stops there. (b) The scenes are highly challenging, and the instructions may not provide sufficient clues. Thus, the agent may fail to explore the correct direction in time.
+
+
+
+
+\begin{figure*}[t]
+\begin{center}
+ \includegraphics[width=0.98\linewidth]{fig/supp_success1.pdf}
+\end{center}
+\vspace{-2mm}
+  \caption{
+  A successful example on the R2R dataset. We demonstrate some crucial steps that leverage map-guided global exploration and planning capabilities, ultimately resulting in successful navigation.
+  }
+% \vspace{-5mm}
+\label{fig:success1}
+\end{figure*}
+
+
+
+\begin{figure*}[t]
+\begin{center}
+ \includegraphics[width=1.0\linewidth]{fig/supp_fail.pdf}
+\end{center}
+% \vspace{-7mm}
+  \caption{
+  Two typical reasons for failure. (a) Stopping erroneously in similar locations. (b) Failure to timely backtrack and explore the correct direction if the scene is complex and the instruction does not provide much guidance (the agent has explored place 1 and plans to explore place 2, while the correct direction is 0$\rightarrow$3).
+  }
+\label{fig:fail}
+\end{figure*}
+
+

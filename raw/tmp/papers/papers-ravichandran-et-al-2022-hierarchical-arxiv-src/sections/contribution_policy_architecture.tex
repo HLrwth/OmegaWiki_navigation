@@ -1,0 +1,16 @@
+%!TEX root = ../main.tex
+
+\myParagraph{Policy Architecture}
+\label{sec:policy_architecture}
+%Having derived a graphical observation $\calG^t$ as described in Section \ref{sec:asg}, we find Graph Neural Networks a fitting architecture with which to create our policy.
+We use an Actor-Critic method~\cite{Konda00actorcriticalgorithms}, where an actor (\ie policy) $\pi_\theta(a^t | \calG^t)$, parameterized by $\theta$, predicts action distribution $a^t$ given observation $\calG^t$ and critic $V^\pi_\phi(\calG^t)$, parameterized by $\phi$, predicts the expected return given $\calG^t$.
+Actor $\pi_\theta(a^t | \calG^t)$ and critic $V^\pi_\phi(\calG^t)$ use an identical backbone function $f(\calG^t)$, such that $\pi_\theta(a^t | \calG^t) = \pi_\theta(a^t | f(\calG^t))$ and $V^\pi_\phi(\calG^t) = V^\pi_\phi(f(\calG^t))$.
+We implement the backbone function using the GNN described above.
+% is implemented as a GNN (with K=3 iterations) and
+% each layer is defined by a 64 channel Graph Convolutional Operator~\citep{kipf2016semi} followed by a ReLU activation function. 
+% %We observe that $f(\calG^t)$ propagates feature representations derived from the DSG component of our observation to the Action Layer $\calG^t_{AL}$.
+% We define $READ_{\calG}$ as an MLP with two layers of length-512 that takes as input the stacked Action layer feature vectors $[y^{t,K}_{a_0}, y^{t,K}_{a_1}, ...]$.
+% \in \mathcal{R}^{l}$, where $l$ is the length of $y^{t, K}$ times the cardinality of $\mathcal{V}^t_a$.
+The resulting feature vector $y^t_{\mathcal{G}}= f(\calG^t)$ is then used by the Actor and Critic networks, each of which are parameterized by an 1-layer MLP mapping $y^t_{\mathcal{G}}$ to the action distribution and return estimate, respectively. 
+We train our policy using Proximal Policy Optimization~\citep{schulman2017ppo} for 10$^6$ steps. 
+%Please refer to Section~\ref{sec:setup} for a discussion on the reward function and other relevant training details, and the supplemental for a thorough description of implementation details. 

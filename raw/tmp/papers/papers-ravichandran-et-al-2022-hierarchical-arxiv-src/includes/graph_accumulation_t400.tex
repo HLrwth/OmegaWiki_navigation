@@ -1,0 +1,16 @@
+\resizebox{30pt}{30pt}{%
+\begin{tikzpicture}
+
+	\node [inner sep=0pt] (t400) at (5, 0)
+		{\includegraphics[width=\textwidth]{./includes/accumulation_figures/step_400.png}};
+
+	\coordinate (tl) at (t400.center);
+	\coordinate (btl) at (3.75, 1.6);
+	\coordinate (rtl) at (2.8, 1.8);
+
+	% 400 box
+	\draw [red!50] (rtl) rectangle ++(2, -1);
+	\draw [blue!50] (btl) rectangle ++(1, -0.5);
+
+\end{tikzpicture}
+}

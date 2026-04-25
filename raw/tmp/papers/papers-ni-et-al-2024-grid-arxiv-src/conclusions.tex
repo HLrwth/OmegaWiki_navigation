@@ -1,0 +1,35 @@
+\section{Conclusions}
+
+In this paper, we present a novel approach utilizing scene graphs, rather than images, as inputs to enhance the comprehension of the environment in robotic task planning. 
+At each stage, our network, GRID, receives instructions, robot graphs, and scene graphs as inputs, producing subtasks in \texttt{<action>-<object>} pair format.
+GRID incorporates a frozen LLM for semantic encoding and employs GAT modules to consider relationships between objects. 
+The results indicate superior performance of our method over GPT-4 in scene-graph-based instruction-driven robotic task planning, showcasing adaptability to diverse scenes.
+
+
+
+\begin{comment}
+
+[HP]
+在本文中，我们提出了一种用于长视野操作任务的视觉分层规划算法。
+我们的框架在基于图的场景表示上集成了神经符号任务规划和基于图的运动生成。
+我们方法的本质在于具有几何场景图和符号场景图的操作场景的两级抽象。
+我们通过一组简短演示训练的模型展示了对较长和新颖任务的良好泛化能力。
+我们在模拟和现实实验中定量评估我们的方法。
+未来的工作有两个有希望的方向。
+一是如何从演示中以自我监督的方式学习符号映射函数，这可以进一步自动化框架和学习过程。
+另一个方向是开发一种更灵活的场景图表示形式，可以表示铰接和可变形的对象。
+In this paper we present a visual hierarchical planning algorithm for long-horizon manipulation tasks. Our framework integrates neuro-symbolic task planning and graph-based motion generation on graph-based scene representations. The essence of our method lies in the two-level abstractions of a manipulation scene with geometric scene graphs and symbolic scene graphs. We show the good generalization ability to longer and novel tasks with models trained on a set of short demonstration. We quantitatively evaluate our approach in simulation and real-world experiments. Two promising directions are left for future work. One is how to learn the symbol mapping function in a self-supervised way from demonstration, which can further automate the framework and learning process. The other direction is to develop a more flexible form of scene graph representations that can represent articulated and deformable objects.
+
+[HR]
+我们提出了一种使用 3D 场景图（特别是 DSG）来学习有效的机器人导航策略的方法。我们的实验表明，与更典型的视觉运动策略相比，DSG 中编码的显式记忆和分层表示在学习高质量策略方面具有优势。仅使用图形数据避障仍然是一个挑战；未来的工作可以进一步细化操作层或合并密集的深度源（例如，来自 DSG 的网格层）。我们相信未来的工作还有其他几种途径，包括开发更复杂的节点特征嵌入和研究其他 GNN 消息传递方案。我们对集成 Hydra [79] 特别感兴趣，这是一种实时 DSG 构建方法，它是与我们的工作同时提出的，并且可以在物理机器人上进行实验。
+We proposed an approach to learn effective robot navigation policies using a 3D scene graph (in particular, a DSG). Our experiments show the advantages of explicit memory and hierarchical representations encoded in the DSG for learning high-quality policies compared to more typical visuomotor policies. Obstacle avoidance using solely graphical data remains a challenge; future work could further refine the Action Layer or incorporate dense depth sources (e.g., from the DSG’s Mesh layer). We believe there are several other avenues for future work including developing more complex node feature embeddings and investigating other GNN message passing schemes. We are especially interested in integrating Hydra [79], a method for real-time DSG construction, which was proposed in parallel to our work and would enable experiments on physical robots.
+
+[G]
+在本文中，我们介绍了一种新颖的方法，可以从包含少至 1% 语言注释的非结构化、离线和免重置数据中有效地学习通用的、语言条件的机器人技能。
+关键思想是提取语言条件的可供性根据自然语言指令，从不同的人类远程操作数据中学习语义，了解交互应在环境中的何处进行。
+我们将这些知识提炼成基于模型和无模型策略之间的相互作用，从而实现机器人控制学习的样本有效划分，大大超越了具有挑战性的语言条件机器人操作 CALVIN 基准的最新技术。
+我们证明，当与法学硕士结合将抽象自然语言指令翻译成子目标序列时，HULC++ 能够完成现实世界中的长期、多层任务，同时比以前的方法需要的数据少一个数量级
+虽然实验结果很有希望，但我们的方法有一些局限性。首先，在对现实世界中的技能进行排序时，一个悬而未决的问题是跟踪任务进度，以便知道何时进行下一个任务。在这项工作中，我们以固定的时间范围对现实世界中的任务进行排序，隐含地假设所有任务都需要大约相同的时间步长来完成。其次，将抽象语言输入转换为子目标序列的代码生成模块假设提示的场景描述与环境的状态相匹配，这可以通过集成感知系统来自动化[2]。最后，未来工作的一个令人兴奋的领域可能不仅是基于语言模型的动作，而且还探索通过结合现实世界的机器人数据来改进语言模型本身[38]
+In this paper, we introduced a novel approach to efficiently learn general-purpose, language-conditioned robot skills from unstructured, offline and reset-free data containing as little as 1% of language annotations.The key idea is to extract language-conditioned affordances from diverse human teleoperated data to learn a semantic prior on where in the environment the interaction should take place given a natural language instruction. We distill this knowledge into an interplay between model-based and model-free policies that allows for a sample-efficient division of the robot control learning, substantially surpassing the state of the art on the challenging language-conditioned robot manipulation CALVIN benchmark. We show that when paired with LLMs to translate abstract natural language instructions into sequences of subgoals, HULC++ is capable of completing long-horizon, multi-tier tasks the real world, while requiring an order of magnitude less data than previous approaches
+While the experimental results are promising, our approach has several limitations. First, when sequencing skills in the real world, an open question is tracking task progress in order to know when to move to the next task. In this work, we acted with a fixed time-horizon for sequencing tasks in the real world, implicitly assuming that all tasks take approximately the same timesteps to complete. Second, the code-generation module to translate abstract language inputs to sequences of subgoals assumes that the prompted scene description matches the environment’s state, which could be automated by integrating a perceptual system [2]. Finally, an exciting area for future work may be one that not only grounds actions with language models, but also explores improving the language models themselves by incorporating real-world robot data [38]
+\end{comment}

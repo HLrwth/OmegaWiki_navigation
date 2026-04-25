@@ -1,0 +1,26 @@
+\begin{table}
+\centering
+\scriptsize
+\begin{tabular}{cll|cc}
+\toprule
+ & & & \hab & \robo and\\
+IDs & Localizer & Arch. & & \dataset\\\midrule
+\textcolor{tab:pink}{\Large{$\blacktriangle$}},\textcolor{tab:pink}{\Large{$\triangle$}} & CLIP-Ref. & B/32 & -- & 0.25\\
+\textcolor{tab:pink}{\Large{$\blacksquare$}}, \textcolor{tab:pink}{\Large{$\square$}} & CLIP-Ref. & B/16 & -- & 0.125\\\midrule
+\textcolor{tab:orange}{\Large{$\blacktriangle$}}, \textcolor{tab:orange}{\Large{$\triangle$}} & CLIP-Patch & B/32 & -- & 0.875\\
+\textcolor{tab:orange}{\Large{$\blacksquare$}}, \textcolor{tab:orange}{\Large{$\square$}} & CLIP-Patch & B/16 & --& 0.75\\\midrule
+\textcolor{tab:purple}{\Large{$\blacktriangle$}}, \textcolor{tab:purple}{\Large{$\triangle$}} & CLIP-Grad. & B/32 &  0.375 & 0.625\\
+\textcolor{tab:purple}{\Large{$\blacksquare$}}, \textcolor{tab:purple}{\Large{$\square$}} & CLIP-Grad. & B/16 & -- & 0.375\\\midrule
+\textcolor{tab:green}{\Large{$\blacklozenge$}}, \textcolor{tab:green}{\Large{$\lozenge$}} & MDETR & B3 & -- & 0.95\\\midrule
+\textcolor{tab:cyan}{\Large{$\blacktriangle$}}, \textcolor{tab:cyan}{\Large{$\triangle$}} & OWL & B/32 & 0.2 & 0.125\\
+\textcolor{tab:cyan}{\Large{$\blacksquare$}}, \textcolor{tab:cyan}{\Large{$\square$}} & OWL & B/16 & -- & 0.125\\
+
+\bottomrule
+\end{tabular}
+\vspace*{-1mm}
+\caption{\textbf{Object localization hyperparameters.}
+Hyperparameters returned from a grid-search on object localization performance on \hab and \robo train scenes. Note, no hyperparameter tuning was conducted on \dataset, which is strictly a test set. Missing entries indicate that we did not evaluate these models due to lacking performance on other datasets (i.e., on \robo).
+}
+\label{tab:loc_hparam}
+\vspace*{-2mm}
+\end{table}

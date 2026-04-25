@@ -1,0 +1,48 @@
+\begin{figure*}
+    \includegraphics[width=0.95\linewidth]{figs/fig1.pdf}
+    \caption{Our problem setup and proposed method: an agent is queried to find target objects in an unknown dynamic household environment where objects change location over time and objects may be added or removed -- a specific instance of the general problem of link prediction in partially observable dynamic graphs. The agent can observe subsets of the true scene graph, which are aggregated in a Scene Graph Memory which is then passed into the Node Edge Predictor model that produces observation-conditioned posterior probabilities of where the query object is. Finally, the agent uses the posterior probabilities to decide on its next action.}
+    \vspace{-0.1cm}
+    \label{fig:main}
+\end{figure*}
+
+\section{Introduction}
+
+Temporal link prediction is the problem of estimating the likelihood of edges being present in the future in a dynamically changing graph based on past observed instances of the full graph~\cite{divakaran2020temporal}. This type of problem appears when analyzing social networks, communication networks, or even biological networks. We investigate a novel instance of this problem: temporal link prediction with partial observability, i.e. when the past observations of the graph contain only parts of it. This setting maps naturally to a common problem in embodied AI: using past sensor observations to predict the state of a dynamic environment represented by a graph. Graphs are used frequently as the state representation of large scenes in the form of \textit{scene graphs}~\cite{johnson2015image,armeni20193d,ravichandran2021hierarchical,hughes2022hydra}, a relational object-centric representation where nodes are objects or rooms, and edges encode relationships such as \texttt{inside} or \texttt{onTop}.
+Link prediction could be applied to partially observed, dynamic scene graphs to infer relationships between pairs of objects enabling various downstream decision-making tasks for which scene graphs have been shown to be useful such as navigation~\cite{amiri2022reasoning,santos2022deep},  manipulation~\cite{agia2022taskography,zhu2021hierarchical} and object search~\cite{ravichandran2021hierarchical, xu2022learning}.
+
+In this paper, we study link prediction in dynamic, partially observable graphs with a focus on using this formalism to perform \textbf{object search} with an embodied AI agent in a large scene. Although this is a popular problem, most past works assumes a static scene with the agent having no prior memory of it, whereas we focus on dynamic scenes with a continually learning agent. 
+For that, we first  \textbf{propose a novel state representation} named a \textbf{scene graph memory (SGM)} that encodes the nodes and edges the agent has observed---including those that may no longer be true---in a single graph with reference to the time the nodes and edges were lastly observed. The SGM enables the agent to gradually build up a representation of all of its observations, which can then be the input to a link prediction model.
+
+Existing solutions for dynamic link prediction assume full observability (knowing all the nodes and edges in graphs from prior timesteps) and are not well suited to this new kind of link prediction problem. Therefore, we \textbf{introduce a novel solution for dynamic link prediction in partial observable settings} based on a neural net architecture we call a \textbf{Node Edge Predictor (NEP)}. The NEP is designed to predict the likelihood of a single node's edges with a self-attention mechanism that ``compares'' them.
+
+Lastly, we \textbf{address the lack of existing benchmarks for link prediction with partially observable graphs} by introducing the \textbf{Dynamic House Simulator}. Existing simulators for evaluating embodied agents in household environments \cite{li2021igibson, shen2021igibson, savva2019habitat, gan2020threedworld, deitke2022procthor} change only by actions of the embodied AI agent, whereas the Dynamic House Simulator enables sampling diverse dynamic scenes that realistically evolve over time.
+
+In summary, the contribution of our work is three-fold:
+\begin{itemize}[leftmargin=5.5mm]
+    \item We propose a new state representation, the Scene Graph Memory, to enable embodied agents to aggregate their observations of a dynamic environment over time.
+    \item We introduce a novel neural net architecture, the Node Edge Predictor, and show it can be used to perform link prediction learning on dynamic, partially observable graphs. To the best of our knowledge, this is the first solution to this type of problem.
+    \item We present the Dynamic House Simulator, a novel benchmark to evaluate embodied agent performance in dynamic, partially observable environments, and show that our proposed method significantly outperforms multiple baselines.
+\end{itemize}
+
+
+% why scene graphs and why partial sg
+% How to represent the state of a large environment in a way that allows the agent to make good decisions is an active research question in Embodied AI and robotics. Recently, an approach that has gained momentum is the use of relational object-centric representations such as scene graphs~\cite{johnson2015image,armeni20193d,ravichandran2021hierarchical,hughes2022hydra}, where nodes represent observed objects, and edges represent pairwise relations between objects.
+% Scene graphs scale well to large natural scenes and represent objects and relational information in an efficient way that can be processed by graph neural network (GNN) architectures, which have proven to be useful for downstream decision-making tasks such as navigation~\cite{amiri2022reasoning,kumar2021gcexp,santos2022deep},  manipulation~\cite{agia2022taskography,zhu2021hierarchical,nguyen2020self} and search~\cite{ravichandran2021hierarchical, xu2022learning}. However, generally in these tasks, the environment is dynamic and partially observable, causing the scene graph to be obsolete or incomplete. To facilitate better decision-making, agents need scene graphs that represent this inherent uncertainty, and mechanisms for filling in unobserved information and predicting changes in the environment. 
+
+% what is link prediction
+%In order to maintain a reliable representation of large environments, the agent needs to predict the relationship between pairs of objects, such as ``inside'' or ``on top'', which are encoded as edges in the scene graph. This problem can be considered an instance of link prediction problem: predicting the likelihood of unknown or new edges in graphs~\cite{kumar2020link}. % In general, for static graphs, the input to the model includes all the nodes in a graph, and the model completes the graph by predicting missing edges. 
+%If the environment is dynamic and agents need to predict the present state of the environment based on past observations, this becomes an instance of temporal link prediction~\cite{divakaran2020temporal}. %However, the standard problem formulation for temporal link prediction involves a model that gets all graphs up to now with full knowledge of their nodes and edges as input, and outputs the likelihood of edges being present in the next timestep.
+
+% how's our link prediction different from others - partial observability in the history
+% - dynamic environment
+ %While temporal link prediction is related to predicting the edges in a scene graph for embodied AI settings, this problem formulation is not realistic.
+ % However, existing approaches for temporal link prediction do not entirely solve this problem, since they assume that the graphs up to the present timestep are fully known. Yet, robotic agents only receive partial observations from the environment at a given timestep, and these observations are noisy due to imperfect sensing and perception. Thus, we need a method that can make link predictions with noisy, partially known scene graphs. 
+ %We address this problem in the context of embodied agents that model their environments with scene graphs.
+ %Taking a service robotic agent in a household environment as an example, it faces at least an additional challenge that is not addressed by standard temporal link prediction algorithms: partial observability. The standard temporal link prediction assumes that the graphs up to the present timestep are fully known. Yet, the robotic agent only receives partial observations from the environment -- and such observations are noisy due to imperfect sensing and perception. 
+
+% approach 1: sgm
+%Modeling the dynamic, partially observable environments will enable embodied AI agents to make decisions efficiently in daily tasks like navigation, object search, rearrangement, and household chores. %In order to enable embodied AI agents to make predictions in such environments,
+% Firstly, we propose a state representation named scene graph memory (SGM), which encodes all the nodes and edges the agent has observed
+% – including those that may no longer be true – in a single graph. While the agent may only observe a small part of the graph at a given timestep, the SGM enables it to gradually build up a graph encoding the environment's contents and dynamics with which a link prediction model should be able to make more accurate predictions. 
+
+%Secondly, we introduce a novel neural net architecture we call Node Edge Selector (NES). Unlike existing approaches that predict the likelihood of all edges in a given graph simultaneously, NES is designed to to take into account that a given node's edges are often mutually exclusive (an object is either in one piece of furniture or another) by predicting the likelihood of only one node's edges at a time and utilizing self-attention to compare this node's edges.

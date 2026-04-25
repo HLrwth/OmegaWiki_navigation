@@ -1,0 +1,14 @@
+\begin{table}
+	\centering
+	\small
+	\caption{Ablations of imitation learning and reinforcement learning on R2R dataset.}
+	\label{tab:r2r_finetune_rl}
+	\begin{tabular}{ccccccccccc} \toprule
+		\multirow{2}{*}{IM} & \multirow{2}{*}{RL}& \multicolumn{4}{c}{Validation Seen} & \multicolumn{4}{c}{Validation Unseen} \\
+		& & TL & NE$\downarrow$ & SR$\uparrow$ & SPL$\uparrow$ & TL & NE$\downarrow$ & SR$\uparrow$ & SPL$\uparrow$ \\ \midrule
+		\checkmark & $\times$ & 10.22 & 3.86 & 65.33 & 63.32 & 9.42 & 4.72 & 54.79 & 52.30 \\
+		$\times$ & \checkmark & 12.90 & 3.41 & 68.07 & 63.62 & 13.56 & 3.93 & 62.03 & 55.80 \\
+		\checkmark & \checkmark & 10.94  & 2.70 & 75.02 & 71.78 & 11.87 & 3.65 & 64.67 & 58.82 \\
+	    \bottomrule
+	\end{tabular}
+\end{table}

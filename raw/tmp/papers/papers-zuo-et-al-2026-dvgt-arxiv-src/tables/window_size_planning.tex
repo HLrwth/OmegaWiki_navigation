@@ -1,0 +1,41 @@
+\begin{table}[t]
+    \centering
+    \begin{minipage}[t]{0.46\linewidth}
+        \centering
+        \caption{\textbf{Ablation study on the window size of historical cache for streaming inference.}}
+        \label{tab:window_size}
+        \setlength{\tabcolsep}{1.0mm} 
+        \vspace{-3.5mm}
+        \begin{tabular}{ccc}
+            \toprule
+            Window Size & Acc ($\downarrow$) & Abs Rel. ($\downarrow$) \\
+            \midrule
+            2 & 0.613 & 0.042 \\
+            4 & \underline{0.480} & 0.042 \\
+            6 & \textbf{0.474} & 0.042 \\
+            8 & 0.501 & 0.042 \\
+            \bottomrule
+        \end{tabular}
+        \vspace{-3mm}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.46\linewidth}
+        \centering
+        \caption{\textbf{L2 error of trajectory planning across five datasets.}}
+        \label{tab:planning_L2}
+        \setlength{\tabcolsep}{3.5mm}
+        \vspace{-3.5mm}
+        \begin{tabular}{lc}
+            \toprule
+            Dataset & L2(m) ($\downarrow$) \\
+            \midrule
+            NuScenes  & 0.56 \\
+            OpenScene & 0.20 \\
+            Waymo     & 0.78 \\
+            KITTI     & 2.12 \\
+            DDAD      & 2.00 \\
+            \bottomrule
+        \end{tabular}
+        \vspace{-3mm}
+    \end{minipage}
+\end{table}

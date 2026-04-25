@@ -1,0 +1,46 @@
+\section{Introduction}
+\label{sec:intro}
+To be more widely applicable, robots should be language-driven: able to deduce goals based on arbitrary text input instead of being constrained to a fixed set of object categories.
+While existing image classification, semantic segmentation, and object navigation benchmarks like ImageNet-1k~\cite{russakovsky_2015}, ImageNet-21k~\cite{Deng2009ImageNetAL}, MS-COCO~\cite{lin_2015}, LVIS~\cite{Gupta2019LVISAD}, \hab~\cite{habitat19iccv}, and \robo~\cite{Deitke2020RoboTHOR} include a vast array of everyday items, they do not capture all objects that matter to people.
+For instance, a lost ``toy airplane" may become relevant in a kindergarten classroom, but this object is not annotated in any of the aforementioned datasets.
+
+In this paper, we study \emph{Language-driven zero-shot object navigation (L-ZSON)}---a more challenging but also more applicable version of object navigation~\cite{zhu2017target,wortsman2019learning,Batra2020ObjectNavRO,habitat19iccv,Deitke2020RoboTHOR} and ZSON~\cite{Khandelwal2021Simple,majumdar2022zson} tasks.
+In L-ZSON, an agent must find an object based on a natural language description, which may contain different levels of granularity (e.g., ``toy airplane", ``toy airplane under the bed", or ``wooden toy airplane").
+L-ZSON encompasses ZSON, which specifies only the target category~\cite{Khandelwal2021Simple,majumdar2022zson}.
+Since L-ZSON is ``zero-shot", we consider agents that do not have access to navigation training on the target objects or domains.
+This reflects realistic application scenarios, where the environment and object set may not be known a priori.
+
+\begin{figure}[tp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/teaser.pdf}
+    \vspace*{-5mm}
+    \caption{\textbf{The \dataset benchmark for L-ZSON.}
+    Text specifies navigation goal objects.
+    Agents do not train on these tasks, making the evaluation protocol zero-shot.
+    (a) \emph{Uncommon object goals} like ``llama wicker basket", not found in existing navigation benchmarks.
+    (b) \emph{Appearance, spatial descriptions}, which are necessary to find the correct object.
+    (c) \emph{Hidden object descriptions}, which localize objects that are not visible.
+    }
+    \vspace{-5mm}
+    \label{fig:teaser}
+\end{figure}
+
+Performing L-ZSON in \emph{any} environment with \emph{unstructured} language input is challenging; however, recent advances in open-vocabulary models for image classification~\cite{Radford2021LearningTV,jia2021scaling, pham2021scaling}, object detection \cite{bansal2018zero,Rahman2018ZeroShotOD,Demirel2018ZeroShotOD,Li2019ZeroShotOD,Zhu2020ZeroSD,Mao2020ZeroShotOD,Gu2021ZeroShotDV,Kamath2021MDETRM,Minderer2022SimpleOO}, and semantic segmentation \cite{NEURIPS2019_0266e33d,Kato_2019_ICCV,NEURIPS2020_f73b76ce,Baek_2021_ICCV,Cheng_2021_ICCV,Kamath2021MDETRM,Zhou2021DenseCLIPEF} present a promising foundation.
+These models provide an interface where one specifies---in text---the arbitrary objects they wish to classify, detect, or segment.
+For example, CLIP~\cite{Radford2021LearningTV} open-vocabulary classifiers compute similarity scores between an input image and a set of user-specified captions (e.g., ``a photo of a toy airplane.", ...), selecting the caption with the highest score to determine the image classification label.
+Given the flexibility of these models, we would like to understand their capability to execute embodied tasks even without additional training.
+
+We present baselines and benchmarks for L-ZSON. More specifically: 
+\begin{itemize}[leftmargin=3mm]
+    \vspace{-2mm}
+    \item \emph{A collection of baseline algorithms, CLIP on Wheels (CoW), which adapt open-vocabulary models to the task of L-ZSON}. CoW takes inspiration from the semantic mapping line of work~\cite{kuipers1991robot,Nicholson2019QuadricSLAMDQ,Chaplot2020LearningTE}, and decomposes the navigation task into exploration when the language target is not confidently localized, and target-driven planning otherwise. CoW retains the textual user interface of the original open-vocabulary model and does not require any navigation training. We evaluate 21 CoWs, ablating over many open-vocabulary models, exploration policies, backbones, prompting strategies, and post-processing strategies.
+    \vspace{-2mm}
+    \item \emph{A new benchmark, \dataset, to evaluate CoW and future methods on L-ZSON}. We design \dataset, visualized in Fig.~\ref{fig:teaser}, to study capabilities that traditional object navigation agents, which are trained on a fixed set of categories, do not possess.
+    We consider the ability to find (1) uncommon objects (e.g., ``tie-dye surfboard"), (2) objects by their spatial and appearance attributes in the presence of distractor objects (e.g., ``green apple" vs. ``red apple"), and (3) objects that cannot be visually observed (e.g., ``mug under the bed").
+    \vspace{-1mm}
+\end{itemize}
+
+Together the CoW baselines and \dataset benchmark allow us to conduct extensive studies on the capabilities of open-vocabulary models in the context of L-ZSON embodied tasks.
+Our experiments demonstrate CoW's potential on uncommon objects and limitations in taking full advantage of language descriptions---thereby providing empirical motivation for future studies.
+To contextualize CoW relative to prior zero-shot methods, we additionally evaluate on the \hab MP3D dataset. We find that our best CoW achieves navigation efficiency (\textsc{SPL}) that matches a state-of-the-art ZSON method~\cite{majumdar2022zson} that trains on MP3D training data for 500M steps.
+On a \robo object subset, considered in prior work, the same CoW beats the leading method~\cite{Khandelwal2021Simple} by 15.6 percentage points in task success.

@@ -1,0 +1,183 @@
+\begin{table}
+\centering
+\small\tabcolsep=0.09cm
+\begin{tabular}{l|cycy|cycy}
+\toprule
+ & \multicolumn{4}{c|}{\dataset} & \multicolumn{4}{c}{\dataset}\\
+ & \multicolumn{4}{c|}{Appear.} & \multicolumn{4}{c}{Space}\\
+ & \multicolumn{2}{c}{\textcolor{tab:purple}{\Large{$\triangle$}}} & \multicolumn{2}{c|}{\textcolor{tab:cyan}{\Large{$\triangle$}}} & \multicolumn{2}{c}{\textcolor{tab:purple}{\Large{$\triangle$}}} & \multicolumn{2}{c}{\textcolor{tab:cyan}{\Large{$\triangle$}}}\\
+category & \textsc{{SR}} & \textsc{{SPL}} & \textsc{{SR}} & \textsc{{SPL}} & \textsc{{SR}} & \textsc{{SPL}} & \textsc{{SR}} & \textsc{{SPL}}\\\midrule
+\textsc{AlarmClock}& 6.7& 4.0& \textbf{23.3}& \textbf{10.7}& 3.3& 3.3& \textbf{10.0}& \textbf{3.8}\\
+\textsc{Apple}& 6.7& 5.7& \textbf{36.7}& \textbf{17.0}& \textbf{10.0}& \textbf{8.4}& 3.3& 1.0\\
+\textsc{BaseballBat}& 0.0& 0.0& \textbf{3.3}& \textbf{1.2}& 3.3& 2.5& \textbf{6.7}& \textbf{2.7}\\
+\textsc{BasketBall}& 6.7& 2.8& \textbf{36.7}& \textbf{24.1}& 10.0& 5.6& \textbf{36.7}& \textbf{26.8}\\
+\textsc{Bowl}& 3.3& 0.5& \textbf{13.3}& \textbf{5.9}& 10.0& 5.6& \textbf{16.7}& \textbf{6.9}\\
+\textsc{GarbageCan}& 26.7& 20.2& \textbf{50.0}& \textbf{31.5}& 30.0& 23.0& \textbf{40.0}& \textbf{23.2}\\
+\textsc{HousePlant}& 20.0& 16.9& \textbf{30.0}& \textbf{20.2}& 13.3& 10.8& \textbf{40.0}& \textbf{21.9}\\
+\textsc{Laptop}& 13.3& 10.6& \textbf{20.0}& \textbf{11.5}& 13.3& 9.6& \textbf{20.0}& \textbf{13.7}\\
+\textsc{Mug}& 10.0& 7.5& \textbf{46.7}& \textbf{27.4}& 10.0& \textbf{7.5}& \textbf{13.3}& 5.4\\
+\textsc{SprayBottle}& 16.7& 13.6& \textbf{33.3}& \textbf{19.2}& \textbf{16.7}& \textbf{15.8}& \textbf{16.7}& 6.8\\
+\textsc{Television}& 10.0& \textbf{10.0}& \textbf{13.3}& 8.9& 6.7& 6.4& \textbf{20.0}& \textbf{9.9}\\
+\textsc{Vase}& \textbf{23.3}& \textbf{17.5}& 10.0& 9.1& \textbf{13.3}& \textbf{9.8}& 10.0& 5.4\\
+
+\bottomrule
+\end{tabular}
+\caption{\textbf{Attribute object navigation.}
+Appearance-based captions consistently perform better than spatial captions. OWL consistently performs better than CLIP-Grad.
+}
+\label{tab:category_attr}
+\end{table}
+
+
+\begin{table}
+\centering
+\small\tabcolsep=0.09cm
+\begin{tabular}{l|cycy|cycy}
+\toprule
+ & \multicolumn{4}{c|}{\dataset} & \multicolumn{4}{c}{\dataset}\\
+ & \multicolumn{4}{c|}{Appear. distract} & \multicolumn{4}{c}{Space distract}\\
+ & \multicolumn{2}{c}{\textcolor{tab:purple}{\Large{$\triangle$}}} & \multicolumn{2}{c|}{\textcolor{tab:cyan}{\Large{$\triangle$}}} & \multicolumn{2}{c}{\textcolor{tab:purple}{\Large{$\triangle$}}} & \multicolumn{2}{c}{\textcolor{tab:cyan}{\Large{$\triangle$}}}\\
+category & \textsc{{SR}} & \textsc{{SPL}} & \textsc{{SR}} & \textsc{{SPL}} & \textsc{{SR}} & \textsc{{SPL}} & \textsc{{SR}} & \textsc{{SPL}}\\\midrule
+\textsc{AlarmClock}& 3.3& 3.0& \textbf{13.3}& \textbf{6.5}& \textbf{6.7}& \textbf{6.3}& \textbf{6.7}& 2.8\\
+\textsc{Apple}& \textbf{10.0}& 6.4& \textbf{10.0}& \textbf{7.4}& 3.3& 3.3& \textbf{10.0}& \textbf{4.0}\\
+\textsc{BaseballBat}& 0.0& 0.0& \textbf{13.3}& \textbf{4.5}& 0.0& 0.0& \textbf{10.0}& \textbf{8.1}\\
+\textsc{BasketBall}& 6.7& 3.3& \textbf{20.0}& \textbf{12.6}& \textbf{16.7}& 9.4& \textbf{16.7}& \textbf{9.7}\\
+\textsc{Bowl}& 3.3& 3.2& \textbf{16.7}& \textbf{8.5}& 10.0& 8.6& \textbf{23.3}& \textbf{12.6}\\
+\textsc{GarbageCan}& 26.7& 19.9& \textbf{30.0}& \textbf{21.6}& 13.3& 10.5& \textbf{26.7}& \textbf{18.2}\\
+\textsc{HousePlant}& 10.0& 6.0& \textbf{16.7}& \textbf{11.0}& 13.3& 10.8& \textbf{23.3}& \textbf{13.7}\\
+\textsc{Laptop}& 16.7& \textbf{13.6}& \textbf{23.3}& 11.9& \textbf{16.7}& \textbf{11.9}& \textbf{16.7}& 11.8\\
+\textsc{Mug}& 6.7& 5.1& \textbf{26.7}& \textbf{17.8}& \textbf{10.0}& \textbf{7.8}& 6.7& 2.7\\
+\textsc{SprayBottle}& 13.3& 12.4& \textbf{26.7}& \textbf{15.2}& 16.7& \textbf{15.4}& \textbf{20.0}& 8.0\\
+\textsc{Television}& 6.7& 6.6& \textbf{26.7}& \textbf{15.5}& 6.7& 3.3& \textbf{20.0}& \textbf{12.8}\\
+\textsc{Vase}& \textbf{13.3}& \textbf{10.2}& 10.0& 8.6& 10.0& 6.5& \textbf{13.3}& \textbf{8.4}\\
+
+\bottomrule
+\end{tabular}
+\caption{\textbf{Attribute object navigation with distractors.}
+Distractors consistently hurt performance compared to the no distractor numbers in Tab.~\ref{tab:category_attr}, suggesting that models cannot make full use of remapped classes with attributes.
+}
+\label{tab:category_attr_dist}
+\end{table}
+
+
+\begin{table}
+\centering
+\small\tabcolsep=0.09cm
+\begin{tabular}{l|cycy|cycy}
+\toprule
+ & \multicolumn{4}{c|}{\dataset} & \multicolumn{4}{c}{\dataset}\\
+ & \multicolumn{4}{c|}{Hidden} & \multicolumn{4}{c}{Hidden distract}\\
+ & \multicolumn{2}{c}{\textcolor{tab:purple}{\Large{$\triangle$}}} & \multicolumn{2}{c|}{\textcolor{tab:cyan}{\Large{$\triangle$}}} & \multicolumn{2}{c}{\textcolor{tab:purple}{\Large{$\triangle$}}} & \multicolumn{2}{c}{\textcolor{tab:cyan}{\Large{$\triangle$}}}\\
+category & \textsc{{SR}} & \textsc{{SPL}} & \textsc{{SR}} & \textsc{{SPL}} & \textsc{{SR}} & \textsc{{SPL}} & \textsc{{SR}} & \textsc{{SPL}}\\\midrule
+\textsc{AlarmClock}& \textbf{26.7}& \textbf{15.8}& 6.7& 3.0& 20.0& \textbf{9.9}& \textbf{23.3}& 8.3\\
+\textsc{Apple}& 10.0& \textbf{9.5}& \textbf{13.3}& 8.9& 6.7& 4.7& \textbf{10.0}& \textbf{7.9}\\
+\textsc{BaseballBat}& \textbf{13.3}& \textbf{9.2}& \textbf{13.3}& 5.8& \textbf{10.0}& \textbf{7.2}& 3.3& 2.9\\
+\textsc{BasketBall}& 10.0& 5.1& \textbf{26.7}& \textbf{15.2}& 16.7& 12.2& \textbf{20.0}& \textbf{15.0}\\
+\textsc{Bowl}& 16.7& 9.2& \textbf{23.3}& \textbf{11.9}& \textbf{23.3}& \textbf{15.1}& 20.0& 10.6\\
+\textsc{GarbageCan}& 13.3& 7.8& \textbf{26.7}& \textbf{13.8}& 13.3& 7.0& \textbf{16.7}& \textbf{10.9}\\
+\textsc{HousePlant}& 13.3& 9.6& \textbf{16.7}& \textbf{10.8}& \textbf{16.7}& 10.9& \textbf{16.7}& \textbf{11.6}\\
+\textsc{Laptop}& \textbf{10.0}& 8.1& \textbf{10.0}& \textbf{8.4}& \textbf{26.7}& \textbf{20.7}& 10.0& 8.4\\
+\textsc{Mug}& 13.3& 7.3& \textbf{33.3}& \textbf{23.8}& 20.0& 12.5& \textbf{23.3}& \textbf{18.4}\\
+\textsc{SprayBottle}& \textbf{13.3}& \textbf{8.4}& 0.0& 0.0& \textbf{20.0}& \textbf{10.3}& 0.0& 0.0\\
+\textsc{Television}& 16.7& 8.0& \textbf{36.7}& \textbf{22.9}& 10.0& 6.9& \textbf{16.7}& \textbf{11.4}\\
+\textsc{Vase}& 16.7& \textbf{11.9}& \textbf{23.3}& 11.2& 10.0& 7.0& \textbf{13.3}& \textbf{7.0}\\
+
+\bottomrule
+\end{tabular}
+\caption{\textbf{Hidden object navigation category-level results.}
+}
+\label{tab:category_hidden}
+\end{table}
+
+\begin{table}
+\centering
+\small
+\begin{tabular}{l|cycy}
+\toprule
+ & \multicolumn{4}{c}{\dataset}\\
+ & \multicolumn{4}{c}{Uncom.}\\
+ & \multicolumn{2}{c}{\textcolor{tab:purple}{\Large{$\triangle$}}} & \multicolumn{2}{c}{\textcolor{tab:cyan}{\Large{$\triangle$}}}\\
+category & \textsc{{SR}} & \textsc{{SPL}} & \textsc{{SR}} & \textsc{{SPL}}\\\midrule
+\textsc{GingerbreadHouse}& 20.0& 14.3& \textbf{26.7}& \textbf{18.6}\\
+\textsc{EspressoMachine}& 10.0& 7.7& \textbf{46.7}& \textbf{24.6}\\
+\textsc{Crate}& 23.3& 18.2& \textbf{40.0}& \textbf{27.0}\\
+\textsc{ElectricGuitar}& 16.7& 10.0& \textbf{46.7}& \textbf{30.8}\\
+\textsc{RiceCooker}& 3.3& 2.9& \textbf{20.0}& \textbf{11.6}\\
+\textsc{LlamaWickerBasket}& 16.7& 12.6& \textbf{30.0}& \textbf{24.5}\\
+\textsc{Whiteboard}& \textbf{63.3}& \textbf{43.2}& 30.0& 18.7\\
+\textsc{Surfboard}& 26.7& 20.6& \textbf{60.0}& \textbf{38.9}\\
+\textsc{Tricycle}& 10.0& 9.0& \textbf{53.3}& \textbf{31.7}\\
+\textsc{GraphicsCard}& 3.3& 2.1& \textbf{13.3}& \textbf{6.0}\\
+\textsc{Mate}& \textbf{0.0}& \textbf{0.0}& \textbf{0.0}& \textbf{0.0}\\
+\textsc{ToyAirplane}& 0.0& 0.0& \textbf{26.7}& \textbf{13.7}\\
+
+\bottomrule
+\end{tabular}
+\caption{\textbf{Uncommon object navigation category-level results.}}
+\label{tab:category_uncom}
+\end{table}
+
+\begin{table}
+\centering
+\small
+\begin{tabular}{l|cycy}
+\toprule
+ & \multicolumn{4}{c}{\robo}\\
+ & \multicolumn{2}{c}{\textcolor{tab:purple}{\Large{$\triangle$}}} & \multicolumn{2}{c}{\textcolor{tab:cyan}{\Large{$\triangle$}}}\\
+category & \textsc{{SR}} & \textsc{{SPL}} & \textsc{{SR}} & \textsc{{SPL}}\\\midrule
+\textsc{AlarmClock}& 5.3& 3.1& \textbf{30.7}& \textbf{19.2}\\
+\textsc{Apple}& 15.3& 9.7& \textbf{34.0}& \textbf{19.6}\\
+\textsc{BaseballBat}& \textbf{4.0}& \textbf{1.5}& 2.0& 0.5\\
+\textsc{BasketBall}& 19.3& 14.8& \textbf{36.0}& \textbf{25.3}\\
+\textsc{Bowl}& 5.3& 4.0& \textbf{18.0}& \textbf{11.1}\\
+\textsc{GarbageCan}& 30.0& 21.0& \textbf{50.0}& \textbf{32.2}\\
+\textsc{HousePlant}& 30.7& 18.7& \textbf{36.7}& \textbf{24.8}\\
+\textsc{Laptop}& 16.0& 10.6& \textbf{20.0}& \textbf{11.3}\\
+\textsc{Mug}& 10.7& 5.0& \textbf{40.7}& \textbf{25.5}\\
+\textsc{SprayBottle}& 8.0& 5.2& \textbf{23.3}& \textbf{13.8}\\
+\textsc{Television}& \textbf{29.3}& \textbf{16.9}& 23.3& 13.4\\
+\textsc{Vase}& \textbf{8.0}& \textbf{5.8}& 6.0& 5.7\\
+
+\bottomrule
+\end{tabular}
+\caption{\textbf{\robo category-level results.}}
+\label{tab:category_robo}
+\end{table}
+
+
+\begin{table}
+\centering
+\small
+\begin{tabular}{l|cycy}
+\toprule
+ & \multicolumn{4}{c}{\dataset}\\
+ & \multicolumn{4}{c}{\hab}\\
+ & \multicolumn{2}{c}{\textcolor{tab:purple}{\Large{$\triangle$}}} & \multicolumn{2}{c}{\textcolor{tab:cyan}{\Large{$\triangle$}}}\\
+category & \textsc{{SR}} & \textsc{{SPL}} & \textsc{{SR}} & \textsc{{SPL}}\\\midrule
+\textsc{chair}& 5.1& 2.2& \textbf{7.4}& \textbf{3.7}\\
+\textsc{table}& \textbf{34.7}& \textbf{18.4}& 21.2& 9.6\\
+\textsc{picture}& 1.2& 0.5& \textbf{1.9}& \textbf{1.1}\\
+\textsc{cabinet}& \textbf{9.4}& 4.7& 8.3& \textbf{4.9}\\
+\textsc{cushion}& 5.0& 3.0& \textbf{12.1}& \textbf{5.8}\\
+\textsc{sofa}& \textbf{0.0}& \textbf{0.0}& \textbf{0.0}& \textbf{0.0}\\
+\textsc{bed}& \textbf{0.0}& \textbf{0.0}& \textbf{0.0}& \textbf{0.0}\\
+\textsc{chest\_of\_drawers}& 0.0& 0.0& \textbf{1.6}& \textbf{0.4}\\
+\textsc{plant}& \textbf{5.7}& \textbf{3.6}& 2.3& 1.3\\
+\textsc{sink}& \textbf{2.4}& 1.6& \textbf{2.4}& \textbf{1.8}\\
+\textsc{toilet}& \textbf{0.0}& \textbf{0.0}& \textbf{0.0}& \textbf{0.0}\\
+\textsc{stool}& 0.0& 0.0& \textbf{2.9}& \textbf{2.4}\\
+\textsc{towel}& 0.0& 0.0& \textbf{1.4}& \textbf{0.7}\\
+\textsc{tv\_monitor}& \textbf{0.0}& \textbf{0.0}& \textbf{0.0}& \textbf{0.0}\\
+\textsc{shower}& \textbf{7.1}& \textbf{4.4}& 1.4& 0.9\\
+\textsc{bathtub}& 0.0& 0.0& \textbf{11.1}& \textbf{3.1}\\
+\textsc{counter}& \textbf{6.1}& \textbf{3.1}& 0.0& 0.0\\
+\textsc{fireplace}& \textbf{10.0}& \textbf{5.0}& 3.3& 1.7\\
+\textsc{gym\_equipment}& \textbf{0.0}& \textbf{0.0}& \textbf{0.0}& \textbf{0.0}\\
+\textsc{seating}& \textbf{12.6}& \textbf{5.2}& 0.0& 0.0\\
+\textsc{clothes}& \textbf{8.0}& \textbf{4.3}& 4.0& 2.1\\
+
+\bottomrule
+\end{tabular}
+\caption{\textbf{\hab category-level results.}}
+\label{tab:category_hab}
+\end{table}

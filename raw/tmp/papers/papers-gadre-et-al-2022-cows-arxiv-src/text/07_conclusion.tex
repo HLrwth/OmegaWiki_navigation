@@ -1,0 +1,13 @@
+\section{Limitations and Conclusion}
+
+\mypara{Limitations.}
+While our evaluation of CoWs on \hab, \robo, and \dataset is a step towards assessing their performance in different domains, ultimately, real-world performance matters most.
+Hence, the biggest limitation of our work is the lack of large-scale, real-world benchmarking---which is also missing in much of the related literature.
+Additionally, CoW inherents the meta-limitations of the object localization and exploration methods considered.
+For example, object localizers require tuning a confidence threshold to balance precision and recall.
+Finally, we do not consider different agent embodiment or continuous action spaces.
+This is a pertinent investigation given recent findings of Pratt \etal~\cite{Pratt2022TheIA} that agent morphology can be a big determinant of downstream performance.
+
+\mypara{Conclusion.} This paper introduces the \dataset benchmark for language-driven zero-shot object navigation and several CLIP on Wheels baselines, translating the successes of existing zero-shot models to an embodied task.
+We view CoW as an instance of using open-vocabulary models, with text-based interfaces, to tackle robotics tasks in more flexible settings.
+We hope that the baselines and the proposed benchmark will spur the field to explore broader and more powerful forms of zero-shot embodied AI. 

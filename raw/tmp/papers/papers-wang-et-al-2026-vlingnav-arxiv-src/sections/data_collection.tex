@@ -1,0 +1,52 @@
+\section{Data Collection}
+\label{sec:data}
+\input{tables/dataset_comp}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/Fig3.pdf}
+    \caption{Data distribution and instruction word cloud for the \ours training dataset.}
+    \label{fig:dataset}
+\end{figure}
+
+Our framework is trained on Nav-AdaCoT-2.9M, a large-scale dataset we constructed, supplemented by public open-world video datasets. Tab.~\ref{tab:datasets_comp} presents a statistical comparison between Nav-AdaCoT-2.9M and existing public embodied navigation datasets, evaluating metrics such as scene number, task type, total steps, CoT annotation number, and action modalities.
+Notably, our dataset surpasses others in scene number, task variety, and input modality richness. It also features the largest count of CoT annotations to date. Furthermore, Nav-AdaCoT-2.9M employs trajectory-based annotation, which provides finer-grained supervision compared to discrete action-based datasets.
+
+\subsection{Embodied Navigation Data}
+\subsubsection{Navigation Data Generation}
+To ensure both diversity and comparability, we construct our training data from several widely used embodied navigation benchmarks.
+
+\textbf{Object-Goal Navigation.} We use data from three benchmarks:
+\begin{itemize}
+    \item HM3D ObjNav~\citep{ramakrishnan2021habitat}: For this category-level search task, we utilize a subset of the human demonstration data provided by Habitat-Web~\citep{ramrakhya2022habitat}.
+    \item MP3D ObjNav~\citep{chang2017matterport3d}: We collect shortest-path trajectories to serve as training data.
+    \item HM3D OVON~\citep{yokoyama2024hm3d}: For this zero-shot, open-vocabulary task, we also collect shortest-path trajectories.
+\end{itemize}
+
+\textbf{Visual Tracking.} We leverage EVT-Bench~\citep{wang2025trackvla} to curate a multi-person indoor tracking dataset.
+
+\textbf{Image-Goal Navigation.} We use the HM3D Instance ImageNav~\citep{krantz2022instance} benchmark. For this, we also generate shortest-path trajectories and derive step-by-step action labels.
+
+Leveraging these existing resources, we propose Nav-AdaCoT-2.9M, a large-scale dataset encompassing 2.9M step-by-step adaptive Chain-of-Thought trajectories. Distinct from prior datasets that predominantly furnish only instructions and expert action labels, Nav-AdaCoT-2.9M explicitly integrates structured reasoning that is aligned with observations and instructions. This design effectively bridges the domains of perception, language, and action. As the cornerstone for the supervised fine-tuning phase of \ours, this dataset facilitates the acquisition of structured reasoning capabilities in \ours prior to the reinforcement learning-based post-training.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/Fig4.pdf}
+    \caption{The autonomous adaptive CoT labeling pipeline of \ours.}
+    \label{fig:cot}
+\end{figure*}
+
+\subsubsection{Autonomous Adaptive CoT labeling pipeline}
+We propose an autonomous adaptive Chain-of-Thought data labeling pipeline, specifically designed to construct high-quality CoT labels for embodied navigation and reasoning tasks. This pipeline leverages the reasoning capabilities of Vision-Language Models to generate coherent, step-by-step CoT rationales that justify navigation decisions in complex environments. As illustrated in Fig.~\ref{fig:cot}, we applied adaptive CoT labeling to the entire embodied navigation dataset described in the previous section.
+
+To generate high-quality Chain-of-Thought labels, we designed a composite prompt for Qwen2.5-VL-72B~\citep{bai2025qwen2} that incorporates five essential components: 1) navigation instructions, 2) egocentric visual stream input (the most recent 10 frames, included to reduce the computational load of the VLM), 3) prior memory content, 4) expert trajectories at each step, and 5) explicit formatting requirements. This prompt guides the VLM to reason about spatial relationships, environmental constraints, and the semantic meaning of instructions, thereby generating structured, step-by-step CoT sequences. The outputs follow a standardized format: reasoning processes are enclosed within $\texttt{<think>}\cdots\texttt{</think>}$ tags, while summaries are contained in $\texttt{<summary>}\cdots\texttt{</summary>}$ tags. This formatting ensures transparent alignment among observations, reasoning, and memory.
+When this pipeline was executed across our diverse set of environments, approximately 472K CoT responses were generated from 2.9M samples. Each response includes a detailed CoT analysis and decision-making process for the navigation scenario, as well as linguistic memory describing the current environmental context. These raw outputs were further refined through a two-stage filtering procedure:
+1) Rule-based checks: Responses that were incomplete or logically inconsistent were discarded.
+2) Quality verification: Decisions were cross-validated against expert navigation trajectories to ensure accuracy.
+Following refinement, we constructed the Nav-AdaCoT-2.9M dataset. Serving as the Supervised Fine-Tuning data for \ours, this dataset provides rich reasoning trajectories that tightly integrate perception, instruction following, and navigation decision-making.
+
+\subsection{Open-World Video Data}
+Furthermore, co-training with open-world video data has been shown in multiple studies~\citep{zhang2024uni,wei2025streamvln,black2025pi_} to enhance model generalization and reduce the sim-to-real transfer gap. Consistent with these findings, we incorporate a variety of publicly available open-world video datasets~\citep{azuma2022scanqa, zhang2024video, feng2025video} into our training data. Beyond prior efforts, our approach not only improves general visual understanding but also further strengthens adaptive reasoning through additional adaptive CoT annotations. Specifically, we utilize three datasets, LLaVA-Video-178K~\citep{zhang2024video}, Video-R1~\citep{feng2025video}, and ScanQA~\citep{azuma2022scanqa}, comprising a total of 1.6M samples, and construct an adaptive CoT-based video dataset by categorizing samples according to difficulty. In particular, the Video-R1 dataset, which contains relatively challenging video QA pairs, is organized as a CoT-annotated subset, whereas the other two datasets are formatted as non-CoT subsets. This design enables the model to further develop the ability to autonomously decide whether reasoning is required for a given input.
+
+\subsection{Dataset Statistics}
+Ultimately, the training dataset for \ours comprises the two aforementioned types of datasets, totaling 4.5M training samples. Specifically, it includes 2.9M samples of embodied navigation data and 1.6M samples of open-world video data, with the detailed data distribution illustrated in Fig.~\ref{fig:dataset}.

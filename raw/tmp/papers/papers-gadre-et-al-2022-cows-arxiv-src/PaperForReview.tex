@@ -1,0 +1,131 @@
+% CVPR 2023 Paper Template
+% based on the CVPR template provided by Ming-Ming Cheng (https://github.com/MCG-NKU/CVPR_Template)
+% modified and extended by Stefan Roth (stefan.roth@NOSPAMtu-darmstadt.de)
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE  - PLEASE UPDATE FOR FINAL VERSION
+% \usepackage[review]{cvpr}      % To produce the REVIEW version
+% \usepackage{cvpr}              % To produce the CAMERA-READY version
+\usepackage[pagenumbers]{cvpr} % To force page numbers, e.g. for an arXiv version
+
+% Include other packages here, before hyperref.
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{wasysym}
+
+% \usepackage{hyperref}
+\usepackage[pagebackref,breaklinks,colorlinks]{hyperref}
+\usepackage{url}
+\usepackage{xspace}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{array}
+
+\newcolumntype{?}{!{\vrule width 1pt}}
+\newcommand{\mypara}{\vspace{1mm}\noindent\textbf}
+\newcommand{\hab}{\textsc{Habitat}\xspace}
+\newcommand{\robo}{\textsc{RoboTHOR}\xspace}
+\newcommand{\dataset}{\textsc{Pasture}\xspace}
+\newcommand\todo[1]{\textcolor{red}{[TODO: #1]}}
+
+\newcommand{\customfootnotetext}[2]{{% Group to localize change to footnote
+  \renewcommand{\thefootnote}{#1}% Update footnote counter representation
+  \footnotetext[0]{#2}}}
+
+\definecolor{tab:pink}{RGB}{213,126,190}
+\definecolor{tab:orange}{RGB}{239,133,54}
+\definecolor{tab:green}{RGB}{81,147,62}
+\definecolor{tab:purple}{RGB}{141,106,184}
+\definecolor{tab:cyan}{RGB}{87,187,204}
+
+\definecolor{LightCyan}{rgb}{0.88,1,1}
+\definecolor{yel}{rgb}{1,1,0.88}
+
+\newcolumntype{a}{>{\columncolor{LightCyan}}c}
+\newcolumntype{y}{>{\columncolor{yel}}c}
+
+
+% It is strongly recommended to use hyperref, especially for the review version.
+% hyperref with option pagebackref eases the reviewers' job.
+% Please disable hyperref *only* if you encounter grave issues, e.g. with the
+% file validation for the camera-ready version.
+%
+% If you comment hyperref and then uncomment it, you should delete
+% ReviewTempalte.aux before re-running LaTeX.
+% (Or just hit 'q' on the first LaTeX run, let it finish, and you
+%  should be clear).
+
+
+% Support for easy cross-referencing
+\usepackage[capitalize]{cleveref}
+\crefname{section}{Sec.}{Secs.}
+\Crefname{section}{Section}{Sections}
+\Crefname{table}{Table}{Tables}
+\crefname{table}{Tab.}{Tabs.}
+
+
+%%%%%%%%% PAPER ID  - PLEASE UPDATE
+\def\cvprPaperID{4393} % *** Enter the CVPR Paper ID here
+\def\confName{CVPR}
+\def\confYear{2023}
+
+
+\begin{document}
+
+%%%%%%%%% TITLE - PLEASE UPDATE
+% \title{CoWs on Pasture Baselines and Benchmarks for Language-Driven Zero-Shot Object Navigation}
+\title{CoWs on \dataset: Baselines and Benchmarks\\ for Language-Driven Zero-Shot Object Navigation}
+
+\date{}
+\author{
+        Samir Yitzhak Gadre$^\diamond$\quad
+        Mitchell Wortsman$^{\dag}$\quad
+        Gabriel Ilharco$^{\dag}$\quad
+        Ludwig Schmidt$^{\dag}$\quad
+        Shuran Song$^\diamond$
+}
+
+\maketitle
+
+\customfootnotetext{$\diamond$}{
+Columbia University, $^{\dag}$University of Washington.
+Correspondence to \texttt{sy@cs.columbia.edu}.}
+
+%%%%%%%%% ABSTRACT
+\input{text/00_abstract}
+
+%%%%%%%%% BODY TEXT
+\input{text/01_introduction.tex}
+\input{text/02_related}
+\input{text/03_task}
+\input{text/04_cow}
+\input{text/05_pasture}
+\input{text/06_experiments}
+\input{text/07_conclusion}
+
+%%%%%%%%% REFERENCES
+\clearpage
+
+{\small
+\mypara{Acknowledgement.}
+We would like to thank Jessie Chapman, Cheng Chi, Huy Ha, Zeyi Liu, Sachit Menon, and Sarah Pratt for valuable feedback.
+This work was supported in part by NSF CMMI-2037101, NSF IIS-2132519, and an Amazon Research Award.
+SYG is supported by a NSF Graduate Research Fellowship.
+The views and conclusions contained herein are those of the authors and should not be
+interpreted as necessarily representing the official policies, either expressed or implied, of the sponsors.
+
+\bibliographystyle{ieee_fullname}
+\bibliography{egbib}
+}
+
+\clearpage
+\input{text/99_appx}
+
+\end{document}

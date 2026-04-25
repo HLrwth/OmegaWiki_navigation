@@ -1,0 +1,285 @@
+\appendix
+\section{Dynamic House Simulator}
+\label{sa:dhs}
+
+A visual representation of Alg.~\ref{alg:dhs} is shown in Fig~\ref{fig:dhs}. 
+
+\begin{figure*}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{figs/problem.png}
+    \caption{Illustration of Dynamic House Simulator scene Sampling and Evolving process. As outlined in Sec.~\ref{sec:problem} and Algo.~\ref{alg:dhs}, for each environment $Env^{i}$, we first inject object class-level noise $N_{class}^{i}$ to the global prior $P^{prior}$ to generate environment-specific relation probabilities $P^i$. The initial scene graph $SG_{0}^{i}$ will be sampled based on $P^i$ in a procedural manner. Then we inject object instance-level noise $N_{instance}^{i}$ into the environment-specific relation probabilities $P^i$ to generate the environment dynamics $T^i$, which will evolve the scene graph across time steps.}
+    \label{fig:dhs}
+\end{figure*}
+
+\textbf{Object placement probabilities}
+ For ProcThor-10k, we counted the occurrences of object relationships and normalized to get point probabilities. iGibson already includes the probabilities as metadata, so we use that directly. For relationships that are in both, we use the ProcThor-10k. We compute object placement probabilities for ProcThor-10k by counting the number of occurrences in each relationship type within the 10,000 published train environments and normalizing the counts of all room-furniture relationships and furniture-object relationships. Specifically, we create counts of furniture-object edges counts per room and divide by the sum of all object instance in each room. iGibson 2.0 already encodes such probabilities in its metadata, so we only need to average the F-O probabilities for the coarse graph. We filter out any furniture nodes with fewer than 3 outgoing edges to focus computation on simulating busier aspects of the environment. The resulting $P_{prior}$ graphs is visualized in Fig. \ref{fig:priors_graphs_detailed}.
+
+\begin{figure*}[h!]
+    \centering
+    \includegraphics[width=0.98\linewidth]{figs/detailed_priors_graph.png}
+    \caption{The household object placement probability priors. Nodes at the top correspond to rooms, nodes at the middle correspond to furniture, and nodes at the bottom correspond to objects. Node color a unique room, furniture, or object label. Edge color represents the likelihood of a piece of furniture being sampled for a room or the likelihood of an object being sampled for a piece of furniture, with darker edges having a higher likelihood. To improve visualization, a node with a given label is created per room that it is connected to.}
+    \label{fig:priors_graphs_detailed}
+\end{figure*}
+
+ We also create a the ``coarse'' version of the priors graph in which furniture-object edges are counted irrespective of rooms and divided by the sum of all object instances.  The resulting $P_{prior}$ graphs is visualized in Fig. \ref{fig:priors_graphs_coarse}. We did not use these priors in our experiments, since they lead to object dynamics that are strictly simpler than the ``detailed'' priors and therefore the results were less informative.
+ 
+\begin{figure*}[h!]
+    \centering
+    \includegraphics[width=0.98\linewidth]{figs/coarse_priors_graph.png}
+    \caption{The ``coarse'' household object placement probability priors. The layout and use of color is the same as in Fig. \ref{fig:priors_graphs_detailed}. In the this version of the priors, the furniture-object relationships (i.e. edges at the bottom level) are independent from the room-furniture relationships (i.e. edges on the top level). Nodes with a given label are not replicated per room, meaning that each node represents a distinct room, furniture, or object type. Some nodes have primarily white edges because they have a large number of outgoing edges, which makes the probability of each edge lower compared to nodes with few outgoing edges. }
+    \label{fig:priors_graphs_coarse}
+\end{figure*}
+
+\textbf{Sampling noise}
+There are two types of class-level noise: sparsification and randomization. Sparsification means we zero out probabilities for some edges, e.g. a certain object will never be inside a certain piece of furniture. If an edge's probability is not zeroed out, we then randomly scale it up or down by a certain amount. After the application of noise, all edge probabilities for the object are normalized. The goal is to make each environment instance have its own specific locations for various objects. In our experiments we use a probability of 25\% for both zeroing out edges and as the maximum and minimum by which probabilities may be scaled.
+
+\textbf{Environment Sampling}
+An environment consists of 1 floor, 4 rooms (kitchen, living room, bedroom, bathroom), 8 furniture items per room, and 6 objects per piece of furniture. While our approach is compatible with different counts for each category, we chose this specific ratio (floor:room:furniture:item) to standardize our experiments. The furniture and object items are sampled from the candidate lists in Table~\ref{tab:sampleable_furniture} and Table~\ref{tab:sampleable_objs}. Adjectives are additional descriptors belonging to an adjective category such as size or color which are then sampled and attached to both furniture and objects by the following procedure. First, the number of adjective categories to attach to a given object or furniture items is sampled from a uniform distribution between 1 and the maximum number of categories. Then a specific adjective is uniformly sampled for each of these categories. This can result in multiple distinct objects sharing the same class existing in the scene, such as a "small green bag" or a "large red bag".
+ 
+\textbf{Evolution of the environment}
+The evolution of the environment is determined by the move frequency and add/remove probability outlined in Table~\ref{tab:sampleable_objs}. First objects are removed based on the remove probability, with a constraint that the object count cannot dip below 95\% of the original object count. In the second step, 5\% of all objects are moved. The distribution of which objects move is determined by the move frequency of the individual move probabilities based on the object class as outlined in Table~\ref{tab:sampleable_objs}. Finally, we iterate over every possible object and spawn objects according to the add probability with the constraint that the total number of objects in the scene cannot be higher than 105\% of the initial object count.
+
+\section{SGM representation}
+\label{sa:sgm}
+ The SGM consists of a set of node ($V^{SGM}_t$) and edges ($E^{SGM}_t$). The node features are the following:
+ 
+\begin{itemize}
+    \setlength\itemsep{0em}
+    \item The text embedding for the node is the 96-dimensional Tok2Vec vectors optimized on
+\texttt{en\_core\_web\_sm}  from the spaCy python package \cite{spacy2}: 96 dimensional vector of floats in the range 0.0-1.0.
+    \item The number of timesteps since the node was last observed: integer scalar in the range 0-100 (max timesteps).
+    \item The number of times the node was observed: integer scalar in the range 0-100.
+    \item The number of timesteps since the object was observed to have moved, which occurs during an evolution of the environment. This requires the agent to have observed the object to at least twice: integer scalar in the range 0-100.
+    \item The observed frequency for which an object  has moved: scalar with value in the range 0.0-1.0.
+    \item The node type ('house', 'floor', 'room', 'furniture', 'object'): 5 dimensional 1-hot vector.
+\end{itemize}
+
+The edge features are the following:
+
+\begin{itemize}
+    \setlength\itemsep{0em}
+    \item The cosine similarity between the Tok2Vec text embedding of the edge's two nodes: scalar in the range 0.0-1.0.
+    \item The number of timesteps since the edge was last observed: Integer scalar in the range 0-100.
+    \item The number of timesteps since the observed last state change: scalar with the value 0.0 or 1.0.
+    \item The number of times the edge was observed: integer scalar in the range 0-100.
+    \item The number of times the edge state was observed to be true (present in the scene graph): integer scalar in the range 0-100.
+    \item The frequency with which the edge observed to be  true (present in the scene graph): scalar in the range 0.0-1.0.
+    \item The number of times the edge state was observed to have changed: integer scalar in the range 0-100.
+    \item The last observed state of the edge: scalar with value 0.0 or 1.0.
+    \item The prior probability that the edge exists derived from the ProcThor-10k and iGibson datasets: scalar with value in the range 0.0-1.0.
+    \item The edge type ('in', 'contains', 'onTop', 'under'): 4 dimensional 1-hot vector.
+
+\end{itemize}
+
+All features are concatenated to form the feature vectors of nodes and edges. Prior to concatenation, temporal features (integers in the range 0-100) are first normalized to be roughly in the range 0.0-1.0 via multiplication by a manually derived scaling factor. For nodes this factor is $average\_scene\_graph\_num\_nodes (200) / (steps\_per\_scene (100)*10.0)$, and for edges this is $average\_scene\_graph\_num\_edges (500) / (steps\_per\_scene (100)*10.0)$. 
+
+\section{Training hyperparameters}
+\textbf{Implementation} All models are implemented and trained using PyTorch~\cite{pytorch} and PyTorch-Geometric~\cite{pyg}. Unless otherwise stated, we use the default parameters of these two packages.
+
+\textbf{Model parameters} The node embedding network and edge embedding networks are two-layer feedforward neural networks with 64 units and ReLU activations following each layer. The HEAT and GCN graph neural networks have one graph convolution layer with 64 units. The transformer encoder is a standard self-attention model with 2 heads with a 64 unit feedforward network. 
+
+\textbf{Training parameters} The model was trained for 25 epochs with a batch size of 100. The Adam optimizer was used with a learning rate of $1\times10^{-4}$.
+
+\section{Task and Baseline Implementation Details}
+\label{sa:task}
+\textbf{Detection error} For all tasks, we simulate detection error by randomly skipping 25\% of the objects during observation.
+
+\textbf{Choice of query object} For the predict object location task, the query object is sampled at random either from the set of objects that has moved since the last step or from all object nodes. In the former case, the node is sampled uniformly, and in the latter case, it is sampled with a weight proportional to its movement probability. This ensures the agent sometimes has to predict the location of an object that is guaranteed to have been moved since it was last observed, which is a capability we wish to be able to evaluate. 
+
+\textbf{Bayesian policy}  The bayesian baseline is based on a Bernoulli model with a beta prior. The beta prior parameters are computed to match a desired variance. Given prior probability $\mu$ and desired variance $v$, the compute the following:
+
+\begin{algorithmic}
+\STATE $\alpha \gets \mu^2 \times \left(\frac{1 - \mu}{v} - \frac{1}{\mu}\right)$
+\STATE $\beta \gets \alpha \times \left(\frac{1}{\mu} - 1\right)$
+\end{algorithmic}
+
+This variance is chosen to be relatively large (0.05) to reflect that the priors don't in general match the dynamics of environments. The posterior predictive for an edge being true is then computed as follows:
+
+\begin{algorithmic}
+\STATE $\alpha_n \gets \alpha + \sum_{n=1}^{N} x_n$
+\STATE $\beta_n \gets N - \sum_{n=1}^{N} x_n + \beta$
+\STATE $p \gets \frac{\alpha_n}{\alpha_n + \beta_n}$
+\end{algorithmic}
+
+\section{Additional Discussion}
+\subsection{Combining our method with Reinforcement Learning}
+Multiple approaches have been proposed for integrating scene graphs with RL agents for navigation tasks, and as scene graph memory is the same sort of data structure it can be used in the RL scenario in the same sorts of ways. Examples of such approaches include~\cite{ravichandran2022hierarchical,li2021ion,seymour2022graphmapper,pal2021learning}. As in these works, the SGM data structure can be used as input to the RL agent alongside its raw observations to aid the agent’s decision making.
+Further, these works all utilize GNN layers to process the scene graphs as part of the policy network, and our NEP architecture could be used to fulfill this purpose. We performed some exploratory experiments in training an RL agent in the iGridson environment, and found convergence to be non-trivial. Therefore, we leave this problem to future work.
+
+\subsection{The complexity of Dynamic House Simulator tasks}
+
+While our simulator may seem simple, the environments the simulator generates are in many ways more complicated than any existing benchmarks for object search. Concretely, our generated environments are complex in terms of:
+\begin{itemize}
+\item Diversity of scenes – most benchmarks in this space only support a set number of pre-generated scenes, whereas ours can generate endless scene  variations through controllable sampling
+\item Size of scenes – per Appendix A, our experiments are conducted in scenes with 4 rooms, 32 furniture items, and 192 objects. Prior benchmarks are typically limited to smaller spaces with significantly fewer objects.
+\item Variety of furniture and object types - our simulator supports over 20 furniture types and over 100 object types, with most of them having 3 or more possible modifying adjectives. This is far larger than the furniture or object variety in other benchmarks.  
+\item Dynamics evolution - no other benchmark supports continual evolution of the scene state.
+\end{itemize}
+
+While our experiments focus on demonstrating results for symbolic scene graphs and the semi-realistic 2D iGridson environment, the approach we take for the latter can be directly extended to object search in realistic 3D spaces, as discuss next.
+
+\subsection{Applicability of our approach to realistic 3D embodied object search}
+Our work abstracts away the challenges of perception and navigation that are part of embodied object search in order to focus on the problem of modeling dynamics with the use of memory. Complementary to our focus, many recent works have demonstrated impressive performance on embodied instances of this problem that do require robust perception and navigation, but do not require modeling of environment dynamics of long term memory. A possible future direction for our research is to demonstrate the usefulness of scene graph memory and the node edge predictor model in the context of realistic embodied instances of this problem that these works address.
+
+One possible approach for doing this is a direct extension of our approach for implementing the iGridson agent discussed in section 6.3 and Appendix F. Analogous to our 2D iGridson agent implementation, an agent can continually maintain a scene graph memory via processing of embodied observations, and then use NEP predictions to decide on navigation goals, which can be achieved via robust point-goal navigation. The works cited above could likely form the basis for implementing the necessary perception and point-goal navigation. In particular, the recent paper “Long-term object search using incremental scene graph updating”~\cite{zhou2022long} demonstrated the feasibility of incremental scene graph updating from visual observations, which can be directly extended to incrementally building scene graph memory.
+
+Our simulator can also form the basis for adding dynamic objects to the benchmarks used in prior works~\cite{trivedi2019dyrep,kipf2019contrastivemchangcompositional,yi2020clevrer, bear2020learning,zhou2022long}. As we demonstrate with the iGridson component of our simulator, it is possible to translate the symbolic scene graphs of the environment into embodied spaces. While we only demonstrate this for the simplified 2D setting, the same approach can be extended to more realistic 3D simulators by sampling object placements according to the scene graph. For instance, iGibson 2.0~\cite{li2021igibson} supports sampling object placements to satisfy object placement constraints. The primary difficulty with implementing this would be acquiring sufficient 3D assets for all the objects our simulator supports.
+
+\section{iGridson Embodied Environment Details}
+\label{sa:igridson}
+The iGridson simulator is a 2D embodiment of a home environment laid out in a grid format, built using the minigrid library~\cite{minigrid}. It enables translating the scene graphs generating by the Dynamic House Simulator into a spatial arrangement, which is what embodied agents actually have to deal with. 
+
+As shown in Fig.\ref{fig:igridson}, the environment has a fixed layout of the home with four rooms, each with a predetermined number and type of furniture objects. In total, the environment consists of 21 furniture objects spread across different rooms, all of which remains static throughout the evolution of the environment. A set of objects are then placed on top of these furniture objects, and are dynamically moved to a different furniture at each time step based on their priors and specific dynamics as described in section 4.1. Note that in our experiments, the overall set of objects itself is static. That is, no new objects are added to the environment, nor are any existing objects removed, they simply move from one furniture object to another.
+
+Our experiments in this environment follow the Find Object task, wherein each agent is given multiple attempts to find a target object. If the agent correctly predicts the furniture object on which the object is placed, we count the event as a success and the task is terminated. In this setup, given a target object, the agent makes $N$ predictions of furniture objects, which are sequentially visited by the agent. The cost returned by the environment is therefore the total path length traversed by the agent in an episode, and the number of attempts it took to find the target object ($N+1$ if object could not be found in $N$ steps). It should be noted that the path length itself is not a direct indicator of performance, as the furniture node on which an object is placed can sometimes be far away from the agent's current position. Hence, the optimal solution in this case would incur a high path length. As a result, even optimal agents which can find the target object in a few steps can have a high variance for the average path length when aggregated over thousands of episodes.
+
+\begin{table}[!ht]
+    \centering
+    \caption{\label{tab:sampleable_furniture} Furniture types used in Dynamic House Sim and their associated metadata } 
+    \resizebox{0.5\textwidth}{!}{%
+    \begin{tabular}{|l|l|l|l|l|}
+    \hline
+        \textbf{label} & \textbf{\# possible adjectives} & \textbf{sample probability} & \textbf{max count} & \textbf{\# edges} \\ \hline
+        counter & 3 & 0.80 & 3 & 27 \\ \hline
+        table & 1 & 0.80 & 3 & 17 \\ \hline
+        shelf & 7 & 0.80 & 10 & 6 \\ \hline
+        fridge & 3 & 0.90 & 2 & 30 \\ \hline
+        top cabinet & 3 & 0.50 & 10 & 8 \\ \hline
+        coffee table & 4 & 0.60 & 3 & 34 \\ \hline
+        cooktop & 3 & 0.90 & 1 & 3 \\ \hline
+        counter top & 5 & 0.80 & 3 & 67 \\ \hline
+        dining table & 7 & 1.00 & 1 & 74 \\ \hline
+        chair & 7 & 0.75 & 12 & 40 \\ \hline
+        tv stand & 2 & 1.00 & 1 & 33 \\ \hline
+        sofa & 1 & 0.75 & 2 & 18 \\ \hline
+        bed & 3 & 0.90 & 2 & 17 \\ \hline
+        dresser & 7 & 0.75 & 3 & 36 \\ \hline
+        toilet & 1 & 1.00 & 1 & 15 \\ \hline
+        sink & 2 & 1.00 & 2 & 6 \\ \hline
+        shelving unit & 4 & 0.50 & 4 & 28 \\ \hline
+        desk & 7 & 0.70 & 4 & 30 \\ \hline
+        chair & 4 & 0.60 & 2 & 17 \\ \hline
+        side table & 7 & 0.70 & 3 & 64 \\ \hline
+        chairs & 7 & 0.75 & 12 & 40 \\ \hline
+        couch & 1 & 0.75 & 2 & 18 \\ \hline
+    \end{tabular}
+    }
+\end{table}
+
+\pagebreak
+{\scriptsize
+\begin{longtable}[!h]{|l|l|l|l|l|l|l|}
+    \caption{Objects types used in Dynamic House Sim and their associated metadata}
+    \label{tab:sampleable_objs}\\
+    \hline
+        \textbf{label} & \textbf{\# adjectives} & \textbf{sample prob} & \textbf{max count} & \textbf{move frequency} & \textbf{add/remove prob} & \textbf{\# edges} \\ \hline
+        apple & 2 & 0.80 & 15 & 0.40 & 0.20 & 9 \\ \hline
+        box & 6 & 0.70 & 4 & 0.40 & 0.01 & 11 \\ \hline
+        cereal & 9 & 0.50 & 4 & 0.20 & 0.10 & 2 \\ \hline
+        dishtowel & 11 & 0.75 & 8 & 0.20 & 0.00 & 1 \\ \hline
+        flour & 8 & 0.80 & 4 & 0.20 & 0.10 & 2 \\ \hline
+        jar & 10 & 0.75 & 6 & 0.15 & 0.05 & 3 \\ \hline
+        kettle & 6 & 0.75 & 4 & 0.40 & 0.00 & 4 \\ \hline
+        lettuce & 1 & 0.80 & 5 & 0.10 & 0.01 & 3 \\ \hline
+        milk & 6 & 0.80 & 2 & 0.10 & 0.10 & 2 \\ \hline
+        mug & 10 & 0.80 & 12 & 0.60 & 0.01 & 11 \\ \hline
+        oil & 9 & 0.80 & 4 & 0.10 & 0.05 & 2 \\ \hline
+        pasta & 6 & 0.75 & 8 & 0.10 & 0.00 & 2 \\ \hline
+        rice & 11 & 0.20 & 6 & 0.15 & 0.00 & 2 \\ \hline
+        soda & 12 & 0.50 & 8 & 0.10 & 0.10 & 2 \\ \hline
+        ladle & 9 & 0.80 & 6 & 0.40 & 0.00 & 1 \\ \hline
+        toy & 3 & 0.80 & 12 & 0.50 & 0.01 & 0 \\ \hline
+        egg & 2 & 0.80 & 12 & 0.05 & 0.10 & 2 \\ \hline
+        spray bottle & 6 & 0.50 & 4 & 0.33 & 0.00 & 6 \\ \hline
+        salt shaker & 4 & 0.50 & 2 & 0.25 & 0.00 & 3 \\ \hline
+        wine bottle & 7 & 0.40 & 6 & 0.10 & 0.10 & 3 \\ \hline
+        potato & 1 & 0.75 & 8 & 0.10 & 0.00 & 3 \\ \hline
+        pencil & 4 & 0.50 & 12 & 0.50 & 0.01 & 11 \\ \hline
+        soap bottle & 7 & 0.50 & 4 & 0.10 & 0.01 & 4 \\ \hline
+        plate & 7 & 0.80 & 12 & 0.40 & 0.00 & 9 \\ \hline
+        fork & 6 & 0.80 & 8 & 0.20 & 0.20 & 3 \\ \hline
+        book & 7 & 0.80 & 20 & 0.20 & 0.01 & 14 \\ \hline
+        pan & 9 & 0.75 & 6 & 0.20 & 0.05 & 2 \\ \hline
+        towel roll & 2 & 0.75 & 4 & 0.25 & 0.00 & 3 \\ \hline
+        butter knife & 2 & 0.75 & 4 & 0.20 & 0.01 & 3 \\ \hline
+        spoon & 9 & 0.75 & 16 & 0.20 & 0.00 & 2 \\ \hline
+        watch & 4 & 0.50 & 2 & 0.40 & 0.00 & 8 \\ \hline
+        phone & 7 & 0.75 & 2 & 0.90 & 0.00 & 13 \\ \hline
+        pen & 6 & 0.75 & 8 & 0.50 & 0.00 & 9 \\ \hline
+        credit card & 4 & 0.50 & 4 & 0.20 & 0.10 & 9 \\ \hline
+        candle & 8 & 0.60 & 12 & 0.40 & 0.20 & 6 \\ \hline
+        tissue box & 6 & 0.20 & 4 & 0.10 & 0.10 & 5 \\ \hline
+        newspaper & 8 & 0.60 & 5 & 0.60 & 0.20 & 12 \\ \hline
+        remote control & 4 & 0.75 & 4 & 0.75 & 0.00 & 12 \\ \hline
+        house plant & 8 & 0.75 & 12 & 0.01 & 0.01 & 8 \\ \hline
+        laptop & 13 & 0.60 & 4 & 0.75 & 0.10 & 12 \\ \hline
+        desk lamp & 4 & 0.50 & 4 & 0.01 & 0.01 & 7 \\ \hline
+        alarm clock & 4 & 0.20 & 1 & 0.01 & 0.00 & 13 \\ \hline
+        soap bar & 7 & 0.50 & 4 & 0.15 & 0.01 & 2 \\ \hline
+        toilet paper & 1 & 0.50 & 4 & 0.10 & 0.00 & 1 \\ \hline
+        baseball bat & 2 & 0.20 & 1 & 0.20 & 0.00 & 8 \\ \hline
+        dish sponge & 7 & 0.80 & 4 & 0.10 & 0.01 & 4 \\ \hline
+        tennis racket & 1 & 0.25 & 4 & 0.20 & 0.00 & 5 \\ \hline
+        basket ball & 1 & 0.20 & 1 & 0.20 & 0.00 & 11 \\ \hline
+        coffee machine & 3 & 0.60 & 2 & 0.01 & 0.00 & 2 \\ \hline
+        knife & 1 & 0.60 & 12 & 0.20 & 0.01 & 2 \\ \hline
+        bread & 4 & 0.50 & 4 & 0.14 & 0.10 & 2 \\ \hline
+        cup & 11 & 0.80 & 16 & 0.40 & 0.10 & 3 \\ \hline
+        pot & 9 & 0.50 & 4 & 0.10 & 0.00 & 4 \\ \hline
+        bottle & 11 & 0.90 & 15 & 0.25 & 0.10 & 5 \\ \hline
+        toaster & 2 & 0.80 & 1 & 0.01 & 0.00 & 2 \\ \hline
+        cloth & 8 & 0.90 & 6 & 0.20 & 0.01 & 2 \\ \hline
+        microwave & 2 & 0.80 & 1 & 0.00 & 0.00 & 2 \\ \hline
+        apples & 2 & 0.80 & 15 & 0.40 & 0.20 & 9 \\ \hline
+        oranges & 2 & 0.80 & 15 & 0.40 & 0.20 & 9 \\ \hline
+        bananas & 2 & 0.80 & 15 & 0.40 & 0.20 & 9 \\ \hline
+        orange & 2 & 0.80 & 15 & 0.40 & 0.20 & 9 \\ \hline
+        banana & 2 & 0.80 & 15 & 0.40 & 0.20 & 9 \\ \hline
+        lemon & 2 & 0.80 & 15 & 0.40 & 0.20 & 9 \\ \hline
+        garlic & 2 & 0.80 & 15 & 0.40 & 0.20 & 9 \\ \hline
+        peach & 2 & 0.80 & 15 & 0.40 & 0.20 & 9 \\ \hline
+        grapes & 2 & 0.80 & 15 & 0.40 & 0.20 & 9 \\ \hline
+        avocado & 2 & 0.80 & 15 & 0.40 & 0.20 & 9 \\ \hline
+        towels & 11 & 0.75 & 8 & 0.20 & 0.00 & 1 \\ \hline
+        beet & 1 & 0.80 & 5 & 0.10 & 0.01 & 3 \\ \hline
+        radish & 1 & 0.80 & 5 & 0.10 & 0.01 & 3 \\ \hline
+        eggplant & 1 & 0.80 & 5 & 0.10 & 0.01 & 3 \\ \hline
+        basil & 1 & 0.80 & 5 & 0.10 & 0.01 & 3 \\ \hline
+        tomato & 1 & 0.80 & 5 & 0.10 & 0.01 & 3 \\ \hline
+        kale & 1 & 0.80 & 5 & 0.10 & 0.01 & 3 \\ \hline
+        squash & 1 & 0.80 & 5 & 0.10 & 0.01 & 3 \\ \hline
+        yogurt & 6 & 0.80 & 2 & 0.10 & 0.10 & 2 \\ \hline
+        whole fat milk & 6 & 0.80 & 2 & 0.10 & 0.10 & 2 \\ \hline
+        zero fat milk & 6 & 0.80 & 2 & 0.10 & 0.10 & 2 \\ \hline
+        pop & 12 & 0.50 & 8 & 0.10 & 0.10 & 2 \\ \hline
+        teddy bear & 3 & 0.80 & 12 & 0.50 & 0.01 & 0 \\ \hline
+        legos & 3 & 0.80 & 12 & 0.50 & 0.01 & 0 \\ \hline
+        action figure & 3 & 0.80 & 12 & 0.50 & 0.01 & 0 \\ \hline
+        dinosaur & 3 & 0.80 & 12 & 0.50 & 0.01 & 0 \\ \hline
+        jigsaw & 3 & 0.80 & 12 & 0.50 & 0.01 & 0 \\ \hline
+        animal & 3 & 0.80 & 12 & 0.50 & 0.01 & 0 \\ \hline
+        butter & 2 & 0.80 & 12 & 0.05 & 0.10 & 2 \\ \hline
+        pepper shaker & 4 & 0.50 & 2 & 0.25 & 0.00 & 3 \\ \hline
+        paprika shaker & 4 & 0.50 & 2 & 0.25 & 0.00 & 3 \\ \hline
+        bottle of soap & 7 & 0.50 & 4 & 0.10 & 0.01 & 4 \\ \hline
+        plates & 7 & 0.80 & 12 & 0.40 & 0.00 & 9 \\ \hline
+        binder & 7 & 0.80 & 20 & 0.20 & 0.01 & 14 \\ \hline
+        document & 7 & 0.80 & 20 & 0.20 & 0.01 & 14 \\ \hline
+        books & 7 & 0.80 & 20 & 0.20 & 0.01 & 14 \\ \hline
+        binders & 7 & 0.80 & 20 & 0.20 & 0.01 & 14 \\ \hline
+        documents & 7 & 0.80 & 20 & 0.20 & 0.01 & 14 \\ \hline
+        spoons & 9 & 0.75 & 16 & 0.20 & 0.00 & 2 \\ \hline
+        smartphone & 7 & 0.75 & 2 & 0.90 & 0.00 & 13 \\ \hline
+        wallet & 4 & 0.50 & 4 & 0.20 & 0.10 & 9 \\ \hline
+        debit card & 4 & 0.50 & 4 & 0.20 & 0.10 & 9 \\ \hline
+        candles & 8 & 0.60 & 12 & 0.40 & 0.20 & 6 \\ \hline
+        box of tissues & 6 & 0.20 & 4 & 0.10 & 0.10 & 5 \\ \hline
+        pc & 13 & 0.60 & 4 & 0.75 & 0.10 & 12 \\ \hline
+        bar of soap & 7 & 0.50 & 4 & 0.15 & 0.01 & 2 \\ \hline
+        soap & 7 & 0.50 & 4 & 0.15 & 0.01 & 2 \\ \hline
+        dish soap & 7 & 0.80 & 4 & 0.10 & 0.01 & 4 \\ \hline
+        sponge & 7 & 0.80 & 4 & 0.10 & 0.01 & 4 \\ \hline
+        baguette & 4 & 0.50 & 4 & 0.14 & 0.10 & 2 \\ \hline
+        bottles & 11 & 0.90 & 15 & 0.25 & 0.10 & 5 \\ \hline
+\end{longtable}
+}

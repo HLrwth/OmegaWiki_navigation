@@ -1,0 +1,221 @@
+
+
+\begin{table}[t] 
+ \centering
+ \vspace{-2mm}
+ \small
+ \renewcommand\tabcolsep{1.0pt} % column space
+% \renewcommand\arraystretch{0.80} % row space
+\resizebox{1.0\columnwidth}{!}{
+ \begin{tabular}{lcc|cccc}
+ \toprule
+ Methods & LLMs & Exp & NE$\downarrow$ & OSR$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$  \\
+ \midrule
+ NavGPT (\citeauthor{zhou2023navgpt}) & GPT-3.5 & 3 & 8.02 & 26.4 & 16.7 & 13.0 \\
+ MapGPT (Ours) & GPT-3.5 & \textbf{1} & 8.48 & 29.6 & 19.4 & 11.6   \\
+ DiscussNav (\citeauthor{long2023discuss}) & GPT-4 & 5 & 6.30 & 51.0 & 37.5 & 33.3 \\
+ MapGPT (Ours) & GPT-4 & \textbf{1} & 5.80 & \textbf{61.6} & 41.2 & 25.4 \\
+ MapGPT (Ours) & GPT-4V & \textbf{1} & \textbf{5.62} & 57.9 & \textbf{47.7} & \textbf{38.1} \\
+ \bottomrule
+ \end{tabular}
+ }
+ \vspace{-2mm}
+\caption{Results on 72 various scenes of the R2R dataset. ``Exp'' refers to the number of GPT experts.  
+}
+ \vspace{-2mm}
+\label{table:72_scenes}
+\end{table}
+%%%%%%%%%%%%%%% 72 scenes %%%%%%%%%%%%%%%%%%
+
+
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Experimental Settings}
+
+\paragraph{Datasets and Evaluation}
+We choose two datasets, R2R~\cite{anderson2018vision} and REVERIE~\cite{qi2020reverie}, to validate our MapGPT since they have distinct instruction styles. R2R provides detailed step-by-step instructions while REVERIE only offers a high-level description of finding the target object, which usually requires more exploration in the environment.
+To unify the prompt system, we focus only on navigation performance, which involves finding the correct location or object to stop, while neglecting the object grounding sub-task in REVERIE. We therefore adopt several evaluation metrics for navigation, including Navigation Error (NE, the distance between agent's final location and the target location), Success Rate (SR), Oracle Success Rate (OSR, SR given Oracle stop policy), and SR penalized by Path Length (SPL).
+
+
+\subsection{Experimental Results}
+
+
+\subsubsection{Results on the Room-to-Room Dataset}
+
+\noindent\textbf{Various scenes.}
+As shown in Table~\ref{table:72_scenes}, 
+we employ an identical sampled subset (72 scenarios, 216 trajectories) as in NavGPT's experiment to evaluate the zero-shot performance across various scenarios.
+In addition, some of DiscussNav's experiments fuse five repeated predictions to enhance performance. 
+For a fair comparison, we evaluate the performance of our MapGPT, and previous NavGPT and DiscussNav under the single-prediction setting.
+For a two-stage system, MapGPT outperforms previous models when applied to different LLMs (including GPT-3.5 and GPT-4). 
+When utilizing GPT-4V as a one-stage agent, combined with the proposed map-guided prompting with adaptive path planning, MapGPT achieves a success rate of 47.7\%.
+MapGPT (GPT-4 based) has limited performance on the SPL metric, which could be attributed to the fact that map-guided prompting encourages the agent to continue global exploration when encountering insufficient textual descriptions. The agent has a longer navigation path, thus impacting the SPL metric. On the other hand, MapGPT based on GPT-4V avoids the issue of information loss during vision-to-text conversion and achieves an SPL of 38.1\%.
+
+
+%%%%%%%%%%%% val unseen %%%%%%%%%%%%
+\begin{table}[t] 
+ \centering
+ \vspace{-2mm}
+ \small
+ \renewcommand\tabcolsep{1.0pt} % column space
+% \renewcommand\arraystretch{0.80} % row space
+\resizebox{1.0\columnwidth}{!}{
+ \begin{tabular}{llcccc}
+ \toprule
+ Settings & Methods & NE$\downarrow$ & OSR$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$  \\
+ \midrule
+ \multirow{3}{*}{Train} 
+& Seq2Seq~\cite{anderson2018vision} & 7.81 & 28 & 21 & - \\
+ & Speaker~\cite{fried2018speaker} & 6.62 & 45 & 35 & - \\
+ % & Speaker-Follower~\cite{fried2018speaker} & 6.62 & 45 & 35 & - \\
+ & EnvDrop~\cite{tan2019learning} & 5.22 & - & 52 & 48 \\
+ \midrule
+ \multirow{6}{*}{Pretrain}
+ & LangNav \cite{pan2023langnav} & - & - & 43 & - \\
+ & PREVALENT \cite{hao2020towards} & 4.71 & - & 58 & 53 \\
+ & RecBERT \cite{hong2021vln} & 3.93 & 69 & 63 & 57  \\
+  & HAMT \cite{chen2021history} & 2.29 & 73 & 66 & 61  \\
+  & DUET \cite{chen2022think} &3.31 & 81 & 72 & 60 \\
+ & ScaleVLN \cite{wang2023scaling} & 2.09 & 88 & 81 & 70 \\
+ \midrule
+ \multirow{3}{*}{ZS} 
+ % & DUET (Init. LXMERT \cite{tan2019lxmert}) & 9.74 & 7 & 1 & 0 \\
+ & NavGPT \cite{zhou2023navgpt} & 6.46 & 42 & 34 & 29 \\
+ & MapGPT (with GPT-4) & 6.29 & 57.6 & 38.8 & 25.8 \\
+ & MapGPT (with GPT-4V)  & \textbf{5.63} & \textbf{57.6} & \textbf{43.7} & \textbf{34.8} \\
+ \bottomrule
+ \end{tabular}
+}
+% \vspace{-3mm}
+\caption{Results on the validation unseen set of the R2R dataset. MapGPT outperforms two non-pretrained methods and the zero-shot NavGPT.}
+% \vspace{-6mm}
+\label{table:r2r_unseen}
+\end{table}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\noindent\textbf{Validation unseen set.}
+We further compare the navigation performance between the proposed MapGPT and previous NavGPT on a larger validation unseen set with 11 scenes and 783 trajectories. As shown in Table~\ref{table:r2r_unseen}, due to the distribution difference, the success rate of MapGPT is slightly lower (38.8\% with GPT-4 and 43.7\% with GPT-4V) compared to the results on the 72 scenes. 
+Compared to NavGPT (GPT-4 based), MapGPT (GPT-4 based) exhibits a noticeable reduction in NE, leading by 4.8\% in SR, and a substantial 15.6\% improvement in OSR. 
+Obviously, our proposed map-guided prompting with adaptive planning has raised the upper limit of agent navigation ability (OSR), thus increasing final success rate. However, due to information loss in the two-stage pipeline, MapGPT (GPT-4 based) tends to continue exploring when encountering insufficient description and has a weaker SPL performance. Nevertheless, the GPT-4V-based agent does not suffer from this issue, thus achieving 34.8\% in SPL.
+
+
+\subsubsection{Results on the REVERIE Dataset}
+
+
+Benefiting from the flexible single-expert system and the utilization of a universal map-guided prompting and planning, we effortlessly apply MapGPT to the REVERIE dataset with different instruction styles.
+Considering the API costs and easier comparison for future work, we randomly sample 500 instructions from the validation unseen set for the zero-shot setting REVERIE benchmark.
+
+
+\noindent\textbf{Validation unseen set.}
+As shown in Table~\ref{table:reverie}, MapGPT exhibits greater competitiveness on REVERIE (31.6\% SR), significantly outperforming zero-shot NavGPT and some training-only models across all metrics. Moreover, when compared to HAMT which benefits from the pretraining and fine-tuning process, MapGPT demonstrates a highly competitive performance as well. 
+
+\noindent\textbf{Backtracking ratio.}
+We analyze the trajectory of each case, and if there are repeated visits to previously visited locations, we consider it as backtracking and calculate the ratio of such occurrences in both NavGPT and MapGPT for comparison on the REVERIE dataset.
+MapGPT experiences at least one instance of backtracking in 49\% of cases, and among them, there is an 80\% probability of successfully correcting its erroneous navigation path at least once. As a comparison, NavGPT, which does not utilize any maps and planning, performs poorly on this metric. Only 18\% of cases involve backtracking to visited nodes, and among these cases, 53\% of instances successfully correct the previous exploration error at least once.
+
+
+%%%%%%%%%%%% REVERIE %%%%%%%%%%%%
+\begin{table}[t] 
+ \centering
+ \vspace{-2mm}
+ \small
+ \renewcommand\tabcolsep{1.0pt} % column space 
+ \resizebox{1.0\columnwidth}{!}{
+ \begin{tabular}{llccc}
+ \toprule
+ Settings & Methods & OSR$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$  \\
+ \midrule
+ \multirow{4}{*}{Train}
+  & Seq2Seq~\cite{anderson2018vision}  & 8.07 & 4.20 & 2.84 \\
+  & RCM~\cite{wang2019reinforced}  & 14.2 & 9.29 & 6.97 \\
+  & SMNA~\cite{ma2019self} & 11.3 & 8.15 & 6.44 \\
+  & FAST-MATTN~\cite{qi2020reverie}  & 28.2 & 14.4 & 7.19 \\
+  \midrule
+  \multirow{3}{*}{Pretrain}
+  & HAMT \cite{chen2021history}  & 35.4 & 31.6 & 29.6  \\
+  & DUET \cite{chen2022think}  & 50.0 & 45.8 & 35.3 \\
+  & LAD \cite{li2023layout} & 64.0 & 57.0 & 37.9 \\
+ \midrule
+ \multirow{3}{*}{ZS}
+ & NavGPT~\cite{zhou2023navgpt} & 28.3 & 19.2 & 14.6\\
+ & MapGPT (with GPT-4)  & \textbf{42.6} & 28.4 & 14.5 \\
+ & MapGPT (with GPT-4V)  & 36.8 & \textbf{31.6} & \textbf{20.3} \\
+ \bottomrule
+ \end{tabular}
+ }
+% \vspace{-3mm}
+\caption{Comparison on a randomly sampled subset from the validation unseen set of the REVERIE dataset. Note that we have retested the released HAMT and DUET on this same subset.}
+ \vspace{-1mm}
+\label{table:reverie}
+\end{table}
+
+
+
+
+
+
+%%%%%%%%%%%% case %%%%%%%%%%%%
+\begin{figure*}[t]
+\begin{center}
+ \includegraphics[width=1.0\linewidth]{fig/case.pdf}
+\end{center}
+\vspace{-2mm}
+  \caption{
+  A successful case on REVERIE showcases MapGPT's (GPT-4V based) various abilities, including global exploration (blue), map understanding (yellow), and adaptive multi-step path planning (green). The six images on the right represent six unexplored places at step 4. Among these, MapGPT focuses on four possible places and systematically explores them until it discovers the bathroom when moving to place 8.
+  }
+% \vspace{-5mm}
+\label{fig:case}
+\end{figure*}
+
+\subsection{Ablation Study}
+
+As shown in Table~\ref{table:ablation}, we explore the effectiveness of different prompt designs on 72 various scenes of the R2R dataset.
+
+\noindent\textbf{Coordinate Maps vs. Topological Maps.} DUET encodes the precise GPS coordinates of each node for graph learning. We also attempt to input these coordinates into GPT for understanding and reasoning. However, the agent appears to struggle with global  exploration based on the coordinates, resulting in a performance decline compared to the baseline that does not utilize the map. On the other hand, our proposed map-guided prompting method provides the topological relationship in a natural language form for GPT-4 and GPT-4V to understand, leading to a significant performance improvement.
+
+\begin{table}[t] 
+ \centering
+ % \vspace{-2mm}
+ \small
+ \renewcommand\tabcolsep{2.0pt}
+\resizebox{1.0\columnwidth}{!}{
+\begin{tabular}{l|cc|cccc}
+ \toprule
+ LLMs & Map & Planning & NE$\downarrow$ & OSR$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$  \\
+ \midrule
+ \multirow{3}{*}{GPT-4}
+  & $\times$ & $\times$ & 6.49 & 49.5 & 32.9 & 19.4 \\
+  & Topological & $\times$ & 6.40 & 59.7 & 37.5 & 24.8   \\
+  & Topological & Adaptive & 5.80 & 61.6 & 41.2 & 25.4 \\
+  \midrule
+  \multirow{5}{*}{GPT-4V}
+  & $\times$ & $\times$ & 5.96 & 58.8	& 42.6 & 34.7 \\
+  & Coordinate & $\times$ & 6.12 & 55.1 &	41.2 & 32.8\\
+  & Topological & $\times$ & 5.89	& 56.5 & 44.9 &	36.5 \\
+  & Topological & Action & 5.82 &	58.3 & 45.4 & 35.6 \\
+   & Topological & Adaptive & 5.62	& 57.9 & 47.7 &	38.1\\
+ \bottomrule
+ \end{tabular}
+}
+% \vspace{-2mm}
+\caption{Ablation of different map or planning designs on 72 various scenes of the R2R dataset.   
+}
+\label{table:ablation}
+ \vspace{-2mm}
+\end{table}
+
+
+\noindent\textbf{Global Action Planning vs. Adaptive Path Planning.}
+DUET develops a global action planning, which involves selecting an optimal node from both accessible and unexplored inaccessible nodes, and teleporting the agent to that node. We also implement a similar agent that incorporates nodes from the ``Supplementary Info" into the action space for action planning by GPT-4V. Experimental results indicate that this approach does not significantly improve the zero-shot agent equipped with GPT. Instead, we adopt an adaptive planning approach, where GPT explicitly outputs a segment of multi-step path planning, allowing flexible attention to multiple potential nodes or sub-goals and the ability to correct previous errors. 
+This effectively leverages the advantages of the GPT for thinking and planning, rather than selecting a single action.
+
+
+
+\subsection{Case Study}
+\label{sec:case}
+
+In Figure~\ref{fig:case}, we showcase a successful example from REVERIE that demonstrates the various abilities of MapGPT (GPT-4V based). This example poses some challenges for a zero-shot agent since the places observed at place 4, namely places 5 and 9, as well as the previously observed places 1, 6, 7, and 8, do not contain the bathroom which is behind the door. Additionally, the instructions in REVERIE typically do not include information about turning or any other specific actions. Therefore, the agent needs to explore the entire environment to determine the correct direction.
+Benefiting from map-guided prompting with adaptive planning, MapGPT demonstrates a strong understanding of the topological relationships between nodes and adaptively performs multi-step path planning. Based on six unexplored global candidates, the agent systematically conducts global exploration by selecting the four most probable nodes, as they are situated within the bedroom and are more likely to be connected to the bathroom. Besides, the planning content mentions the possibility of backtracking to place 2 for re-exploration if necessary, and is also adaptively updated upon discovering the direct connection between places 5 and 4 in the map.
+After several steps, when the agent moves to place 8, it discovers the bathroom hidden behind the door and successfully reaches the destination.

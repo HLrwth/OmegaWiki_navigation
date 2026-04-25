@@ -1,0 +1,127 @@
+
+\documentclass[letterpaper, 10 pt, conference]{ieeeconf}  %
+
+
+\IEEEoverridecommandlockouts                              %
+
+\overrideIEEEmargins                                      %
+
+
+
+\input{includes/krishnas_default_includes}
+
+\input{includes/colors_and_icons}
+
+\input{includes/krishnas_macros}
+
+\usepackage[backref=page,breaklinks,colorlinks,bookmarks,citecolor=flodarkpurple]{hyperref}
+
+
+\newcommand{\coolname}{\textit{ConceptGraphs}}
+\newcommand{\coolnamedetect}{\coolname-\textit{Detector}}
+\newcommand{\coolabbr}{\textit{CG}}
+\newcommand{\coolabbrdetect}{\textit{CG-D}}
+\newcommand{\webpage}{https://concept-graphs.github.io/}
+
+\newcommand{\authorhref}[3][flodarkpurple]{\href{#2}{\color{#1}{#3}}}
+
+
+\title{ConceptGraphs Open-Vocabulary 3D Scene Graphs for Perception and Planning}
+
+
+\author{
+\authorhref{https://georgegu1997.github.io/}{Qiao Gu}$^{\dagger*1}$, 
+\authorhref{https://www.alihkw.com/}{Ali Kuwajerwala}$^{\dagger*2}$, 
+\authorhref{https://sachamorin.github.io/}{Sacha Morin}$^{*2}$, 
+\authorhref{https://krrish94.github.io/}{Krishna Murthy Jatavallabhula}$^{*3}$, \\
+\authorhref{https://bipashasen.github.io/}{Bipasha Sen}$^{2}$,
+\authorhref{https://skymanaditya1.github.io/}{Aditya Agarwal}$^{2}$, 
+\authorhref{https://www.jhuapl.edu/work/our-organization/research-and-exploratory-development/red-staff-directory/corban-rivera}{Corban Rivera}$^5$,
+\authorhref{https://scholar.google.com/citations?user=92bmh84AAAAJ}{William Paul}$^5$,
+\authorhref{https://mila.quebec/en/person/kirsty-ellis/}{Kirsty Ellis}$^{2}$, \\
+\authorhref{https://engineering.jhu.edu/faculty/rama-chellappa/}{Rama Chellappa}$^6$,
+\authorhref{https://people.csail.mit.edu/ganchuang/}{Chuang Gan}$^7$,
+\authorhref{https://celsodemelo.net/}{Celso Miguel de Melo}$^{4}$, \\
+\authorhref{http://web.mit.edu/cocosci/josh.html}{Joshua B. Tenenbaum}$^{3}$,
+\authorhref{https://groups.csail.mit.edu/vision/torralbalab/}{Antonio Torralba}$^{3}$,
+\authorhref{http://www.cs.toronto.edu//~florian/}{Florian Shkurti}$^{1}$
+\authorhref{http://liampaull.ca/}{Liam Paull}$^{2}$,
+\\
+$^{1}$\href{https://robotics.utoronto.ca/}{University of Toronto}, 
+$^{2}$\href{https://montrealrobotics.ca/}{Université de Montréal}, 
+$^{3}$\href{https://www.mit.edu/}{MIT},
+$^{4}$\href{https://www.arl.army.mil/}{DEVCOM ARL},
+$^{5}$\href{https://www.jhuapl.edu/}{JHU APL},
+$^{6}$\href{https://www.jhu.edu/}{JHU},
+$^{7}$\href{https://umass.edu/}{UMass}
+\thanks{$\dagger$Project Lead  *Equal Contribution}
+}
+
+\begin{document}
+
+
+\makeatletter
+\let\@oldmaketitle\@maketitle
+\renewcommand{\@maketitle}{\@oldmaketitle
+\centering
+\vspace{-0.5em}
+\includegraphics[width=\linewidth, trim={1.1cm 0 0.8cm 0}]{figures/concept-graphs-splash-v3.pdf}
+\vspace{-1.5em}
+\captionof{figure}{
+\textbf{\coolname} builds open-vocabulary 3D scene graphs. We (a) design an object-based mapping system that only assumes class-agnostic instance masks and fuses them to 3D, (b) interprets and extracts language tags for each mapped instance leveraging large vision-language models, and (c) builds a graph of object spatial relationships by leveraging priors encoded in large language models. 
+The object-centric nature of \coolname{} allows easy map maintenance and promotes scalability, and the graph structure provides relational information within the scene.
+Furthermore, our scene graph representations are easily mapped to natural language formats to interface with LLMs, enabling them 
+to answer complex scene queries and granting robots access to useful facts about surrounding objects, such as traversability and utility.
+We implement and demonstrate \coolname{} on a number of real-world robotics tasks across wheeled and legged mobile robot platforms. (\href{https://concept-graphs.github.io/}{Webpage}) (\href{https://youtu.be/mRhNkQwRYnc}{Explainer Video})
+}
+\label{fig:splash}
+\vspace{-0.98em}
+}
+\makeatother
+
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+\input{text/00-abstract}
+
+\setcounter{figure}{1} %
+
+\input{text/01-introduction}
+
+
+
+\input{text/03-approach}
+
+\input{text/04-results}
+
+\input{text/02-related-work}
+
+\input{text/05-conclusion}
+
+\input{text/06-acknowledgements}
+
+\section*{Appendix}
+
+\setcounter{section}{0}
+\setcounter{equation}{0}
+\setcounter{figure}{0}
+\setcounter{table}{0}
+
+\renewcommand{\thesection}{A\arabic{section}}
+\renewcommand{\thefigure}{A.\arabic{figure}}
+\renewcommand{\thetable}{A.\arabic{table}}
+\renewcommand{\theequation}{A.\arabic{equation}}
+
+\input{text/app-0-contributions}
+\input{text/app-1-scenegraph-impl-details}
+\input{text/app-2-planner-impl-details}
+\input{text/app-3-query-details}
+\input{text/app-4-jackal}
+\input{text/app-5-limitations}
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{IEEEtranBST/IEEEabrv, root}
+
+\end{document}

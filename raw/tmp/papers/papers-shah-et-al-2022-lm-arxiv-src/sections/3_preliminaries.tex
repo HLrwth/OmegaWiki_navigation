@@ -1,0 +1,17 @@
+\section{Preliminaries}
+\label{sec:preliminaries}
+
+\begin{wrapfigure}{R}{0.6\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/models.pdf}
+    \caption{\sysName uses \vlm to infer a joint probability distribution over textual landmarks and image observations. \gcc constitutes an image-conditioned distance function and policy that can control the robot.}
+    \label{fig:models}
+\end{wrapfigure}
+
+\sysName consists of three large, pre-trained models for processing language, associating images with language, and visual navigation.
+
+\noindent \textbf{Large language models} are generative models based on the Transformer architecture~\cite{vaswani2017attention}, trained on large corpora of internet text. \sysName uses the GPT-3 \llm~\cite{brown2020gpt3}, to parse textual instructions into a sequence of landmarks.
+
+\noindent \textbf{Vision-and-language models} refer to models that can associate images and text, e.g. image captioning, visual question-answering, etc.~\cite{alayrac2022flamingo, li2019visualbert, chen2020uniter}. We use the CLIP \vlm~\cite{radford2021learning}, a model that jointly encodes images and text into an embedding space that allows it to determine how likely some string is to be associated with a given image. We can jointly encode a set of landmark descriptions $t$ obtained from the \llm and a set of images $i_k$ to obtain their \vlm embeddings $\{T, I_k\}$ (see Fig.~\ref{fig:components}). Computing the cosine similarity between these embeddings, followed by a softmax operation results in probabilities $P(i_k | t)$, corresponding to the likelihood that image $i_k$ corresponds to the string $t$. \sysName uses this probability to align landmark descriptions with images.
+
+\noindent \textbf{Visual navigation models} learn navigation behavior and navigational affordances directly from visual observations~\cite{savinov2018sptm, chaplot2020ans, hirose2019deep, wijmans2020ddppo, shah2020ving}, associating images and actions through time. We use the ViNG \gcc~\cite{shah2020ving}, a goal-conditioned model that predicts temporal distances between pairs of images and the corresponding actions to execute (see Fig.~\ref{fig:components}). This provides an interface between images and embodiment. The \gcc  serves two purposes: (i) given a set of observations in the target environment, the distance predictions from the \gcc can be used to construct a topological graph $\gG(V, E)$ that represents a ``mental map'' of the environment; (ii) given a ``walk'', comprising of a sequence of connected subgoals to a goal node, the \gcc can navigate the robot along this plan. The topological graph $\gG$ is an important abstraction that allows a simple interface for planning over past experience in the environment and has been successfully used in prior work to perform long-horizon navigation~\cite{shah2022viking, meng2020scaling, bruce2018deployable}. To deduce connectivity in $\gG$, we use a combination of learned distance estimates, temporal proximity (during data collection), and spatial proximity (using GPS measurements). For every connected pair of vertices $\{v_i, v_j\}$, we assign this distance estimate to the corresponding edge weight $D(v_i, v_j)$. For more details on the construction of this graph, see Appendix~\ref{app:graph}.

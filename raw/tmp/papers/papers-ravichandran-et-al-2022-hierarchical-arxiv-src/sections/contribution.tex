@@ -1,0 +1,47 @@
+%!TEX root = ../main.tex
+
+
+\section{Learning Navigation Policies on 3D Scene Graphs}
+\label{sec:contribution}
+
+
+We propose an approach to learn navigation policies for a robot that uses a 3D Dynamic Scene Graph (DSG) 
+as a representation of the environment. 
+% The policies we wish to learn map to robot-centric actions such as motion primitives.
+ %While in Section~\ref{sec:experiments} we provide an example where the navigation has the goal of 
+ %finding target objects in the environment, the approach is general and can be trained in a task-dependent fashion.
+%\myParagraph{Setup and Objective} 
+Our robot is equipped with a stereo camera and an Inertial Measurement Unit.
+ % and it is using visual-inertial odometry.
+% Note that we do not require an absolute location.
+% \todo{We should specify that we're not building DSGs in real-time}
+The robot uses a Spatial PerceptIon eNgine (SPIN) similar to the one presented in~\cite{Rosinol20rss-dynamicSceneGraphs,Rosinol21arxiv-Kimera} to construct a DSG from sensor data, and
+ is capable of executing a finite set of motion primitives. % (\eg ``move 1 meter to the right'').
+ In particular, in this paper we assume the action space $\mathcal{A} = \{\texttt{move forward}, \texttt{turn left}, \texttt{turn right}\}$, 
+ but the approach can be adapted to support other action spaces including continuous ones.
+
+Our goal is to learn a policy $\pi_\theta(a | \calG)$  with learned parameters $\theta$ that maximizes reward, where $\calG$ is a graph observation constructed directly from the DSG and $a$ is a distribution over the action space $\mathcal{A}$. % and robot's history of pose estimates.
+The following sections discuss the DSG construction (Section~\ref{sec:dsg}), the graph observation $\calG$ (Section~\ref{sec:asg}), 
+and the graph neural network that encodes our navigation policy (Section~\ref{sec:policy-network}).
+% We implement the policy $\pi(\mathcal{G})$ as a graph neural network, which we describe in Section~\ref{sec:policy-network}.
+
+\vspace{-0.5mm}
+\subsection{3D Dynamic Scene Graph}
+\label{sec:dsg}
+
+\input{sections/contribution_dsg}
+
+\vspace{-0.5mm}
+\subsection{Graph Observation}
+\label{sec:asg}
+
+\input{sections/contribution_architecture}
+
+
+\subsection{Graph Neural Network Policy}
+\label{sec:policy-network}
+
+\input{sections/contribution_gnn_prelims}
+
+\input{sections/contribution_policy_architecture.tex}
+

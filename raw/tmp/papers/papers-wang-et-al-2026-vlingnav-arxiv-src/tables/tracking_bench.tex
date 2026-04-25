@@ -1,0 +1,30 @@
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{\textbf{Performance on embodied visual tracking.} Comparison on EVT-Bench~\citep{wang2025trackvla}. $\dag$: Use GroundingDINO~\citep{liu2023grounding} as the open-vocabulary detector. $\ddag$: Use SoM~\citep{yang2023set} with GPT-4o~\citep{openai2024introducing} as the visual foundation model.}
+    \begin{tabular}{lcccccc}
+        \toprule
+        \multirow{2}{*}{Method} & \multicolumn{3}{c}{\textbf{\textit{Single Target Tracking}}} & \multicolumn{3}{c}{\textbf{\textit{Distracted Tracking}}} \\
+        \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+        & SR$\uparrow$ & TR$\uparrow$ & CR$\downarrow$ & SR$\uparrow$ & TR$\uparrow$ & CR$\downarrow$ \\
+        \midrule
+        IBVS$\dag$~\citep{gupta2016novel} & 42.9 & 56.2 & 3.75 & 10.6 & 28.4 & 6.14 \\
+        PoliFormer$\dag$~\citep{zeng2024poliformer} & 4.67 & 15.5 & 40.1 & 2.62 & 13.2 & 44.5 \\
+        EVT~\citep{zhong2024empowering} & 24.4 & 39.1 & 42.5 & 3.23 & 11.2 & 47.9 \\
+        EVT$\ddag$~\citep{zhong2024empowering} & 32.5 & 49.9 & 40.5 & 15.7 & 35.7 & 53.3 \\
+        Uni-NaVid~\citep{zhang2024uni} & 53.3 & 67.2 & 12.6 & 31.9 & 50.1 & 21.3 \\				
+        TrackVLA~\citep{wang2025trackvla} & 85.1 & 78.6 & \underline{1.65} & 57.6 & 63.2 & 5.80 \\
+        NavFoM~\citep{zhang2025embodied} & 86.0 & 80.5 & - & 61.4 & 68.2 & - \\
+        NavFoM*~\citep{zhang2025embodied} & 88.4 & 80.7 & - & 62.0 & 67.9 & - \\
+        TrackVLA++~\citep{liu2025trackvla++} & 86.0 & \underline{81.0} & 2.10 & \underline{66.5} & 68.8 & \textbf{4.71} \\
+        \midrule
+        \rowcolor{gray!20}
+        \textbf{\ours(SFT)} & \underline{87.2} & 78.9 & \textbf{1.23} & 66.1 & \underline{69.7} & \underline{4.78} \\
+        \rowcolor{gray!20}
+        \textbf{\ours} & \textbf{88.4} & \textbf{81.2} & 2.07 & \textbf{67.6} & \textbf{73.5} & 5.51 \\
+        \bottomrule
+    \end{tabular}
+
+    \label{tab:evt-bench}
+\end{table}
+    

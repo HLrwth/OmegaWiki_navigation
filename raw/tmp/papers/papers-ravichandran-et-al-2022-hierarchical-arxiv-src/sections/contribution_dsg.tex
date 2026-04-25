@@ -1,0 +1,61 @@
+%!TEX root = ../main.tex
+
+%TODO(nathan) decide on whether to use journal reference
+%TODO(nathan) shorten
+
+
+A 3D Dynamic Scene Graph (DSG)~\cite{Rosinol20rss-dynamicSceneGraphs} represents the environment as a graph, where
+nodes correspond to spatial concepts (\eg objects, places) -- potentially with a set of attributes, while edges represent relations
+among concepts. The model is hierarchical, since nodes are grouped into layers
+corresponding to different levels of abstraction (Fig.~\ref{fig:graph-obs}a).
+
+%\todo{make figures
+    %larger (less white space), add layer labels to (a), add LRL (or "Action Layer") in (c), play with visualization to make (b) more readable}
+% an extension of the notion of 3D scene graphs~\cite{armeni20193d} as a concise method of representing hierarchical information about the environment. A DSG is a layered graph-like structure that represents spatial and semantic information about environment in a self consistent way~\cite{rosinalrss2020}.
+Rosinol \etal \citet{Rosinol20rss-dynamicSceneGraphs} propose a DSG with five layers to describe an indoor environment. We review each layer and the corresponding nodes
+and edges below. We use a subset of relevant nodes and edges to build the graph observation for our navigation policy in Section~\ref{sec:asg}.
+% , describing the following hierarchy of concepts:
+
+\myParagraph{Layer 1: Metric-Semantic 3D Mesh} The lowest layer in the DSG is a dense 3D mesh, where
+each Mesh node is assigned a position and semantic label, while edges describe the topology of the mesh.
+In the implementation of~\cite{Rosinol20rss-dynamicSceneGraphs}, an ESDF (Euclidean Signed Distance Function) is also used to provide an alternative voxel-based representation of the
+%  this layer is also equipped with an ESDF (Euclidean Signed Distance Function) that provides an alternative (voxel-based) representation of the dense
+geometry of the environment in this layer.
+% nodes (vertices) and connections between them (faces).
+
+\myParagraph{Layer 2: Objects and Agents} This layer contains both dependently mobile entities (\emph{objects}) and independently mobile entities (\emph{agents}). % An agent can be a robot or a human, and 
+An agent is represented as a collection of nodes describing the 3D position of the agent at time $t$ and other attributes (\eg the 3D shape of the agent). The set of agents includes the robot that is  building the DSG and its trajectory. All objects have a collection of spatial attributes (\eg~3D position, bounding box) and semantic attributes (\eg~class). Each Object node is connected to the Mesh nodes in Layer 1 that comprise the object.
+%Additionally, known objects may have a full 6-DOF pose and representative mesh.
+% Layer 2 is notionally comprised of the dynamic elements of the DSG~\footnote{\citet{rosinalrss2020} assume in their work that objects are static ---\wrt~the timeline the DSG is being created over--- but there is nothing stopping more dynamic objects from being modeled the same way as agents.}.
+
+\myParagraph{Layer 3: Places and Structure} This layer, like {Layer 2}, is divided into two categories: places and structure. Place nodes represent free-space locations in the environment and edges between Place nodes denote straight-line traversability.
+Place nodes and the corresponding edges form a topological map of the environment that can be used for path planning.
+In addition, each Place node has an edge connecting it to the nearest objects and agents in {Layer 2}.
+The second category of nodes (structure) represents structural elements in the environment such as walls, windows, and columns: semantically relevant regions of occupied-space in the environment.
+
+\myParagraph{Layer 4: Rooms} Each node in Layer 4 represents a room in an indoor environment and has
+a 3D location and bounding box as attributes.
+Each room is also assumed to share an edge to any Place node in {Layer 3} that is contained within it, and any structural element that either comprises the room (\eg~walls) or is contained within it (\eg~columns).
+Intuitively, rooms induce a grouping of Place nodes that are spatially (and likely semantically) related.
+% While room nodes represent what we traditionally think of
+Room nodes capture both traditional concepts of a room (\eg~kitchen, bedroom, living room)
+%they also represent less traditional regions of free-space, such as hallways and corridors.
+and other regions of free-space (\eg~hallways, corridors).
+%Adjacent rooms are connected by an edge if traversable free-space exists between them.
+% there is traversable free-space between the two rooms (\ie~if there exists an edge between a place node in one room and a place node in the other).
+%there exists an edge between a place node in one room and a place node in the other.
+
+\myParagraph{Layer 5: Buildings} A building is the highest level of abstraction in the DSG hierarchy considered in~\cite{Rosinol20rss-dynamicSceneGraphs}.
+A Building node is assumed to share an edge with any room contained within the building. %Similarly to~\cite{Rosinol20rss-dynamicSceneGraphs}, in this paper we focus on DSGs including a single Building node.
+
+% As emphasized in~\cite{rosinalrss2020}, the DSG can be easily customized to other types of indoor or outdoor environments.
+As emphasized in~\cite{Rosinol20rss-dynamicSceneGraphs}, the DSG can be easily customized for other (indoor or outdoor) environments.
+For instance,
+we may add a new layer between {Layer 4} and {Layer 5} to capture the concept of \emph{floors} in a building,
+or we can add additional layers at the top to model a neighborhood or a city.
+% emphasize the flexibility of this model; indeed it should be apparent that this hierarchy can be easily modified to incorporate concepts that may be important to have for a specific application, \eg~adding a new layer between \emph{Layer 4} and \emph{Layer 5} that captures the concept of floors or regions of a building.
+%Therefore, DSGs provide a general representation for both static and dynamic 3D environments.
+Moreover, the works~\cite{Rosinol20rss-dynamicSceneGraphs, Rosinol21arxiv-Kimera} provide an automated way of building DSGs from sensor data collected by a robot, making them a suitable high-level representation to be used as an observation for a policy network.
+As described in Section~\ref{sec:experiments}, we first build the overall DSG for an environment, and then selectively disclose it to the robot during training; this avoids the % computational
+cost of rebuilding the DSG from scratch in each training episode.
+We use the notation \DSGt to denote the portion of the DSG observed by the robot from the beginning of the episode until time $t$.

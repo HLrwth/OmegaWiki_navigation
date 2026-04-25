@@ -1,0 +1,260 @@
+\begin{thebibliography}{10}
+
+\bibitem{achiam2023gpt}
+Josh Achiam, Steven Adler, Sandhini Agarwal, Lama Ahmad, Ilge Akkaya, Florencia~Leoni Aleman, Diogo Almeida, Janko Altenschmidt, Sam Altman, Shyamal Anadkat, et~al.
+\newblock Gpt-4 technical report.
+\newblock {\em arXiv preprint arXiv:2303.08774}, 2023.
+
+\bibitem{ahn2022can}
+Michael Ahn, Anthony Brohan, Noah Brown, Yevgen Chebotar, Omar Cortes, Byron David, Chelsea Finn, Chuyuan Fu, Keerthana Gopalakrishnan, Karol Hausman, et~al.
+\newblock Do as i can, not as i say: Grounding language in robotic affordances.
+\newblock {\em arXiv preprint arXiv:2204.01691}, 2022.
+
+\bibitem{batra2020objectnav}
+Dhruv Batra, Aaron Gokaslan, Aniruddha Kembhavi, Oleksandr Maksymets, Roozbeh Mottaghi, Manolis Savva, Alexander Toshev, and Erik Wijmans.
+\newblock Objectnav revisited: On evaluation of embodied agents navigating to objects.
+\newblock {\em arXiv preprint arXiv:2006.13171}, 2020.
+
+\bibitem{blukis2022persistent}
+Valts Blukis, Chris Paxton, Dieter Fox, Animesh Garg, and Yoav Artzi.
+\newblock A persistent spatial semantic representation for high-level natural language instruction execution.
+\newblock In {\em CoRL}, pages 706--717. PMLR, 2022.
+
+\bibitem{Matterport3D}
+Angel Chang, Angela Dai, Thomas Funkhouser, Maciej Halber, Matthias Niessner, Manolis Savva, Shuran Song, Andy Zeng, and Yinda Zhang.
+\newblock Matterport3d: Learning from rgb-d data in indoor environments.
+\newblock {\em 3DV}, 2017.
+
+\bibitem{chaplot2020object}
+Devendra~Singh Chaplot, Dhiraj~Prakashchand Gandhi, Abhinav Gupta, and Russ~R Salakhutdinov.
+\newblock Object goal navigation using goal-oriented semantic exploration.
+\newblock {\em NeurIPS}, 33:4247--4258, 2020.
+
+\bibitem{chen2023open}
+Boyuan Chen, Fei Xia, Brian Ichter, Kanishka Rao, Keerthana Gopalakrishnan, Michael~S Ryoo, Austin Stone, and Daniel Kappler.
+\newblock Open-vocabulary queryable scene representations for real world planning.
+\newblock In {\em ICRA}, pages 11509--11522. IEEE, 2023.
+
+\bibitem{softspl}
+Samyak Datta, Oleksandr Maksymets, Judy Hoffman, Stefan Lee, Dhruv Batra, and Devi Parikh.
+\newblock Integrating egocentric localization for more realistic point-goal navigation agents.
+\newblock {\em CoRL}, 2020.
+
+\bibitem{RoboTHOR}
+Matt Deitke, Winson Han, Alvaro Herrasti, Aniruddha Kembhavi, Eric Kolve, Roozbeh Mottaghi, Jordi Salvador, Dustin Schwenk, Eli VanderBilt, Matthew Wallingford, Luca Weihs, Mark Yatskar, and Ali Farhadi.
+\newblock Robothor: An open simulation-to-real embodied ai platform.
+\newblock In {\em CVPR}, June 2020.
+
+\bibitem{procthor}
+Matt Deitke, Eli VanderBilt, Alvaro Herrasti, Luca Weihs, Jordi Salvador, Kiana Ehsani, Winson Han, Eric Kolve, Ali Farhadi, Aniruddha Kembhavi, and Roozbeh Mottaghi.
+\newblock Procthor: Large-scale embodied ai using procedural generation, 2022.
+
+\bibitem{gadre2023cows}
+Samir~Yitzhak Gadre, Mitchell Wortsman, Gabriel Ilharco, Ludwig Schmidt, and Shuran Song.
+\newblock Cows on pasture: Baselines and benchmarks for language-driven zero-shot object navigation.
+\newblock In {\em CVPR}, pages 23171--23181, 2023.
+
+\bibitem{gu2023conceptgraphs}
+Qiao Gu, Alihusein Kuwajerwala, Sacha Morin, Krishna~Murthy Jatavallabhula, Bipasha Sen, Aditya Agarwal, Corban Rivera, William Paul, Kirsty Ellis, Rama Chellappa, et~al.
+\newblock Conceptgraphs: Open-vocabulary 3d scene graphs for perception and planning.
+\newblock {\em arXiv preprint arXiv:2309.16650}, 2023.
+
+\bibitem{hao2020towards}
+Weituo Hao, Chunyuan Li, Xiujun Li, Lawrence Carin, and Jianfeng Gao.
+\newblock Towards learning a generic agent for vision-and-language navigation via pre-training.
+\newblock In {\em CVPR}, pages 13137--13146, 2020.
+
+\bibitem{huang2023instruct2act}
+Siyuan Huang, Zhengkai Jiang, Hao Dong, Yu~Qiao, Peng Gao, and Hongsheng Li.
+\newblock Instruct2act: Mapping multi-modality instructions to robotic actions with large language model.
+\newblock {\em arXiv preprint arXiv:2305.11176}, 2023.
+
+\bibitem{huang2023voxposer}
+Wenlong Huang, Chen Wang, Ruohan Zhang, Yunzhu Li, Jiajun Wu, and Li~Fei-Fei.
+\newblock Voxposer: Composable 3d value maps for robotic manipulation with language models.
+\newblock {\em arXiv preprint arXiv:2307.05973}, 2023.
+
+\bibitem{huang2022inner}
+Wenlong Huang, Fei Xia, Ted Xiao, Harris Chan, Jacky Liang, Pete Florence, Andy Zeng, Jonathan Tompson, Igor Mordatch, Yevgen Chebotar, et~al.
+\newblock Inner monologue: Embodied reasoning through planning with language models.
+\newblock {\em arXiv preprint arXiv:2207.05608}, 2022.
+
+\bibitem{khandelwal2022simple}
+Apoorv Khandelwal, Luca Weihs, Roozbeh Mottaghi, and Aniruddha Kembhavi.
+\newblock Simple but effective: Clip embeddings for embodied ai.
+\newblock In {\em CVPR}, pages 14829--14838, 2022.
+
+\bibitem{kirillov2023segment}
+Alexander Kirillov, Eric Mintun, Nikhila Ravi, Hanzi Mao, Chloe Rolland, Laura Gustafson, Tete Xiao, Spencer Whitehead, Alexander~C Berg, Wan-Yen Lo, et~al.
+\newblock Segment anything.
+\newblock In {\em ICCV}, pages 4015--4026, 2023.
+
+\bibitem{kuang2024openfmnav}
+Yuxuan Kuang, Hai Lin, and Meng Jiang.
+\newblock Openfmnav: Towards open-set zero-shot object navigation via vision-language foundation models.
+\newblock {\em arXiv preprint arXiv:2402.10670}, 2024.
+
+\bibitem{li2022blip}
+Junnan Li, Dongxu Li, Caiming Xiong, and Steven Hoi.
+\newblock Blip: Bootstrapping language-image pre-training for unified vision-language understanding and generation.
+\newblock In {\em ICML}, pages 12888--12900. PMLR, 2022.
+
+\bibitem{li2022grounded}
+Liunian~Harold Li, Pengchuan Zhang, Haotian Zhang, Jianwei Yang, Chunyuan Li, Yiwu Zhong, Lijuan Wang, Lu~Yuan, Lei Zhang, Jenq-Neng Hwang, et~al.
+\newblock Grounded language-image pre-training.
+\newblock In {\em CVPR}, pages 10965--10975, 2022.
+
+\bibitem{liang2023code}
+Jacky Liang, Wenlong Huang, Fei Xia, Peng Xu, Karol Hausman, Brian Ichter, Pete Florence, and Andy Zeng.
+\newblock Code as policies: Language model programs for embodied control.
+\newblock In {\em ICRA}, pages 9493--9500. IEEE, 2023.
+
+\bibitem{liu2024visual}
+Haotian Liu, Chunyuan Li, Qingyang Wu, and Yong~Jae Lee.
+\newblock Visual instruction tuning.
+\newblock {\em NeurIPS}, 36, 2023.
+
+\bibitem{liu2023llava}
+Haotian Liu, Chunyuan Li, Qingyang Wu, and Yong~Jae Lee.
+\newblock Visual instruction tuning, 2023.
+
+\bibitem{majumdar2022zson}
+Arjun Majumdar, Gunjan Aggarwal, Bhavika Devnani, Judy Hoffman, and Dhruv Batra.
+\newblock Zson: Zero-shot object-goal navigation using multimodal goal embeddings.
+\newblock {\em NeurIPS}, 35:32340--32352, 2022.
+
+\bibitem{maksymets2021thda}
+Oleksandr Maksymets, Vincent Cartillier, Aaron Gokaslan, Erik Wijmans, Wojciech Galuba, Stefan Lee, and Dhruv Batra.
+\newblock Thda: Treasure hunt data augmentation for semantic navigation.
+\newblock In {\em ICCV}, pages 15374--15383, 2021.
+
+\bibitem{min2021film}
+So~Yeon Min, Devendra~Singh Chaplot, Pradeep Ravikumar, Yonatan Bisk, and Ruslan Salakhutdinov.
+\newblock Film: Following instructions in language with modular methods.
+\newblock {\em arXiv preprint arXiv:2110.07342}, 2021.
+
+\bibitem{minderer2022simple}
+M~Minderer, A~Gritsenko, A~Stone, M~Neumann, D~Weissenborn, A~Dosovitskiy, A~Mahendran, A~Arnab, M~Dehghani, Z~Shen, et~al.
+\newblock Simple open-vocabulary object detection with vision transformers. arxiv 2022.
+\newblock {\em arXiv preprint arXiv:2205.06230}, 2, 2022.
+
+\bibitem{mousavian2019visual}
+Arsalan Mousavian, Alexander Toshev, Marek Fi{\v{s}}er, Jana Ko{\v{s}}eck{\'a}, Ayzaan Wahid, and James Davidson.
+\newblock Visual representations for semantic target driven navigation.
+\newblock In {\em ICRA}, pages 8846--8852. IEEE, 2019.
+
+\bibitem{radford2021learning}
+Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh, Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark, et~al.
+\newblock Learning transferable visual models from natural language supervision.
+\newblock In {\em ICML}, pages 8748--8763. PMLR, 2021.
+
+\bibitem{ramakrishnan2021habitatmatterport}
+Santhosh~K. Ramakrishnan, Aaron Gokaslan, Erik Wijmans, Oleksandr Maksymets, Alex Clegg, John Turner, Eric Undersander, Wojciech Galuba, Andrew Westbury, Angel~X. Chang, Manolis Savva, Yili Zhao, and Dhruv Batra.
+\newblock Habitat-matterport 3d dataset (hm3d): 1000 large-scale 3d environments for embodied ai, 2021.
+
+\bibitem{ramakrishnan2022poni}
+Santhosh~Kumar Ramakrishnan, Devendra~Singh Chaplot, Ziad Al-Halah, Jitendra Malik, and Kristen Grauman.
+\newblock Poni: Potential functions for objectgoal navigation with interaction-free learning.
+\newblock In {\em CVPR}, pages 18890--18900, 2022.
+
+\bibitem{rana2023sayplan}
+Krishan Rana, Jesse Haviland, Sourav Garg, Jad Abou-Chakra, Ian Reid, and Niko Suenderhauf.
+\newblock Sayplan: Grounding large language models using 3d scene graphs for scalable task planning.
+\newblock In {\em CoRL}, 2023.
+
+\bibitem{sethian1999fast}
+James~A Sethian.
+\newblock Fast marching methods.
+\newblock {\em SIAM review}, 41(2):199--235, 1999.
+
+\bibitem{shah2023lm}
+Dhruv Shah, B{\l}a{\.z}ej Osi{\'n}ski, Sergey Levine, et~al.
+\newblock Lm-nav: Robotic navigation with large pre-trained models of language, vision, and action.
+\newblock In {\em CoRL}, pages 492--504. PMLR, 2023.
+
+\bibitem{touvron2023llama}
+Hugo Touvron, Thibaut Lavril, Gautier Izacard, Xavier Martinet, Marie-Anne Lachaux, Timoth{\'e}e Lacroix, Baptiste Rozi{\`e}re, Naman Goyal, Eric Hambro, Faisal Azhar, Aurelien Rodriguez, Armand Joulin, Edouard Grave, and Guillaume Lample.
+\newblock Llama: Open and efficient foundation language models.
+\newblock {\em arXiv preprint arXiv:2302.13971}, 2023.
+
+\bibitem{wang2020linformer}
+Sinong Wang, Belinda~Z Li, Madian Khabsa, Han Fang, and Hao Ma.
+\newblock Linformer: Self-attention with linear complexity.
+\newblock {\em arXiv preprint arXiv:2006.04768}, 2020.
+
+\bibitem{wijmans2019dd}
+Erik Wijmans, Abhishek Kadian, Ari Morcos, Stefan Lee, Irfan Essa, Devi Parikh, Manolis Savva, and Dhruv Batra.
+\newblock Dd-ppo: Learning near-perfect pointgoal navigators from 2.5 billion frames.
+\newblock {\em arXiv preprint arXiv:1911.00357}, 2019.
+
+\bibitem{wu2023embodied}
+Zhenyu Wu, Ziwei Wang, Xiuwei Xu, Jiwen Lu, and Haibin Yan.
+\newblock Embodied task planning with large language models.
+\newblock {\em arXiv preprint arXiv:2307.01848}, 2023.
+
+\bibitem{wu2024embodied}
+Zhenyu Wu, Ziwei Wang, Xiuwei Xu, Jiwen Lu, and Haibin Yan.
+\newblock Embodied instruction following in unknown environments.
+\newblock {\em arXiv preprint arXiv:2406.11818}, 2024.
+
+\bibitem{xu2024embodiedsam}
+Xiuwei Xu, Huangxing Chen, Linqing Zhao, Ziwei Wang, Jie Zhou, and Jiwen Lu.
+\newblock Embodiedsam: Online segment any 3d thing in real time.
+\newblock {\em arXiv preprint arXiv:2408.11811}, 2024.
+
+\bibitem{xu2024memory}
+Xiuwei Xu, Chong Xia, Ziwei Wang, Linqing Zhao, Yueqi Duan, Jie Zhou, and Jiwen Lu.
+\newblock Memory-based adapters for online 3d scene perception.
+\newblock In {\em CVPR}, pages 21604--21613, 2024.
+
+\bibitem{yang2018visual}
+Wei Yang, Xiaolong Wang, Ali Farhadi, Abhinav Gupta, and Roozbeh Mottaghi.
+\newblock Visual semantic navigation using scene priors.
+\newblock {\em arXiv preprint arXiv:1810.06543}, 2018.
+
+\bibitem{ye2021auxiliary}
+Joel Ye, Dhruv Batra, Abhishek Das, and Erik Wijmans.
+\newblock Auxiliary tasks and exploration enable objectgoal navigation.
+\newblock In {\em ICCV}, pages 16117--16126, 2021.
+
+\bibitem{yokoyama2024vlfm}
+Naoki Yokoyama, Sehoon Ha, Dhruv Batra, Jiuguang Wang, and Bernadette Bucher.
+\newblock Vlfm: Vision-language frontier maps for zero-shot semantic navigation.
+\newblock In {\em ICRA}, 2024.
+
+\bibitem{yu2023l3mvn}
+Bangguo Yu, Hamidreza Kasaei, and Ming Cao.
+\newblock L3mvn: Leveraging large language models for visual target navigation.
+\newblock In {\em IROS}, pages 3554--3560. IEEE, 2023.
+
+\bibitem{yu2023language}
+Wenhao Yu, Nimrod Gileadi, Chuyuan Fu, Sean Kirmani, Kuang-Huei Lee, Montse~Gonzalez Arenas, Hao-Tien~Lewis Chiang, Tom Erez, Leonard Hasenclever, Jan Humplik, et~al.
+\newblock Language to rewards for robotic skill synthesis.
+\newblock {\em arXiv preprint arXiv:2306.08647}, 2023.
+
+\bibitem{zhang20233d}
+Jiazhao Zhang, Liu Dai, Fanpeng Meng, Qingnan Fan, Xuelin Chen, Kai Xu, and He~Wang.
+\newblock 3d-aware object goal navigation via simultaneous exploration and identification.
+\newblock In {\em CVPR}, pages 6672--6682, 2023.
+
+\bibitem{zhang2020fusion}
+Jiazhao Zhang, Chenyang Zhu, Lintao Zheng, and Kai Xu.
+\newblock Fusion-aware point convolution for online semantic 3d scene segmentation.
+\newblock In {\em CVPR}, pages 4534--4543, 2020.
+
+\bibitem{Zhang_2021_ICCV}
+Sixian Zhang, Xinhang Song, Yubing Bai, Weijie Li, Yakui Chu, and Shuqiang Jiang.
+\newblock Hierarchical object-to-zone graph for object navigation.
+\newblock In {\em ICCV}, pages 15130--15140, October 2021.
+
+\bibitem{zhou2024navgpt}
+Gengze Zhou, Yicong Hong, and Qi~Wu.
+\newblock Navgpt: Explicit reasoning in vision-and-language navigation with large language models.
+\newblock In {\em AAAI}, volume~38, pages 7641--7649, 2024.
+
+\bibitem{zhou2023esc}
+Kaiwen Zhou, Kaizhi Zheng, Connor Pryor, Yilin Shen, Hongxia Jin, Lise Getoor, and Xin~Eric Wang.
+\newblock Esc: Exploration with soft commonsense constraints for zero-shot object navigation.
+\newblock In {\em ICML}, pages 42829--42842. PMLR, 2023.
+
+\end{thebibliography}

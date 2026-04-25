@@ -1,0 +1,50 @@
+
+    \begin{table}
+        \scriptsize
+        \setlength{\tabcolsep}{4pt}
+        \centering
+        \caption{Interactive Object Search Results in Simulation}\label{tab:sim_experiments}
+        \begin{threeparttable}
+        \begin{tabularx}{\linewidth}{l|ccc|ccc}
+          \toprule
+            \multirow{2}{*}{Model} & \multirow{2}{*}{SR} & \multirow{2}{*}{SPL} & \multirow{2}{*}{AUC-E} & Object & Distance & Infeasible\\
+             &  &  &  & Interactions & Traveled & Actions\\
+          \midrule
+          % \midrule
+            Random           & 93.1 & 50.2 & 77.0 & 5.7 & 32.9 & --\\
+            Greedy & 85.7 & 50.9 & 72.9 & 8.1 & 22.3 & -- \\
+            \midrule
+            ESC-Interactive & 95.4 & 62.7 & 84.5 & 4.1 & 19.6 & --\\
+            HIMOS                  & 93.7 & 48.5 & 77.4 & 4.8 & 35.9 & --\\
+            % SSG?                 && \\
+            \midrule
+            Unstructured LLM       & 86.3 & 59.4 & 77.6 & \underline{3.6} & 18.5 & 0.41 \\
+            \rowfont{\myworriestable{}}
+            \ours{} w/ Hydra & 92.0 & 61.9 & 84.3 & \textbf{2.7} & \textbf{12.9} & \textbf{0.06}\\
+            \ours{} (ours)               & \textbf{97.7} & \textbf{63.6} & \textbf{87.2} & 3.9 & 18.2 & \underline{0.19} \\
+            \midrule
+            \midrule
+            \rowfont{\myworriestable{}}
+            Ours w/o frontiers  & 79.4 & 55.0 & 72.2 & 4.3 & 15.6 & 0.91 \\
+            \rowfont{\myworriestable{}}
+            Ours w/o history & 94.9 & \underline{63.0} & 84.1 & \underline{3.6} & 17.1 & 0.26 \\
+            \rowfont{\myworriestable{}}
+            Ours w/ room-history & \underline{97.1} & \underline{63.0} & \underline{86.6} & 3.8 & 17.8 & 0.28 \\
+            \rowfont{\myworriestable{}}
+            \rowfont{\myworriestable{}}
+            Ours w/o distances & \underline{97.1} & 61.5 & 86.4 & 3.8 & 18.9 & 0.24 \\
+
+          \bottomrule
+        \end{tabularx}
+        \vspace{-0.cm}
+        \begin{tablenotes}[para,flushleft]
+           \footnotesize      
+           Top two in bold and underline. Object interactions, distance travelled and infeasible actions averaged over all episodes, including early terminated failures. Infeasible: avg. number of steps the LLM produced an action that could not be executed, resulting in re-planning with continued conversation (cf. Sec. IV-C.4).
+         \end{tablenotes}
+       \end{threeparttable}
+       \vspace{-0.3cm}
+    \end{table}
+
+
+
+

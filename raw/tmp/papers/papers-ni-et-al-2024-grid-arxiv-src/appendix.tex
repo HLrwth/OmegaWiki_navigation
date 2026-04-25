@@ -1,0 +1,114 @@
+% \section*{Appendix}
+
+\subsection{Dataset Details}\label{Sec-Dataset_Details}
+
+
+% \input{data_generation}
+
+\input{figure/dataset_statistics/Relationship_description_table.tex}
+
+\input{figure/dataset_statistics/instr-subtask-pair-table.tex}
+
+% \begin{table}[h]
+%     \centering
+%     \begin{tabular}{ll}
+%         \hline
+%         \textbf{Subtask Action}      & \textbf{Count} \\ \hline
+%         Move                 & 18347 \\
+%         Pick                 & 11811 \\
+%         Place to             & 17924 \\
+%         Revolute open        & 3456  \\
+%         Revolute close       & 3456  \\
+%         Longitudinal open    & 3503  \\
+%         Longitudinal close   & 3503  \\
+%         Finish               & 19981 \\ \hline
+%         \textbf{Total}                & \textbf{81981} \\ \hline
+%     \end{tabular}
+%     \caption{The list of supported subtask actions in the default dataset together with their counts.
+%             This list can be expanded during dataset generation if the robot have other new skills.}
+%     \label{tab-Subtask_Action_Count}
+% \end{table}
+
+
+% \begin{table}[h]
+%     \centering
+%     \begin{tabular}{ll}
+%         \hline
+%         \textbf{Task Type}                                        & \textbf{Count} \\ \hline
+%         Move-Place-Finish                                       & 1634 \\ 
+%         Pick-Place-Finish                                       & 1634 \\
+%         Move-Pick-Finish                                        & 1634 \\
+%         Move-Pick-Place-Finish                                  & 1634 \\
+%         Pick-Move-Place-Finish                                  & 1634 \\
+%         Pick-Move-Place-Move-Finish                          & 1634 \\
+%         Place-Move-Pick-Move-Place-Finish                    & 1634 \\
+%         Pick-Move-Place-Move-Pick-Finish                     & 1584 \\
+%         Move-LongOpen-Place-LongClose-Finish                 & 1634 \\
+%         Move-LongOpen-Place-LongClose-Move-Finish            & 1634 \\
+%         Move-RevOpen-Pick-RevClose-Finish                       & 188  \\
+%         Move-RevOpen-Place-RevClose-Finish                   & 1634 \\
+%         Move-RevOpen-Place-RevClose-Move-Finish              & 1634 \\
+%         Move-LongOpen-Pick-LongClose-Finish                     & 235  \\ \hline
+%         \textbf{Total}                                      & \textbf{19981} \\ \hline
+
+%     \end{tabular}
+%     \caption{The list of Instruction types in the default dataset together with their counts.}
+%     \label{tab-Task_Type_Count}
+% \end{table}
+
+\subsection{Training Details}\label{Sec-Training_Details}
+GRID is implemented on the PyTorch toolbox. 
+It is optimized via AdamW and the peak learning rate is 1e-4 and decays according to a one cycle learning rate schedule with diversity factor 10 and final diversity factor 1e-4.
+We train our models 500 iterations with a batch size of 240 in total on two NVIDIA RTX 4090 GPUs.
+The loss weights are $\alpha = 5, \beta = 25$.
+The L1 and L2 regularization strength are $\gamma = 0.2, \delta = 0.8$.
+
+\subsection{GPT-4 evaluation settings}\label{Sec-GPT_Settings}
+
+We follow the method of Chalvatzaki \emph{et al.} \cite{chalvatzaki_learning_2023} to evaluate the subtask and task accuracy of GPT-4 in robotic manipulation planning tasks on our datasets.
+We provide a GPT-4 evaluation example for the robotic manipulation planning task, as shown in Tab. \ref{tab-GPT_Prompt}:
+
+\subsection{Simulation Experiment Details}\label{Sec-Simulation_Details}
+Unity offers the ROS-TCP Connector communication framework, which enables seamless publishing of standard ROS2 topic messages from the Unity platform through ROS-TCP Connector. Additionally, Unity can subscribe to external messages using this framework. 
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figure/Simulation/unity_exp_structure.png}
+    \caption{Simulation experimental process design.}
+    \vspace{-10pt}
+    \label{Simulation experimental process design.}
+    % \label{fig-First_Pic}
+\end{figure}
+
+\input{figure/dataset_statistics/prompt_table}
+
+\textbf{Graph Generation and Update.}
+In our simulation experiments, we utilize Unity to process the scene and robot states, generating Scene Graph and Robot Graph information. This information is then published to the local area network space as ROS2 standard topic types. The topic (/SGRG-info) serves as the input for the Scene Graph and Robot Graph components of the GRID network. The GRID network outputs its results through the ROS2 topic (/GRID-output), which Unity subscribes to. Based on the instructions received from the topic, Unity controls robot motion accordingly.
+
+The execution of instructions by the robot leads to changes in the Scene Graph and Robot Graph states. The updated Scene Graph and Robot Graph information then serves as new inputs for the network, initiating a continuous feedback loop, as described above.
+
+we devised an intelligent mapping mechanism, where we cleverly mapped the directory structure of the hierarchy's parent and child classes to the tree structure of the graph. During scene initialization and detection of directory structure changes, we transform the hierarchy directory into a graph representation and publish it via the ROS2 topic.
+
+To ensure the correspondence between robot-object interactions and the updates in Scene Graph and Robot Graph, we incorporated fixed target points into the design. As objects in the scene move to or from these target points, the hierarchy's parent-child relationships change, triggering the script responsible for the transformation of the directory structure. The overall process is illustrated in Fig. \ref{fig-The process of generating and updating Graphs in Untiy}.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figure/Simulation/Method for Generating and Updating Unity Scene Maps.png}% nz:文件名最好别有空格？
+    \caption{The process of generating and updating scene graph in Unity.}
+    \vspace{-10pt}
+    \label{fig-The process of generating and updating Graphs in Untiy}
+\end{figure*}
+
+\subsection{Real World Deployment Details}\label{Sec-Real_Details}
+Unlike the simulation experiment, the update of real scene images and robot images is contingent upon the real sensors' updates. The scene knowledge is constructed into scene graph by scene graph generation (SGG) methods, wherein the pose of objects can be obtained by a 6DoF pose estimation model \cite{armeni_3d_2019, kim_3-d_2020, rosinol_3d_2020, zhu_hierarchical_2021}.
+% TODO 补充实验图，SGG内容加上
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figure/Real experiments/real_exp_structure.png}% nz:文件名最好别有空格？
+    \caption{The process of generating and updating Graphs in real world.}
+    \vspace{-10pt}
+    \label{The process of generating and updating Graphs in real world}
+\end{figure}
+
+
+

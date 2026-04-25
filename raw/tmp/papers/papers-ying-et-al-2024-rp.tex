@@ -1,0 +1,817 @@
+\title{RP-SG Relation Prediction in 3D Scene Graphs for Unobserved Objects Localization}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+—The ability to search for objects is a fundamental prerequisite for mobile robots when addressing a wide range of automationtasks.However,howtoeffectivelyestimatethepositions of unobserved objects in a continuously changing environment re- mains an open challenge. Previous works have utilized probabilistic models to estimate the co-occurrence property between the target object and the observed landmark objects in a scene. However, few approaches can predict the precise spatial relations between objects based on a speciﬁc scene conﬁguration. In this letter, we propose a novel unobserved object localization framework that achieves context-speciﬁc relation prediction based on the particular conﬁguration of a scene. First, we leverage a 3D scene graph as a compact representation of the environment and propose a relation prediction model based on graph neural networks. This model can effectively interpret the information provided by the 3D scene graph and make accurate relation predictions. Second, to address thechallengeofahighnumberofnon-existentlinksbetweenobjects in the scene graph, we introduce a novel loss function that can better address imbalanced training data. Additionally, we propose an evaluation framework to comprehensively assess whether the rela- tion prediction model beneﬁts object search tasks. Comprehensive evaluationresultsobtainedonpublicdatasetsandreal-worldscenes reveal the superiority of our method over competing approaches. Index Terms—Localization, semant
+\end{abstract}
+
+\section{Recovered Text}
+1412
+IEEE ROBOTICS AND AUTOMATION LETTERS, VOL. 9, NO. 2, FEBRUARY 2024
+RP-SG: Relation Prediction in 3D Scene Graphs
+for Unobserved Objects Localization
+Zhongmou Ying
+, Xianfeng Yuan
+, Baojiang Yang
+, Yong Song
+, Qingyang Xu
+, Fengyu Zhou
+,
+and Weihua Sheng
+, Senior Member, IEEE
+Abstract—The ability to search for objects is a fundamental
+prerequisite for mobile robots when addressing a wide range of
+automationtasks.However,howtoeffectivelyestimatethepositions
+of unobserved objects in a continuously changing environment re-
+mains an open challenge. Previous works have utilized probabilistic
+models to estimate the co-occurrence property between the target
+object and the observed landmark objects in a scene. However,
+few approaches can predict the precise spatial relations between
+objects based on a speciﬁc scene conﬁguration. In this letter, we
+propose a novel unobserved object localization framework that
+achieves context-speciﬁc relation prediction based on the particular
+conﬁguration of a scene. First, we leverage a 3D scene graph as a
+compact representation of the environment and propose a relation
+prediction model based on graph neural networks. This model
+can effectively interpret the information provided by the 3D scene
+graph and make accurate relation predictions. Second, to address
+thechallengeofahighnumberofnon-existentlinksbetweenobjects
+in the scene graph, we introduce a novel loss function that can better
+address imbalanced training data. Additionally, we propose an
+evaluation framework to comprehensively assess whether the rela-
+tion prediction model beneﬁts object search tasks. Comprehensive
+evaluationresultsobtainedonpublicdatasetsandreal-worldscenes
+reveal the superiority of our method over competing approaches.
+Index Terms—Localization, semantic scene understanding,
+relation prediction, 3D scene graph.
+I. INTRODUCTION
+I
+NTELLIGENT mobile service robots are anticipated to have
+the ability to handle various automation tasks, such as room
+tidying [1], object manipulation [2], and cooking [3]. Efﬁ-
+cient object search capabilities are indispensable for robots to
+complete these automation tasks, as ﬁnding objects is always
+Manuscript received 22 August 2023; accepted 29 November 2023. Date of
+publication 13 December 2023; date of current version 2 January 2024. This
+letter was recommended for publication by Associate Editor S. Cascianelli and
+Editor M. Vincze upon evaluation of the reviewers’ comments. This work was
+supported in part by the National Natural Science Foundation of China under
+Grants 61803227 and 61973184, in part by the Shandong Provincial Natural
+Science Foundation, China, under Grant ZR2023MF005, and in part by Young
+Scholars Program of Shandong University, Weihai, under Grant 20820211010.
+(Corresponding author: Xianfeng Yuan.)
+Zhongmou Ying, Xianfeng Yuan, Baojiang Yang, Yong Song, and
+Qingyang Xu are with the School of Mechanical, Electrical and In-
+formation Engineering, Shandong University, Weihai 264200, China (e-
+mail: yingzhongmou@mail.sdu.edu.cn; yuanxianfeng@sdu.edu.cn; yangbao-
+jiang@mail.sdu.edu.cn; songyong@sdu.edu.cn; qingyangxu@sdu.edu.cn).
+Fengyu Zhou is with the School of Control Science and Engineering, Shan-
+dong University, Jinan 250100, China (e-mail: zhoufengyu@sdu.edu.cn).
+Weihua Sheng is with the School of Electrical and Computer Engineer-
+ing, Oklahoma State University, Stillwater, OK 74078 USA (e-mail: wei-
+hua.sheng@okstate.edu).
+Digital Object Identiﬁer 10.1109/LRA.2023.3342666
+a prerequisite for their manipulation. However, Robots often
+encounter challenges when attempting to obtain real-time and
+comprehensive perceptions of the surrounding environment [4].
+Therefore, the target objects that robots need to locate are
+frequently unobserved objects that are not accurately labeled
+on a map.
+Blindly searching for unobserved objects in an environment
+is an inefﬁcient approach. To optimize the search process, it is
+crucial to pre-infer the regions where these objects are more
+likely to appear, which enables the search space to be reduced
+[5]. The objects in an environment possess diverse functions
+and attributes, and groups of objects further partition the space
+into different functional regions [6]. The probability of the target
+object appearing in different functional regions varies based on
+its speciﬁc attributes. For instance, a desk, a computer, and books
+form a functional area for studying and working, where ﬁnding
+a pen is more probable.
+The previous methods often rely on the co-occurrence proper-
+ties among objects to establish a probability model that predicts
+the likelihood of the target object appearing at different locations
+on a 2D map [7], [8], [9], [10]. Generally, these methods are
+unable to predict potential relationships, such as containment
+or support, between the target object and landmark objects.
+However, utilizing these relationships can greatly assist a robot
+in successfully locating the target object [11]. For instance,
+consider a scenario where we ask a robot to retrieve a box
+of yogurt. If the robot can predict that “the yogurt is located
+inside the refrigerator,” it will understand that it must ﬁrst open
+the door of the refrigerator to ﬁnd the yogurt, which provides
+clearer guidance for the object search process. Previous works
+[12], [13] in object search tasks often relied on relatively ﬁxed
+domain knowledge to predict the relations between two objects
+with different semantic labels. However, such approaches often
+struggle to provide context-speciﬁc predictions based on the
+speciﬁc scene conﬁguration and to effectively prioritize the
+search process.
+Different from existing studies, we propose a novel approach
+based on a graph neural network (GNN) for unobserved object
+localization, which leverages the advantages of the 3D scene
+graph [14] as a compact and abstract representation of the
+environment, as shown in Fig. 1. The model is able to predict
+the speciﬁc relations between the target object and the observed
+objects in the given scene and their corresponding probabilities,
+thereby providing effective prior information for the object
+search task. Furthermore, it can analyze the context information
+generated by different scene conﬁgurations to provide speciﬁc
+predictions. Because each object only has relations with a small
+number of objects in its environment, the majority of the links
+between two objects in the training data are non-existent, leading
+2377-3766 © 2023 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: University Augsburg. Downloaded on March 25,2026 at 21:06:33 UTC from IEEE Xplore.  Restrictions apply.
+YING et al.: .RP-SG: RELATION PREDICTION IN 3D SCENE GRAPHS FOR UNOBSERVED OBJECTS LOCALIZATION
+1413
+Fig. 1.
+In the given task, the robot is asked to localize the requested object
+based on its known perception of the environment. Utilizing a 3D scene graph
+(represented by circles and the lines connecting them) as an efﬁcient and
+compact representation of the scene, we aim at predicting the relations and
+correspondingprobabilitiesbetweenunobservedobjectsandallobservedobjects
+in the environment.
+to a severe data imbalance problem. To address this challenge,
+we propose a novel loss function that effectively balances the
+data across all links in the graph. Moreover, to provide a compre-
+hensiveevaluationof themodel’s efﬁcacyinaidingthesearchfor
+unobserved objects, we propose a novel evaluation metric. The
+proposed metric evaluates the ability of the model to assist robots
+in prioritizing their search efforts in areas that are considered
+more likely to contain the target object.
+To summarize, the contributions of this work are as follows:
+r A GNN-based model that can analyze the context in-
+formation of a scene provided by a 3D scene graph is
+proposed; this approach can directly predict the relations
+between objects and their corresponding probabilities for
+unobserved object localization.
+r To address the imbalanced distribution of relations within
+thescenegraph,anovellossfunction,whichcaneffectively
+address imbalances in training data, is proposed.
+r Incorporating both relationship prediction accuracy and
+the model’s effectiveness in prioritizing its search efforts,
+a novel evaluation framework is proposed to provide a
+comprehensive evaluation in the context of searching for
+unobserved objects.
+r Extensive experiments conducted on real-world datasets
+verify that the proposed model can accurately predict the
+relations between the target object and observed objects,
+which is beneﬁcial for the object search task.
+II. RELATED WORK
+3D Scene Graphs Applications: Scene graphs effectively con-
+dense scene information into reﬁned graphical representations,
+empowering robots to acquire a more profound understanding of
+their environment. The pioneering work conducted by Johnson
+et al. [15] introduced scene graphs to the domain of computer
+vision. Gay et al. [14] extended the concept of scene graphs to the
+3D vision domain, thereby catalyzing a rapid short-term surge
+of research focused on the generation of 3D scene graphs [16],
+[17], [18]. Recently, 3D scene graphs have been successfully
+applied to various robot tasks. Kabalar et al. [19] present a novel
+long-term localization method that utilizes 3D scene graphs in
+environments with changes. Ravichandran et al. [20] map 3D
+dynamic scene graphs [21] to the robot control space and em-
+ployed policies learned from graph neural networks to enable
+efﬁcient robot navigation. Jiao et al. [22] successfully apply
+3D scene graphs to manipulation planning. Some recent works
+[23], [24] have successfully leveraged large language models
+to achieve intelligent decision-making for object search using
+3D scene graphs, indicating a very promising development
+direction.
+Relational Graph Neural Networks: Graph neural networks
+have exhibited remarkable proﬁciency in addressing informa-
+tion in the non-Euclidean domain. Nevertheless, conventional
+GNNs frequently struggle to handle graphs with multiple edge
+categories. Schlichtkrull et al. [25] propose a relational graph
+convolutional network (R-GCN), an innovative encoding model
+designed speciﬁcally for relational graphs. The R-GCN extends
+the capabilities of GCNs to handle relational graphs. Busbridge
+et al. [26] present relational graph attention networks (RGATs),
+which introduce attention mechanisms into the relational graph
+domain. Heterogeneous information networks (HINs) process
+relationship graphs through the utilization of meta-paths [27]
+composed of sequences of relationships. Wang et al. [28] con-
+verted heterogeneous graphs into multiple smaller graphs using
+meta-paths. Subsequently, attention mechanisms are employed
+to capture both node-level and semantic-level information.
+Unobserved Object Localization: Hernandez et al. [9] predict
+the possible locations of target objects in 2D grid maps by
+estimating their object-object and object-room co-occurrence
+probabilities. Giuliari et al. [29] present a spatial commonsense
+graph (SCG) and utilized graph neural networks to predict the
+distances between unobserved objects and individual landmark
+objectsinpartiallyobservedenvironments.However,suchmeth-
+ods face limitations in regard to predicting the potential rela-
+tionships between target objects and landmark objects. Zhang
+et al. [12] apply domain knowledge to forecast three types of
+relations between dynamic objects and environmental objects.
+[30], [31] introduce a relation prediction method based on do-
+main knowledge and a factor graph, which incorporates vari-
+ous types of information, including scene structures. However,
+domain knowledge is typically static and lacks adaptability to
+speciﬁc environments. We present a method for comprehending
+contextual information in scenes and providing speciﬁc relation
+prediction results based on the speciﬁc scene conﬁguration. Qiu
+et al. [32] and Druon et al. [33] utilized reinforcement learning
+techniques to guide robots to complete the object search task
+within various room types. Currently, reinforcement learning-
+based methods still face challenges in sim to real problems.
+III. METHOD
+A. Framework Overview
+The overall framework takes a 3D scene graph of the observed
+objects in an environment and the category of the target object
+as inputs. As shown in Fig. 2, the relation prediction in 3D scene
+graphs (RP-SG) framework ﬁrst constructs a heterogeneous
+graph based on the semantic labels of the involved objects,
+the relations between all observed objects, and commonsense
+knowledge. Solid lines in the 3D scene graph represent estab-
+lished relationships, while dashed lines indicate relationships to
+be predicted. The constructed graph is then processed using the
+proposed relation prediction network to aggregate information
+and update the node embeddings. Finally, the updated node
+Authorized licensed use limited to: University Augsburg. Downloaded on March 25,2026 at 21:06:33 UTC from IEEE Xplore.  Restrictions apply.
+1414
+IEEE ROBOTICS AND AUTOMATION LETTERS, VOL. 9, NO. 2, FEBRUARY 2024
+Fig. 2.
+Given the 3D scene graph of observed objects and the semantic class of target object to be found, the proposed framework predicts the relations and the
+corresponding probabilities between the target object and all the observed objects. The proposed framework can be deployed on a robot for the localization of
+unseen objects, thereby facilitating a wide range of automation tasks.
+features (represented as rectangles) are utilized for relationship
+prediction.
+B. Embedding Semantics and Geometry in Scene Graphs
+Intelligent robots can utilize 3D perception techniques [34],
+[35] to acquire semantic information about objects and their rela-
+tionships in an environment. The goal of the proposed method is
+toinfer thelocationof atarget object inadynamicscenebasedon
+known object information. To concisely and efﬁciently represent
+environmental information, we construct a graph G = \{ν, ε\}
+composed of sets of nodes ν and edges ε to describe the target
+objectandtherobot’sexistingunderstandingoftheenvironment.
+The constructed graph consists of three types of nodes ν =
+νt
+ νo
+ νa, which are the nodes of the target object νt, the
+observed objects νo, and the attributes νa. To capture the intricate
+correlations and complex features, we employ word embeddings
+from Glove [37] to represent node embedding ui ∈Rdv for all
+types of nodes, where dv = 300. Commonsense knowledge is
+employed as a type of attribute to enhance the ability of the
+network to recognize the common properties among objects
+belonging to various categories. We use affordances for object
+classes provided by the 3RScan dataset [36] to represent the
+commonsense knowledge. Information such as sizes, positions
+and the type of room in which objects are located can also be
+considered attributes. However, we are currently not employing
+these attributes.
+The edges in the graph connect object nodes that have re-
+lationships and object nodes with their corresponding attribute
+nodes. The binary encoding method is utilized to generate the
+embedding vector qi,j ∈RNr+Na for the edges, where Nr is
+the number of relation classes and Na is the number of attribute
+types. Speciﬁcally, we establish edges between the target nodes
+and all observed object nodes to predict all potential location
+possibilities. Once the edges in the graph are determined, the ad-
+jacency matrix A ∈QNν×Nν is accordingly constructed based
+on the indices of the nodes connected by each edge, where Nν
+is the number of nodes.
+C. Architecture of the Relation Prediction Network
+We propose a graph transformer architecture based on [38]
+to predict the relations between the target object and all
+observed objects. This architecture can integrate information
+from heterogeneous nodes and edges using multi-head attention
+and aggregate the features of the neighboring nodes through
+message passing to iteratively update the nodes.
+During the message passing process, we ﬁrst transform the
+node features hi and neighboring node features hj into query
+vectors qi and key vectors kj using learnable parameters. Since
+3D scene graphs are heterogeneous graphs with multiple cate-
+gories for both edges and nodes, the edge features eij are also
+transformed into gij and added to ki. Based on the query vectors
+and key vectors, multi-head attention coefﬁcient αij are then
+calculated:
+αij =
+⟨qi, kj + gij⟩
+
+u∈N(i) ⟨qi, ku + giu⟩
+(1)
+where ⟨·⟩is the exponential scale dot-product function, and N(i)
+is the set of all neighboring nodes of node i.
+After obtaining the attention coefﬁcient, message passing is
+conducted to aggregate the features between the nodes through
+edges:
+vj = Wvhj + bv
+(2)
+ˆhi =
+
+j∈N(i) αij (vj + eij)
+(3)
+where Wv and bv are the weight matrix and bias used to trans-
+form hj to vj, respectively. Eq (2) facilitates the aggregation
+of features from neighboring nodes based on their importance
+levels, as represented by their attention coefﬁcient, while incor-
+porating the edge features. Subsequently, we update the features
+of the source node hi:
+h′
+i = ReLU
+
+LayerNorm
+
+(1 −βi)ˆhi + βi (Wrhi + br)
+
+(4)
+where βi denotes the gated residual connection established
+between layers to effectively prevent the node features from
+becoming inseparable. Wr and br are used to facilitate the
+transformation of the source node features.
+After performing feature aggregation via message passing,
+each object node i in the graph acquires a comprehensive node
+embedding h∗
+i. To make the ﬁnal prediction for the relation be-
+tween the target node t and an observed object i, we concatenate
+the features of the two nodes h∗
+t,i = Concat(h∗
+t, h∗
+i) and obtain
+Authorized licensed use limited to: University Augsburg. Downloaded on March 25,2026 at 21:06:33 UTC from IEEE Xplore.  Restrictions apply.
+YING et al.: .RP-SG: RELATION PREDICTION IN 3D SCENE GRAPHS FOR UNOBSERVED OBJECTS LOCALIZATION
+1415
+the classiﬁcation result by utilizing a fully connected layer. In
+real-world scenarios, although the target object only exhibits
+relationships with a small subset of the observed objects, our
+model does not predict non-existent relations. Therefore, we rely
+on the conﬁdence score generated by the classiﬁer to establish
+the priority for locating the target object.
+D. Training Details and Loss Function
+We
+construct
+a
+new
+dataset
+D =
+\{(T1, X1, Y1), . . . , (TN, XN, YN)\} for the relation prediction
+task based on an indoor scene understanding dataset containing
+3D scene graphs, where Ti, Xi, and Yi are the target object
+to be found, the scene graph of all observed objects, and the
+ground-truth scene graph composed of all objects (including
+the target object), respectively. We consider each object within
+a scene graph, excluding the layout objects, as a target object to
+be found.
+Although our model does not predict the relations between
+two objects as non-existence, including the non-existent links in
+the training data can be beneﬁcial. By incorporating those links,
+the model can learn to assign lower probabilities to edges in a
+graph that are unlikely to have relationships in reality. However,
+in a scene graph, the target object is typically unrelated to the
+majority of the other objects, meaning that the number of non-
+existent links is signiﬁcantly larger than the number of existing
+links. To include non-existent links in the training data without
+letting severe data imbalance issues affect the training process,
+we propose a new loss function based on the focal loss [39]:
+l = λn
+1
+nn
+
+i
+lF C (pn
+i ) +λr
+1
+nr
+
+j
+lF C
+
+pr
+j
+
+(5)
+lF C (pt) = −αc(1 −pt)γ log (pt)
+(6)
+where nn and nr are the numbers of non-existent and existent
+links in a scene graph, respectively, and λn and λr are weights
+that adjust the importance levels of these two types of links. αc
+is the class weight, and γ adjusts the level of attention that the
+model pays to challenging training samples.
+By computing the average loss across all non-existent and
+existent label samples, we address the data imbalance problem
+caused by the large number of unrelated labels. After conducting
+extensive experiments, the values of λn and λr are set to 0.3 and
+0.7, respectively.
+IV. EVALUATION
+A. Datasets and Experimental Settings
+1) Datasets: To validate the relation prediction performance,
+the proposed method is evaluated using the 3RScan [36], 3DSSG
+[16] and Scannet [40] datasets. 3RScan is a popular large-scale
+dataset for indoor scene understanding, including 1482 3D re-
+constructions from 478 naturally changing scenes. The 3DSSG
+dataset is an extension of the 3RScan dataset that establishes
+a 3D scene graph for each scene in the 3RScan dataset. The
+Scannet dataset is a large-scale real-world dataset consisting of
+more than 1500 scenes, which has been widely employed in
+numerous 3D vision tasks. We mainly conduct the following
+experiments using the 3D scenes provided by 3RScan and the
+scene graphs provided by 3DSSG. The Scannet dataset is used
+to further validate the generalizability of our model.
+2) Evaluation Metrics: To accurately assess the accuracy of
+the output relation predictions, we utilize the Accuracy (Acc.)
+metric, which signiﬁes the percentage of correct predictions
+among all relations. Notably, our model does not generate non-
+existent labels as outputs. Consequently, the Accuracy evalua-
+tion excludes samples with the non-existent label. To provide
+a comprehensive assessment of the model’s performance, we
+also employ the Recall (Rec.) and Precision (Pre.) metrics.
+Furthermore, the F1-score, which combines both recall and
+precision, is further utilized for the evaluation. To facilitate the
+unobserved object search task, it is imperative to assign higher
+probabilities to relations that are more likely to occur, which
+empowers the robot to prioritize its search for regions where the
+target object is more likely to be found. Therefore, we propose a
+novel evaluation metric called Priority Error (PE) to evaluate the
+model’s ability to identify relations that are more likely to occur.
+In a ground-truth scene graph G, for each existent relation ri, we
+deﬁne εi as the number of relations with the non-existent labels
+that are assigned higher predicted probabilities. The calculation
+formula for the PE is deﬁned as follows:
+PE =
+1
+Nn · No
+
+i
+εi
+(7)
+where Nn and No represent the numbers of non-existent and
+existent relations between the target and the observed nodes in
+the ground-truth scene graph, respectively.
+3) Implementation Details: We conduct the following exper-
+iments using the subset provided by the 3DSSG dataset, which
+includes 160 object classes and 27 relationship classes. Given
+that the unobserved object localization task places signiﬁcant
+emphasis on the spatial relations between objects, only support
+(e.g., standing on or lying on) and proximity (e.g., next to)
+relations are considered in the following evaluation. In addition,
+relation classes with too few occurrences are also ﬁltered out,
+resulting in a reﬁned subset containing 6 relation classes. The
+training and validation sequence splitting scheme given by the
+3DSSG dataset is applied for evaluation purposes.
+B. Qualitative Relation Prediction Results
+Fig. 3 illustrates the relation prediction results obtained by
+our RP-SG model on three typical scenes from the 3RScan
+dataset, which clearly demonstrate the ability of our method
+to make sound judgments regarding the reasonable locations of
+target objects. For instance, our model successfully predicts that
+a bag can be placed on various surfaces, such as a bench, a
+table, or the ﬂoor. Additionally, the proposed method is able to
+discern explicit spatial relations between the target objects and
+the observed objects within the scene rather than approximate
+proximity relations. Moreover, our model provides the robot
+with valuable priority information for the object search process
+based on the speciﬁc conﬁguration of the scene by identifying
+locations where the target object is more likely to appear. In
+Fig. 3, the correct locations of the target objects can be success-
+fully predicted to have higher search priority levels. However,
+for rare object pairs in the training set, the model may struggle
+in terms of making accurate relation prediction results.
+C. Quantitative Relation Prediction Performance
+To validate the performance of RP-SG in terms of relation
+prediction, we conduct a comparative analysis with different
+Authorized licensed use limited to: University Augsburg. Downloaded on March 25,2026 at 21:06:33 UTC from IEEE Xplore.  Restrictions apply.
+1416
+IEEE ROBOTICS AND AUTOMATION LETTERS, VOL. 9, NO. 2, FEBRUARY 2024
+Fig. 3.
+Qualitative relationship prediction results yielded by our proposed RP-SG model. We present the prediction results obtained for several objects across
+three representative scenes from the 3RScan dataset. For each target object, we display the top three predicted relationships based on their corresponding prediction
+probabilities. The target objects are represented as dark gray circles, while the observed objects related to the targets are represented by light gray circles.
+TABLE I
+RELATION PREDICTION PERFORMANCE OF DIFFERENT MODELS
+methods, as shown in Table I. All comparative methods are
+summarized below.
+r The statistics-based method calculates the occurrence
+frequency of each relation between pairs of objects using
+the training data. During the inference process, it predicts
+the relations with the highest numbers of occurrences. We
+also determine the object search priority by counting the
+number of predicted relations between each pair of object
+categories in the training data.
+r MLP does not consider the spatial relations between the
+objects in a scene. It takes a pair of one-hot encoded
+features representing objects within the scene as inputs to
+predict the relation between them as the output.
+r LayoutTransformer [41] leverages self-attention to cap-
+ture contextual information within the given scene. We
+input the target object and all observed objects in the scene
+as a list. LayoutTransformer makes the prediction between
+the target object and each other object in the scene.
+r GNN takes spatial graphs as inputs. Unlike the proposed
+RP-SG model, the GNN method does not consider the
+multiple relation categories between observed objects. It
+aggregates information from object nodes using an adja-
+cency matrix that represents the neighbor proximity rela-
+tions between objects.
+The results in Table I. show that methods based on
+both pairwise and list data type exhibit the poorer relation
+prediction performance, which can be attributed to the challenge
+of effectively capturing contextual information describing the
+scene structure with these two data types. In contrast, 3D scene
+graph-based methods possess the ability to comprehend scene
+context, which enables GNN and RP-SG models to achieve
+relatively better results. Notably, our proposed RP-SG model
+outperforms competitive methods on every evaluation metric,
+which demonstrates the positive impact of incorporating spatial
+relationships among observed objects on localization task of
+unobserved objects.
+D. More Quantitative Evaluation
+In practical scenarios, objects that exhibit high dynamics
+are more likely to become unobservable and pose challenges
+for achieving accurate localization. Therefore, we discuss the
+relation prediction performance attained at the different dynamic
+levels of objects. The 3RScan dataset records 478 scenes that
+naturally change over time, ranging from several hours to days.
+Inspired by the methodology proposed in [44], we employ
+its variability criteria to compute the probabilities of instance
+changes for all object classes. Based on the calculated dynamic
+probabilities,wesequentiallydivideallobjectsintoﬁvedynamic
+intervals (the 80–100\% interval is the highest dynamicity range)
+and subsequently evaluate the relation prediction performance
+achieved in each interval, as shown in Fig. 4.
+Fig. 4 clearly demonstrates the superior predictive perfor-
+mance of our model across all intervals. Remarkably, our model
+exhibits a more signiﬁcant enhancement in the high dynamic
+range of 80\%–100\%, which indicates it is more adaptable to
+constantly changing real-world environments than the compet-
+ing approaches.
+Second, we conduct experiments using various class tax-
+onomies that are commonly applied in indoor scene understand-
+ing tasks to explore the inﬂuences of different class taxonomies
+Authorized licensed use limited to: University Augsburg. Downloaded on March 25,2026 at 21:06:33 UTC from IEEE Xplore.  Restrictions apply.
+YING et al.: .RP-SG: RELATION PREDICTION IN 3D SCENE GRAPHS FOR UNOBSERVED OBJECTS LOCALIZATION
+1417
+Fig. 4.
+Relation prediction performance achieved by various models across
+ﬁve intervals representing different dynamic levels.
+TABLE II
+RELATION PREDICTION PERFORMANCE ON DIFFERENT CLASS TAXONOMIES
+Fig. 5.
+Impact of edge density of 3D scene graph on the model’s relation
+prediction performance.
+on the prediction results. The widely used class taxonomies
+deﬁned in [16], [42], and [43] are chosen, including 160, 40,
+and 13 different object classes, respectively. The results are
+presented in Table II.
+Table II. illustrates that as the granularity of the class tax-
+onomies increase, a consistent trend of decreasing model per-
+formance is observed, which can be attributed to the fact that
+coarse-grained semantic information fails to provide sufﬁcient
+speciﬁc object details, resulting in ambiguity during object
+localization. Therefore, incorporating more detailed semantic
+information about the objects in a scene can obviously enhance
+the effectiveness of the relationship prediction.
+Moreover, we investigate the inﬂuence of the number of
+edges in a 3D scene graph on the resulting relation prediction
+performance. The number of edges in each graph is gradually
+reduced, and the Acc., F1-score and PE curves are depicted in
+Fig. 5.
+From the results, it can be observed that all metrics concerning
+the model’s relation prediction performance steadily improve
+with the increase in the edge density in the 3D scene graph.
+This validates that the 3D scene graph contributes positively to
+TABLE III
+IMPACT OF DIFFERENT NUMBERS OF MESSAGE PASSING LAYERS
+TABLE IV
+RESULTS OF ABLATION STUDY
+the task of searching for unobserved objects given a partially
+observed scene. Moreover, it also indicates that the richness of
+the 3D scene graph is beneﬁcial for relationship prediction.
+Lastly, we examine the inﬂuence of the number of message
+passing layers in the relation prediction network on the achieved
+prediction performance to explore the optimal number of mes-
+sage aggregation iterations. Commencing with a single layer,
+we incrementally increase the number of layers and observe
+that the model achieves its optimal overall performance with
+two message passing layers, as shown in Table III. Due to its
+aggregation of relatively local information and does not require
+graph-level classiﬁcation, the proposed model can be extended
+for prediction tasks in large-scale scenes. The model’s average
+execution time (ms) required on the 3DSSG dataset is also
+reported, as measured on a desktop computer equipped with an
+Intel i5-10400F CPU with 2.9 GHz and an Nvidia 3060 GPU.
+From the results, RP-SG can adjust its relation prediction results
+in real time when the observed scene conﬁguration changes.
+E. Ablation Study
+We conduct a further analysis on the effectiveness of the
+components of the proposed RP-SG model by performing an
+ablation study, which consists of 1) excluding the proposed loss
+function; 2) removing the commonsense knowledge; and 3) both
+1 and 2, as presented in Table IV. As an alternative, the focal loss
+[39] is utilized as the loss function for the baseline. It is worth
+noting that only the affordance data provided by the 3RScan
+dataset are currently used as commonsense knowledge for the
+model.
+The experimental results clearly demonstrate that both the
+proposed loss and the commonsense knowledge contribute to
+enhancing the performance of the model. Furthermore, the
+combination of these two components leads to the best overall
+performance.
+F. Generalizability Evaluation
+To evaluate the generalizability of our model for real-world
+applications, we conduct an evaluation on additional datasets
+and a real-world scene using the model trained on the 3RScan
+dataset. Figs. 6 and 7 show the prediction results obtained on two
+Authorized licensed use limited to: University Augsburg. Downloaded on March 25,2026 at 21:06:33 UTC from IEEE Xplore.  Restrictions apply.
+1418
+IEEE ROBOTICS AND AUTOMATION LETTERS, VOL. 9, NO. 2, FEBRUARY 2024
+Fig. 6.
+Performance of relation prediction for two representative scenes from
+the Scannet dataset. The left column shows the 3D scene graph constructed
+using some landmark objects within the scene. On the right column, we present
+prediction results for selected typical objects. Red circles indicate unseen object
+classes that are not included in the training dataset.
+Fig. 7.
+Relation prediction performance of multiple models on real-world
+scene, including methods based on three data types (i.e., pairwise, list, and
+scene graph): statistics-based, LayoutTransformer, and the proposed RP-SG.
+representative scenes from the Scannet dataset and a real-world
+scene, respectively. Since 3D scene graphs are not available in
+the Scannet dataset and real-world scene, we manually construct
+the scene graphs of some landmark objects using the provided
+3D mesh maps and the scene conﬁguration of the real-world.
+Some typical objects that commonly undergo positional changes
+in daily life are selected speciﬁcally for conducting relation pre-
+diction. Additionally, unseen object classes that are not included
+in the training dataset are also tested, as illustrated in Fig. 6 by
+red circles.
+The obtained results demonstrate that our model can ef-
+fectively make reasonable inferences on datasets beyond the
+3RScan dataset as well. For instance, in the real-world scenario,
+the model makes a reasonable prediction that the shoes are likely
+to be found next to the cabinet standing on the ﬂoor rather than
+the other cabinet attached to the wall. Contrastive methods that
+do not rely on 3D scene graphs struggle to make context-speciﬁc
+predictions based on the actual scene conﬁgurations in time-
+varying environments.
+Although the model exhibits its capabilities in practical ap-
+plications, some limitations and constraints remain. RP-SG is
+notably affected by the accuracy of the given 3D scene graph,
+with incorrect observed relations resulting in erroneous relation-
+ship predictions. Furthermore, the model’s training performance
+is directly impacted by the scale of the training dataset and the
+diversity of the relations in the 3D scene graphs used for training.
+V. CONCLUSION
+In this letter, we propose a method for effectively locating un-
+observed objects in partially observed environments by directly
+predicting the speciﬁc spatial relations and their corresponding
+probabilities between the target object and the partially observed
+objects. First, to enable the model to conduct inference based on
+a speciﬁc scene conﬁguration, we represent the environmental
+information in a compact 3D scene graph. Second, a GNN-based
+model that caneffectivelymakerelationpredictions is presented.
+Furthermore, we propose a novel loss function that mitigates
+the imbalance between non-existent and existent links in the
+training data. Additionally, a comprehensive evaluation system
+that includes measures for relation prediction accuracy and
+key landmark objects priority estimation is designed to assess
+the effectiveness of our model in the object search task. The
+proposed method is evaluated on publicly available datasets and
+in a real-world scene, and the experimental results demonstrate
+its spatial relation prediction superiority and unobserved object
+localization effectiveness.
+REFERENCES
+[1] G. Sarch et al., “TIDEE: Tidying up novel rooms using visuo-
+semantic commonsense priors,” in Proc. Eur. Conf. Comput. Vis., 2022,
+pp. 480–496.
+[2] KA.Ehsani,A.FarhadiKembhavi,andR.Mottaghi,“Objectmanipulation
+via visual target localization,” in Proc. Eur. Conf. Comput. Vis., 2022,
+pp. 321–337.
+[3] M. S. Sakib, D. Paulius, and Y. Sun, “Approximate task tree retrieval in
+a knowledge network for robotic cooking,” IEEE Robot. Automat. Lett.,
+vol. 7, no. 4, pp. 11492–11499, Oct. 2022.
+[4] Y. Xie, Y. Guo, Z. Mi, X. Wang, Y. Yang, and M. S. Obaidat, “Indoor
+visual re-localization for long-term autonomous robots based on object-
+level features and semantic relationships,” IEEE Robot. Automat. Lett.,
+vol. 8, no. 2, pp. 840–847, Feb. 2023.
+[5] J. Park, T. Yoon, J. Hong, Y. Yu, M. Pan, and S. Choi, “Zero-shot active
+visual search (ZAVIS): Intelligent object search for robotic assistants,” in
+Proc. IEEE Int. Conf. Robot. Automat., 2023, pp. 2004–2010.
+[6] I. Armeni et al., “3D scene graph: A structure for uniﬁed semantics,
+3D space, and camera,” in Proc. IEEE Int. Conf. Comput. Vis., 2019,
+pp. 5664–5673.
+[7] P. Chumtong, Y. Mae, K. Ohara, T. Takubo, and T. Arai, “Object search
+using object co-occurrence relations derived from web content mining,”
+Intell. Serv. Robot., vol. 7, no. 1, pp. 1–13, Jan. 2014.
+[8] C. Wang, J. Cheng, W. Chi, T. Yan, and M. Q.-H. Meng, “Semanticaware
+informative path planning for efﬁcient object search using mobile robot,”
+IEEE Trans. Syst., Man, Cybern., Syst., vol. 51, no. 8, pp. 5230–5243,
+Aug. 2021.
+[9] A. C. Hernandez, E. Derner, C. Gomez, R. Barber, and R. Babuska,
+“Efﬁcient object search through probability-based viewpoint selection,”
+in Proc. IEEE/RSJ Int. Conf. Intell. Robot. Syst., 2020, pp. 6172–6179.
+[10] S. Liu, G. Tian, Y. Zhang, M. Zhang, and S. Liu, “Service planning oriented
+efﬁcient object search: A knowledge-based framework for home service
+robot,” Expert Syst. Appl., vol. 187, Jan. 2022, Art. no. 115853.
+[11] L. Kunze, K. K. Doreswamy, and N. Hawes, “Using qualitative spatial
+relations for indirect object search,” in Proc. IEEE Int. Conf. Robot.
+Automat., 2014, pp. 163–168.
+[12] Y. Zhang, G. Tian, J. Lu, M. Zhang, and S. Zhang, “Efﬁcient dy-
+namic object search in home environment by mobile robot: A priori
+knowledge-based approach,” IEEE Trans. Veh. Technol., vol. 68, no. 10,
+pp. 9466–9477, Oct. 2019.
+[13] Y. Zhang, G. Tian, X. Shao, M. Zhang, and S. Liu, “Semantic ground-
+ing for long-term autonomy of mobile robots toward dynamic object
+search in home environments,” IEEE Trans. Ind. Electron., vol. 70, no. 2,
+pp. 1655–1665, Feb. 2023.
+Authorized licensed use limited to: University Augsburg. Downloaded on March 25,2026 at 21:06:33 UTC from IEEE Xplore.  Restrictions apply.
+YING et al.: .RP-SG: RELATION PREDICTION IN 3D SCENE GRAPHS FOR UNOBSERVED OBJECTS LOCALIZATION
+1419
+[14] P. Gay, J. Stuart, and A. Del Bue, “Visual graphs from motion (VGfM):
+Scene understanding with object geometry reasoning,” in Proc. Asian
+Conf. Comput. Vis., 2018, pp. 330–346.
+[15] J. Johnson et al., “Image retrieval using scene graphs,” in Proc. IEEE Conf.
+Comput. Vis. Pattern Recognit., 2015, pp. 3668–3678.
+[16] J. Wald, H. Dhamo, N. Navab, and F. Tombari, “Learning 3D semantic
+scene graphs from 3D indoor reconstructions,” in Proc. IEEE/CVF Conf.
+Comput. Vis. Pattern Recognit., 2020, pp. 3960–3969.
+[17] S. C. Wu, J. Wald, K. Tateno, N. Navab, and F. Tombari, “SceneGraphFu-
+sion: Incremental 3D scene graph prediction from RGB-D sequences,” in
+Proc. IEEE Conf. Comput. Vis. Pattern Recognit., 2021, pp. 7515–7525.
+[18] X D. Li, H. Guo Liu, and F. Sun, “Embodied semantic scene graph
+generation,” in Proc. Conf. Robot. Learn., 2022, pp. 1585–1594.
+[19] J. Kabalar, S. -C. Wu, J. Wald, K. Tateno, N. Navab, and F. Tombari, “To-
+wards long-term retrieval-based visual localization in indoor environments
+with changes,” IEEE Robot. Automat. Lett., vol. 8, no. 4, pp. 1975–1982,
+Apr. 2023.
+[20] Z. Ravichandran, L. Peng, N. Hughes, J. Grifﬁth, and L. Carlone, “Hierar-
+chical representations and explicit memory: Learning effective navigation
+policies on 3D scene graphs using graph neural networks,” in Proc. IEEE
+Int. Conf. Robot. Automat., 2022, pp. 9272–9279.
+[21] A. Rosinol, A. Gupta, M. Abate, J. Shi, and L. Carlone, “3D dynamic scene
+graphs: Actionable spatial perception with places, objects, and humans,”
+in Proc. Robot.: Sci. Syst., 2020.
+[22] Z. Jiao, Y. Niu, Z. Zhang, S.-C. Zhu, Y. Zhu, and H. Liu, “Sequential
+manipulationplanningonscenegraph,”inProc.IEEE/RSJInt.Conf.Intell.
+Robot. Syst., 2022, pp. 8203–8210.
+[23] K. Rana, J. Haviland, S. Garg, J. Abou-Chakra, I. Reid, and N. Suender-
+hauf, “SayPlan: Grounding large language models using 3D scene graphs
+for scalable task planning,” in Proc. Conf. Robot Learn., 2023, pp. 23–72.
+[24] A. Rajvanshi, K. Sikka, X. Lin, B. Lee, H. P. Chiu, and A. Velasquez,
+“SayNav: Grounding large language models for dynamic planning to
+navigation in new environments,” 2023, arXiv: 2309.04077.
+[25] M. Schlichtkrull et al., “Modeling relational data with graph convolutional
+networks,” in Proc. Eur. Semantic Web Conf., 2018, pp. 593–607.
+[26] D. Busbridge, D. Sherburn, P. Cavallo, and N. Y. Hammerla, “Relational
+graph attention networks,” 2019, arXiv:1904.05811.
+[27] Y. Dong, N. V. Chawla, and A. Swami, “metapath2vec: Scalable represen-
+tation learning for heterogeneous networks,” in Proc. 23rd ACM SIGKDD
+Int. Conf. Knowl. Discov. Data Mining, 2017, pp. 135–144.
+[28] X. Wang et al., “Heterogeneous graph attention network,” in Proc. World
+Wide Web Conf., 2019, pp. 2022–2032.
+[29] F. Giuliari, G. Skenderi, M. Cristani, Y. Wang, and A. Del Bue, “Spatial
+commonsense graph for object localisation in partial scenes,” in Proc.
+IEEE Conf. Comput. Vis. Pattern Recognit., 2022, pp. 19518–19527.
+[30] M. Lorbach, S. Höfer, and O. Brock, “Prior-assisted propagation of spatial
+information for object search,” in Proc. IEEE/RSJ Int. Conf. Intell. Robot.
+Syst., 2014, pp. 2904–2909.
+[31] Z. Zhen, A. Röfer, and O. C. Jenkins, “Semantic linking maps for active
+visual object search,” in Proc. IEEE Int. Conf. Robot. Automat., 2020,
+pp. 1984–1990.
+[32] Y. Qiu, A. Pal, and H. Christensen, “Learning hierarchical relationships for
+object-goal navigation,” in Proc. Conf. Robot. Learn., 2021, pp. 517–528.
+[33] R. Druon, Y. Yoshiyasu, A. Kanezaki, and A. Watt, “Visual object search
+by learning spatial context,” IEEE Robot. Automat. Lett., vol. 5, no. 2,
+pp. 1279–1286, Apr. 2020.
+[34] R. Mascaro, L. Teixeira, and M. Chli, “Volumetric instance-level semantic
+mapping via multi-view 2D-to-3D label diffusion,” IEEE Robot. Automat.
+Lett., vol. 7, no. 2, pp. 3531–3538, Apr. 2022.
+[35] C. Zhang, J. Yu, Y. Song, and W. Cai, “Exploiting edge-oriented reasoning
+for 3D point-based scene graph analysis,” in Proc. IEEE Conf. Comput.
+Vis. Pattern Recognit., 2021, pp. 9705–9715.
+[36] J. Wald, A. Avetisyan, N. Navab, F. Tombari, and M. Nießner, “RIO: 3D
+object instance re-localization in changing indoor environments,” in Proc.
+IEEE Conf. Comput. Vis. Pattern Recognit., 2019, pp. 7658–7667.
+[37] J. Pennington, R. Socher, and C. D. Manning, “GloVe: Global vectors for
+word representation,” in Proc. Conf. Empirical Methods Natural Lang.
+Process., 2014, pp. 2–4.
+[38] Y. Shi, Z. Huang, S. Feng, H. Zhong, W. Wang, and Y. Sun, “Masked
+label prediction: Uniﬁed message passing model for semi-supervised
+classiﬁcation,” in Proc. Int. Joint Conf. Artif. Intell., 2021, pp. 1548–1554.
+[39] T. Y. Lin, P. Goyal, R. Girshick, K. He, and P. Dollár, “Focal loss for dense
+object detection,” IEEE Trans. Pattern Anal. Mach. Intell., vol. 42, no. 2,
+pp. 318–327, Feb. 2020.
+[40] A. Dai, A. X. Chang, M. Savva, M. Halber, T. Funkhouser, and M. Nießner,
+“Scannet: Richly-annotated 3D reconstructions of indoor scenes,” in Proc.
+IEEE Conf. Comput. Vis. Pattern Recognit., 2017, pp. 5828–5839.
+[41] K. Gupta, J. Lazarow, A. Achille, L. S. Davis, V. Mahadevan, and
+A. Shrivastava, “LayoutTransformer: Layout generation and completion
+with self-attention,” in Proc. IEEE Conf. Comput. Vis. Pattern Recognit.,
+2021, pp. 1004–1014.
+[42] N.Silberman,D.Hoiem,P.Kohli,andR.Fergus,“Indoorsegmentationand
+support inference from RGBD images,” in Proc. 12th Eur. Conf. Comput.
+Vis., 2012, pp. 746–760.
+[43] C. Couprie, C. Farabet, L. Najman, and Y. LeCun, “Indoor semantic
+segmentation using depth information,” in Proc. Int. Conf. Learn. Rep-
+resentations, 2013.
+[44] S. Looper, J. Rodriguez-Puigvert, R. Siegwart, C. Cadena, and L. Schmid,
+“3D VSG: Long-term semantic scene change prediction through 3D
+variable scene graphs,” in Proc. IEEE Int. Conf. Robot. Automat., 2023,
+pp. 8179–8186.
+Authorized licensed use limited to: University Augsburg. Downloaded on March 25,2026 at 21:06:33 UTC from IEEE Xplore.  Restrictions apply.
+\end{document}

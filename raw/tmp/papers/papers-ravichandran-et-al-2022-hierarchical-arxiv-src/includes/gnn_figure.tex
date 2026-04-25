@@ -1,0 +1,140 @@
+
+\resizebox{150pt}{125pt}{%
+\begin{tikzpicture}[
+greennode/.style={circle, draw=black, fill=black!30!green, line width=0.5mm, minimum size=10mm},
+rednode/.style={circle, draw=black, fill=black!20!red, line width=0.5mm, minimum size=10mm},
+orangenode/.style={circle, draw=black, fill=black!10!orange, line width=0.5mm, minimum size=10mm},
+bluenode/.style={circle, draw=black, fill=black!20!blue, line width=0.5mm, minimum size=10mm},
+]
+
+% level 1 
+
+\coordinate (l1) at (-5, 0);
+
+\node[greennode] at ( $(l1) + (0, 0)$) (greennode1) {};
+\node[rednode] at ( $(l1) + (1, 1.5)$) (rednode1) {};
+\node[orangenode] at ( $(l1) + (1, -1.3)$) (orangenode1) {};
+\node[bluenode] at ( $(l1) + (2, .5)$) (bluenode1) {};
+
+\draw[very thick] (greennode1) -- (rednode1);
+\draw[very thick] (greennode1) -- (orangenode1);
+\draw[very thick] (greennode1) -- (bluenode1);
+\draw[very thick] (rednode1) -- (bluenode1);
+
+\draw[->, very thick] (-2, 0) -- (-1, 0);
+\draw[->, very thick] (-2, -3) -- (-1.5, -4);
+\draw[->, very thick] (-2, 3) -- (-1.5, 4);
+
+% level 2
+
+\coordinate (l2) at (0, 0);
+
+\node[rednode] at ( $(l2) + (0, 0)$) (greennode2) {};
+\node[greennode] at ( $(l2) + (1, 1.5)$) (rednode2) {};
+\node[orangenode] at ( $(l2) + (1, -1.3)$) (orangenode2) {};
+\node[bluenode] at ( $(l2) + (2, .5)$) (bluenode2) {};
+
+\draw[very thick] (greennode2) -- (rednode2);
+\draw[very thick] (greennode2) -- (orangenode2);
+\draw[very thick] (greennode2) -- (bluenode2);
+\draw[very thick] (rednode2) -- (bluenode2);
+
+\coordinate (l21) at (0, 5);
+
+\node[greennode] at ( $(l21) + (0, 0)$) (greennode21) {};
+\node[orangenode] at ( $(l21) + (1, 1.5)$) (rednode21) {};
+\node[bluenode] at ( $(l21) + (1, -1.3)$) (orangenode21) {};
+\node[greennode] at ( $(l21) + (2, .5)$) (bluenode21) {};
+
+\draw[very thick] (greennode21) -- (rednode21);
+\draw[very thick] (greennode21) -- (orangenode21);
+\draw[very thick] (greennode21) -- (bluenode21);
+\draw[very thick] (rednode21) -- (bluenode21);
+
+\node[font=\Huge] at (1, 2.5) {$\vdots$};
+
+\coordinate (l22) at (0, -5);
+
+\node[greennode] at ( $(l22) + (0, 0)$) (greennode21) {};
+\node[rednode] at ( $(l22) + (1, 1.5)$) (rednode21) {};
+\node[bluenode] at ( $(l22) + (1, -1.3)$) (orangenode21) {};
+\node[orangenode] at ( $(l22) + (2, .5)$) (bluenode21) {};
+
+\draw[very thick] (greennode21) -- (rednode21);
+\draw[very thick] (greennode21) -- (orangenode21);
+\draw[very thick] (greennode21) -- (bluenode21);
+\draw[very thick] (rednode21) -- (bluenode21);
+
+\node[font=\Huge] at (1, -2.5) {$\vdots$};
+
+
+\coordinate (l22) at (5, 0);
+
+\node[greennode] at ( $(l22) + (0, 0)$) (greennode21) {};
+\node[rednode] at ( $(l22) + (1, 1.5)$) (rednode21) {};
+\node[bluenode] at ( $(l22) + (1, -1.3)$) (orangenode21) {};
+\node[orangenode] at ( $(l22) + (2, .5)$) (bluenode21) {};
+
+\draw[very thick] (greennode21) -- (rednode21);
+\draw[very thick] (greennode21) -- (orangenode21);
+\draw[very thick] (greennode21) -- (bluenode21);
+\draw[very thick] (rednode21) -- (bluenode21);
+
+\draw[->, very thick] (3, 0) -- (4, 0);
+\draw[->, very thick] (3, 5) -- (4, 5);
+\draw[->, very thick] (3, -5) -- (4, -5);
+
+
+\coordinate (l22) at (5, 5);
+
+\node[orangenode] at ( $(l22) + (0, 0)$) (greennode21) {};
+\node[bluenode] at ( $(l22) + (1, 1.5)$) (rednode21) {};
+\node[greennode] at ( $(l22) + (1, -1.3)$) (orangenode21) {};
+\node[rednode] at ( $(l22) + (2, .5)$) (bluenode21) {};
+
+\draw[very thick] (greennode21) -- (rednode21);
+\draw[very thick] (greennode21) -- (orangenode21);
+\draw[very thick] (greennode21) -- (bluenode21);
+\draw[very thick] (rednode21) -- (bluenode21);
+
+\node[font=\Huge] at (6, 2.5) {$\vdots$};
+
+
+\coordinate (l22) at (5, -5);
+
+\node[greennode] at ( $(l22) + (0, 0)$) (greennode21) {};
+\node[bluenode] at ( $(l22) + (1, 1.5)$) (rednode21) {};
+\node[orangenode] at ( $(l22) + (1, -1.3)$) (orangenode21) {};
+\node[rednode] at ( $(l22) + (2, .5)$) (bluenode21) {};
+
+\draw[very thick] (greennode21) -- (rednode21);
+\draw[very thick] (greennode21) -- (orangenode21);
+\draw[very thick] (greennode21) -- (bluenode21);
+\draw[very thick] (rednode21) -- (bluenode21);
+
+\node[font=\Huge] at (6, -2.5) {$\vdots$};
+
+
+\coordinate (l22) at (10, 0);
+
+\node[greennode] at ( $(l22) + (0, 0)$) (greennode21) {};
+\node[rednode] at ( $(l22) + (1, 1.5)$) (rednode21) {};
+\node[orangenode] at ( $(l22) + (1, -1.3)$) (orangenode21) {};
+\node[bluenode] at ( $(l22) + (2, .5)$) (bluenode21) {};
+
+\draw[very thick] (greennode21) -- (rednode21);
+\draw[very thick] (greennode21) -- (orangenode21);
+\draw[very thick] (greennode21) -- (bluenode21);
+\draw[very thick] (rednode21) -- (bluenode21);
+
+\draw[->, very thick] (8, 0) -- (9, 0);
+
+% \draw[->, very thick] (-2, 0) -- (-1, 0);
+\draw[->, very thick] (8.5, -4) -- (9, -3);
+\draw[->, very thick] (8.5, 4) -- (9, 3);
+
+
+% \draw[->, very thick] (13, 0) -- (14, 0)
+
+\end{tikzpicture}
+}

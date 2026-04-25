@@ -1,0 +1,1464 @@
+\title{RAG-3DSG Enhancing 3D Scene Graphs with Re-Shot Guided Retrieval-Augmented Generation}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+. Open-vocabulary 3D Scene Graph (3DSG) can enhance var- ious downstream tasks in robotics by leveraging structured semantic representations, yet current 3DSG construction methods suffer from se- mantic inconsistencies caused by noisy cross-image aggregation under occlusions and constrained viewpoints. To mitigate the impact of such inconsistency, we propose RAG-3DSG, which introduces re-shot guided uncertainty estimation. By measuring the semantic consistency between original limited viewpoints and re-shot optimal viewpoints, this method quantifies the underlying semantic ambiguity of each graph object. Based on this quantification, we devise an Object-level Retrieval-Augmented Generation (RAG) that leverages low-uncertainty objects as semantic an- chors to retrieve more reliable contextual knowledge, enabling a Vision- Language Model to rectify the predictions of uncertain objects and op- timize the final 3DSG. Extensive evaluations across three challenging benchmarks and real-world robot trials demonstrate that RAG-3DSG achieves superior recall and precision, effectively mitigating semantic noise to provide highly reliable scene representations for robotics tasks.
+\end{abstract}
+
+\section{Recovered Text}
+RAG-3DSG: Enhancing 3D Scene Graphs with
+Re-Shot Guided Retrieval-Augmented Generation
+Yue Chang, Rufeng Chen, Zhaofan Zhang, Yi Chen, Yifan Tian, Sihong Xie
+AI Thrust, HKUST(GZ)
+Abstract. Open-vocabulary 3D Scene Graph (3DSG) can enhance var-
+ious downstream tasks in robotics by leveraging structured semantic
+representations, yet current 3DSG construction methods suffer from se-
+mantic inconsistencies caused by noisy cross-image aggregation under
+occlusions and constrained viewpoints. To mitigate the impact of such
+inconsistency, we propose RAG-3DSG, which introduces re-shot guided
+uncertainty estimation. By measuring the semantic consistency between
+original limited viewpoints and re-shot optimal viewpoints, this method
+quantifies the underlying semantic ambiguity of each graph object. Based
+on this quantification, we devise an Object-level Retrieval-Augmented
+Generation (RAG) that leverages low-uncertainty objects as semantic an-
+chors to retrieve more reliable contextual knowledge, enabling a Vision-
+Language Model to rectify the predictions of uncertain objects and op-
+timize the final 3DSG. Extensive evaluations across three challenging
+benchmarks and real-world robot trials demonstrate that RAG-3DSG
+achieves superior recall and precision, effectively mitigating semantic
+noise to provide highly reliable scene representations for robotics tasks.
+Keywords: 3D Scene Graph · Uncertainty Estimation · RAG
+1
+INTRODUCTION
+Compact and expressive representation of complex and semantic-rich 3D scenes
+has long been a fundamental challenge in robotics, with direct impact on down-
+stream tasks such as robot manipulation [8,28,31,40] and navigation [4,30,36,40,
+42]. A promising representation is 3D scene graphs (3DSGs) [2,5], which encode
+a scene into a graph where nodes denote objects and edges capture their pairwise
+relationships. Early efforts focus on building 3DSGs by detecting objects and re-
+lationships from a closed vocabulary [9,29,37]. While these methods perform well
+and are efficient in fixed environments, their reliance on a closed vocabulary re-
+stricts their generalization to novel, unseen scenes in the complex real-world. To
+mitigate this limitation, recent approaches [7,11,17,20,24,36,39,40,43] leverage
+vision-language foundation models to provide open-vocabulary 3DSG generation
+and produce more expressive representations for diverse scenes.
+Despite this progress, open-vocabulary approaches largely adhere to the one-
+way pipeline of per-image object-level information extraction followed by cross-
+image aggregation. However, as illustrated in the upper part of Fig. 1, con-
+1
+arXiv:2601.10168v2  [cs.CV]  16 Mar 2026
+strained viewpoints, occlusions, and other poor imaging conditions can intro-
+duce a significant amount of noise, leading to semantic inconsistency where the
+same object is described inconsistently across different views. For example, as
+shown in Fig. 1 (b), although the object of interest is the table, the presence of
+an occluding vase leads to multiple crop captions being mistakenly recognized as
+vase. Crucially, existing methods often blindly aggregate these conflicting cap-
+tions or embeddings across images without discrimination, allowing high-noise
+observations to corrupt the accuracy of the resulting 3DSG. Such noise-induced
+inaccuracies in 3DSGs are unacceptable for downstream robotic tasks, particu-
+larly in safety-critical scenarios. For example, if a medication bottle is incorrectly
+described as a beverage container, a service robot could deliver dangerous sub-
+stances to humans. Therefore, rather than blindly trusting aggregated features,
+Pillow
+Wooden Table
+Crop Captions
+Re-shot Caption
+0.43
+0.23
+0.46
+Table
+……
+Door
+Window
+Low-uncertainty Object Document
+(b) Re-shot Guided Uncertainty Estimation
+(c) Object-level RAG
+(a) Object Mapping
+Best View
+……
+……
+Uncertainty = 1 - Similarity
+(d) Edge Generation
+LLM
+Re-shot Images
+Motivated RAG-3DSG Pipeline
+Fast Dynamic
+Downsample-Mapping
+With Constrained Viewpoint Noise
+Sofa
+Vase
+Vase
+With Object Occlusion Noise
+Pillow
+Decorative Vase
+Ceramic Vase
+Coffee Table
+Object Retriever
+Based on Position
+There is a table near the object.
+Briefly describe the object…
+Retireve
+Augment
+Generate
+VLM
+Sofa
+Table
+2
+3
+1
+Sofa-facing Viewpoint
+Table-facing Viewpoint
+……
+Slow Fixed
+Downsample-Mapping
+Object Mapping
+3D Scene Graph with Some Error Nodes
+Vase
+Pillow
+Node with correct caption
+Node with wrong caption
+In Node-Level Aggregation
+Noisy caption
+Correct caption
+1
+2
+3
+2
+3
+1
+1
+2
+3
+Fig. 1: An overview of the RAG-3DSG framework. The upper part illustrates common
+challenges in multi-view 3D scene graph generation. Our pipeline addresses these issues
+through (a) Multi-view RGB-D frames are segmented and fused into a global object
+list with point clouds and semantic embeddings. (b) Re-shot images are used to select
+the best-view caption, which is compared with crop captions to estimate uncertainty;
+clustering is applied and the top-1 cluster is retained for fusion. (c) Low-uncertainty
+objects form a retrieval document, while high-uncertainty objects leverage retrieved
+context for caption refinement via a VLM. (d) Finally, spatial and semantic relation-
+ships among objects are inferred by an LLM to construct the 3D scene graph.
+2
+we argue that the system must "know what it doesn’t know"—quantifying se-
+mantic ambiguity to distinguish reliable predictions from inconsistent ones.
+To this end, we propose RAG-3DSG, a framework that mitigates aggre-
+gation noise through a two-phase "diagnose-then-rectify" paradigm. The core
+challenge lies in breaking the dependency on finite input trajectories; while ex-
+isting methods [6,14,20] filter for the best available object frames, they remain
+"passive observers" restricted to captured viewpoints—even when the true clear
+object was never recorded. To transform this limited observation into active
+verification [34, 44, 45], our first phase conceptually shifts the system’s role to
+an active photographer. Since reconstructed 3D geometry naturally disentangles
+objects from background clutter, we virtually ‘re-shoot’ objects from optimal an-
+gles. By comparing captions generated from these unconstrained re-shots against
+the original passive crops (Fig. 1 (b)), we quantify the semantic ambiguity of
+each object. However, identifying uncertainty is only half the battle; rectifying it
+without hallucination requires robust context. Therefore, in the second phase, we
+use these uncertainty scores to drive our Object-level Retrieval-Augmented Gen-
+eration (RAG) module. Instead of forcing the Vision-Language Model (VLM)
+to guess semantics in isolation, low-uncertainty objects are anchored as reliable
+context. High-uncertainty objects then trigger the retrieval of surrounding low-
+uncertainty "semantic anchors" on the 3DSG to guide object caption refinement
+(Fig. 1 (c)), which iteratively improves the overall 3DSG (Fig. 1 (d)).
+To validate the effectiveness of our approach, we conduct extensive exper-
+iments on two challenging real-world benchmarks, SceneFun3D [3] and Fun-
+Graph3D [43], alongside a rigorous fine-grained human evaluation on the Replica
+[32] dataset. Quantitative results demonstrate that RAG-3DSG establishes a
+new state-of-the-art in both object classification and relationship prediction.
+Furthermore, human evaluation confirms that our method yields significantly
+cleaner and more precise scene graphs, nearly eliminating duplicate node predic-
+tions and relational hallucinations. Finally, robust performance under injected
+tracking noise on real-world datasets, coupled with successful real-world robotic
+experiments, demonstrates that our active re-shot mechanism effectively with-
+stands noise, underscoring its readiness for reliable real-world deployment.
+2
+RELATED WORK
+Scene Graph Generation (SGG) Scene graphs were initially introduced in
+the 2D domain to extract objects and their relationships from images, providing
+a structured representation that supports a highly abstract understanding of
+scenes for intelligent agents [13,18,22,23,33,41]. A scene graph is typically com-
+posed of three fundamental elements—objects, attributes, and relations—and
+can be expressed as a set of visual relationship triplets in the form of <sub-
+ject, relation, object> [19]. In the field of 3D scene representations, several
+works [2,15,35] have drawn inspiration from 2D scene graphs and extended the
+concept into the 3D domain. Compared to dense, hard-to-interpret point clouds
+with per-point semantics, 3D scene graphs (3DSGs) provide a more compact and
+3
+structured abstraction of the scene. By organizing objects and their relationships
+into a graph representation, they enable more efficient reasoning and facilitate
+downstream tasks such as robotic navigation [4,30,36,40,42] and scene under-
+standing [1,27]. Early efforts in 3D scene graph generation (3DSGG) enabled the
+construction of real-time systems capable of dynamically building hierarchical 3D
+scene representations [9, 29, 37]. However, these methods were strictly confined
+to the closed-vocabulary setting, which restricted their applicability to a limited
+range of tasks. More recently, several works [7, 11, 17, 20, 24, 36, 39, 40, 43] have
+begun to explore open-vocabulary approaches for 3D scene graph generation. Us-
+ing Vision Language Models (VLMs) and Large Language Models (LLMs), these
+methods sacrifice part of the real-time capability but significantly expand the
+range of object categories and relations that can be recognized, thus broadening
+the applicability to a wider variety of complex downstream tasks.
+Open-vocabulary 3DSGG Recent advances have extended 3DSGG to the
+open-vocabulary setting by leveraging VLMs and LLMs. Existing approaches
+can be divided into two main paradigms. The first paradigm follows a caption-
+first strategy, where objects in each image are independently described and later
+aggregated into scene-level semantics. In practice, multiple masked views of the
+same object are captioned separately, and a LLM is then used to aggregate
+these descriptions into a final caption (e.g., [7]). The second paradigm [11,17,36,
+39] adopts an embedding-first strategy, where semantic embeddings of multiple
+masked views of the same object are first extracted and aggregated without ex-
+plicit captioning. The aggregated embeddings are then converted into captions or
+directly aligned with user queries in a joint vision–language space using models
+such as CLIP [25] or SEEM [46]. In addition, some works assign captions to ob-
+ject embeddings by matching them against an arbitrary vocabulary with CLIP, a
+strategy commonly referred to as open-set 3DSG [24]. Despite their differences,
+both paradigms share the same underlying pipeline of per-image information
+extraction followed by cross-image information aggregation. However, the infor-
+mation extraction process is often affected by constrained viewpoints and object
+occlusion, which introduce noise into the representations. As a result, aggre-
+gated information may be inaccurate, leading to reduced precision in the node
+and edge captions of the 3DSGs. This limitation cannot be simply resolved by
+adopting more powerful captioning models, as the noise originates from inherent
+challenges in multi-view perception such as occlusion and viewpoint constraints.
+Viewpoint-Aware 3D Semantic Reasoning The quality of semantic un-
+derstanding is intrinsically linked to observation viewpoints [34]. To mitigate
+occlusion in complex scenes, recent 3DSG methods [6,14,20] have adopted frame-
+selection strategies to ensure robust object captioning. For instance, BBQ [20]
+clusters camera poses to select the frame with the maximum projected area for
+description generation, while MomaGraph [14] filters the input stream for signif-
+icant keyframes to obtain informative visual context. Despite their effectiveness,
+these approaches remain passive: they are strictly bound by the finite input
+trajectory, selecting only the "best of the available" views even if the optimal
+angle was never captured. In contrast, emerging research in the broader field
+4
+of general 3D perception advocates active spatial reasoning using 3D geometry.
+Think3D [44] proposes an interactive framework where agents actively manip-
+ulate viewpoints, transforming spatial reasoning into a "3D Chain-of-Thought"
+process. Similarly, Chain-of-View (CoV) [45] converts VLMs into active view-
+point reasoners, employing a coarse-to-fine exploration strategy to expand "finite
+observations" into an "infinite" verification space. Our RAG-3DSG bridges this
+gap by introducing active verification into open-vocabulary 3DSG generation.
+3
+METHOD
+In this section, we present RAG-3DSG, a framework designed to bridge the gap
+between passive perception and active verification in open-vocabulary 3D scene
+graph generation. As illustrated in Fig. 1, our pipeline consists of three main
+stages: (1) Cross-image Object Mapping (Sec. 3.1), where we incrementally
+fuse local observations into a global object list, employing dynamic downsam-
+pling to balance representation efficiency with point cloud density; (2) Node
+Caption Generation (Sec. 3.2), which implements our diagnose-then-rectify
+mechanism: utilizing re-shot guided uncertainty estimation to identify semantic
+ambiguity, followed by Object-level RAG to rectify unreliable predictions; (3)
+Edge Caption Generation (Sec. 3.3), where we leverage the refined object
+nodes to prompt an LLM for interpretable inter-object relationship generation.
+3.1
+Cross-image Object Mapping
+Given an RGB-D image sequence I = \{I1, . . . , It\} with poses P = \{P1, . . . , Pt\},
+we maintain a global object list Oglobal by incrementally fusing local objects.
+This process comprises local information extraction followed by global fusion.
+Local Information Extraction For each incoming frame It, we first ex-
+tract local object instances. A class-agnostic segmentation model SAM(·) [16]
+generates 2D masks \{mt,i\}, which are then encoded by CLIP(·) [26] to ob-
+tain semantic embeddings \{ft,i\}. Using the camera pose Pt, we project these
+masks into 3D space to form point clouds \{pt,i\}. This yields a local object list
+Olocal
+t
+= \{⟨f local
+t,i
+, plocal
+t,i
+⟩\}M
+i=1, serving as the raw input for global fusion.
+Global Fusion with Dynamic Downsampling To integrate Olocal
+t
+into the
+global list Oglobal
+t−1
+, we employ an incremental fusion pipeline. However, standard
+fusion with fixed-size voxelization often leads to a trade-off: it either over-samples
+large background structures or under-samples small objects (losing details cru-
+cial for our subsequent re-shot verification). To address this, we apply a scale-
+adaptive downsampling strategy prior to fusion. The voxel size δvoxel
+t,i
+for the i-th
+object in the t-th frame is dynamically adjusted based on its spatial extent:
+  \textbackslash{}lab
+el
+\{ eq:voxe l \_size\} \textbackslash{}delta \_
+\{
+t,i\}^\{\textbackslash{}text \{voxel\}\} = \textbackslash{}delta ^\{\textbackslash{}text \{sample\}\} \textbackslash{}cdot \textbackslash{}|\textbackslash{}text \{Bbox\}(p\_\{t,i\})\textbackslash{}|\_2^\{1/2\},
+(1)
+5
+where δsample is a base constant and ∥Bbox(pt,i)∥2 is the diagonal length of the
+object’s 3D bounding box. This strategy ensures that small objects retain high
+point density for reliable re-identification, while large objects remain efficient.
+Following dynamic downsampling, we associate local object olocal
+t,i
+with global
+object oglobal
+t−1,j by maximizing a composite similarity score θ = θsem + θspa. The
+semantic similarity θsem is the cosine similarity between the CLIP embeddings.
+Spatial similarity θspa is defined as the dynamic nearest neighbor ratio to measure
+point cloud overlap. Rather than a fixed radius, its matching threshold scales
+dynamically with object sizes (derived from Eq. (1)). Pairs exceeding a similarity
+threshold δsim are merged: the point clouds are unified (pglobal ←pglobal ∪plocal),
+and embeddings are updated via a moving average to accumulate semantic in-
+formation. Unmatched local objects are registered as new global instances.
+3.2
+Node Caption Generation
+Having constructed the global object list, we now enter the core active verifica-
+tion phase. Instead of passively accepting the noisy semantics from input frames,
+we implement a diagnose-then-rectify mechanism. As shown in Fig. 1, we first
+derive initial captions from passive observations, and then introduce a re-shot
+guided uncertainty estimation module. By actively synthesizing “best-view” re-
+shots to verify the initial captions, we rigorously quantify semantic ambiguity,
+separating reliable anchors from uncertain nodes. These verified anchors serve as
+the knowledge base for our Object-level RAG, which retrieves spatial context to
+rectify the ambiguous predictions, ensuring globally consistent node semantics.
+Initial Caption Generation: The Passive Baseline For each global object
+oglobal
+t,i
+, we first extract semantic information from the original input sequence. We
+maintain the top-k views with the highest segmentation confidence and feed these
+object-level crops into a VLM [10] to obtain initial captions ct,i = \{c1, . . . , ck\}.
+However, as illustrated in Fig. 1 (Top), this process is inherently passive: it
+is strictly bound by the camera’s trajectory. If the camera only captures an
+object from a constrained or occluded viewpoint, the resulting captions ct,i will
+inevitably be noisy or incorrect, necessitating an active verification mechanism.
+Re-shot Guided Uncertainty Estimation: Active Verification To break
+the dependency on passive input views, we propose an active re-shot strategy.
+Conceptually, we transform the role of the observer from a passive recorder to an
+active photographer. Since the reconstructed point cloud p aggregates temporal
+observations into a holistic geometry, it is disentangled from transient occlusion
+and background clutter, offering an unconstrained verification space. Our goal
+is to simulate an active optimal photographer that "re-shoots" the object from
+a scientifically determined "best view" to capture its true underlying semantics.
+As depicted in Fig. 2 (b), we uniformly sample 64 virtual candidate cameras
+on a hemisphere centered at the target object o. To identify the most informative
+6
+(a) Object in the Scene
+(b) Re-shot Progress
+(c) Ready for
+Scoring
+(d) Prior Score
+y
+x
+z
+y
+x
+Closer to Prior View
+Higher Score
+0.8
+0.7
+0.2
+0.3
+(e) Horizontal Score
+z
+x
+Closer to Horizontal View
+Higher Score
+z
+y
+0.9
+0.8
+0.9
+0.8
+(f) Visible Score
+More Reshot Points
+Higer Score
+Example Reshots
+......
+Average Prior Viewpoint
+Weighted
+Multiplier
+Weighted
+Multiplier
+Weighted
+Multiplier
+0.2
+0.2
+0.6
+Avoid selecting views with
+missing point clouds.
+Avoid selecting the top-down
+view perspective.
+Avoid selecting viewpoints
+with low information content.
+......
+Example
+Reshots
+(g) Re-shots
+after Ranking
+......
+Weighted
+Scores
+0.46
+0.76
+0.86
+0.56
+Top1
+Top2
+Top3
+Top4
+=
+Fig. 2: Workflow of the Re-shot Guided Uncertainty Estimation. (a-b) We reconstruct
+the object and simulate active re-shots on a sampling hemisphere. (c-g) A robust multi-
+factor scoring system (Sprior, Shoriz, Svis) evaluates each candidate view to identify the
+most informative angle, effectively avoiding ambiguity caused by extreme perspectives.
+view among these candidates, we design a robust view quality scoring system
+that mimics human preference for clear visual observation. As shown in Fig. 2
+(d-f), the score for a candidate view ci comprises three complementary terms:
+  S\_ \textbackslash{} text \{vis\}
+ =
+\textbackslash{}
+frac \{ | p ^ \textbackslash{}te x t \{
+visibl e \}
+|\}\{ | p| \} , \textbackslash{}quad S\_\textbackslash{}text \{horiz\} = 1 - |\{v\}\_i \textbackslash{}cdot \{g\}|, \textbackslash{}quad S\_\textbackslash{}text \{prior\} = \textbackslash{}tfrac \{1\}\{2\}(1 + \{v\}\_i \textbackslash{}cdot \{f\}). \textbackslash{}label \{eq:view\_scores\}
+(2)
+Specifically, Svis maximizes information content by preferring views with high
+point visibility; Shoriz avoids disorientation by penalizing top-down or bottom-
+up views that aligned with the gravity vector g (ie., the downward z-axis in the
+gravity-aligned world frame); and Sprior maintains consistency with the average
+prior viewpoint f (the average viewing direction of the source frames observing
+the object) to avoid complete hallucinations from unseen backsides. The weighted
+sum Sview = αvisSvis + αhorizShoriz + αpriorSprior (subject to P α = 1) guides us
+to render the optimal re-shot image Ireshot (see Fig. 2 (g)). Importantly, since
+candidate scoring relies purely on lightweight operations and only the single
+top-scoring view triggers rendering and VLM querying, this active verification
+introduces minimal computational overhead.
+With the optimal re-shot caption creshot generated from Ireshot, we quantify
+the object reliability by comparing this "active verification" against the "passive
+observations". We compute the cosine similarities between their embeddings:
+  \textbackslash{}\{  s \_ 1 , \textbackslash{} d
+o
+ts
+,
+ s\_k \textbackslash{}\} = \textbackslash{}lef t \textbackslash{}\{ \textbackslash{}co
+s \textbackslash{}
+big  ( \textbackslash{}text \{CLIP\}(c^\{\textbackslash{}text \{reshot\}\}), \textbackslash{}text \{CLIP\}(c\_i) \textbackslash{}big ) \textbackslash{}right \textbackslash{}\}\_\{i=1\}^k.
+(3)
+High similarity implies that the initial captions align with the reshot one, in-
+dicating high reliability. Conversely, low similarity signals conflict, flagging the
+object as uncertain. We cluster the captions based on these scores, aggregate the
+top-performing cluster into a consensus caption ˆc, and derive a final reliability
+score ˆs. This score ˆs serves as the diagnostic criterion for the subsequent RAG.
+7
+Object-level RAG: Contextual Rectification Following the uncertainty di-
+agnosis, we proceed to the rectification phase. We first rank all objects by their
+uncertainty scores 1 −ˆs and apply a prompt to the VLM [10] to filter out back-
+ground objects via crops. The top-50\% low-uncertainty objects are included in
+the object document for RAG, where each final caption c is set to ˆc. For the
+remaining high-uncertainty objects, we perform refinement using contextual in-
+formation. Specifically, a 3D position-based retriever retrieves the nearest object
+in the document, whose caption cenv serves as augmented auxiliary context. In
+addition, we construct a composite image by concatenating the re-shot image
+(providing global context) with the crop image that yields the highest similarity
+score. This composite image, together with a text prompt containing cenv, is
+fed into a VLM [10] to generate the refined caption c. The prompt is designed
+as: “The picture is stitched from the point cloud image and the RGB image of
+the same indoor object. There is a cenv near the object. Briefly describe the ob-
+ject in the picture.” Through the refinement process, we obtain a precise object
+list O = \{o1, . . . , oN\}, where each object oi is represented as oi = ⟨fi, pi, ci⟩,
+consisting of semantic embedding fi, pointcloud pi, and precise node caption ci.
+3.3
+Edge Caption Generation
+Following [7], we estimate spatial relationships among 3D objects to complete the
+scene graph. For connectivity, we diverge from the fixed NN-ratio of [7] by intro-
+ducing a dynamic threshold aligned with our downsampling strategy ( Eq. (1)),
+adapting edge construction to varying point densities. For relationship caption-
+ing, we extend the relation space to eight categories, comprising bi-directional
+pairs for support (on), containment (in), and part-whole (part of), alongside
+proximity (near) and none. Moreover, we incorporate few-shot in-context exam-
+ples. This design provides the model with explicit spatial reasoning patterns,
+ensuring that the generated edge captions are more expressive and accurate.
+4
+EXPERIMENTS
+4.1
+Experimental Setup
+Datasets \& Benchmarks. We evaluate our method on two real-world datasets:
+SceneFun3D [3] (20 scenes) and FunGraph3D [43] (24 scenes), strictly fol-
+lowing the OpenFunGraph [43] protocol. These datasets feature real-world chal-
+lenges like sensor noise and clutter, inherently distinct from synthetic data. To
+align with standard 3DSSG definitions [35], we filter ground truths to retain only
+object nodes and semantic edges, excluding specialized functional interaction el-
+ements. Additionally, we use Replica [32] exclusively for fine-grained human
+evaluation, leveraging its clean geometry for unambiguous semantic assessment.
+Baselines \& Implementation Variants. We compare against SOTA open-
+vocabulary methods: Open3DSG [17], ConceptGraphs [7] (and its Detector
+variant), and OpenFunGraph [43]. To demonstrate scalability, we evaluate
+8
+two framework variants: Ours-LLaVA (using a local LLaVA-v1.5-7b [21] for
+fair accessibility comparison with open-source baselines) and Ours-GPT (using
+GPT-4o [10] to probe the performance upper bound).
+Implementation Details. We utilize SAM (sam\_vit\_h\_4b8939) and CLIP
+(ViT-H-14) for segmentation and semantic extraction. Reasoning is powered by
+GPT-4o or LLaVA. Key hyperparameters include: similarity threshold δsim =
+0.45 (balancing over-segmentation and distinct instance discovery), base voxel
+size δsample = 0.01m, and balanced scoring weights (αprior = αhoriz = 0.2, αvis =
+0.6) for uncertainty estimation. Exhaustive parameter analyses, prompt tem-
+plates, and runtime profiling are deferred to the Supplementary Material.
+Robustness Setting. To address concerns that 3D-centric pipelines over-rely
+on perfect multi-view reconstructions, we introduce an extreme stress test. We
+deliberately inject Gaussian noise (σtrans = 0.02 m, σrot = 1◦) into camera
+extrinsics. This w/ Noisy Pose setting (Tab. 1) empirically verifies if our re-shot
+and RAG mechanisms remain effective despite severely degraded point clouds.
+Evaluation Metrics. For our main evaluation on SceneFun3D and FunGraph3D,
+we report Recall@K for both Objects (node classification) and Edges (predicate
+prediction). To ensure strictly fair comparisons and handle open-vocabulary edge
+predictions, we directly adopt the evaluation protocol of OpenFunGraph [43]:
+predicted predicates are mapped to ground-truth relationships based on the co-
+sine similarity of their BERT embeddings, preventing any mapping bias from our
+expanded relation space. For the fine-grained Human Evaluation on Replica [32],
+three independent experts assess semantic correctness using a strict annotation
+protocol, with inter-annotator agreement verified via Fleiss’ Kappa (κ).
+4.2
+Main Results
+1) Object Classification (Node). Our method establishes a new state-of-the-art
+for object recognition across both datasets. As shown on the SceneFun3D split,
+Ours-GPT achieves a remarkable 90.2\% R@10, outperforming the previous best
+method, OpenFunGraph (87.8\%). This dominance extends to the more cluttered
+and challenging FunGraph3D benchmark, where Ours-GPT reaches 75.0\% in
+R@3 and 83.0\% in R@10, exceeding the SOTA by substantial margins of 4.3\%
+and 3.9\%, respectively. Crucially, even our locally deployed open-weight model
+(Ours-LLaVA) surpasses OpenFunGraph (73.6\% vs. 70.7\% in R@3). This com-
+pelling result underscores that our diagnose-then-rectify framework effectively
+compensates for raw model capacity, enabling accessible VLMs to achieve top-
+tier perception through active verification and RAG.
+2) Relationship Prediction (Edge). Our method demonstrates superior perfor-
+mance on the challenging predicate prediction task. Although our edge gen-
+eration paradigm resembles ConceptGraphs, our performance leap stems fun-
+damentally from enhanced object node accuracy. Since relationship reasoning
+depends on anchor objects, our precise, hallucination-free node captions provide
+the LLM with superior context for inferring spatial interactions. This effectively
+prevents cascading errors—where misclassified objects yield nonsensical rela-
+tionships—that plague passive-observation baselines. Consequently, even with-
+9
+Table
+1:
+Quantitative
+comparison
+of
+3DSG
+generation
+on
+real-world
+datasets. Following the standard evaluation protocol, we report Recall@K (R@K) for
+both Object classification (Nodes) and Relationship prediction (Edges) on the Scene-
+Fun3D ( pink columns ) and FunGraph3D ( yellow columns ). Bold and underline de-
+note the best and second-best performances, respectively. ∗indicates the usage of Open-
+FunGraph’s fused 3D nodes rather than the ground-truth for a fair comparison.
+Type
+Method
+SceneFun3D
+FunGraph3D
+Objects
+Edges
+Objects
+Edges
+R@3
+R@10
+R@5
+R@10
+R@3
+R@10
+R@5
+R@10
+Baselines
+Open3DSG [17]
+61.2
+70.7
+69.2
+78.8
+47.6
+55.7
+47.9
+55.9
+Open3DSG∗[17]
+42.9
+50.0
+64.4
+72.3
+30.9
+44.1
+46.6
+55.7
+ConceptGraphs [7]
+71.3
+77.1
+80.2
+95.0
+56.6
+65.6
+51.5
+84.6
+ConceptGraphs (Det) [7]
+72.3
+78.6
+81.3
+92.0
+57.5
+68.0
+52.4
+80.2
+OpenFunGraph [43]
+81.8
+87.8
+88.1
+96.2
+70.7
+79.1
+65.1
+91.4
+Ours
+Ours-LLaVA
+81.3
+88.4
+87.1
+95.8
+73.6
+81.1
+64.4
+90.3
+w/ Noisy Pose
+79.5
+87.5
+84.4
+93.6
+72.2
+80.2
+61.2
+87.1
+Ours-GPT
+83.0
+90.2
+86.2
+97.9
+75.0
+83.0
+65.7
+91.4
+w/ Noisy Pose
+82.1
+89.3
+86.7
+95.7
+73.6
+82.1
+62.5
+87.3
+out a heavy relational reasoning module, Ours-GPT achieves 97.9\% R@10 on
+SceneFun3D (vs. OpenFunGraph’s 96.2\%) and 65.7\% R@5 on FunGraph3D (vs.
+65.1\%). These gains confirm that resolving object-level semantic ambiguity is
+critical for improving overall scene graph connectivity.
+3) Robustness against Extreme Geometric Degradation. Beyond the inherent sen-
+sor noise in our real-world datasets, we stress-test our system under severe geo-
+metric corruption. Table 1 (w/ Noisy Pose) reports performance when deliber-
+ately injecting camera pose noise during reconstruction, simulating localization
+inaccuracies that cause 3D point cloud ghosting and structural blurring. Remark-
+ably, our framework exhibits exceptional resilience. Despite corrupted geometry,
+the Object R@3 of Ours-GPT on SceneFun3D declines by merely 0.9\% (83.0\%
+to 82.1\%), with highly stable edge metrics (e.g., maintaining 95.7\% R@10). Sim-
+ilarly, Ours-LLaVA suffers less than a ∼2\% drop across most FunGraph3D
+metrics. This robust performance decisively addresses concerns that active re-
+shooting overly relies on perfect 3D reconstructions. We attribute this resilience
+to two factors. First, aggregated multi-view reconstructions retain holistic se-
+mantic completeness; modern VLMs demonstrate strong perceptual tolerance
+to ghosting or surface imperfections as long as the core object remains intact.
+Second, our pipeline concatenates the rendered re-shot image with the best 2D
+crop image. Thus, even if the re-shot geometry is severely distorted by noise,
+the VLM can naturally rely on the uncorrupted crop as a dependable visual
+reference, ensuring reliable semantic recognition.
+10
+Table 2: Human Evaluation on Replica [32] dataset. We evaluate fine-grained
+semantic quality across 8 indoor scenes. Blue columns denote Node-level metrics, and
+Green columns denote Edge-level metrics. Prec.: Precision; Valid: Count of valid
+objects; Dup.: Count of duplicate objects. Bold indicates best performance.
+Scene
+Node Quality (Objects)
+Edge Quality (Relationships)
+Precision ↑
+Valid Count ↑
+Duplicates ↓
+Precision ↑
+Valid Count ↑
+Ours
+CG
+CG-D Ours CG CG-D Ours CG CG-D
+Ours
+CG
+CG-D Ours CG CG-D
+room0
+0.87
+0.77
+0.53
+61
+57
+60
+1
+4
+3
+0.93
+0.87
+0.88
+27
+15
+16
+room1
+0.88
+0.73
+0.71
+51
+45
+42
+0
+5
+3
+0.97
+0.92
+0.91
+30
+12
+11
+room2
+0.85
+0.63
+0.50
+47
+48
+50
+0
+3
+2
+0.94
+0.91
+0.92
+35
+11
+12
+office0
+0.73
+0.61
+0.61
+48
+44
+41
+1
+1
+1
+0.93
+0.78
+0.82
+27
+9
+11
+office1
+0.73
+0.64
+0.46
+44
+25
+24
+0
+1
+3
+0.93
+0.80
+0.86
+28
+5
+7
+office2
+0.87
+0.77
+0.68
+67
+48
+44
+1
+3
+2
+0.88
+0.79
+0.86
+34
+14
+14
+office3
+0.85
+0.69
+0.60
+65
+59
+57
+2
+4
+2
+0.84
+0.78
+0.77
+32
+9
+13
+office4
+0.79
+0.61
+0.57
+53
+41
+46
+1
+5
+4
+0.86
+0.67
+0.80
+22
+3
+5
+Average
+0.82
+0.68
+0.58
+-
+-
+-
+-
+-
+-
+0.91
+0.82
+0.85
+-
+-
+-
+4.3
+Fine-grained Semantic Quality: Human Evaluation
+While automated metrics assess recall against predefined ground truths, the
+open-vocabulary nature of our method inherently complicates automatic eval-
+uation. Following ConceptGraphs [7], we resort to a fine-grained human eval-
+uation to rigorously assess the semantic precision of the generated graphs. We
+conduct this qualitative audit on 8 scenes from the Replica [32], leveraging its
+high-fidelity geometry as an unambiguous reference, and compare our method
+against ConceptGraphs (CG) and ConceptGraphs-Detector (CG-D) [7].
+Strict Annotation Protocol. To address the ambiguities inherent in open-
+vocabulary generation, we established a strict annotation protocol. We recruited
+three independent domain experts (students in 3D vision) to evaluate the ran-
+domized base units (point clouds, images, and predicted captions). Crucially, we
+defined a clear boundary for “accuracy”: a node or edge caption is deemed Valid
+if it captures the correct semantic category and primary spatial/functional at-
+tributes. Acceptable paraphrases and synonymous descriptions (e.g., “a wooden
+table” vs. “a brown desk”) are treated as equally valid semantic equivalents,
+provided they do not introduce hallucinated attributes or incorrect spatial logic.
+Inter-Annotator Agreement (IAA). To ensure the reliability of the human
+labels, we conducted a consistency check among the three annotators. We com-
+puted the Fleiss’ Kappa (κ) score across a subset of 100 randomly sampled
+evaluation units. The annotators achieved a κ score of 0.76, indicating “sub-
+stantial agreement.” Disagreements primarily stemmed from ambiguous linguis-
+tic expressions or subjective interpretations of spatial relationships, which were
+subsequently resolved via majority voting for the final tally.
+Results Analysis. Table 2 reports the comprehensive evaluation across node
+and edge qualities. Our method consistently outperforms both ConceptGraphs
+11
+(CG) and ConceptGraphsDetector (CG-D) across most evaluation metrics. In
+terms of node precision, our method achieves an average score of 0.82, which is
+notably higher than CG (0.68) and CG-D (0.58), demonstrating the effectiveness
+of our re-shot guided uncertainty estimation in reducing noise during object
+caption aggregation. For edge precision, our method also achieves the highest
+average score (0.91), surpassing CG (0.82) and CG-D (0.85), indicating that
+our structured prompt and refined relationship categories lead to more accurate
+and interpretable edge captions. In addition, our method substantially reduces
+duplicate predictions while maintaining a higher number of valid objects and
+edges, further confirming its robustness.
+mIoU
+mRecall
+mPrecision
+mF1
+f-mIoU
+Metric
+Ours
+w/o Concat
+w/o RAG
+Random RAG
+w/o Reshot
+Method
+23.60 37.37 34.87 30.78 54.26
+21.41 33.61 30.04 28.09 51.16
+21.55 32.36 31.40 27.96 49.08
+18.90 31.59 26.19 25.39 49.06
+10.48 31.09 22.28 14.66 35.56
+(a)  Overall
+full\_pipeline
+w/o concat
+w/o rag
+random rag
+w/o reshot
+Method
+room0
+room1
+room2
+office0
+office1
+office2
+office3
+office4
+Scene
+28.21
+25.32
+22.17
+22.37
+11.24
+26.79
+25.17
+25.49
+24.69
+9.14
+16.57
+20.77
+16.83
+20.57
+12.12
+19.82
+21.64
+20.41
+19.06
+15.10
+11.01
+9.20
+6.02
+12.58
+5.26
+20.74
+24.16
+24.21
+15.54
+11.95
+21.80
+24.05
+22.71
+18.73
+9.80
+20.12
+21.74
+21.70
+19.75
+10.44
+(b)  mIoU
+full\_pipeline
+w/o concat
+w/o rag
+random rag
+w/o reshot
+Method
+room0
+room1
+room2
+office0
+office1
+office2
+office3
+office4
+Scene
+38.97
+39.80
+38.47
+38.85
+32.05
+33.15
+32.12
+33.18
+33.07
+19.41
+31.61
+30.88
+27.16
+31.46
+22.32
+30.19
+29.37
+27.99
+32.66
+23.78
+14.58
+14.28
+11.10
+17.24
+11.78
+26.40
+28.65
+28.00
+22.44
+17.76
+27.69
+28.81
+28.01
+24.37
+18.70
+26.29
+27.78
+27.43
+34.39
+18.99
+(c)  mRecall
+full\_pipeline
+w/o concat
+w/o rag
+random rag
+w/o reshot
+Method
+room0
+room1
+room2
+office0
+office1
+office2
+office3
+office4
+Scene
+37.37
+32.57
+29.72
+30.04
+19.72
+34.46
+32.32
+32.78
+30.64
+11.29
+20.89
+26.83
+21.70
+26.30
+13.75
+26.82
+30.92
+26.27
+23.68
+19.66
+16.03
+14.72
+11.37
+17.68
+5.39
+33.92
+32.68
+34.21
+25.95
+22.11
+28.09
+31.34
+27.65
+25.87
+10.04
+24.25
+28.03
+30.40
+25.95
+16.66
+(d)  mPrecision
+full\_pipeline
+w/o concat
+w/o rag
+random rag
+w/o reshot
+Method
+room0
+room1
+room2
+office0
+office1
+office2
+office3
+office4
+Scene
+34.45
+30.41
+28.34
+28.10
+14.86
+31.83
+29.61
+30.40
+29.36
+11.37
+20.66
+25.05
+20.66
+24.88
+15.00
+24.68
+26.06
+24.37
+23.50
+18.18
+13.87
+11.68
+8.85
+14.96
+5.63
+25.43
+28.19
+28.98
+19.89
+14.66
+26.26
+28.21
+26.80
+22.70
+11.49
+24.09
+26.04
+26.52
+24.15
+12.17
+(e)  mF1score
+full\_pipeline
+w/o concat
+w/o rag
+random rag
+w/o reshot
+Method
+room0
+room1
+room2
+office0
+office1
+office2
+office3
+office4
+Scene
+57.36
+57.70
+57.52
+57.46
+45.80
+65.81
+65.09
+67.14
+66.42
+22.82
+31.77
+38.90
+32.22
+38.72
+31.57
+30.10
+48.08
+30.17
+30.17
+23.48
+20.94
+16.68
+18.60
+21.23
+16.83
+48.98
+55.59
+54.49
+48.26
+42.51
+59.52
+59.78
+59.64
+59.23
+59.40
+66.94
+68.11
+68.13
+67.79
+41.89
+(f)  fMiou
+15
+20
+25
+30
+35
+40
+45
+50
+10
+15
+20
+25
+15
+20
+25
+30
+35
+10
+15
+20
+25
+30
+35
+10
+15
+20
+25
+30
+20
+30
+40
+50
+60
+Fig. 3: Ablation study quantifying component contributions. Performance degradation
+is observed when removing reshot guided uncertainty estimation (w/o Reshot), RAG
+(w/o RAG), concatenated re-shot images (w/o Concat), or using random retrieval
+(Random RAG), confirming the complementary roles of all proposed components.
+4.4
+Ablation Study
+We conduct ablation studies to quantify the contribution of each component in
+our pipeline. Our full model (Ours) consists of dynamic downsample-mapping \&
+fusion, re-shot guided uncertainty estimation, and node-level RAG with concate-
+nated re-shot image prompts. We compare against several variants: (i) removing
+re-shot guided uncertainty estimation (w/o Reshot), (ii) removing RAG (w/o
+RAG), (iii) applying random retrieval for RAG (random-RAG), and (iv) remov-
+ing the concatenated re-shot image prompts (w/o Concat).
+12
+Experiments are conducted on the Replica dataset [32]. Following the proto-
+col used in [7,11], we obtain per-point semantic GT labels by fusing 2D masks
+into 3D via gradSLAM [12]. To ensure faithful open-vocabulary evaluation, we
+use GPT-4o as a semantic assigner to match GT labels with predicted node
+captions. After 1-NN point-cloud matching and confusion matrix construction,
+quantitative results are reported in Fig. 3, where (a) shows overall performance
+and (b)-(f) detail metric-specific heatmaps across individual scenes. Ablation re-
+sults confirm that removing Reshot, RAG, Concat, or using Random RAG leads
+to performance drops, highlighting their complementary roles.
+As shown in Fig. 3 (a), removing any component leads to a performance drop,
+confirming their complementary roles. Notably, removing re-shot guided uncer-
+tainty estimation (w/o Reshot) causes the most drastic degradation, e.g., in mF1
+(14.66 vs. 30.78) and f-mIoU (35.56 vs. 54.26). This is because Reshot acts as a
+fundamental filter; without it, the system is forced to fuse unreliable or hallu-
+cinated captions, which severely degrades the global semantic map. Eliminating
+RAG (w/o RAG) reduces both precision and overall accuracy, while replacing
+it with random retrieval (random-RAG) further deteriorates performance, high-
+lighting the necessity of reliable retrieval. Removing the concatenated re-shot
+image (w/o Concat) also leads to lower recall and f-mIoU, suggesting that multi-
+view prompts alleviate viewpoint bias and enrich object descriptions. These re-
+sults collectively demonstrate that all three proposed components contribute
+significantly to the robustness and accuracy of our framework.
+4.5
+Real-World Robotic Deployment
+To further validate the practical viability of our approach, we deploy RAG-3DSG
+on a mobile robot and conduct experiments in a real-world indoor facility.
+Segmentation
+Odometry
+Device
+Livox MID 360
+RealSense D435
+Blackboard
+Modern Table
+Bench
+Monitor
+Chair
+Red Box
+Photo
+Trash Can
+Celling
+Chair
+Globe
+Side Table
+Scene Graph Result
+Fig. 4: Real-world robotic deployment. By fusing RGB-D perception with LiDAR-
+IMU odometry, our mobile platform successfully drives the RAG-3DSG framework to
+generate high-fidelity semantic 3D scene graphs in real-world indoor environments.
+Hardware Setup. As illustrated in Fig. 4, our custom robotic platform is built
+upon an Agilex SCOUT MINI chassis. The sensor suite comprises a RealSense
+D435 RGB-D camera for visual perception, a CH110 IMU, and dual Livox MID
+13
+360 LiDARs to provide omnidirectional geometric coverage and blind-spot reduc-
+tion. All data processing and sensor synchronization are handled by an onboard
+NVIDIA Jetson AGX Xavier computer.
+Deployment Pipeline. During the physical deployment, the robot teleoperates
+through the facility, continuously capturing RGB and Depth streams. Simultane-
+ously, we maintain a LiDAR-IMU Odometry (LIO) pipeline to estimate real-time
+camera poses. These poses are strictly utilized to perform cross-frame matching
+and tracking of 2D segmented object instances. Once the data collection is com-
+plete, the fused 3D object observations are fed into our RAG-3DSG framework
+to generate the final textual 3D semantic scene graph.
+Results and Robustness Analysis. Aligning with our stress tests, physical
+deployment reveals the system’s profound resilience. Under inferior localization
+(e.g., drift-prone pure IMU), corrupted point clouds degrade the active re-shot
+mechanism via ghosting. Yet, the system only degrades marginally, leveraging the
+RAG module’s semantic anchors for robust contextual refinement. Conversely,
+integrating robust state-estimation (e.g., Fast-LIO2 [38]) unleashes the full syn-
+ergy of our re-shot and RAG modules, yielding high-fidelity scene graphs.
+4.6
+Runtime Analysis and System Scalability
+To address the computational overhead nature of foundation models, we strictly
+optimize our framework for practical scalability. While currently operating as an
+offline system, our dynamic downsample-mapping strategy significantly acceler-
+ates the initial 3D fusion phase by pruning pointcloud, reducing the per-iteration
+processing time by nearly two-thirds compared to ConceptGraphs [7] (e.g., from
+6.65s to 2.49s on Replica). For semantic reasoning, the computational and mon-
+etary costs remain highly manageable. Our LLaVA variant runs efficiently on
+a single local consumer GPU, while the GPT-4o variant incurs a minimal API
+cost of only ∼\$0.50 per scene on FunGraph3D. Finally, although designed for
+offline high-precision generation, our hallucination-free pipeline aligns perfectly
+with modern decoupled robotic architectures (e.g., DAAAM [6]). This paradigm
+allows our method to be seamlessly integrated as a low-frequency semantic back-
+end to guide high-frequency real-time exploration in future online applications.
+5
+CONCLUSION
+In this work, we present RAG-3DSG for generating accurate and robust open-
+vocabulary 3D scene graphs. We are the first to address semantic inconsis-
+tency in cross-view aggregation by introducing active re-shot verification and
+an object-level RAG module for contextual refinement. Extensive evaluations on
+real-world datasets demonstrate new state-of-the-art performance in both node
+and edge accuracy, while human evaluation confirms the generation of cleaner,
+hallucination-free graphs. Crucially, extreme geometric stress tests and physical
+robotic deployment validate our system’s exceptional resilience against sensor
+noise, paving the way for reliable 3D perception in complex downstream tasks.
+14
+References
+1. Agia, C., Jatavallabhula, K.M., Khodeir, M., Miksik, O., Vineet, V., Mukadam,
+M., Paull, L., Shkurti, F.: Taskography: Evaluating robot task planning over large
+3d scene graphs. In: Conference on Robot Learning. pp. 46–58. PMLR (2022) 4
+2. Armeni, I., He, Z.Y., Gwak, J., Zamir, A.R., Fischer, M., Malik, J., Savarese,
+S.: 3d scene graph: A structure for unified semantics, 3d space, and camera. In:
+Proceedings of the IEEE/CVF international conference on computer vision. pp.
+5664–5673 (2019) 1, 3
+3. Delitzas, A., Takmaz, A., Tombari, F., Sumner, R., Pollefeys, M., Engelmann, F.:
+Scenefun3d: Fine-grained functionality and affordance understanding in 3d scenes.
+In: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+Recognition. pp. 14531–14542 (2024) 3, 8
+4. Gadre, S.Y., Wortsman, M., Ilharco, G., Schmidt, L., Song, S.: Clip on wheels:
+Zero-shot object navigation as object localization and exploration. arXiv preprint
+arXiv:2203.10421 3(4), 7 (2022) 1, 4
+5. Gay, P., Stuart, J., Del Bue, A.: Visual graphs from motion (vgfm): Scene un-
+derstanding with object geometry reasoning. In: Asian Conference on Computer
+Vision. pp. 330–346. Springer (2018) 1
+6. Gorlo, N., Schmid, L., Carlone, L.: Describe anything anywhere at any moment.
+arXiv preprint arXiv:2512.00565 (2025) 3, 4, 14
+7. Gu, Q., Kuwajerwala, A., Morin, S., Jatavallabhula, K.M., Sen, B., Agarwal,
+A., Rivera, C., Paul, W., Ellis, K., Chellappa, R., et al.: Conceptgraphs: Open-
+vocabulary 3d scene graphs for perception and planning. In: 2024 IEEE Inter-
+national Conference on Robotics and Automation (ICRA). pp. 5021–5028. IEEE
+(2024) 1, 4, 8, 10, 11, 13, 14
+8. Honerkamp, D., Büchner, M., Despinoy, F., Welschehold, T., Valada, A.: Language-
+grounded dynamic scene graphs for interactive object search with mobile manipu-
+lation. IEEE Robotics and Automation Letters (2024) 1
+9. Hughes, N., Chang, Y., Carlone, L.: Hydra: A real-time spatial perception system
+for 3d scene graph construction and optimization. arXiv preprint arXiv:2201.13360
+(2022) 1, 4
+10. Hurst, A., Lerer, A., Goucher, A.P., Perelman, A., Ramesh, A., Clark, A., Os-
+trow, A., Welihinda, A., Hayes, A., Radford, A., et al.: Gpt-4o system card. arXiv
+preprint arXiv:2410.21276 (2024) 6, 8, 9
+11. Jatavallabhula, K.M., Kuwajerwala, A., Gu, Q., Omama, M., Chen, T., Maalouf,
+A., Li, S., Iyer, G., Saryazdi, S., Keetha, N., et al.: Conceptfusion: Open-set mul-
+timodal 3d mapping. arXiv preprint arXiv:2302.07241 (2023) 1, 4, 13
+12. Jatavallabhula, K.M., Saryazdi, S., Iyer, G., Paull, L.: gradslam: Automagically
+differentiable slam. arXiv preprint arXiv:1910.10672 (2019) 13
+13. Johnson, J., Krishna, R., Stark, M., Li, L.J., Shamma, D., Bernstein, M., Fei-Fei,
+L.: Image retrieval using scene graphs. In: Proceedings of the IEEE conference on
+computer vision and pattern recognition. pp. 3668–3678 (2015) 3
+14. Ju, Y., Liang, Y., Wang, Y.J., Gireesh, N., Ju, Y., Lee, S., Gu, Q., Hsieh, E.,
+Huang, F., Sreenath, K.: Momagraph: State-aware unified scene graphs with vision-
+language model for embodied task planning. arXiv preprint arXiv:2512.16909
+(2025) 3, 4
+15. Kim, U.H., Park, J.M., Song, T.J., Kim, J.H.: 3-d scene graph: A sparse and seman-
+tic representation of physical environments for intelligent agents. IEEE transactions
+on cybernetics 50(12), 4921–4933 (2019) 3
+15
+16. Kirillov, A., Mintun, E., Ravi, N., Mao, H., Rolland, C., Gustafson, L., Xiao, T.,
+Whitehead, S., Berg, A.C., Lo, W.Y., et al.: Segment anything. In: Proceedings of
+the IEEE/CVF international conference on computer vision. pp. 4015–4026 (2023)
+5
+17. Koch, S., Vaskevicius, N., Colosi, M., Hermosilla, P., Ropinski, T.: Open3dsg:
+Open-vocabulary 3d scene graphs from point clouds with queryable objects and
+open-set relationships. In: Proceedings of the IEEE/CVF Conference on Computer
+Vision and Pattern Recognition. pp. 14183–14193 (2024) 1, 4, 8, 10
+18. Krishna, R., Zhu, Y., Groth, O., Johnson, J., Hata, K., Kravitz, J., Chen, S.,
+Kalantidis, Y., Li, L.J., Shamma, D.A., et al.: Visual genome: Connecting language
+and vision using crowdsourced dense image annotations. International journal of
+computer vision 123(1), 32–73 (2017) 3
+19. Li, H., Zhu, G., Zhang, L., Jiang, Y., Dang, Y., Hou, H., Shen, P., Zhao, X.,
+Shah, S.A.A., Bennamoun, M.: Scene graph generation: A comprehensive survey.
+Neurocomputing 566, 127052 (2024) 3
+20. Linok, S., Zemskova, T., Ladanova, S., Titkov, R., Yudin, D., Monastyrny, M.,
+Valenkov, A.: Beyond bare queries: Open-vocabulary object grounding with 3d
+scene graph. In: 2025 IEEE International Conference on Robotics and Automation
+(ICRA). pp. 13582–13589. IEEE (2025) 1, 3, 4
+21. Liu, H., Li, C., Wu, Q., Lee, Y.J.: Visual instruction tuning. Advances in neural
+information processing systems 36, 34892–34916 (2023) 9
+22. Liu, H., Yan, N., Mortazavi, M., Bhanu, B.: Fully convolutional scene graph genera-
+tion. In: Proceedings of the IEEE/CVF conference on computer vision and pattern
+recognition. pp. 11546–11556 (2021) 3
+23. Lu, C., Krishna, R., Bernstein, M., Fei-Fei, L.: Visual relationship detection with
+language priors. In: European conference on computer vision. pp. 852–869. Springer
+(2016) 3
+24. Maggio, D., Chang, Y., Hughes, N., Trang, M., Griffith, D., Dougherty, C., Cristo-
+falo, E., Schmid, L., Carlone, L.: Clio: Real-time task-driven open-set 3d scene
+graphs. IEEE Robotics and Automation Letters (2024) 1, 4
+25. Radford, A., Kim, J.W., Hallacy, C., Ramesh, A., Goh, G., Agarwal, S., Sastry, G.,
+Askell, A., Mishkin, P., Clark, J., et al.: Learning transferable visual models from
+natural language supervision. In: International conference on machine learning. pp.
+8748–8763. PmLR (2021) 4
+26. Radford, A., Kim, J.W., Hallacy, C., Ramesh, A., Goh, G., Agarwal, S., Sastry, G.,
+Askell, A., Mishkin, P., Clark, J., et al.: Learning transferable visual models from
+natural language supervision. In: International conference on machine learning. pp.
+8748–8763. PmLR (2021) 5
+27. Rana, K., Haviland, J., Garg, S., Abou-Chakra, J., Reid, I., Suenderhauf, N.: Say-
+plan: Grounding large language models using 3d scene graphs for scalable robot
+task planning. arXiv preprint arXiv:2307.06135 (2023) 4
+28. Rashid, A., Sharma, S., Kim, C.M., Kerr, J., Chen, L.Y., Kanazawa, A., Goldberg,
+K.: Language embedded radiance fields for zero-shot task-oriented grasping. In: 7th
+Annual Conference on Robot Learning (2023) 1
+29. Rosinol, A., Violette, A., Abate, M., Hughes, N., Chang, Y., Shi, J., Gupta, A., Car-
+lone, L.: Kimera: From slam to spatial perception with 3d dynamic scene graphs.
+The International Journal of Robotics Research 40(12-14), 1510–1546 (2021) 1, 4
+30. Shah, D., Osiński, B., Levine, S., et al.: Lm-nav: Robotic navigation with large pre-
+trained models of language, vision, and action. In: Conference on robot learning.
+pp. 492–504. PMLR (2023) 1, 4
+16
+31. Shridhar, M., Manuelli, L., Fox, D.: Cliport: What and where pathways for robotic
+manipulation. In: Conference on robot learning. pp. 894–906. PMLR (2022) 1
+32. Straub, J., Whelan, T., Ma, L., Chen, Y., Wijmans, E., Green, S., Engel, J.J.,
+Mur-Artal, R., Ren, C., Verma, S., et al.: The replica dataset: A digital replica of
+indoor spaces. arXiv preprint arXiv:1906.05797 (2019) 3, 8, 9, 11, 13
+33. Sun, S., Zhi, S., Heikkilä, J., Liu, L.: Evidential uncertainty and diversity guided
+active learning for scene graph generation. In: The Eleventh International Con-
+ference on Learning Representations (2023), https://openreview.net/forum?id=
+xI1ZTtVOtlz 3
+34. Vázquez, P.P., Feixas, M., Sbert, M., Heidrich, W.: Viewpoint selection using view-
+point entropy. In: VMV. vol. 1, pp. 273–280 (2001) 3, 4
+35. Wald, J., Dhamo, H., Navab, N., Tombari, F.: Learning 3d semantic scene graphs
+from 3d indoor reconstructions. In: Proceedings of the IEEE/CVF Conference on
+Computer Vision and Pattern Recognition. pp. 3961–3970 (2020) 3, 8
+36. Werby, A., Huang, C., Büchner, M., Valada, A., Burgard, W.: Hierarchical open-
+vocabulary 3d scene graphs for language-grounded robot navigation. In: First
+Workshop on Vision-Language Models for Navigation and Manipulation at ICRA
+2024 (2024) 1, 4
+37. Wu, S.C., Wald, J., Tateno, K., Navab, N., Tombari, F.: Scenegraphfusion: In-
+cremental 3d scene graph prediction from rgb-d sequences. In: Proceedings of the
+IEEE/CVF Conference on Computer Vision and Pattern Recognition. pp. 7515–
+7525 (2021) 1, 4
+38. Xu, W., Cai, Y., He, D., Lin, J., Zhang, F.: Fast-lio2: Fast direct lidar-inertial
+odometry. IEEE Transactions on Robotics 38(4), 2053–2073 (2022) 14
+39. Yamazaki, K., Hanyu, T., Vo, K., Pham, T., Tran, M., Doretto, G., Nguyen, A., Le,
+N.: Open-fusion: Real-time open-vocabulary 3d mapping and queryable scene rep-
+resentation. In: 2024 IEEE International Conference on Robotics and Automation
+(ICRA). pp. 9411–9417. IEEE (2024) 1, 4
+40. Yan, Z., Li, S., Wang, Z., Wu, L., Wang, H., Zhu, J., Chen, L., Liu, J.: Dynamic
+open-vocabulary 3d scene graphs for long-term language-guided mobile manipula-
+tion. IEEE Robotics and Automation Letters (2025) 1, 4
+41. Yin, G., Sheng, L., Liu, B., Yu, N., Wang, X., Shao, J., Loy, C.C.: Zoom-net: Mining
+deep feature interactions for visual relationship recognition. In: Proceedings of the
+European conference on computer vision (ECCV). pp. 322–338 (2018) 3
+42. Yin, H., Xu, X., Wu, Z., Zhou, J., Lu, J.: Sg-nav: Online 3d scene graph prompting
+for llm-based zero-shot object navigation. Advances in neural information process-
+ing systems 37, 5285–5307 (2024) 1, 4
+43. Zhang, C., Delitzas, A., Wang, F., Zhang, R., Ji, X., Pollefeys, M., Engelmann, F.:
+Open-vocabulary functional 3d scene graphs for real-world indoor spaces. In: Pro-
+ceedings of the Computer Vision and Pattern Recognition Conference. pp. 19401–
+19413 (2025) 1, 3, 4, 8, 9, 10
+44. Zhang, Z., Wu, Y., Jia, L., Wang, Y., Zhang, Z., Li, Y., Ran, B., Zhang, F., Sun, Z.,
+Yin, Z., et al.: Think3d: Thinking with space for spatial reasoning. arXiv preprint
+arXiv:2601.13029 (2026) 3, 5
+45. Zhao, H., Liu, A., Zhang, Z., Wang, W., Chen, F., Zhu, R., Haffari, G.,
+Zhuang, B.: Cov: Chain-of-view prompting for spatial reasoning. arXiv preprint
+arXiv:2601.05172 (2026) 3, 5
+46. Zou, X., Yang, J., Zhang, H., Li, F., Li, L., Wang, J., Wang, L., Gao, J., Lee,
+Y.J.: Segment everything everywhere all at once. Advances in neural information
+processing systems 36, 19769–19782 (2023) 4
+17
+\end{document}

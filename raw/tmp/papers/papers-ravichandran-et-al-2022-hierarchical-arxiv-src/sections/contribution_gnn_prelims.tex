@@ -1,0 +1,48 @@
+%!TEX root = ../main.tex
+
+Given a graph observation $\graphObservationAtt$, % = (\nodeObservationAtt, \edgeObservationAtt) 
+we perform message passing on $\graphObservationAtt$ using a standard GNN to extract a single, graph-level feature vector.
+% using a standard GNN architecture. % perform message passing over the graph for a set 
+% After a given number of iterations $K$, we 
+% extract a graph-level prediction
+% %feature representations useful for downstream navigation tasks (\eg object search) 
+% from the node's updated feature vectors. 
+This feature vector is then used by a policy network to predict a distribution over actions. We discuss each step below.
+%In the following we review how we use GNNs to extract a graph-level prediction and 
+%then present the overall policy architecture. 
+
+\myParagraph{Graph Neural Network}
+\label{sec:gnns}
+We compute a feature vector for the entire graph using message passing on $\graphObservationAtt$.
+At each iteration $k$ of message passing, each node's feature vector ${y}^{t,k}_{i}, \forall v^t_i \in \nodeObservationAtt$ is updated by aggregating the feature vectors of the node's neighbors $\mathcal{N}(v^t_i)$ in graph $\graphObservationAtt$:
+\begin{equation}
+  \label{eq:GNN_AGG}
+  y^{t,k}_{i} = AGG_{k}\left( y^{t,k-1}_{i}, \{ y^{t,k-1}_{j}~|~v^t_j \in \mathcal{N}(v^t_i) \}\right).
+\end{equation}
+The initial feature vector for each node is set to ${y}^{t,0}_{i} = y^{t}_i, \forall v^{t}_i \in \nodeObservationAtt$,
+where $y^{t}_i$ are the node features in the graph observation described in Section~\ref{sec:asg}.
+Related works describe difference choices of aggregation functions (\eg~GCN~\cite{kipf2016semi}, GAT~\cite{Velickovic18iclrGAT}, GraphSAGE~\cite{hamilton2017GarphSage}); 
+in this work, we use a 64-channel Graph Convolutional Operator~\cite{kipf2016semi} 
+% The backbone function is implemented as a GNN (with K=3 iterations) and
+% each layer is defined by a 64 channel Graph Convolutional Operator~\citep{kipf2016semi} 
+followed by a ReLU activation function. 
+%We observe that $f(\calG^t)$ propagates feature representations derived from the DSG component of our observation to the Action Layer $\calG^t_{AL}$. 
+After $K$ iterations of message passing ($K=3$ in our implementation), 
+%the final feature vectors $y^{t,K}_i, \forall v^t_i \in \nodeObservationAtt$
+%(for each node $v_i^t$) 
+% are passed through a readout function, such as an MLP, to extract a final prediction $y_{v} = READ(y^{T}_{v})$, for all $v \in \mathcal{V}$.
+% While 
+a graph-level feature vector is extracted as
+\begin{equation}\label{eq:read}
+  % y_{\mathcal{G}} = READ_{\mathcal{G}}\left( MH^{T} \right),
+  y^t_{\mathcal{G}} = READ_{\mathcal{G}}\left( \{ y^{t, K}_{v}~|~v \in \mathcal{V}\}\right)\,,
+\end{equation}
+where $\{ y^{t, K}_{v}~|~v \in \mathcal{V}\}$ denotes a tuple of node feature vectors at iteration $K$, 
+and $\mathcal{V}$ is a subset of the nodes $\nodeObservationAtt$  that captures relevant information about the navigation task. 
+In our implementation, 
+% we set $\calV = \mathcal{V}^t_a$, \ie we only use features attacked to Action nodes.
+we define $READ_{\calG}$ as a Multilayer Perceptron (MLP) with two layers of length 512 that takes as input the stacked Action layer feature vectors $[y^{t,K}_{a_0}, y^{t,K}_{a_1}, ...]$, \ie we use $\calV = \mathcal{V}^t_a$ in~\eqref{eq:read}.
+
+% (more details below).
+% and from which a suitable navigation action is extracted as described below.
+% Note that we define graph-level as capturing a sufficient amount of scene-level information for a policy to complete a navigation task, thus $\mathcal{V}$ may be subset of $\nodeObservationAtt$ 

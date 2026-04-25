@@ -1,0 +1,482 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{#1}
+\csname url@rmstyle\endcsname
+\providecommand{\newblock}{\relax}
+\providecommand{\bibinfo}[2]{#2}
+\providecommand\BIBentrySTDinterwordspacing{\spaceskip=0pt\relax}
+\providecommand\BIBentryALTinterwordstretchfactor{4}
+\providecommand\BIBentryALTinterwordspacing{\spaceskip=\fontdimen2\font plus
+\BIBentryALTinterwordstretchfactor\fontdimen3\font minus
+  \fontdimen4\font\relax}
+\providecommand\BIBforeignlanguage[2]{{%
+\expandafter\ifx\csname l@#1\endcsname\relax
+\typeout{** WARNING: IEEEtran.bst: No hyphenation pattern has been}%
+\typeout{** loaded for the language `#1'. Using the pattern for}%
+\typeout{** the default language instead.}%
+\else
+\language=\csname l@#1\endcsname
+\fi
+#2}}
+
+\bibitem{li2017deep}
+Y.~Li, ``Deep reinforcement learning: An overview,'' \emph{arXiv preprint
+  arXiv:1701.07274}, 2017.
+
+\bibitem{mnih2013playing}
+V.~Mnih, K.~Kavukcuoglu, D.~Silver, A.~Graves, I.~Antonoglou, D.~Wierstra, and
+  M.~Riedmiller, ``Playing atari with deep reinforcement learning,''
+  \emph{arXiv preprint arXiv:1312.5602}, 2013.
+
+\bibitem{Sax2019corl-MidLevelReps}
+A.~Sax, B.~Emi, A.~Zamir, L.~Guibas, S.~Savarese, and J.~Malik, ``Mid-level
+  representations improve generalization and sample efficiency for learning
+  visuomotor policies,'' in \emph{Conference on Robot Learning (CoRL)}, 2019.
+
+\bibitem{Chen2020corl-MidLevelReps}
+B.~Chen, A.~Sax, G.~Lewis, I.~Armeni, S.~Savarese, A.~Zamir, J.~Malik, and
+  L.~Pinto, ``Robust policies via mid-level visual representations: An
+  experimental study in manipulation and navigation,'' in \emph{Conference on
+  Robot Learning (CoRL)}, 2020.
+
+\bibitem{Zhou2019ScienceRobotics}
+B.~Zhou, P.~Krahenbuhl, and V.~Koltun, ``Does computer vision matter for
+  action,'' \emph{Science Robotics}, 2019.
+
+\bibitem{Muller2018Corl}
+M.~Muller, A.~Dosovitskiy, B.~Ghanem, and V.~Koltun, ``Driving policy transfer
+  via modularity and abstraction,'' in \emph{Conference on Robot Learning
+  (CoRL)}, 2018.
+
+\bibitem{Mousavian2019ICRA}
+A.~Mousavian, A.~Toshev, M.~Fiser, J.~Kosecka, A.~Wahid, and J.~Davidson,
+  ``Visual representations for semantic target driven navigation,'' in
+  \emph{IEEE Intl. Conf. on Robotics and Automation (ICRA)}, 2019.
+
+\bibitem{wu2016training}
+Y.~Wu and Y.~Tian, ``Training agent for first-person shooter game with
+  actor-critic curriculum learning,'' in \emph{International Conference on
+  Learning Representations (ICLR)}, 2017.
+
+\bibitem{shehroze2016doom}
+S.~Bhatti, A.~Desmaison, O.~Miksik, N.~Nardelli, N.~Siddharth, and P.~H.~S.
+  Torr, ``Playing doom with slam-augmented deep reinforcement learning.''
+  \emph{arXiv preprint arxiv:1612.00380}, 2016.
+
+\bibitem{zhang2017neural}
+J.~Zhang, L.~Tai, J.~Boedecker, W.~Burgard, and M.~Liu, ``Neural slam: Learning
+  to explore with external memory,'' \emph{arXiv preprint arXiv:1706.09520},
+  2017.
+
+\bibitem{Chaplot2020CVPR}
+D.~Chaplot, R.~Salakhutdinov, A.~Gupta, and S.~Gupta, ``Neural topological slam
+  for visual navigation,'' in \emph{IEEE Conf. on Computer Vision and Pattern
+  Recognition (CVPR)}, 2020.
+
+\bibitem{Tateno17cvpr-CNN-SLAM}
+K.~{Tateno}, F.~{Tombari}, I.~Laina, and N.~{Navab}, ``{CNN-SLAM}: Real-time
+  dense monocular slam with learned depth prediction,'' in \emph{IEEE Conf. on
+  Computer Vision and Pattern Recognition (CVPR)}, 2017.
+
+\bibitem{Lianos18eccv-VSO}
+K.-N. Lianos, J.~L. Sch{\"o}nberger, M.~Pollefeys, and T.~Sattler, ``Vso:
+  Visual semantic odometry,'' in \emph{European Conf. on Computer Vision
+  (ECCV)}, 2018, pp. 246--263.
+
+\bibitem{Dong17cvpr-XVIO}
+J.~Dong, X.~Fei, and S.~Soatto, ``Visual-inertial-semantic scene representation
+  for {3D} object detection,'' in \emph{IEEE Conf. on Computer Vision and
+  Pattern Recognition (CVPR)}, 2017.
+
+\bibitem{Behley19iccv-semanticKitti}
+J.~Behley, M.~Garbade, A.~Milioto, J.~Quenzel, S.~Behnke, C.~Stachniss, and
+  J.~Gall, ``{SemanticKITTI: A Dataset for Semantic Scene Understanding of
+  LiDAR Sequences},'' in \emph{Intl. Conf. on Computer Vision (ICCV)}, 2019.
+
+\bibitem{McCormac17icra-semanticFusion}
+J.~McCormac, A.~Handa, A.~J. Davison, and S.~Leutenegger, ``{SemanticFusion:
+  Dense 3D Semantic Mapping with Convolutional Neural Networks},'' in
+  \emph{IEEE Intl. Conf. on Robotics and Automation (ICRA)}, 2017.
+
+\bibitem{Zheng19arxiv-metricSemantic}
+L.~Zheng, C.~Zhu, J.~Zhang, H.~Zhao, H.~Huang, M.~Niessner, and K.~Xu, ``Active
+  scene understanding via online semantic reconstruction,'' \emph{arXiv
+  preprint:1906.07409}, 2019.
+
+\bibitem{Tateno15iros-metricSemantic}
+K.~{Tateno}, F.~{Tombari}, and N.~{Navab}, ``Real-time and scalable incremental
+  segmentation on dense slam,'' in \emph{IEEE/RSJ Intl. Conf. on Intelligent
+  Robots and Systems (IROS)}, 2015, pp. 4465--4472.
+
+\bibitem{Li16iros-metricSemantic}
+C.~{Li}, H.~{Xiao}, K.~{Tateno}, F.~{Tombari}, N.~{Navab}, and G.~D. {Hager},
+  ``Incremental scene understanding on dense {SLAM},'' in \emph{IEEE/RSJ Intl.
+  Conf. on Intelligent Robots and Systems (IROS)}, 2016, pp. 574--581.
+
+\bibitem{McCormac183dv-fusion++}
+J.~McCormac, R.~Clark, M.~Bloesch, A.~J. Davison, and S.~Leutenegger,
+  ``Fusion++: Volumetric object-level {SLAM},'' in \emph{Intl. Conf. on 3D
+  Vision (3DV)}, 2018, pp. 32--41.
+
+\bibitem{Runz18ismar-maskfusion}
+M.~Runz, M.~Buffier, and L.~Agapito, ``Maskfusion: Real-time recognition,
+  tracking and reconstruction of multiple moving objects,'' in \emph{IEEE
+  International Symposium on Mixed and Augmented Reality (ISMAR)}.\hskip 1em
+  plus 0.5em minus 0.4em\relax IEEE, 2018, pp. 10--20.
+
+\bibitem{Runz17icra-cofusion}
+M.~R{\"u}nz and L.~Agapito, ``Co-fusion: Real-time segmentation, tracking and
+  fusion of multiple objects,'' in \emph{IEEE Intl. Conf. on Robotics and
+  Automation (ICRA)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2017, pp.
+  4471--4478.
+
+\bibitem{Xu19icra-midFusion}
+B.~Xu, W.~Li, D.~Tzoumanikas, M.~Bloesch, A.~Davison, and S.~Leutenegger,
+  ``{MID-Fusion}: Octree-based object-level multi-instance dynamic slam,'' in
+  \emph{IEEE Intl. Conf. on Robotics and Automation (ICRA)}, 2019, pp.
+  5231--5237.
+
+\bibitem{Rosinol20icra-Kimera}
+A.~Rosinol, M.~Abate, Y.~Chang, and L.~Carlone, ``Kimera: an open-source
+  library for real-time metric-semantic localization and mapping,'' in
+  \emph{IEEE Intl. Conf. on Robotics and Automation (ICRA)}, 2020.
+
+\bibitem{Grinvald19ral-voxbloxpp}
+M.~{Grinvald}, F.~{Furrer}, T.~{Novkovic}, J.~J. {Chung}, C.~{Cadena},
+  R.~{Siegwart}, and J.~{Nieto}, ``{Volumetric Instance-Aware Semantic Mapping
+  and 3D Object Discovery},'' \emph{{IEEE} Robotics and Automation Letters},
+  vol.~4, no.~3, pp. 3037--3044, 2019.
+
+\bibitem{Rosinol20rss-dynamicSceneGraphs}
+A.~Rosinol, A.~Gupta, M.~Abate, J.~Shi, and L.~Carlone, ``{3D} dynamic scene
+  graphs: Actionable spatial perception with places, objects, and humans,'' in
+  \emph{Robotics: Science and Systems (RSS)}, 2020.
+
+\bibitem{Armeni19iccv-3DsceneGraphs}
+I.~Armeni, Z.-Y. He, J.~Gwak, A.~R. Zamir, M.~Fischer, J.~Malik, and
+  S.~Savarese, ``{3D} scene graph: A structure for unified semantics, {3D}
+  space, and camera,'' in \emph{Intl. Conf. on Computer Vision (ICCV)}, 2019,
+  pp. 5664--5673.
+
+\bibitem{Rosinol21arxiv-Kimera}
+A.~Rosinol, A.~Violette, M.~Abate, N.~Hughes, Y.~Chang, J.~Shi, A.~Gupta, and
+  L.~Carlone, ``Kimera: from {SLAM} to spatial perception with {3D} dynamic
+  scene graphs,'' \emph{arXiv preprint arXiv: 2101.06894}, 2021.
+
+\bibitem{kurenkov2021icra-HMS}
+A.~Kurenkov, R.~Mart{\'\i}n-Mart{\'\i}n, J.~Ichnowski, K.~Goldberg, and
+  S.~Savarese, ``Semantic and geometric modeling with neural message passing in
+  3d scene graphs for hierarchical mechanical search,'' \emph{arXiv preprint
+  arXiv:2008.07792}, 2020.
+
+\bibitem{Sunderhauf2020arxiv-keys}
+N.~Sunderhauf, ``Where are the keys? - learning object-centric navigation
+  policies on semantic maps with graph convolutional networks,'' \emph{arXiv
+  preprint arXiv:1909.07376}, 2020.
+
+\bibitem{ZhuCoRL2020}
+\BIBentryALTinterwordspacing
+Y.~Zhu, J.~Tremblay, S.~Birchfield, and Y.~Zhu, ``Hierarchical planning for
+  long-horizon manipulation with geometric and symbolic scene graphs,'' 2020.
+  [Online]. Available:
+  \url{https://zhuyifengzju.github.io/projects/hierarchical-scene-graph/}
+\BIBentrySTDinterwordspacing
+
+\bibitem{NguyenCoRL2020}
+\BIBentryALTinterwordspacing
+S.~Nguyen, O.~Oguz, V.~Hartmann, and M.~Toussaint, ``Self-supervised learning
+  of scene-graph representations to solve sequential manipulation problems,''
+  in \emph{Conference on Robot Learning (CoRL)}, 2020. [Online]. Available:
+  \url{https://github.com/sontung/location-based-generative}
+\BIBentrySTDinterwordspacing
+
+\bibitem{Fulda2017corl}
+N.~Fulda, N.~Tibbetts, Z.~Brown, and D.~Wingate, ``Harvesting common-sense
+  navigational knowledge for robotics from uncurated text corpora,'' in
+  \emph{Conference on Robot Learning (CoRL)}, 2017.
+
+\bibitem{thomasonaaai18}
+\BIBentryALTinterwordspacing
+J.~Thomason, J.~Sinapov, R.~Mooney, and P.~Stone, ``Guiding exploratory
+  behaviors for multi-modal grounding of linguistic descriptions,'' in
+  \emph{Proceedings of the Thirty-Second AAAI Conference on Artificial
+  Intelligence (AAAI-18)}, February 2018. [Online]. Available:
+  \url{http://www.cs.utexas.edu/users/ai-labpub-view.php?PubID=127682}
+\BIBentrySTDinterwordspacing
+
+\bibitem{darunaicra2019}
+A.~{Daruna}, W.~{Liu}, Z.~{Kira}, and S.~{Chetnova}, ``Robocse: Robot common
+  sense embedding,'' in \emph{2019 International Conference on Robotics and
+  Automation (ICRA)}, 2019.
+
+\bibitem{Yang2019icml}
+W.~Yang, X.~Wang, A.~Farhadi, A.~Gupta, and R.~Mottaghi, ``Visual semantic
+  navigation using scene priors,'' in \emph{Intl. Conf. on Machine Learning
+  (ICML)}, 2019.
+
+\bibitem{MuraliCoRL2020}
+\BIBentryALTinterwordspacing
+A.~Murali, W.~Liu, K.~Marino, S.~Chernova, and A.~Gupta, ``Same object,
+  different grasps: Data and semantic knowledge for task-oriented grasping,''
+  in \emph{Conference on Robot Learning (CoRL)}, 2020. [Online]. Available:
+  \url{https://sites.google.com/view/taskgrasp/home}
+\BIBentrySTDinterwordspacing
+
+\bibitem{Scaliseiros19}
+R.~Scalise, J.~Thomason, Y.~Bisk, and S.~S. Srinivasa, ``Improving robot
+  success detection using static object data,'' in \emph{2019 {IEEE/RSJ}
+  International Conference on Intelligent Robots and Systems, {IROS}}.\hskip
+  1em plus 0.5em minus 0.4em\relax {IEEE}, 2019.
+
+\bibitem{Arkinijrr2020}
+J.~Arkin, D.~Park, S.~Roy, M.~R. Walter, N.~Roy, T.~M. Howard, and R.~Paul,
+  ``Multimodal estimation and communication of latent semantic knowledge for
+  robust execution of robot instructions,'' \emph{The International Journal of
+  Robotics Research}, vol.~39, no. 10-11, pp. 1279--1304, 2020.
+
+\bibitem{DuECCV2020}
+H.~Du, X.~Yi, and L.~Zheng, ``Learning object relation graph and tentative
+  policy for visual navigation,'' in \emph{European Conference on Computer
+  Vision}, 2020.
+
+\bibitem{Druon2020RAL}
+R.~Druon, Y.~Yoshiyasu, A.~Kanezakiand, and A.~Watt, ``Visual object search by
+  learning spatial context,'' \emph{{IEEE} Robotics and Automation Letters},
+  2020.
+
+\bibitem{chaplot2020object}
+D.~S. Chaplot, D.~Gandhi, A.~Gupta, and R.~Salakhutdinov, ``Object goal
+  navigation using goal-oriented semantic exploration,'' in \emph{In Neural
+  Information Processing Systems (NeurIPS)}, 2020.
+
+\bibitem{Qui2020CORL}
+\BIBentryALTinterwordspacing
+Y.~Qiu, A.~Pal, and H.~Christensen, ``Learning hierarchical relationships for
+  object-goal navigation,'' in \emph{Conference on Robot Learning (CoRL)},
+  2020. [Online]. Available:
+  \url{https://sites.google.com/eng.ucsd.edu/mjolnir}
+\BIBentrySTDinterwordspacing
+
+\bibitem{Krishnaijcv2017}
+O.~Ranjay~Krishna, Yuke an~Zhu, Groth, J.~Johnson, K.~Hata, J.~Kravitz,
+  S.~Chen, Y.~Kalantidis, L.-J. Li, D.~A. Shamma, M.~Bernstein, and L.~Fei-Fei,
+  ``Visual genome: Connecting language and vision using crowdsourced dense
+  image annotations,'' \emph{arxiv:1602.07332}, 2016.
+
+\bibitem{ChenICLR2019}
+\BIBentryALTinterwordspacing
+T.~Chen, S.~Gupta, and A.~Gupta, ``Learning exploration policies for
+  navigation,'' in \emph{International Conference on Learning Representations
+  (ICLR)}, 2019. [Online]. Available:
+  \url{https://sites.google.com/view/exploration-for-nav/}
+\BIBentrySTDinterwordspacing
+
+\bibitem{MirowskiICLR2016}
+P.~Mirowski, R.~Pascanu, F.~Viola, H.~Soyer, A.~Ballard, A.~Banino, M.~Denil,
+  R.~Goroshin, L.~Sifre, K.~Kavukcuoglu, D.~Kumaran, and R.~Hadsell, ``Learning
+  to navigate in complex environments,'' in \emph{International Conference on
+  Learning Representations (ICLR)}, 2017.
+
+\bibitem{chaplot2020learning}
+D.~S. Chaplot, D.~Gandhi, S.~Gupta, A.~Gupta, and R.~Salakhutdinov, ``Learning
+  to explore using active neural slam,'' in \emph{International Conference on
+  Learning Representations (ICLR)}, 2020.
+
+\bibitem{ParisottoICLR2018}
+Y.~Wu, Y.~Wu, A.~Tamar, S.~Russell, G.~Gkioxari, and Y.~Tian, ``Neural map:
+  Structured memory for deep reinforcement learning,'' in \emph{International
+  Conference on Learning Representations (ICLR)}, 2018.
+
+\bibitem{Gupta2020IJCV}
+\BIBentryALTinterwordspacing
+S.~Gupta, V.~Tolani, J.~Davidson, S.~Levine, R.~Sukthankar, and J.~Malik,
+  ``Cognitive mapping and planning for visual navigation,'' \emph{Intl. J. of
+  Computer Vision}, 2020. [Online]. Available:
+  \url{https://sites.google.com/view/cognitive-mapping-and-planning/}
+\BIBentrySTDinterwordspacing
+
+\bibitem{Wu2019ICCV}
+Y.~Wu, Y.~Wu, A.~Tamar, S.~Russell, G.~Gkioxari, and Y.~Tian, ``Bayesian
+  relational memory for semantic visual navigation,'' in \emph{Intl. Conf. on
+  Computer Vision (ICCV)}, 2019.
+
+\bibitem{Chen2019RSS}
+K.~Chen, J.~P. de~Vicente, G.~Sepulveda, A.~S. F.~Xia, M.~Vazquez, and
+  S.~Savarese, ``A behavioral approach to visual navigation with graph
+  localization networks,'' in \emph{Robotics: Science and Systems (RSS)}, 2019.
+
+\bibitem{BeechingECCV2020}
+E.~Beeching, J.~Dibangoye, O.~Simonin, and C.~Wolf, ``Learning to plan with
+  uncertain topological maps,'' in \emph{European Conference on Computer
+  Vision}, 2020.
+
+\bibitem{SavinovICLR2018}
+N.~Savinov, A.~Dosovitskiy, and V.~Koltun, ``Semi-parametric topological memory
+  for navigation,'' in \emph{International Conference on Learning
+  Representations (ICLR)}, 2018.
+
+\bibitem{Chen2020GCNNExploration}
+F.~Chen, J.~D. Martin, Y.~Huang, J.~Wang, and B.~Englot, ``Autonomous
+  exploration under uncertainty via deep reinforcement learning on graphs,'' in
+  \emph{IEEE/RSJ Intl. Conf. on Intelligent Robots and Systems (IROS)}, 2020.
+
+\bibitem{Jiang2020GraphConvRL}
+J.~Jiang, C.~Dun, T.~Huang, and Z.~Lu, ``Graph convolutional reinforcement
+  learning,'' in \emph{International Conference on Learning Representations
+  (ICLR)}, 2020.
+
+\bibitem{hu2020GraphPolicyNetwork}
+S.~Hu, Z.~Xiong, M.~Qu, X.~Yuan, M.-A. Côté, Z.~Liu, , and J.~Tang, ``Graph
+  policy network for transferable active learning on graphs,'' in
+  \emph{Advances in Neural Information Processing Systems (NIPS)}, 2020.
+
+\bibitem{gammelli2021graph}
+D.~Gammelli, K.~Yang, J.~Harrison, F.~Rodrigues, F.~C. Pereira, and M.~Pavone,
+  ``Graph neural network reinforcement learning for autonomous
+  mobility-on-demand systems,'' \emph{arXiv preprint arXiv:2104.11434}, 2021.
+
+\bibitem{Wang2018NerveNet}
+T.~Wang, R.~Liao, J.~Ba, and S.~Fidler, ``Nervenet: Learning structured policy
+  with graph neural networks,'' in \emph{International Conference on Learning
+  Representations (ICLR)}, 2018.
+
+\bibitem{Johnson_2015_CVPR}
+J.~Johnson, R.~Krishna, M.~Stark, L.-J. Li, D.~Shamma, M.~Bernstein, and
+  L.~Fei-Fei, ``Image retrieval using scene graphs,'' in \emph{Proceedings of
+  the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, June
+  2015.
+
+\bibitem{Schroeder_2020_CVPR_Workshops}
+B.~Schroeder and S.~Tripathi, ``Structured query-based image retrieval using
+  scene graphs,'' in \emph{Proceedings of the IEEE/CVF Conference on Computer
+  Vision and Pattern Recognition (CVPR) Workshops}, June 2020.
+
+\bibitem{Wang_2020_WACV}
+S.~Wang, R.~Wang, Z.~Yao, S.~Shan, and X.~Chen, ``Cross-modal scene graph
+  matching for relationship-aware image-text retrieval,'' in \emph{Proceedings
+  of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  March 2020.
+
+\bibitem{johnson2018image}
+J.~Johnson, A.~Gupta, and L.~Fei-Fei, ``Image generation from scene graphs,''
+  in \emph{CVPR}, 2018.
+
+\bibitem{herzigeccv2020}
+R.~Herzig, A.~Bar, H.~Xu, G.~Chechik, T.~Darrell, and A.~Globerson, ``Learning
+  canonical representations for scene graph to image generation,'' in
+  \emph{European Conference on Computer Vision}, 2020.
+
+\bibitem{Tripathi2019UsingSG}
+S.~Tripathi, A.~Bhiwandiwalla, A.~Bastidas, and H.~Tang, ``Using scene graph
+  context to improve image generation,'' \emph{ArXiv}, vol. abs/1901.03762,
+  2019.
+
+\bibitem{Ghosh2019GeneratingNL}
+S.~Ghosh, G.~Burachas, A.~Ray, and A.~Ziskind, ``Generating natural language
+  explanations for visual question answering using scene graphs and visual
+  attention,'' \emph{ArXiv}, vol. abs/1902.05715, 2019.
+
+\bibitem{Shi_2019_CVPR}
+J.~Shi, H.~Zhang, and J.~Li, ``Explainable and explicit visual reasoning over
+  scene graphs,'' in \emph{Proceedings of the IEEE/CVF Conference on Computer
+  Vision and Pattern Recognition (CVPR)}, June 2019.
+
+\bibitem{xu2017scenegraph}
+D.~Xu, Y.~Zhu, C.~Choy, and L.~Fei-Fei, ``Scene graph generation by iterative
+  message passing,'' in \emph{Computer Vision and Pattern Recognition (CVPR)},
+  2017.
+
+\bibitem{yang2018graph}
+J.~Yang, J.~Lu, S.~Lee, D.~Batra, and D.~Parikh, ``Graph r-cnn for scene graph
+  generation,'' in \emph{ECCV}, 2018.
+
+\bibitem{Dai2017relation}
+B.~Dai, Y.~Zhang, and D.~Lin, ``Detecting visual relationships with deep
+  relational networks,'' in \emph{CVPR}, 2017.
+
+\bibitem{dai2017detecting}
+------, ``Detecting visual relationships with deep relational networks,'' in
+  \emph{Proceedings of the IEEE Conference on Computer Vision and Pattern
+  Recognition}, 2017.
+
+\bibitem{Li_2017_ICCV}
+Y.~Li, W.~Ouyang, B.~Zhou, K.~Wang, and X.~Wang, ``Scene graph generation from
+  objects, phrases and region captions,'' in \emph{Proceedings of the IEEE
+  International Conference on Computer Vision (ICCV)}, Oct 2017.
+
+\bibitem{bresenham1965algorithm}
+J.~E. Bresenham, ``Algorithm for computer control of a digital plotter,''
+  \emph{IBM Systems journal}, vol.~4, no.~1, pp. 25--30, 1965.
+
+\bibitem{kipf2016semi}
+T.~N. Kipf and M.~Welling, ``Semi-supervised classification with graph
+  convolutional networks,'' \emph{International Conference on Learning
+  Representations (ICLR)}, 2017.
+
+\bibitem{Velickovic18iclrGAT}
+P.~Veli\v{c}kovi\'{c}, G.~Cucurull, A.~Casanova, A.~Romero, P.~Li\'{o}, and
+  Y.~Bengio, ``Graph attention networks,'' in \emph{International Conference on
+  Learning Representations (ICLR)}, May 2018.
+
+\bibitem{hamilton2017GarphSage}
+W.~L. Hamilton, R.~Ying, and J.~Leskovec, ``Inductive representation learning
+  on large graphs,'' in \emph{NIPS}, 2017.
+
+\bibitem{Konda00actorcriticalgorithms}
+V.~Konda and J.~Tsitsiklis, ``Actor-critic algorithms,'' in \emph{SIAM Journal
+  on Control and Optimization}.\hskip 1em plus 0.5em minus 0.4em\relax MIT
+  Press, 2000, pp. 1008--1014.
+
+\bibitem{schulman2017ppo}
+J.~Schulman, F.~Wolski, P.~Dhariwal, A.~Radford, and O.~Klimov, ``Proximal
+  policy optimization algorithms.'' \emph{CoRR}, vol. abs/1707.06347, 2017.
+
+\bibitem{Mnih2015Nature}
+V.~Mnih, K.~Kavukcuoglu, D.~Silver, A.~A. Rusu, J.~Veness, M.~G. Bellemare,
+  A.~Graves, M.~A. Riedmiller, A.~Fidjeland, G.~Ostrovski, S.~Petersen,
+  C.~Beattie, A.~Sadik, I.~Antonoglou, H.~King, D.~Kumaran, D.~Wierstra,
+  S.~Legg, and D.~Hassabis, ``Human-level control through deep reinforcement
+  learning.'' \emph{Nature}, vol. 518, no. 7540, pp. 529--533, 2015.
+
+\bibitem{Hughes2022Hydra}
+N.~Hughes, Y.~Chang, and L.~Carlone, ``Hydra: A real-time spatial perception
+  engine for 3d scene graph construction and optimization,'' \emph{ArXiv}, vol.
+  abs/2201.13360, 2022.
+
+\bibitem{pytorch_geometric}
+M.~Fey and J.~E. Lenssen, ``Fast graph representation learning with {PyTorch
+  Geometric},'' in \emph{ICLR Workshop on Representation Learning on Graphs and
+  Manifolds}, 2019.
+
+\bibitem{pytorch}
+A.~Paszke, S.~Gross, F.~Massa, A.~Lerer, J.~Bradbury, G.~Chanan, T.~Killeen,
+  Z.~Lin, N.~Gimelshein, L.~Antiga, A.~Desmaison, A.~Kopf, E.~Yang, Z.~DeVito,
+  M.~Raison, A.~Tejani, S.~Chilamkurthy, B.~Steiner, L.~Fang, J.~Bai, and
+  S.~Chintala, ``Pytorch: An imperative style, high-performance deep learning
+  library,'' in \emph{Advances in Neural Information Processing Systems 32},
+  2019.
+
+\bibitem{rllib}
+\BIBentryALTinterwordspacing
+E.~Liang, R.~Liaw, R.~Nishihara, P.~Moritz, R.~Fox, K.~Goldberg, J.~Gonzalez,
+  M.~Jordan, and I.~Stoica, ``{RL}lib: Abstractions for distributed
+  reinforcement learning,'' in \emph{Proceedings of the 35th International
+  Conference on Machine Learning}, ser. Proceedings of Machine Learning
+  Research, J.~Dy and A.~Krause, Eds., vol.~80.\hskip 1em plus 0.5em minus
+  0.4em\relax PMLR, 10--15 Jul 2018, pp. 3053--3062. [Online]. Available:
+  \url{http://proceedings.mlr.press/v80/liang18b.html}
+\BIBentrySTDinterwordspacing
+
+\bibitem{openai_gym}
+G.~Brockman, V.~Cheung, L.~Pettersson, J.~Schneider, J.~Schulman, J.~Tang, and
+  W.~Zaremba, ``Openai gym,'' 2016.
+
+\bibitem{kipf2017iclr}
+T.~N. Kipf and M.~Welling, ``Semi-supervised classification with graph
+  convolutional networks,'' in \emph{International Conference on Learning
+  Representations (ICLR)}, 2017.
+
+\bibitem{bootstrap}
+B.~Efron and R.~Tibshirani, \emph{An Introduction to the Bootstrap}.\hskip 1em
+  plus 0.5em minus 0.4em\relax {Chapman \& Hall}, 1993.
+
+\end{thebibliography}

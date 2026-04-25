@@ -1,0 +1,109 @@
+% This must be in the first 5 lines to tell arXiv to use pdfLaTeX, which is strongly recommended.
+\pdfoutput=1
+% In particular, the hyperref package requires pdfLaTeX in order to break URLs across lines.
+
+\documentclass[11pt]{article}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage[final]{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+
+% \usepackage[dvipsnames]{xcolor}
+
+\usepackage{times}
+\usepackage{latexsym}
+\renewcommand{\UrlFont}{\ttfamily\small}
+\usepackage{microtype}
+\newcommand\BibTeX{B\textsc{ib}\TeX}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{times}
+\renewcommand{\UrlFont}{\ttfamily\small}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{enumerate}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%
+%\setlength\titlebox{MapGPT Map-Guided Prompting with Adaptive Path Planning for Vision-and-Language Navigation}
+%
+% and set <dim> to something 5cm or larger.
+
+\author{ Jiaqi Chen$^{1}$~~~~~~~ Bingqian Lin$^{2}$~~~~~~~ Ran Xu$^{3}$ ~~~~~~~ Zhenhua Chai$^{3}$ \\ {\bf Xiaodan Liang}$^{2}$ ~~~~~  {\bf Kwan-Yee K. Wong$^{1}$}  \\
+{$^1$The University of Hong Kong} \\{$^2$Shenzhen Campus of Sun Yat-sen University $^3$Meituan} \\
+% {$^1$The University of Hong Kong ~ $^2$Sun Yat-sen University ~ $^3$Meituan} \\
+{\tt\small Project: \href{https://chen-judge.github.io/MapGPT/}{https://chen-judge.github.io/MapGPT/} }\\
+}
+
+
+\title{MapGPT: Map-Guided Prompting with Adaptive Path Planning for Vision-and-Language Navigation}
+
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Embodied agents equipped with GPT as their brains have exhibited extraordinary decision-making and generalization abilities across various tasks. However, existing zero-shot agents for vision-and-language navigation (VLN) only prompt GPT-4 to select potential locations within localized environments, without constructing an effective ``global-view'' for the agent to understand the overall environment. In this work, we present a novel \textbf{map}-guided \textbf{GPT}-based agent, dubbed \textbf{MapGPT}, which introduces an online linguistic-formed map to encourage global exploration.
+Specifically, we build an online map and incorporate it into the prompts that include node information and topological relationships, to help GPT understand the spatial environment. 
+Benefiting from this design, we further propose an adaptive planning mechanism to assist the agent in performing multi-step path planning based on a map, systematically exploring multiple candidate nodes or sub-goals step by step. 
+Extensive experiments demonstrate that our MapGPT is applicable to both GPT-4 and GPT-4V, achieving state-of-the-art zero-shot performance on R2R and REVERIE simultaneously ($\sim$10\% and $\sim$12\% improvements in SR), and showcasing the newly emergent global thinking and path planning abilities of the GPT.
+% \footnote{Project: \href{https://chen-judge.github.io/MapGPT/}{https://chen-judge.github.io/MapGPT/}}
+
+
+\end{abstract}
+
+
+\input{sec/1_introduction}
+\input{sec/2_related}
+\input{sec/3_method}
+\input{sec/4_exp}
+
+\section{Conclusion}
+In this paper, we propose a novel zero-shot agent, named MapGPT, for the VLN task. MapGPT utilizes map-guided prompting, which builds online constructed maps using prompts that provide GPT with node information and topological relationships to activate global exploration. Additionally, we propose an adaptive planning mechanism that enables multi-step path planning based on the map, allowing the agent to systematically explore potential objectives.  Through extensive experiments, we demonstrate that MapGPT achieves state-of-the-art zero-shot performance with global thinking and path planning capabilities.
+
+
+\section*{Limitations}
+Despite the significant performance gap between MapGPT and models based on pre-training and fine-tuning, zero-shot VLN still holds significant research value. 
+GPT's pre-training corpus contains a large amount of real-world image data, thus demonstrating great potential in terms of generalization and sim-to-real transfer. 
+However, MapGPT is only experimented within a simulator that incorporates certain ideal assumptions. Developing LLM-based agents directly in the real world and addressing various real-world challenges would be a meaningful future direction.
+
+
+\section*{Acknowledgements}
+This work was supported in part by CAAI-Huawei MindSpore Open Fund.
+
+\bibliography{custom}
+
+\appendix
+
+\appendix
+\input{sec/supp}
+
+\end{document}

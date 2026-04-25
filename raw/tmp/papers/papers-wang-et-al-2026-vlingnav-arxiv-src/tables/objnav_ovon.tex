@@ -1,0 +1,34 @@
+\begin{table}[!t]
+\centering
+\small
+\caption{\textbf{Performance on object goal navigation.} Comparison on HM3D-OVON~\citep{yokoyama2024hm3d} benchmark. The \textbf{best} and the \underline{second best} results are denoted by \textbf{bold} and \underline{underline}.}
+\begin{tabular}{lcccccc}
+\toprule
+\multirow{2}{*}{Method} & \multicolumn{2}{c}{\textbf{\textit{Val Seen}}}   & \multicolumn{2}{c}{\makecell{\textbf{\textit{Val Seen}} \\ \textbf{\textit{Synonyms}}}} & \multicolumn{2}{c}{\textbf{\textit{Val Unseen}}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+& SR$\uparrow$ & SPL$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$ \\
+\midrule
+BC & 11.1 & 4.5 & 9.9 & 3.8 & 5.4 & 1.9 \\
+DAgger & 11.1 & 4.5 & 9.9 & 3.8 & 5.4 & 1.9 \\
+RL & 18.1 & 9.4 & 15.0 & 7.4 & 10.2 & 4.7 \\
+BCRL & 39.2 & 18.7 & 27.8 & 11.7 & 18.6 & 7.5 \\
+DAgRL & 41.3 & 21.2 & 29.4 & 14.4 & 18.3 & 7.9 \\
+VLFM~\citep{yokoyama2024vlfm} & 35.2 & 18.6 & 32.4& 17.3 & 35.2 & 19.6 \\
+DAgRL$+$OD~\citep{yokoyama2024hm3d} & 38.5 & 21.1 & 39.0 & 21.4 & 37.1 & 19.8 \\
+Uni-NaVid~\citep{zhang2024uni} & 41.3 & 21.1 & 43.9 & 21.8 & 39.5 & 19.8 \\
+TANGO~\citep{ziliotto2025tango} & - & - & - & - & 35.5 & 19.5 \\
+FiLM-Nav~\citep{yokoyama2025film} & 44.9 & 24.5 & 40.1 & 23.1 & 40.8 & 24.4 \\
+MTU3D~\citep{zhu2025mtu} & 55.0 & 23.6 & 45.0 & 14.7 & 40.8 & 12.1 \\
+NavFoM~\citep{zhang2025embodied} &  37.7 & 25.5 & 43.3 & \underline{29.9} & \underline{43.6} & \textbf{31.3} \\ 
+Nav-R1~\citep{liu2025nav} & \underline{58.4} & 26.3 & \underline{48.1} & 23.1 & 42.2 & 20.1 \\
+% NavFoM* & 40.1 & 27.1 & 45.4 & 32.6 & 45.2 & 31.9 \\
+\midrule
+\rowcolor{gray!20}
+\textbf{\ours(SFT)} & 45.9 & \underline{26.5} & 44.8 & 27.1 & 41.5 & 22.4 \\
+\rowcolor{gray!20}
+\textbf{\ours} & \textbf{59.3} & \textbf{29.7} & \textbf{56.8} & \textbf{30.1} & \textbf{50.1} & \underline{24.6} \\
+\bottomrule
+\end{tabular}
+
+\label{tab:objnav-ovon}
+\end{table} 

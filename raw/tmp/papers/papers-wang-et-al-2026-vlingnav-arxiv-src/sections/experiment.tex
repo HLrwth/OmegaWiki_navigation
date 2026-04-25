@@ -1,0 +1,178 @@
+\section{Experiments}
+To comprehensively evaluate the performance of \ours, we conducted a series of extensive experiments in both simulation and the real world. We first quantitatively compare \ours against state-of-the-art methods on several standard embodied navigation benchmarks. We then conduct detailed ablation studies to validate the effectiveness of each of our proposed key components. Furthermore, we have validated that the proposed model framework and training recipe in \ours demonstrate emergent generalization capabilities across diverse domains and tasks. Finally, we demonstrate \ours's ability to transfer to a real-world robot and complete practical navigation tasks in a zero-shot manner, verifying its real-world generalization and utility.
+
+\subsection{Experiment Setups}
+\subsubsection{Benchmarks.}
+Our method is evaluated on multiple public benchmarks, including those for Object Goal Navigation (HM3Dv1 ObjNav, HM3Dv2 ObjNav, MP3D ObjNav, and HM3D OVON), Embodied Visual Tracking (EVT-Bench), and Image Goal Navigation (HM3D Instance ImageNav). Notably, a shared model checkpoint is used across all tasks, with no additional fine-tuning performed for any individual task.
+
+\subsubsection{Baselines.}
+We conduct a comprehensive comparison of \ours against current state-of-the-art models, categorized into three groups: (1) modular methods, often separate the model into perception, mapping and planning, \ie~\citep{yokoyama2024hm3d,yin2025unigoal,yin2024sg,yu2023l3mvn,zhang2025embodied,chang2023goat,krantz2023navigating,zhang2025apexnav}, (2) end-to-end small-scale models often leverage a pre-trained network for visual feature extraction, which are then integrated with a policy network to output robot actions, \ie~\citep{ramrakhya2022habitat, ramrakhya2023pirlnav,yokoyama2024hm3d,yokoyama2025film, zhong2024empowering, zeng2024poliformer}, and (3) VLA models~\citep{zhang2024uni,wang2025trackvla,zhang2025embodied,liu2025trackvla++,liu2025nav,zhu2025mtu}.
+
+\subsubsection{Metrics.}
+To evaluate navigation performance, we use standard metrics from public benchmarks, including Success Rate (SR), Success-weighted Path Length (SPL), Tracking Rate (TR), and Collision Rate (CR). 
+%These metrics are defined as follows:
+
+% \begin{itemize}
+%     \item Success Rate (SR): The ratio of successful episodes to all episodes. For Object Goal Navigation and Image Goal Navigation, an episode is counted as a success if the agent issues the stop action and the distance to the goal is within a predefined distance threshold. For visual tracking, an episode is considered successful if, at the end of the episode, the agent remains oriented toward the target and maintains a safe distance of 1–3 meters.
+%     \item Success-weighted Path Length (SPL): The metric to evaluate the efficiency of the agent’s navigation, defined by comparing the optimal path to the agent’s executed path:
+%     \begin{equation}
+%         SPL = s \cdot \frac{p}{\max(p, d)}
+%         \label{eq:spl}
+%     \end{equation}
+%     where $s$ indicates whether the agent successfully reaches the goal, $d$ is the agent’s path length, and $p$ is the shortest path length for the episode.
+%     \item Tracking Rate (TR): The metric for evaluating the agent’s tracking quality. It is defined as the proportion of steps $S$ in which the agent successfully tracks the target to the total number of steps $L$, \ie, $TR = S/L$.  
+%     \item Collision Rate (CR): The metric for evaluating the agent’s safety. It is defined as the proportion of episodes that terminate due to a collision between the agent and the target.
+% \end{itemize}
+\newpage
+\subsection{Simulation Experiments}
+\subsubsection{Object Goal Navigation}
+\input{tables/objnav_hm3d}
+\input{tables/objnav_ovon}
+First, we compared the performance metrics of \ours with those of state-of-the-art methods on the Object Goal Navigation task. Specifically, our evaluations were conducted across multiple publicly available benchmarks including HM3Dv1, HM3Dv2, MP3D and HM3D~OVON. 
+
+As presented in Tab.~\ref{tab:objnav_hm3d}, \ours achieved SOTA performance on three closed-vocabulary benchmarks, significantly outperforming prior methods on both SR and SPL metrics. On HM3Dv1, \ours reaches 79.1 SR and 42.9 SPL, improving over previous SOTA video-based VLA model Uni-NaVid (73.7/37.1) by +5.4 SR (+7.3\%) and +3.9 SPL (+15.6\%). A comparable performance improvement is also observed in HM3Dv2, where \ours achieves 83.0 SR and 40.5 SPL, surpassing FiLM-Nav (77.0/41.3) by +6.0 SR (+7.8\%). It is noted that the SPL result achieved by our method is slightly lower than that of FiLM-Nav. This discrepancy primarily arises because the FiLM-Nav model only selects the next frontier position and then relies on a shortest path planner to reach it—an approach that confers greater advantages in the simulator compared to our method, which directly outputs trajectory-based actions. On the MP3D benchmark—where long-range exploration scenarios predominate—\ours achieves an SR of 58.9 and an SPL of 26.5. These results significantly outperform those of the prior SOTA methods CogNav (46.6/16.1) and ApexNav (39.2/17.8). Specifically, our method yields an +26.4\% improvement in SR and a substantial +32.8\% enhancement in SPL. This impressive result demonstrates that \ours possesses robust exploration and memory capabilities, validating its effectiveness in complex long-range navigation tasks. Collectively, these results show that \ours not only exhibits enhanced object-exploration capabilities in diverse and challenging unseen environments, but also produces substantially shorter and more efficient trajectories across benchmark tests, highlighting the benefits of adaptive reasoning and long-horizon linguistic memory in the Object Goal Navigation task.
+
+To further validate the generalization capability of \ours, we evaluate its performance on HM3D OVON—a more challenging open-vocabulary object navigation benchmark. This benchmark comprises three distinct test splits: (1) \textit{val seen}, which includes object categories present in the training set; (2) \textit{val seen synonym}, which consists of goal categories synonymous with those encountered during training; and (3) \textit{val unseen}, which contains object categories not present in the training dataset. As illustrated in Tab.~\ref{tab:objnav-ovon}, \ours achieves the best performance across all three test splits, with SRs improved by 0.9 (+1.5\%), 8.7 (+18.1\%), and 6.6 (+15.1\%) respectively compared to the previous SOTA methods. This result demonstrates the strong cross-domain generalization capability of \ours.
+
+\subsubsection{Embodied Visual Tracking}
+\input{tables/tracking_bench}
+To evaluate the efficacy of the proposed method for the Embodied Visual Tracking (EVT) task, we conduct a comprehensive comparative analysis on the EVT-Bench. Specifically, we evaluate two representative and challenging splits:
+(1) \textit{Single-Target Tracking}: The agent must continuously track a single designated target in complex unseen environments.
+(2) \textit{Distracted Tracking}: A more complex scenario in which the agent must sustain stable tracking of the correct target under instructions while resisting interference from multiple distractors.
+As illustrated in Tab.~\ref{tab:evt-bench}, \ours demonstrates SOTA performance across both splits. In the \textit{Single Target Tracking} task, \ours achieves an SR of 88.4 and a TR of 81.2, matching or slightly surpassing the previous best methods like NavFoM and TrackVLA++.  In the more challenging \textit{Distracted Tracking} scenario, \ours establishes a clear advantage, achieving an SR of 67.6 and a TR of 73.5. This represents a significant improvement of 1.1 (+1.7\%) in SR and 4.7 (+6.8\%) in TR compared to the previous SOTA method TrackVLA++. Notably, \ours outperforms NavFoM with multi-view setting while using only a monocular camera, demonstrating robust tracking and precise recognition. These results strongly validate the superior tracking capability and robustness of our approach, especially in complex environments with distractors.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/Fig6.pdf}
+    \caption{Performance visualization of \ours across various navigation benchmarks.}
+    \label{fig:simulation_vis}
+\end{figure*}
+
+\subsubsection{Image Goal Navigation}
+\input{tables/imagenav}
+To further evaluate the Image Goal Navigation capabilities of our model, we evaluate \ours on the HM3D Instance ImageNav benchmark. This task requires the agent to navigate to a specific object instance depicted in a goal image within complex and unseen environments. As presented in Table~\ref{tab:imgnav}, \ours achieves state-of-the-art results on this benchmark. It achieves an SR of 60.8, which is slightly higher than the previous SOTA method UniGoal (60.2/23.7). Note that, UniGoal leverages the LightGlue~\citep{lindenberger2023lightglue} keypoint-matching algorithm as an additional criterion, whereas \ours relies solely on the model’s implicit reasoning. More impressively, \ours demonstrates a substantial improvement in navigation efficiency, achieving an SPL of 37.4. This represents a remarkable 13.7 (+57.8\%) improvement over UniGoal. This significant gain in SPL underscores our model's ability to not only successfully find the target instance but also to do so via much more direct and efficient paths, highlighting the advanced reasoning and planning abilities of \ours.
+
+\subsubsection{Visualization Results}
+Fig.~\ref{fig:simulation_vis} illustrates several visualizations of \ours on the simulation benchmarks, including the robot’s egocentric visual observations, a top-down scene map, input instructions, and the outputs of adaptive CoT and the predicted trajectory. These examples show that our model efficiently accomplishes multiple embodied navigation tasks while adaptively generating CoT reasoning. This not only enhances interpretability but also improves the overall quality of the navigation process.
+
+\subsection{Real-World Experiments}
+\subsubsection{Robot Platform and Deployments}
+\begin{figure}[!t]
+    \centering
+    \begin{minipage}[t]{0.4\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/Fig7.pdf}
+        \caption{Real-world robot platform setup.}
+        \label{fig:robot}
+    \end{minipage}
+    \hspace{10pt}
+    \begin{minipage}[t]{0.4\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/Fig8.pdf}
+        \caption{Real-world experiment results.}
+        \label{fig:real_exp}
+    \end{minipage}
+\end{figure}
+
+We provide a visualization of our robot platform in Fig.~\ref{fig:robot}. The platform is based on the Unitree Go2 quadruped robot, equipped with an Intel RealSense D457 camera on its head. In our work, we only utilize the RGB frames with a resolution of 1280$\times$800 from the camera, under a horizontal field of view (HFOV) of 90$^{\circ}$. Additionally, a portable Wi-Fi is mounted on the back of the robot to enable communication with the remote server through the Internet.
+
+\ours is deployed on a remote server equipped with an NVIDIA RTX 4090 GPU. During real-world deployment, the server receives the instructions and images captured by the camera via the Internet. To ensure efficient communication, the images are compressed before transmission. After receiving the incoming data, the model performs inference and predicts the future trajectory, which is then transmitted to the quadruped robot for execution. Given that real-world navigation is an online process, we cache visual tokens from historically observed images. As a result, at each step the model only encodes the latest frame, which significantly improves inference efficiency. Furthermore, by leveraging \ours's visual memory compression strategy, our model maintains an inference latency of under 300~ms across 500 video frames. Including communication overhead (approximately 100~ms), \ours achieves an effective inference speed of around 2.5~FPS during long-horizon, real-world robot experiments.
+
+Upon receiving the predicted trajectory, the robot employs a nonlinear model predictive control (NMPC) module for trajectory tracking~\citep{grandia2023perceptive}. Formulating the task as an optimization problem based on a kinematic unicycle model, the controller computes optimal linear and angular velocities over a receding horizon. 
+
+\subsubsection{Object Goal Navigation}
+We evaluated the Object Goal Navigation performance of \ours against the SOTA method Uni-NaVid, across three representative scenarios: home, office, and outdoor environment.
+For each scenario, we selected three distinct target objects: (i) the table, washing machine, and microwave for the home environment; (ii) the TV, elevator, and trashbin for the office environment; (iii) the bike, light pole, and tree for the outdoor environment.
+To mitigate the effects of randomness, we conducted 10 repeated trials for each target object. As shown in Fig.~\ref{fig:real_exp}, \ours achieves a significantly higher success rate than Uni-NaVid across all tested scenarios. These results validate the robust object recognition, exploration, and cross-scenario generalization capabilities of our model.
+
+\subsubsection{Embodied Visual Tracking}
+We evaluated the embodied visual tracking performance of our method against Uni-NaVid across three representative scenarios: (i) single-target tracking in open spaces, (ii) single-target tracking in cluttered indoor environments, and (iii) distracted tracking in crowded scenes with frequent occlusions and nearby distractors. To mitigate randomness, we conducted 10 repeated trials per scenario. As shown in Fig.~\ref{fig:real_exp}, our method consistently outperforms Uni-NaVid in tracking success rate, with the largest margins appearing in the distracted setting where transient occlusions and target switches are common. These results validate the effectiveness of our adaptive reasoning for re-identification after occlusion and the benefit of precise trajectory control, highlighting strong generalization to dynamic, cluttered environments.
+
+\subsubsection{Image Goal Navigation}
+We further evaluated Image Goal Navigation by comparing our method with UniGoal across three representative scene categories—home, office, and outdoor environments. For each category, we selected two image-specified goals and conducted 10 repeated trials per goal. As shown in Fig.~\ref{fig:real_exp}, our approach achieves a substantially higher success rate than UniGoal in all categories. These results suggest that multi-task training induces robust cross-modal grounding from text to images, while the combination of Adaptive CoT and linguistic memory supports reliable localization and efficient long-horizon navigation to visually specified targets under variations in camera intrinsics, viewpoints, and lighting.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.96\linewidth]{figures/Fig9.pdf}
+    \caption{Qualitative performance of \ours in real-world deployments.}
+    \label{fig:real_vis}
+\end{figure*}
+
+\subsubsection{Visualization Results}
+Real-world experimental results are shown in Fig.~\ref{fig:real_vis}, where we evaluate the navigation capabilities of \ours under challenging scenarios. Specifically, we test the model across three representative scenario categories: office environments, household settings, and outdoor scenes. Within each category, we assess three core capabilities: object goal navigation, embodied visual tracking, and image goal navigation.
+Notably, the model weights deployed on the real-world robot are the same as those used in the simulation experiments described in the previous section; no additional fine-tuning on real-world data is performed.
+The results demonstrate that \ours exhibits strong sim-to-real transfer in both recognition and planning while sustaining high-frequency inference in real-world scenarios, enabling zero-shot deployment in complex environments.
+
+\subsection{Emergence of Cross-Task and Cross-Domain Capabilities}
+Joint training on multi-task navigation datasets leads \ours to exhibit emergent behaviors that generalize beyond any single task, yielding both cross-task and cross-domain capabilities.
+
+\subsubsection{Cross-task Performance}
+We observe clear cross-task transfer in real-world experiments (Fig.~\ref{fig:real_vis}). For instance, although the visual tracking task contains only language-format instructions, \ours can directly track targets specified by image goals in a zero-shot manner. Moreover, it composes behaviors across tasks: (1) Search for a language-described target, then switch to tracking that target. (2) Search for the target in the image goal and subsequently track it after locating it.
+%(prompt like: “Find something, then track it.”). (prompt like: “Search for the goal in the image \textit{<image_goal>}, then stay behind it.”).
+This compositionality arises from the VLA model’s shared, unified architecture and co-training on multi-task navigation datasets. Together, these factors enable the model to learn common navigation priors and transfer them successfully across diverse navigation tasks.
+
+\subsubsection{Cross-domain Performance}
+Second, we observe robust cross-domain generalization. Although trained only to track humans, \ours reliably tracks dynamic non-human targets. Moreover, \ours successfully localizes and navigates to out-of-distribution objectives specified only by fine-grained textual instructions, including category-ambiguous objects disambiguated by color, spatial constraints, or detailed descriptions. These behaviors indicate that multi-task learning, when co-trained with general visual understanding data, can substantially enhance \ours's generalization across domains.
+
+\subsection{Ablation Studies}
+To evaluate the contribution of each component and training strategy in \ours, we conducted comprehensive ablation studies. These studies were performed on the ObjectNav task using the HM3D OVON \textit{val unseen} benchmark, the EVT task using the EVT-Bench \textit{Distracted Tracking} benchmark, and the ImageNav task using the HM3D Instance ImageNav \textit{val} benchmark. For consistency, we adhered to the same training procedures and evaluation settings as those used for the full model. Below, we summarize the empirical results and analyze the key findings.
+
+\subsubsection{\textbf{Adaptive CoT}}
+\input{tables/ablation_cot}
+To assess the impact of different reasoning strategies, we conducted an ablation study detailed in Tab.~\ref{tab:ablation_cot}. The results show that both a complete lack of reasoning (``w/o CoT'') and exhaustive reasoning at every step (``Dense CoT'') lead to suboptimal performance. While fixed-interval reasoning provides a moderate improvement, it remains inflexible. Our proposed Adaptive CoT strategy demonstrates clear superiority. It achieves the highest performance across all benchmarks. Remarkably, it accomplishes this while maintaining an exceptionally low reasoning frequency ($r_{CoT} = \text{2.1}\%$), far more efficient than even the sparse fixed-interval method. This highlights that dynamically and intelligently activating reasoning only when needed is crucial for creating high-performing, efficient embodied agents.
+
+\subsubsection{\textbf{Visual-assisted Linguistic Memory}}
+\input{tables/ablation_memory}
+We conducted an ablation study to evaluate the VLingMem module and assess how long-horizon context affects navigation performance. As summarized in Tab.~\ref{tab:ablation_memory}, removing the memory module entirely (``w/o Memory'') leads to a substantial performance drop. This is particularly pronounced in large or multi-room layouts, where agents frequently get stuck in loops or revisit dead ends.
+Using a naive replay buffer that stores only visual features (``Visual-only'') or only linguistic memory (``Linguistic-only'') partially recovers performance but remains inferior to our full approach.
+In contrast, our proposed VLingMem achieves the best results with minimal latency overhead. Qualitatively, VLingMem enables the agent to remember the environment layout and avoid revisiting explored regions, yielding higher success rates with more efficient paths.
+
+% \subsubsection{\textbf{Model Pretrain}}
+% % \input{tables/ablation_pretrain}
+% We investigated the impact of pre-training on the model's final performance. As shown in Fig.~\ref{}, removing the pre-training stage with our adaptive open-world video data (``No Pre-train'') degrades open-vocabulary grounding and slows down convergence, resulting in worse overall performance. These results indicate that pre-training on open-world video CoT data is essential for developing robust embodied reasoning and navigation capabilities.
+
+\subsubsection{\textbf{Co-train with Open-world Video Data}}
+\input{tables/ablation_cotrain}
+We further evaluated the impact of co-training with open-world video data. As presented in Tab.~\ref{tab:ablation_cotrain}, the results demonstrate a significant performance improvement compared to the model trained solely on embodied navigation data. This co-training strategy effectively enriches the model’s semantic priors, thereby enhancing cross-modal grounding and generalization capabilities while notably reducing the sim-to-real gap.
+
+% \begin{figure}[!t]
+%     \centering
+%     \includegraphics[width=0.8\linewidth]{figures/Fig10.pdf}
+%     \caption{Ablation study on training steps. We demonstrate how the model performance evolves with the number of training steps. }
+%     \label{fig:ablation1}
+% \end{figure}
+
+\subsubsection{\textbf{SFT Training Steps}}
+We investigated the relationship between model performance and the number of training steps. As shown in Fig.~\ref{fig:ablation1}, model performance scales positively with the number of training steps (where 1 epoch $\approx$ 10K training steps). The success rate rises steadily as the model is exposed to more data.
+Notably, we found that excessive training leads to diminishing returns and eventual performance degradation, likely due to overfitting on the simulation data. This highlights the need for a balanced training strategy that maximizes performance without incurring unnecessary computational cost or risking overfitting.
+
+\begin{figure}[!t]
+    \centering
+    \begin{minipage}[t]{0.37\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/Fig10.pdf}
+        \caption{Ablation study on training steps.} %We demonstrate how the model performance evolves with the number of training steps.}
+        \label{fig:ablation1}
+    \end{minipage}
+    \begin{minipage}[t]{0.62\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/Fig11.pdf}
+        \caption{Ablation study on online post-training iteration steps.}
+        \label{fig:ablation_post}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.6\linewidth]{figures/Fig12.pdf}
+    \caption{Ablation study on multi-task learning. We present the multi-task synergy of \ours and illustrate the performance comparison between models trained on a single task and those trained on multiple tasks.}
+    \label{fig:ablation_multi}
+\end{figure}
+
+\subsubsection{\textbf{Online Post-training}}
+We evaluated the effect of our online post-training phase, which follows the SFT stage. Across all benchmarks (Tab.~\ref{tab:objnav_hm3d},\ref{tab:objnav-ovon},\ref{tab:evt-bench},\ref{tab:imgnav}), the post-trained \ours model significantly outperforms the SFT checkpoint. This phase is critical for teaching the agent to find shortcuts, recover from errors, and handle the distribution shift that occurs beyond the static demonstration data.
+As shown in Fig.~\ref{fig:ablation_post}, the ablation studies on the rollout strategy demonstrate that the proposed Hybrid Rollout exhibits the highest effectiveness, yielding the optimal performance. Here, we evaluate on the HM3D OVON \textit{val unseen} split. While the Expert Rollout (DAgger-like) also delivers strong performance, it still exhibits a performance gap compared to the Hybrid Rollout. However, the Naive Rollout fails to improve performance, likely due to the sparse reward signals and the long-horizon nature of the task making value estimation too difficult. This confirms that our expert-guided framework successfully optimizes the policy. It uses expert data to correct faulty behaviors while simultaneously using on-policy data to explore and discover better strategies, thereby outperforming pure imitation learning and finding a more robust policy.
+
+\subsubsection{\textbf{Multi-task Synergy}}
+Finally, we investigated how jointly training on ObjectNav, EVT, and ImageNav affects generalization. As shown in Fig.~\ref{fig:ablation_multi}, models trained on a single task consistently underperform the multi-task model, even on their respective specialized benchmarks.
+More importantly, this multi-task training strategy fosters emergent cross-domain and cross-task capabilities, leading to a notable performance improvement on out-of-distribution tasks. These findings demonstrate that multi-task learning facilitates the transfer of skills across different domains. This synergy enhances the model’s ability to reason and plan across diverse modalities, tasks, and target categories.

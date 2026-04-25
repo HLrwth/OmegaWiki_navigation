@@ -1,0 +1,35 @@
+\begin{table*}[t] \small
+    \caption{\textbf{Quantitative 3D geometry reconstruction results on Waymo~\cite{waymo}.}}
+    \vspace{-3mm}
+    \label{tab:waymo_geometry}
+    \centering
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\tabcolsep}{6.66pt}     %
+    \scalebox{0.9}{
+    \begin{tabular}{cc|c|c|c|c|c}
+        \toprule
+        
+         {\textbf{Method}} & Paradigm & {Acc $\downarrow$} & {Comp $\downarrow$} & {Abs Rel $\downarrow$} & {$\delta$\textless{}$1.25\uparrow$} & AUC $\uparrow$ \\ 
+        \midrule
+
+        VGGT*~\cite{vggt} & Full-Seq. & 3.202 & 3.390 & 0.333 & 0.567 & 84.3 \\
+        
+        MapAnything~\cite{mapanything} & Full-Seq. & 9.903 & 8.365 & 0.492 & 0.217 & 82.3 \\ 
+
+        DVGT~\cite{dvgt} & Full-Seq. & 1.752 & 2.263 & \underline{0.102} & \underline{0.922} & \textbf{86.0} \\
+
+        \midrule
+        
+        CUT3R*~\cite{cut3r} & Streaming & 3.369 & 4.192 & 0.290 &  0.563 & 50.9 \\
+
+        StreamVGGT*~\cite{streamvggt} & Streaming & 3.207 & 2.960 & 0.302 & 0.604 & 85.6 \\
+
+        Driv3R*~\cite{driv3r} & Streaming & \textbf{0.800} & \textbf{1.311} & 0.168 &  0.770 & -- \\
+
+        \model & Streaming & \underline{1.238} & \underline{1.367} & \textbf{0.073} & \textbf{0.949} & \underline{85.9} \\
+        
+        \bottomrule
+    \end{tabular}
+    }
+    \vspace{-3mm}
+\end{table*}

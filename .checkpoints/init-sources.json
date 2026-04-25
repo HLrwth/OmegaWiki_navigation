@@ -1,0 +1,685 @@
+{
+  "status": "ok",
+  "sources": [
+    {
+      "candidate_id": "local:papers-chen-et-al-2022-think",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-chen-et-al-2022-think.tex",
+      "prepared_path": "raw/tmp/papers/papers-chen-et-al-2022-think.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Chen et al. - 2022 - Think Global, Act Local Dual-scale Graph Transformer for Vision-and-Language Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 1
+    },
+    {
+      "candidate_id": "local:papers-kang-et-al-2026-vlm",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-kang-et-al-2026-vlm.tex",
+      "prepared_path": "raw/tmp/papers/papers-kang-et-al-2026-vlm.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Kang et al. - 2026 - VLM-Loc Localization in Point Cloud Maps via Vision-Language Models.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 2
+    },
+    {
+      "candidate_id": "local:papers-wu-et-al-2022-vision",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-wu-et-al-2022-vision-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-wu-et-al-2022-vision-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Wu et al. - 2022 - Vision-Language Navigation A Survey and Taxonomy.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 3
+    },
+    {
+      "candidate_id": "local:papers-chalvatzaki-et-al-2023-learning",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-chalvatzaki-et-al-2023-learning.tex",
+      "prepared_path": "raw/tmp/papers/papers-chalvatzaki-et-al-2023-learning.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Chalvatzaki et al. - 2023 - Learning to reason over scene graphs a case study of finetuning GPT-2 into a robot language model f.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 4
+    },
+    {
+      "candidate_id": "local:papers-chang-et-al-2026-rag",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-chang-et-al-2026-rag.tex",
+      "prepared_path": "raw/tmp/papers/papers-chang-et-al-2026-rag.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Chang et al. - 2026 - RAG-3DSG Enhancing 3D Scene Graphs with Re-Shot Guided Retrieval-Augmented Generation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 5
+    },
+    {
+      "candidate_id": "local:papers-kurenkov-et-al-2023-modeling",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-kurenkov-et-al-2023-modeling-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-kurenkov-et-al-2023-modeling-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Kurenkov et al. - 2023 - Modeling Dynamic Environments with Scene Graph Memory.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 6
+    },
+    {
+      "candidate_id": "local:papers-wu-et-al-2024-voronav",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-wu-et-al-2024-voronav-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-wu-et-al-2024-voronav-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Wu et al. - 2024 - VoroNav Voronoi-based Zero-shot Object Navigation with Large Language Model.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 7
+    },
+    {
+      "candidate_id": "local:papers-windecker-et-al-2025-navitrace",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-windecker-et-al-2025-navitrace.tex",
+      "prepared_path": "raw/tmp/papers/papers-windecker-et-al-2025-navitrace.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Windecker et al. - 2025 - NaviTrace Evaluating Embodied Navigation of Vision-Language Models.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 8
+    },
+    {
+      "candidate_id": "local:papers-zhou-et-al-2023-esc",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-zhou-et-al-2023-esc.tex",
+      "prepared_path": "raw/tmp/papers/papers-zhou-et-al-2023-esc.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Zhou et al. - 2023 - ESC Exploration with Soft Commonsense Constraints for Zero-shot Object Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 9
+    },
+    {
+      "candidate_id": "local:papers-gadre-et-al-2022-cows",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-gadre-et-al-2022-cows-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-gadre-et-al-2022-cows-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Gadre et al. - 2022 - CoWs on Pasture Baselines and Benchmarks for Language-Driven Zero-Shot Object Navigation.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 10
+    },
+    {
+      "candidate_id": "local:papers-yin-et-al-2025-unigoal",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-yin-et-al-2025-unigoal.tex",
+      "prepared_path": "raw/tmp/papers/papers-yin-et-al-2025-unigoal.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Yin et al. - 2025 - UniGoal Towards Universal Zero-shot Goal-oriented Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 11
+    },
+    {
+      "candidate_id": "local:papers-agia-et-al-2022-taskography",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-agia-et-al-2022-taskography.tex",
+      "prepared_path": "raw/tmp/papers/papers-agia-et-al-2022-taskography.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Agia et al. - 2022 - TASKOGRAPHY Evaluating robot task planning over large 3D scene graphs.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 12
+    },
+    {
+      "candidate_id": "local:papers-2307-06135v2-pdf",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-2307-06135v2-pdf.tex",
+      "prepared_path": "raw/tmp/papers/papers-2307-06135v2-pdf.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/2307.06135v2.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 13
+    },
+    {
+      "candidate_id": "local:papers-ji-et-al-2025-dynavlm",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-ji-et-al-2025-dynavlm-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-ji-et-al-2025-dynavlm-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Ji et al. - 2025 - DyNaVLM Zero-Shot Vision-Language Navigation System with Dynamic Viewpoints and Self-Refining Graph.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 14
+    },
+    {
+      "candidate_id": "local:papers-rajvanshi-et-al-2024-saynav",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-rajvanshi-et-al-2024-saynav.tex",
+      "prepared_path": "raw/tmp/papers/papers-rajvanshi-et-al-2024-saynav.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Rajvanshi et al. - 2024 - SayNav Grounding Large Language Models for Dynamic Planning to Navigation in New Environments.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 15
+    },
+    {
+      "candidate_id": "local:papers-werby-et-al-2024-hierarchical",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-werby-et-al-2024-hierarchical.tex",
+      "prepared_path": "raw/tmp/papers/papers-werby-et-al-2024-hierarchical.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Werby et al. - 2024 - Hierarchical Open-Vocabulary 3D Scene Graphs for Language-Grounded Robot Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 16
+    },
+    {
+      "candidate_id": "local:papers-zhang-et-al-2024-vision",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-zhang-et-al-2024-vision.tex",
+      "prepared_path": "raw/tmp/papers/papers-zhang-et-al-2024-vision.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Zhang et al. - 2024 - Vision-and-Language Navigation Today and Tomorrow A Survey in the Era of Foundation Models.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 17
+    },
+    {
+      "candidate_id": "local:papers-ni-et-al-2024-grid",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-ni-et-al-2024-grid-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-ni-et-al-2024-grid-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Ni et al. - 2024 - GRID Scene-Graph-based Instruction-driven Robotic Task Planning.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 18
+    },
+    {
+      "candidate_id": "local:papers-2410-08189v1-pdf",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-2410-08189v1-pdf-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-2410-08189v1-pdf-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/2410.08189v1.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 19
+    },
+    {
+      "candidate_id": "local:papers-duan-et-al-2026-causalnav",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-duan-et-al-2026-causalnav.tex",
+      "prepared_path": "raw/tmp/papers/papers-duan-et-al-2026-causalnav.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Duan et al. - 2026 - CausalNav A Long-term Embodied Navigation System for Autonomous Mobile Robots in Dynamic Outdoor Sc.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 20
+    },
+    {
+      "candidate_id": "local:papers-gorlo-et-al-2025-describe",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-gorlo-et-al-2025-describe-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-gorlo-et-al-2025-describe-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Gorlo et al. - 2025 - Describe Anything Anywhere At Any Moment.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 21
+    },
+    {
+      "candidate_id": "local:papers-wang-et-al-2026-vlingnav",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-wang-et-al-2026-vlingnav-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-wang-et-al-2026-vlingnav-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Wang et al. - 2026 - VLingNav Embodied Navigation with Adaptive Reasoning and Visual-Assisted Linguistic Memory.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 22
+    },
+    {
+      "candidate_id": "local:papers-chen-et-al-2023-how",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-chen-et-al-2023-how.tex",
+      "prepared_path": "raw/tmp/papers/papers-chen-et-al-2023-how.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Chen et al. - 2023 - How To Not Train Your Dragon Training-free Embodied Object Goal Navigation with Semantic Frontiers.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 23
+    },
+    {
+      "candidate_id": "local:papers-honerkamp-et-al-2024-language",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-honerkamp-et-al-2024-language-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-honerkamp-et-al-2024-language-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Honerkamp et al. - 2024 - Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 24
+    },
+    {
+      "candidate_id": "local:papers-huang-et-al-2023-visual",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-huang-et-al-2023-visual.tex",
+      "prepared_path": "raw/tmp/papers/papers-huang-et-al-2023-visual.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Huang et al. - 2023 - Visual Language Maps for Robot Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 25
+    },
+    {
+      "candidate_id": "local:papers-lingelbach-et-al-2023-task",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-lingelbach-et-al-2023-task.tex",
+      "prepared_path": "raw/tmp/papers/papers-lingelbach-et-al-2023-task.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Lingelbach et al. - 2023 - Task-Driven Graph Attention for Hierarchical Relational Object Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 26
+    },
+    {
+      "candidate_id": "local:papers-du-et-al-2026-vl",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-du-et-al-2026-vl-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-du-et-al-2026-vl-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Du et al. - 2026 - VL-Nav A Neuro-Symbolic Approach for Reasoning-based Vision-Language Navigation.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 27
+    },
+    {
+      "candidate_id": "local:papers-li-et-al-2024-memonav",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-li-et-al-2024-memonav.tex",
+      "prepared_path": "raw/tmp/papers/papers-li-et-al-2024-memonav.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Li et al. - 2024 - MemoNav Working Memory Model for Visual Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 28
+    },
+    {
+      "candidate_id": "local:papers-meng-et-al-2025-llm",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-meng-et-al-2025-llm.tex",
+      "prepared_path": "raw/tmp/papers/papers-meng-et-al-2025-llm.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Meng et al. - 2025 - LLM-A Large Language Model Enhanced Incremental Heuristic Search on Path Planning.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 29
+    },
+    {
+      "candidate_id": "local:papers-shah-et-al-2022-lm",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-shah-et-al-2022-lm-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-shah-et-al-2022-lm-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Shah et al. - 2022 - LM-Nav Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 30
+    },
+    {
+      "candidate_id": "local:papers-zhan-et-al-2024-mc",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-zhan-et-al-2024-mc.tex",
+      "prepared_path": "raw/tmp/papers/papers-zhan-et-al-2024-mc.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Zhan et al. - 2024 - MC-GPT Empowering Vision-and-Language Navigation with Memory Map and Reasoning Chains.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 31
+    },
+    {
+      "candidate_id": "local:papers-lin-et-al-2022-multimodal",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-lin-et-al-2022-multimodal.tex",
+      "prepared_path": "raw/tmp/papers/papers-lin-et-al-2022-multimodal.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Lin et al. - 2022 - Multimodal Transformer with Variable-length Memory for Vision-and-Language Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 32
+    },
+    {
+      "candidate_id": "local:papers-ahn-et-al-2022-say",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-ahn-et-al-2022-say.tex",
+      "prepared_path": "raw/tmp/papers/papers-ahn-et-al-2022-say.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Ahn et al. - 2022 - Do As I Can, Not As I Say Grounding Language in Robotic Affordances.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 33
+    },
+    {
+      "candidate_id": "local:papers-gu-et-al-2023-conceptgraphs",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-gu-et-al-2023-conceptgraphs-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-gu-et-al-2023-conceptgraphs-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Gu et al. - 2023 - ConceptGraphs Open-Vocabulary 3D Scene Graphs for Perception and Planning.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 34
+    },
+    {
+      "candidate_id": "local:papers-kurenkov-et-al-2021-semantic",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-kurenkov-et-al-2021-semantic.tex",
+      "prepared_path": "raw/tmp/papers/papers-kurenkov-et-al-2021-semantic.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Kurenkov et al. - 2021 - Semantic and Geometric Modeling with Neural Message Passing in 3D Scene Graphs for Hierarchical Mech.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 35
+    },
+    {
+      "candidate_id": "local:papers-song-et-al-2023-llm",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-song-et-al-2023-llm.tex",
+      "prepared_path": "raw/tmp/papers/papers-song-et-al-2023-llm.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Song et al. - 2023 - LLM-Planner Few-Shot Grounded Planning for Embodied Agents with Large Language Models.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 36
+    },
+    {
+      "candidate_id": "local:papers-cao-et-al-2025-cognav",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-cao-et-al-2025-cognav.tex",
+      "prepared_path": "raw/tmp/papers/papers-cao-et-al-2025-cognav.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Cao et al. - 2025 - CogNav Cognitive Process Modeling for Object Goal Navigation with LLMs.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 37
+    },
+    {
+      "candidate_id": "local:papers-dorbala-et-al-2022-clip",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-dorbala-et-al-2022-clip-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-dorbala-et-al-2022-clip-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Dorbala et al. - 2022 - CLIP-Nav Using CLIP for Zero-Shot Vision-and-Language Navigation.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 38
+    },
+    {
+      "candidate_id": "local:papers-shah-et-al-2023-navigation",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-shah-et-al-2023-navigation-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-shah-et-al-2023-navigation-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Shah et al. - 2023 - Navigation with Large Language Models Semantic Guesswork as a Heuristic for Planning.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 39
+    },
+    {
+      "candidate_id": "local:papers-yan-et-al-2025-dynamic",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-yan-et-al-2025-dynamic.tex",
+      "prepared_path": "raw/tmp/papers/papers-yan-et-al-2025-dynamic.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Yan et al. - 2025 - Dynamic Open-Vocabulary 3D Scene Graphs for Long-Term Language-Guided Mobile Manipulation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 40
+    },
+    {
+      "candidate_id": "local:papers-yin-et-al-2025-gc",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-yin-et-al-2025-gc.tex",
+      "prepared_path": "raw/tmp/papers/papers-yin-et-al-2025-gc.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Yin et al. - 2025 - GC-VLN Instruction as Graph Constraints for Training-free Vision-and-Language Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 41
+    },
+    {
+      "candidate_id": "local:papers-zhang-et-al-2025-uni",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-zhang-et-al-2025-uni.tex",
+      "prepared_path": "raw/tmp/papers/papers-zhang-et-al-2025-uni.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Zhang et al. - 2025 - Uni-NaVid A Video-based Vision-Language-Action Model for Unifying Embodied Navigation Tasks.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 42
+    },
+    {
+      "candidate_id": "local:papers-zhou-et-al-2023-navgpt",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-zhou-et-al-2023-navgpt.tex",
+      "prepared_path": "raw/tmp/papers/papers-zhou-et-al-2023-navgpt.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Zhou et al. - 2023 - NavGPT Explicit Reasoning in Vision-and-Language Navigation with Large Language Models.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 43
+    },
+    {
+      "candidate_id": "local:papers-zhou-et-al-2024-navgpt",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-zhou-et-al-2024-navgpt.tex",
+      "prepared_path": "raw/tmp/papers/papers-zhou-et-al-2024-navgpt.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Zhou et al. - 2024 - NavGPT-2 Unleashing Navigational Reasoning Capability for Large Vision-Language Models.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 44
+    },
+    {
+      "candidate_id": "local:papers-zhou-et-al-2025-fsr",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-zhou-et-al-2025-fsr-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-zhou-et-al-2025-fsr-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Zhou et al. - 2025 - FSR-VLN Fast and Slow Reasoning for Vision-Language Navigation with Hierarchical Multi-modal Scene.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 45
+    },
+    {
+      "candidate_id": "local:papers-chaplot-et-al-2020-object",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-chaplot-et-al-2020-object.tex",
+      "prepared_path": "raw/tmp/papers/papers-chaplot-et-al-2020-object.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Chaplot et al. - 2020 - Object Goal Navigation using Goal-Oriented Semantic Exploration.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 46
+    },
+    {
+      "candidate_id": "local:papers-ravichandran-et-al-2022-hierarchical",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-ravichandran-et-al-2022-hierarchical-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-ravichandran-et-al-2022-hierarchical-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Ravichandran et al. - 2022 - Hierarchical Representations and Explicit Memory Learning Effective Navigation Policies on 3D Scene.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 47
+    },
+    {
+      "candidate_id": "local:papers-yu-et-al-2024-vln",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-yu-et-al-2024-vln.tex",
+      "prepared_path": "raw/tmp/papers/papers-yu-et-al-2024-vln.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Yu et al. - 2024 - VLN-Game Vision-Language Equilibrium Search for Zero-Shot Semantic Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 48
+    },
+    {
+      "candidate_id": "local:papers-yu-et-al-2025-co",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-yu-et-al-2025-co.tex",
+      "prepared_path": "raw/tmp/papers/papers-yu-et-al-2025-co.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Yu et al. - 2025 - Co-NavGPT Multi-Robot Cooperative Visual Semantic Navigation Using Vision Language Models.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 49
+    },
+    {
+      "candidate_id": "local:papers-zhou-et-al-2026-memory",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-zhou-et-al-2026-memory-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-zhou-et-al-2026-memory-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Zhou et al. - 2026 - Memory Over Maps 3D Object Localization Without Reconstruction.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 50
+    },
+    {
+      "candidate_id": "local:papers-chen-et-al-2023-history",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-chen-et-al-2023-history-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-chen-et-al-2023-history-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Chen et al. - 2023 - History Aware Multimodal Transformer for Vision-and-Language Navigation.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 51
+    },
+    {
+      "candidate_id": "local:papers-ying-et-al-2024-rp",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-ying-et-al-2024-rp.tex",
+      "prepared_path": "raw/tmp/papers/papers-ying-et-al-2024-rp.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Ying et al. - 2024 - RP-SG Relation Prediction in 3D Scene Graphs for Unobserved Objects Localization.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 52
+    },
+    {
+      "candidate_id": "local:papers-zuo-et-al-2026-dvgt",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-zuo-et-al-2026-dvgt-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-zuo-et-al-2026-dvgt-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Zuo et al. - 2026 - DVGT-2 Vision-Geometry-Action Model for Autonomous Driving at Scale.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 53
+    },
+    {
+      "candidate_id": "local:papers-chen-et-al-2024-mapgpt",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-chen-et-al-2024-mapgpt-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-chen-et-al-2024-mapgpt-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Chen et al. - 2024 - MapGPT Map-Guided Prompting with Adaptive Path Planning for Vision-and-Language Navigation.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 54
+    },
+    {
+      "candidate_id": "local:papers-hirose-et-al-2025-omnivla",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-hirose-et-al-2025-omnivla.tex",
+      "prepared_path": "raw/tmp/papers/papers-hirose-et-al-2025-omnivla.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Hirose et al. - 2025 - OmniVLA An Omni-Modal Vision-Language-Action Model for Robot Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 55
+    },
+    {
+      "candidate_id": "local:papers-hirose-et-al-2026-asyncvla",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-hirose-et-al-2026-asyncvla.tex",
+      "prepared_path": "raw/tmp/papers/papers-hirose-et-al-2026-asyncvla.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Hirose et al. - 2026 - AsyncVLA An Asynchronous VLA for Fast and Robust Navigation on the Edge.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 56
+    },
+    {
+      "candidate_id": "local:papers-li-et-al-2025-spacedrive",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-li-et-al-2025-spacedrive.tex",
+      "prepared_path": "raw/tmp/papers/papers-li-et-al-2025-spacedrive.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Li et al. - 2025 - SpaceDrive Infusing Spatial Awareness into VLM-based Autonomous Driving.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 57
+    },
+    {
+      "candidate_id": "local:papers-shah-et-al-2023-vint",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-shah-et-al-2023-vint.tex",
+      "prepared_path": "raw/tmp/papers/papers-shah-et-al-2023-vint.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Shah et al. - 2023 - ViNT A Foundation Model for Visual Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 58
+    },
+    {
+      "candidate_id": "local:papers-wang-et-al-2024-lookahead",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-wang-et-al-2024-lookahead.tex",
+      "prepared_path": "raw/tmp/papers/papers-wang-et-al-2024-lookahead.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Wang et al. - 2024 - Lookahead Exploration with Neural Radiance Representation for Continuous Vision-Language Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 59
+    },
+    {
+      "candidate_id": "local:papers-xue-et-al-2026-omninav",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-xue-et-al-2026-omninav.tex",
+      "prepared_path": "raw/tmp/papers/papers-xue-et-al-2026-omninav.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Xue et al. - 2026 - OmniNav A Unified Framework for Prospective Exploration and Visual-Language Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 60
+    },
+    {
+      "candidate_id": "local:papers-zhang-et-al-2025-embodied",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-zhang-et-al-2025-embodied.tex",
+      "prepared_path": "raw/tmp/papers/papers-zhang-et-al-2025-embodied.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Zhang et al. - 2025 - Embodied Navigation Foundation Model.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 61
+    },
+    {
+      "candidate_id": "local:papers-bar-et-al-2025-navigation",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-bar-et-al-2025-navigation.tex",
+      "prepared_path": "raw/tmp/papers/papers-bar-et-al-2025-navigation.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Bar et al. - 2025 - Navigation World Models.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 62
+    },
+    {
+      "candidate_id": "local:papers-ramakrishnan-et-al-2022-poni",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-ramakrishnan-et-al-2022-poni.tex",
+      "prepared_path": "raw/tmp/papers/papers-ramakrishnan-et-al-2022-poni.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Ramakrishnan et al. - 2022 - PONI Potential Functions for ObjectGoal Navigation with Interaction-free Learning.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 63
+    },
+    {
+      "candidate_id": "local:papers-shah-et-al-2023-gnm",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-shah-et-al-2023-gnm.tex",
+      "prepared_path": "raw/tmp/papers/papers-shah-et-al-2023-gnm.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Shah et al. - 2023 - GNM A General Navigation Model to Drive Any Robot.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 64
+    },
+    {
+      "candidate_id": "local:papers-yang-et-al-2024-pushing",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-yang-et-al-2024-pushing-arxiv-src",
+      "prepared_path": "raw/tmp/papers/papers-yang-et-al-2024-pushing-arxiv-src",
+      "discovered_path": null,
+      "source_path": "raw/papers/Yang et al. - 2024 - Pushing the Limits of Cross-Embodiment Learning for Manipulation and Navigation.pdf",
+      "ingest_format": "directory",
+      "shortlist_rank": 65
+    },
+    {
+      "candidate_id": "local:papers-yokoyama-et-al-2023-vlfm",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-yokoyama-et-al-2023-vlfm.tex",
+      "prepared_path": "raw/tmp/papers/papers-yokoyama-et-al-2023-vlfm.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Yokoyama et al. - 2023 - VLFM Vision-Language Frontier Maps for Zero-Shot Semantic Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 66
+    },
+    {
+      "candidate_id": "local:papers-zheng-et-al-2024-towards",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-zheng-et-al-2024-towards.tex",
+      "prepared_path": "raw/tmp/papers/papers-zheng-et-al-2024-towards.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Zheng et al. - 2024 - Towards Learning a Generalist Model for Embodied Navigation.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 67
+    },
+    {
+      "candidate_id": "local:papers-stone-et-al-2023-open",
+      "origin": "user_local",
+      "canonical_ingest_path": "raw/tmp/papers/papers-stone-et-al-2023-open.tex",
+      "prepared_path": "raw/tmp/papers/papers-stone-et-al-2023-open.tex",
+      "discovered_path": null,
+      "source_path": "raw/papers/Stone et al. - 2023 - Open-World Object Manipulation using Pre-trained Vision-Language Models.pdf",
+      "ingest_format": "tex",
+      "shortlist_rank": 68
+    }
+  ]
+}

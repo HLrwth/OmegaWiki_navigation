@@ -1,0 +1,14 @@
+\begin{table}
+\centering
+\small
+\caption{Comparison of history encoding methods when training from scratch on R2R dataset.}
+\label{tab:r2r_from_scratch}
+\begin{tabular}{lccccccccc} \toprule
+\multirow{2}{*}{Models} & \multirow{2}{*}{\begin{tabular}[c]{@{}c@{}}History \\ Encoding\end{tabular}} & \multicolumn{4}{c}{Validation Seen} & \multicolumn{4}{c}{Validation Unseen} \\ 
+ &  & TL & NE$\downarrow$ & SR$\uparrow$ & SPL$\uparrow$ & TL & NE$\downarrow$ & SR$\uparrow$ & SPL$\uparrow$ \\ \midrule
+%RecBERT(no init.) \cite{hong2020recurrent} & 1 & 9.78 & 3.92 & 62 & 59 & 10.31 & 5.10 & 50 & 46 \\ \midrule
+TOR & 1 & 11.39 & 3.92 & 61.61 & 57.34 & 11.95 & 4.87 & 52.70 & 47.41 \\
+THOR & T & 11.51 & 3.72 & 62.00 & 58.13 & 12.74 & 4.81 & 53.21 & 48.29 \\
+THOR & PT & 11.32 & \textbf{3.62} & \textbf{64.64} & \textbf{60.30} & 12.68 & \textbf{4.67} & \textbf{54.66} & \textbf{48.99} \\ \bottomrule
+\end{tabular}
+\end{table}

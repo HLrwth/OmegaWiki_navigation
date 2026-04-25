@@ -1,0 +1,1464 @@
+\title{VLM-Loc Localization in Point Cloud Maps via Vision-Language Models}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Text-to-point-cloud (T2P) localization aims to infer precise spatial positions within 3D point cloud maps from natural language descriptions, reflecting how humans perceive and communicate spatial layouts through language. However, existing methods largely rely on shallow text-point cloud correspondence without effective spatial reasoning, limit- ing their accuracy in complex environments. To address this limitation, we propose VLM-Loc, a framework that leverages the spatial reasoning capability of large vision- language models (VLMs) for T2P localization. Specifically, we transform point clouds into bird’s-eye-view (BEV) im- ages and scene graphs that jointly encode geometric and se- mantic context, providing structured inputs for the VLM to learn cross-modal representations bridging linguistic and spatial semantics. On top of these representations, we in- troduce a partial node assignment mechanism that explicitly associates textual cues with scene graph nodes, enabling in- terpretable spatial reasoning for accurate localization. To facilitate systematic evaluation across diverse scenes, we present CityLoc, a benchmark built from multi-source point clouds for fine-grained T2P localization. Experiments on CityLoc demonstrate VLM-Loc achieves superior accuracy and robustness compared to state-of-the-art methods. Our code, model, and dataset are available at repository.
+\end{abstract}
+
+\section{Recovered Text}
+VLM-Loc: Localization in Point Cloud Maps via Vision-Language Models
+Shuhao Kang1
+Youqi Liao2
+Peijie Wang3
+Wenlong Liao4
+Qilin Zhang5,6
+Benjamin Busam5,6
+Xieyuanli Chen7†
+Yun Liu1,8,9†
+1VCIP, CS, Nankai University
+2Wuhan University
+3CASIA
+4COWAROBOT
+5TUM
+6MCML
+7NUDT
+8AAIS, Nankai University
+9NKIARI, Shenzhen Futian
+Abstract
+Text-to-point-cloud (T2P) localization aims to infer precise
+spatial positions within 3D point cloud maps from natural
+language descriptions, reflecting how humans perceive and
+communicate spatial layouts through language. However,
+existing methods largely rely on shallow text-point cloud
+correspondence without effective spatial reasoning, limit-
+ing their accuracy in complex environments. To address
+this limitation, we propose VLM-Loc, a framework that
+leverages the spatial reasoning capability of large vision-
+language models (VLMs) for T2P localization. Specifically,
+we transform point clouds into bird’s-eye-view (BEV) im-
+ages and scene graphs that jointly encode geometric and se-
+mantic context, providing structured inputs for the VLM to
+learn cross-modal representations bridging linguistic and
+spatial semantics. On top of these representations, we in-
+troduce a partial node assignment mechanism that explicitly
+associates textual cues with scene graph nodes, enabling in-
+terpretable spatial reasoning for accurate localization. To
+facilitate systematic evaluation across diverse scenes, we
+present CityLoc, a benchmark built from multi-source point
+clouds for fine-grained T2P localization. Experiments on
+CityLoc demonstrate VLM-Loc achieves superior accuracy
+and robustness compared to state-of-the-art methods. Our
+code, model, and dataset are available at repository.
+1. Introduction
+Estimating the spatial position with natural language is a
+fundamental task in embodied intelligence [22, 53, 64, 65]
+and autonomous vehicles [12, 21, 28, 29]. In real-world
+scenarios such as autonomous robotaxi services, vehicles
+typically rely on the Global Navigation Satellite System
+(GNSS) for approximate passenger localization. However,
+GNSS localization often suffers from degraded accuracy
+in urban environments due to multipath effect and atmo-
+spheric delay [49], making it difficult to identify the precise
+† corresponding authors.
+Vision-Language Model
+Partial Node
+Assignment
+Location
+3D Objects
+Transformer
+Location
+Text2Loc
+VLM-Loc
+Scene Graph
+BEV Image
+MLP
+Text Encoder
+Instance Encoder
+I can’t locate you yet.
+Could you describe
+your position precisely?
+I am locating on top of
+a gray road, east of a
+gray sidewalk, south of
+a black vegetation …
+(a)
+(b)
+(c)
+Query
+Query
+Output
+Model
+Input
+Target Location
+Figure 1. (a) illustrates the human-like logic behind text-to-point
+cloud localization, where spatial descriptions are used to infer the
+target position. (b) and (c) show the architectures of a typical
+method, Text2Loc [57], and our proposed VLM-Loc, respectively.
+pickup spot. In such scenarios, passengers can naturally
+describe their surroundings using language, providing ad-
+ditional spatial cues for localization without relying on any
+visual sensors. Since point cloud maps offer detailed geo-
+metric representations of urban scenes, they are well-suited
+for aligning these textual cues with the physical environ-
+ment. This motivates the task of text-to-point-cloud (T2P)
+localization, which bridges language understanding and 3D
+spatial perception, paving the way for future human-robot
+interactive localization systems, as shown in Fig. 1(a).
+Existing T2P localization approaches focus on localiz-
+ing in city-scale point cloud maps using textual descrip-
+tions. Text2Pos [25] introduced the KITTI360Pose bench-
+mark and employed a coarse-to-fine strategy, retrieving can-
+didate submaps before refining the position estimation. Fol-
+lowing this paradigm, subsequent works [33, 52, 57, 58] in-
+troduced more effective model designs to improve T2P lo-
+calization. However, these approaches still face several lim-
+itations: (1) during the fine localization stage, their submaps
+are typically restricted to small and relatively simple regions
+(e.g., 30m × 30m), where the limited spatial extent inher-
+1
+arXiv:2603.09826v1  [cs.CV]  10 Mar 2026
+ently simplifies matching. This assumption oversimplifies
+real-world conditions and fails to capture the complexity
+of large-scale urban scenes; and (2) despite architectural
+improvements, these methods adopt an end-to-end posi-
+tion prediction paradigm without explicit reasoning, which
+makes structured spatial modeling challenging and limits
+localization accuracy, especially in complex environments.
+To better understand and address these challenges, we
+consider what capabilities fine-grained T2P localization re-
+quires. Humans can naturally perceive and describe spa-
+tial layouts spanning tens of meters [37, 45, 60], indicat-
+ing that robust localization should operate over larger and
+more complex regions rather than being limited to small,
+simplified submaps. Furthermore, overcoming the absence
+of explicit reasoning requires models that can interpret spa-
+tial relations expressed in language and connect them to
+the environment. Vision-language models (VLMs) offer a
+promising foundation for this goal. Equipped with strong
+multimodal reasoning capabilities [9], they can parse com-
+plex spatial descriptions and effectively align linguistic cues
+with visual inputs, making them suitable for fine-grained
+T2P localization in complex environments.
+Motivated by these insights, we propose VLM-Loc, a
+novel VLM-based framework for fine-grained localization
+in complex local point cloud maps. As illustrated in Fig. 1
+(b) and (c), unlike prior approaches [25, 57] that directly
+learn correspondences between textual descriptions and 3D
+objects, VLM-Loc leverages the inherent spatial reasoning
+capability of large VLMs to align linguistic cues with struc-
+tured map representations, achieving more interpretable and
+accurate localization. The point cloud map is transformed
+into a bird’s-eye-view (BEV) image to provide dense and
+structured spatial representations, while a scene graph is
+simultaneously constructed to capture higher-level seman-
+tic relations among objects.
+Building upon these repre-
+sentations, we introduce Partial Node Assignment (PNA)
+mechanism that explicitly supervises the VLM to associate
+textual cues with their corresponding spatial nodes, thereby
+guiding interpretable spatial understanding and improving
+position estimation. To comprehensively evaluate T2P lo-
+calization, we establish CityLoc, a new benchmark specif-
+ically designed for fine-grained T2P localization in com-
+plex and diverse environments.
+Experimental results on
+CityLoc show that the proposed VLM-Loc achieves state-
+of-the-art (SOTA) performance, outperforming the previous
+best method, CMMLoc [58], by 14.20\% at Recall@5m on
+CityLoc-K test set, demonstrating the effectiveness of our
+framework for accurate localization.
+Overall, our contributions are concluded as follows:
+• We introduce VLM-Loc, a VLM-based framework for ac-
+curate T2P localization, together with CityLoc, a bench-
+mark designed to systematically evaluate performance in
+complex 3D scenes.
+• We transform 3D point clouds into BEV images aug-
+mented with scene graphs, bridging the modality gap be-
+tween 3D point clouds and 2D VLMs and enabling effec-
+tive multi-modal alignment for accurate T2P localization.
+• We design a partial node assignment mechanism to ex-
+plicitly align textual hints with graph nodes, enhancing
+the spatial understanding and reasoning.
+2. Related Work
+2.1. Localization in Point Cloud
+Localization within point cloud maps has been extensively
+studied in recent years. Existing approaches mainly adopt
+point clouds or images as query modalities.
+Pioneer-
+ing point-cloud-to-point-cloud (P2P) localization methods,
+such as PointNetVLAD [50], combine PointNet [43] with
+NetVLAD [4] for global descriptor learning. Subsequent
+transformer-based approaches further improve performance
+by modeling long-range geometric dependencies [17, 41,
+56, 62].
+More recently, methods like BEVPlace++ [40]
+and RING\# [39] enhance robustness through rotation-
+equivariant architectures in BEV representations. Image-
+to-point-cloud (I2P) localization methods instead align im-
+age features with 3D representations through shared embed-
+dings [10, 31] or implicit reconstruction [24]. In contrast,
+our approach employs natural language as the query modal-
+ity, enabling intuitive and interpretable localization without
+relying on additional sensor observations, facilitating flexi-
+ble interaction in real-world applications.
+2.2. 3D Vision and Language
+Recent years have seen increasing interest in grounding nat-
+ural language in 3D point cloud scenes. Early works [5,
+18, 23] explored text-guided 3D detection and segmenta-
+tion, aiming to associate linguistic expressions with corre-
+sponding geometric structures. Following this line, a series
+of studies [2, 3, 11, 46] advanced 3D language grounding
+through contrastive learning and transformer-based cross-
+modal reasoning. These methods mainly focus on object-
+level grounding, e.g., identifying the referred objects or re-
+gions within a local 3D scene, thus forming the foundation
+for higher-level spatial understanding tasks.
+Extending beyond language-driven 3D perception tasks,
+T2P localization requires holistic scene understanding of
+spatial layouts and relationships to infer specific target po-
+sitions from textual descriptions.
+This task, first intro-
+duced by Text2Pos [25], aims to predict a 2-degree-of-
+freedom (DoF) location corresponding to the described
+scene context. Text2Pos formulates the problem as cell-
+level retrieval followed by position regression, using the
+KITTI360Pose dataset for evaluation. Subsequent works
+improved this paradigm by enhancing cross-modal rep-
+resentations:
+RET [52] and Text2Loc [57] leveraged
+2
+transformer-based [36, 48, 51] encoders for text and point
+cloud alignment, MNCL [33] employed multi-level con-
+trastive learning to improve boundary perception, and
+CMMLoc [58] modeled 3D objects using Cauchy Mixture
+Model priors with integrated cardinal direction cues for fine
+localization. Nevertheless, existing approaches operate on
+small and relatively simple submaps whose limited spatial
+extent simplifies localization, and they rely on direct feature
+matching without explicit spatial reasoning, limiting their
+performance in complex environments.
+2.3. Vision-Language Models
+VLMs are designed to capture holistic visual and spatial
+relationships across objects, scene layouts, and abstract
+semantic concepts.
+Early works such as CLIP [44] and
+ALIGN [26] pioneered contrastive learning between image-
+text pairs, enabling robust zero-shot recognition and re-
+trieval. Subsequently, VLMs evolved beyond static con-
+trastive pre-training toward richer multimodal reasoning
+and grounded visual understanding.
+Models like BLIP-
+2 [27] and InstructBLIP [14] bridge frozen visual encoders
+with large language models via lightweight query trans-
+formers, achieving efficient multimodal alignment and in-
+struction following. More recent systems, including LLaVA
+series [34, 35] and the Qwen-VL family [6–8, 54], fur-
+ther enhance spatial reasoning and dense region ground-
+ing through large-scale instruction tuning and unified mul-
+timodal architectures. Despite these advances, most exist-
+ing efforts focus on perceiving and grounding real, phys-
+ically present objects rather than estimating a virtual loca-
+tion described through language. Motivated by this gap, our
+work investigates how to utilize large VLMs for text-guided
+localization in 3D environments, leveraging their inherent
+spatial reasoning abilities for accurate localization.
+3. The CityLoc Benchmark
+The T2P localization is formulated on local maps for prac-
+ticality. However, existing benchmark does not reflect the
+scale and complexity of real-world environments. The most
+widely used T2P localization benchmark, KITTI360Pose,
+was designed for large-scale point cloud localization, yet
+its submaps cover only small areas and contain a limited
+number of simple objects. This substantially simplifies the
+fine localization stage by restricting the search space and
+reducing scene clutter, yet diverges from the scenarios in
+which humans typically perceive and describe much larger
+and more complex surroundings [37, 60].
+To systematically evaluate existing frameworks and our
+proposed method under a more realistic setting, we intro-
+duce the CityLoc benchmark, constructed from the LiDAR
+point cloud of KITTI-360 [32] and the photogrammetric
+point cloud of CityRefer [42], referred to as CityLoc-K and
+CityLoc-C. CityLoc-K, derived from vehicle-mounted Li-
+DAR scans, is used to validate the model design and assess
+localization performance. In contrast, CityLoc-C is built
+from unmanned aerial vehicle (UAV)–based photogram-
+metric point clouds [20] and is used to evaluate cross-
+domain generalization to unseen urban scenes with different
+sensing modalities and semantic distributions. Such a dual-
+source design enables a more comprehensive evaluation of
+model robustness across diverse point cloud scenes.
+The CityLoc benchmark targets fine-grained T2P lo-
+calization in complex environments with broader visible
+ranges and more diverse spatial structures, which present
+significant challenges for accurate pose estimation. We de-
+tail the construction process of CityLoc-K in this section,
+while CityLoc-C follows the same pipeline but adopts a tai-
+lored sampling strategy to fit its aerial viewpoint and seman-
+tic distribution. Additional details of CityLoc are provided
+in the supplementary material.
+Map construction.
+KITTI-360 [32] provides city-scale
+point cloud scenes annotated with semantic labels, instance
+IDs, and color information. Along the vehicle trajectory, we
+perform distance-based sampling to generate point cloud
+submaps for localization experiments. For each sampled
+position, a local map M of size S × S m is obtained by
+cropping all points within the corresponding spatial win-
+dow centered at the sampling location. Following KITTI-
+360 [32], all instances are divided into “stuff” and “object”
+categories. For “stuff” categories, points within each map
+are grouped into discrete instances using DBSCAN [16].
+For “object” categories, an instance is kept only if at least
+one-third of its points lie inside the map, ensuring sufficient
+completeness and recognizability. After processing, each
+local map M contains a set of discrete object instances,
+each associated with semantic labels, instance identifiers,
+per-point coordinates, and color attributes.
+Text query generation.
+Around each sampled vehi-
+cle pose, we randomly sample multiple nearby positions to
+serve as query locations. Each query location defines a pose
+cell, which represents the local region visible from that po-
+sition. For each pose cell, all objects within S × S meters
+area centered at the query location are collected, following
+the same procedure used in map construction. A subset of
+Nt objects is then randomly selected to form the textual de-
+scription. For each selected object, its semantic label, color,
+and orientation relative to the pose cell are inserted into a
+predefined template to generate the natural language query.
+4. Methodology
+Problem formulation.
+Given a textual description T of
+a target position ξ, the goal of T2P localization is to es-
+timate the 2D coordinates ξ = (x, y) ∈R2 within the
+point cloud map M on the ground plane. The text query
+T
+= \{hi\}Nt
+i=1 consists of Nt linguistic hints describing
+3
+Figure 2. Overview of VLM-Loc. In the data generation stage, the point cloud map is converted into a BEV image and a scene graph,
+where each node encodes semantic and spatial information. During training, the BEV image is used as the visual input, and the text input
+includes the scene graph, system prompt, and text query. These inputs are fed into a VLM for fine-tuning, enabling it to perform partial
+node assignment and position estimation in an autoregressive manner.
+the semantics, colors, and directions of surrounding objects
+relative to ξ. Following [47], we assume a locally planar
+ground surface, which is a reasonable approximation for ur-
+ban environments at this scale.
+Fig. 2 presents an overview of VLM-Loc. Given a point
+cloud map, we first convert it into two complementary rep-
+resentations: a BEV image and a scene graph that capture
+the dense geometric layout and object-level semantics of the
+environment (Sec. 4.1). During localization, these repre-
+sentations serve as map inputs, while the text query T is
+prepended with a system prompt s to guide the spatial rea-
+soning process of the VLM. To improve spatial understand-
+ing, we introduce the PNA mechanism (Sec. 4.2), which
+identifies valid textual hints and grounds them to corre-
+sponding nodes in the scene graph. Based on the grounded
+nodes, the model predicts the target position through an au-
+toregressive decoding procedure (Sec. 4.3).
+4.1. BEV Rendering and Scene Graph Generation
+BEV image rendering.
+Since VLMs are mainly pre-
+trained on RGB images, we generate a BEV image by pro-
+jecting the points of M onto the ground plane. This al-
+lows the models to leverage their spatial reasoning capabil-
+ity within a 2D layout. The map M contains an object set
+O = \{oi\}No
+i=1, where No denotes the number of objects.
+Each object oi is represented by Ni 3D points with RGB
+colors, Pi = \{(pij, cij)\}Ni
+j=1, where pij ∈R3 is the per-
+point coordinates and cij ∈R3 denotes the correspond-
+ing color, and li is its object-level semantic label. To ob-
+tain a compact appearance representation for each object,
+we compute the representative color of oi by averaging the
+RGB values of all points:
+ \textbackslash{}l a b
+el
+ \{
+e
+q:c
+olor\} \textbackslash{}bar \{\textbackslash{}mathbf \{c\}\}\_i = \textbackslash{}frac \{1\}\{N\_i\} \textbackslash{}sum \_\{j=1\}^\{N\_i\} \textbackslash{}mathbf \{c\}\_\{ij\}.
+(1)
+Next, the entire point cloud map is projected onto
+the ground plane and rasterized into a BEV image I ∈
+RH×W ×3, covering a spatial range of S × S meters. Each
+pixel in the BEV image is assigned the color ¯ci of the object
+whose projected footprint occupies that grid cell. When a
+pixel contains both “stuff” and “object” categories, the “ob-
+ject” category is rendered with higher priority to ensure that
+foreground regions are preserved without being overwritten.
+Scene graph generation.
+The BEV image I provides
+a top-down visual representation of the point cloud map
+M. Although it captures the overall scene layout, it lacks
+explicit semantics and makes it difficult to model spatial
+relationships among objects.
+To enable more structured
+scene understanding for VLMs, we construct a scene graph
+G = (V, E).
+Here, V denotes the set of object nodes
+and E represents the pairwise spatial relations among them.
+Each object oi is represented as a node ni ∈V, defined as
+ni = (i, li, ui), where i is the node index, li is the seman-
+tic label, and ui = (ui, vi) is the centroid pixel coordinates
+of the object on the BEV image. Since the BEV-projected
+coordinates ui already encode relative spatial relations, we
+omit explicit edges E in practice for simplicity. This rep-
+resentation provides both semantic and geometric structure
+that aligns well with VLMs for cross-modal reasoning.
+Remark.
+Transforming the point cloud map into a BEV
+image provides a dense, rasterized representation of the en-
+vironment that aligns naturally with off-the-shelf VLMs.
+4
+Figure 3. Illustration of the node assignment process. PNA de-
+termines whether a textual object is groundable by comparing the
+distance between points A and B with the threshold τ.
+In parallel, the scene graph serves as a structured repre-
+sentation that connects semantic labels to pixel locations
+and captures the relative spatial relationships among ob-
+jects, thereby bridging the BEV image and textual instruc-
+tions. Together, the BEV image and scene graph allow the
+VLMs to exploit both fine-grained geometric cues and high-
+level semantic relationships, facilitating precise spatial un-
+derstanding and localization.
+4.2. Partial Node Assignment
+Although BEV images and scene graphs provide struc-
+tured and complementary representations of the environ-
+ment, T2P localization still faces two inherent challenges.
+First, directly regressing coordinates from these inputs does
+not fully leverage the structured reasoning capability of
+VLMs, often resulting in ambiguous spatial interpretations.
+Second, the map M covers only a limited region, some ob-
+jects mentioned in the textual query may fall outside the
+mapped area. As a result, only part of the mentioned ob-
+jects can be grounded, which leads to a partial matching
+problem that further complicates accurate pose estimation.
+To address this issue, we introduce the PNA mechanism,
+which provides supervision by explicitly aligning visible
+textual objects with nodes in the scene graph. For each
+hint hi in the textual query T , we determine for every men-
+tioned object whether it can be matched to a node n ∈V in
+the scene graph. As illustrated in Fig. 3, consider a vegeta-
+tion object whose projected center A is computed from the
+points of this object that fall inside the map region, and let B
+denote the center computed from the points of the pose cell
+that lie inside the region visible to the query location ξ. We
+compute the distance between A and B. If this distance is
+smaller than a threshold τ, the textual object is considered
+valid, labeled as True, and linked to the corresponding node
+in G. Otherwise, it is considered invalid, labeled as False,
+and the assignment for this object is set to null.
+During training, ground-truth (GT) assignments are used
+to supervise the model in determining whether each textual
+object lies inside the map M and in establishing textual-
+object correspondences. During inference, the model pre-
+dicts these partial correspondences autonomously, which
+enables robust reasoning even when the description includes
+only a subset of the objects in the scene.
+Remark.
+PNA enables the VLM to perform interpretable
+localization by determining whether objects mentioned in
+the textual query that are visible in the map and establish-
+ing correspondences between textual query and map ob-
+jects. This mechanism helps the model focus on relevant
+surrounding objects and understand the spatial distribution
+described in the text relative to the map, thereby improving
+localization accuracy.
+4.3. Position Estimation
+After obtaining the node–text correspondences by the PNA
+module, VLM-Loc estimates the 2-DoF position ξ in pixel
+coordinates.
+We incorporate position prediction into the
+autoregressive decoding, allowing the model to output the
+corresponding 2D location on BEV image in the same se-
+quence of generation steps. This unified decoding strategy
+allows the model to reason consistently from correspon-
+dences to spatial coordinates. The predicted pixel location
+is then converted to world coordinate system.
+4.4. Loss function
+Following the autoregressive prediction paradigm of VLMs,
+we train VLM-Loc by maximizing the likelihood of gener-
+ating the correct text–node alignments and position predic-
+tions, both of which are expressed entirely in text form. For
+each output token yt in the generated sequence, the training
+objective is the standard cross-entropy loss:
+  \textbackslash{}
+m
+a
+thc
+al \{L\} =  -\textbackslash{}s um  \_ \{t =1 \}^\{T\} \textbackslash{}log P\textbackslash{}!\textbackslash{}left (y\_t \textbackslash{}mid y\_\{<t\},\textbackslash{}, s,\textbackslash{}, \textbackslash{}mathcal \{T\},\textbackslash{}, I,\textbackslash{}, \textbackslash{}mathcal \{G\}\textbackslash{}right ), \textbackslash{}label \{eq:loss\}
+(2)
+where T
+denotes the number of tokens in the pre-
+dicted sequence.
+After generating the token sequence
+\{y1, y2, . . . , yT \}, the model outputs a JSON-formatted
+string, which we parse into structured predictions, includ-
+ing matched text–node pairs and the 2D pixel position.
+5. Experiments
+5.1. Experimental Setup
+Baselines.
+In
+experiments,
+we
+adopt
+representative
+T2P
+localization
+methods,
+including
+Text2Pos
+[25],
+Text2Loc [57], MNCL [33], and CMMLoc [58] as base-
+lines. For fair comparison, all baselines are retrained on
+CityLoc-K using only the localization modules, with offi-
+cial implementations and identical training configurations.
+Evaluation metrics.
+Following prior localization
+works [25, 47], we evaluate localization performance using
+Recall@K m, which measures the percentage of samples
+whose predicted positions are within K meters of the GT
+location. Results are reported for K ∈\{5, 10, 15\}.
+Implementation details.
+We employ Qwen3-VL-
+8B-Instruct [59] as the base model for the VLM-Loc
+5
+\#
+Input
+Output
+CityLoc-K Val
+CityLoc-K Test
+BEV SG
+PNA
+R@5/10/15m
+R@5/10/15m
+(a)
+✓
+✗
+✗
+13.04/32.79/52.31 13.21/33.86/51.40
+(b)
+✗
+✓
+✗
+26.75/52.94/71.67 24.62/51.25/69.46
+(c)
+✗
+✓
+✓
+33.69/59.48/75.51 32.34/61.34/74.94
+(d)
+✓
+✓
+✗
+29.06/59.37/77.01 29.79/57.57/73.78
+(e)
+✓
+✓
+✓
+36.23/63.66/77.77 35.91/63.81/76.79
+Table 1. Ablation study on each component. Input: BEV = BEV
+image, SG = scene graph. Output: PNA = partial node assignment.
+Best results are in bold, and second-best results are underlined.
+Strategy
+CityLoc-K Val
+CityLoc-K Test
+R@5/10/15 m
+R@5/10/15 m
+Full
+18.23/44.70/63.10
+17.81/41.55/60.67
+Partial
+36.23/63.66/77.77
+35.91/63.81/76.79
+Table 2. Ablation study on partial and full node assignment.
+\#
+Components
+CityLoc-K Val
+CityLoc-K Test
+Sem. Color Dire.
+R@5/10/15m
+R@5/10/15m
+(a)
+✓
+✗
+✗
+18.74/43.17/63.15 16.93/40.81/60.22
+(b)
+✓
+✓
+✗
+18.28/43.96/64.50 18.01/42.95/61.47
+(c)
+✓
+✓
+✓
+36.23/63.66/77.77 35.91/63.81/76.79
+Table 3. Ablation study on text query components.
+framework.
+Training is performed using the Swift
+framework [63] with LoRA-based parameter-efficient tun-
+ing [19]. We insert LoRA adapters with rank r=8 and scal-
+ing factor α=16 into all linear layers. The parameters of
+the vision encoder, vision adapters and language backbone
+remain frozen, and only LoRA parameters are updated dur-
+ing training, preserving pretrained cross-modal alignment
+while adapting the model to the domain gap between ren-
+dered BEV and natural images. The model is trained for 2
+epochs with a global batch size of 4 on 8 NVIDIA RTX
+4090 GPUs. We use the AdamW optimizer [38] with a
+learning rate of 1 × 10−4 and a warm-up ratio of 0.05. All
+experiments are conducted in bfloat16 precision.
+For each BEV image I, the resolution is set to H = W =
+224, corresponding to a spatial coverage of S = 50. Each
+textual query T contains Nt = 6 hints. A dynamic thresh-
+old τ is used for different semantic categories: 5 m for “ob-
+ject” classes and 15 m for “stuff” classes.
+5.2. Ablation Study
+This section provides ablation studies to evaluate: (1) the ef-
+fectiveness of each component in VLM-Loc; (2) the impact
+of the PNA mechanism; (3) the effect of different text query
+construction strategies; and (4) the effect of various VLM
+backbones. Ablation studies are conducted on CityLoc-K.
+Model
+CityLoc-K Val
+CityLoc-K Test
+R@5/10/15 m
+R@5/10/15 m
+Qwen3-VL-2B-Instr.
+35.78/64.22/79.97 34.70/63.19/76.49
+Qwen3-VL-4B-Instr.
+35.50/64.28/80.76 34.23/61.37/75.18
+Qwen3-VL-32B-Instr. 39.84/67.72/82.05 41.05/67.47/79.39
+InternVL3.5-8B [55]
+38.32/65.41/81.21 38.14/63.66/77.25
+Qwen3-VL-8B-Instr.
+36.23/63.66/77.77 35.91/63.81/76.79
+Table 4. Ablation study on the effect of different VLM backbones.
+Effect of components.
+We conduct ablation studies to
+assess the contribution of each component in VLM-Loc, in-
+cluding the BEV image, scene graph (SG), coordinate pre-
+diction (C), and the proposed PNA mechanism, as summa-
+rized in Tab. 1. Variant (a), which uses only the BEV im-
+age, performs poorly, showing that dense appearance cues
+alone cannot capture object relationships and support ac-
+curate localization. Variant (b), which relies solely on the
+SG, significantly outperforms (a), indicating that relational
+structure is more effective for position estimation. Introduc-
+ing PNA on top of SG, as in (c), further boosts performance,
+improving Recall@5m by 6.94\% on the validation set and
+7.72\% on the test set. This confirms that explicit node-level
+grounding strengthens the reliability of coordinate predic-
+tion. Variant (d), which combines the BEV image with the
+scene graph, further improves performance by 2.31\% and
+5.17\% at Recall@5m over the SG-only baseline. This im-
+provement indicates that integrating dense visual cues with
+relational structure provides the model with more complete
+spatial information. Finally, the full model (e), integrating
+BEV, SG, and PNA, achieves the best overall performance,
+demonstrating the synergy between multimodal inputs and
+explicit grounding for T2P localization.
+Comparison between partial and full node assignment.
+In our PNA strategy, an object mentioned in a hint h is
+considered groundable when the distance between the cen-
+troid of its visible region in the map M and the centroid of
+its visible region in the pose cell is smaller than a thresh-
+old τ. Otherwise, the object is treated as not groundable.
+To evaluate its effectiveness, we compare PNA with a full
+node assignment variant. For this variant, any object men-
+tioned in the textual query is always assigned to a node in
+the scene graph as long as there exists at least one node
+with the same semantic label. In particular, the object is
+forced to match the nearest node with the same label, even
+when their centroid distance exceeds τ, rather than being
+left unassigned. As shown in Tab. 2, the proposed partial
+node assignment consistently outperforms the full assign-
+ment on both the validation and test sets. Specifically, it
+improves Recall@5m by 18.00\% and 18.10\%, respectively,
+demonstrating that explicitly accounting for partial visibil-
+ity allows the model to focus on truly observable objects,
+6
+Method
+CityLoc-K Val
+CityLoc-K Test
+R@5 m
+R@10 m
+R@15 m
+R@5 m
+R@10 m
+R@15 m
+Text2Pos [25]
+16.48
+40.69
+62.92
+14.62
+38.27
+59.55
+Text2Loc [57]
+18.91
+45.26
+64.28
+17.97
+41.22
+61.50
+MNCL [33]
+19.30
+45.94
+64.50
+18.76
+42.63
+62.58
+CMMLoc [58]
+20.77
+48.65
+67.89
+21.71
+46.67
+66.00
+VLM-Loc
+36.23 (+15.46) 63.66 (+15.01) 77.77 (+9.88) 35.91 (+14.20) 63.81 (+17.14) 76.79 (+10.79)
+Table 5. Localization results of VLM-Loc and baseline methods on CityLoc-K. Green numbers indicate improvements over baselines.
+thereby enhancing node grounding and ultimately benefit-
+ing position estimation.
+Effect of text query components.
+As shown in Tab. 3,
+we analyze the contribution of semantic, color, and direc-
+tional cues in the text queries. Removing both color and di-
+rectional information (Variant (a)) leads to a severe perfor-
+mance drop, reducing Recall@5m from 36.23\% to 18.74\%
+on the validation set and from 35.91\% to 16.93\% on the
+test set. When keeping color but removing directional cues
+(Variant (b)), the performance remains significantly lower
+than the full setting, with Recall@5m of 18.28\% on valida-
+tion and 18.01\% on test. These results show that directional
+cues play the dominant role in spatial reasoning, as remov-
+ing them nearly halves the performance even when color
+information is preserved, while color provides complemen-
+tary appearance grounding that further enhances localiza-
+tion when combined with directional cues.
+Effect of VLM backbones.
+We evaluate the impact of
+different VLM architectures and model sizes on localiza-
+tion performance, as summarized in Tab. 4. By leverag-
+ing either InternVL3.5 [55] or the Qwen3-VL-Instruct mod-
+els [7], VLM-Loc achieves strong performance, showing
+that diverse VLM architectures are compatible with and ef-
+fective for VLM-Loc. Within the Qwen3-VL family, the
+2B, 4B, and 8B variants achieve comparable results, while
+the 32B model shows a significant gain, reaching 39.84\%
+Recall@5m on the validation set. This scaling trend in-
+dicates that VLM-Loc consistently benefits from the en-
+hanced multimodal reasoning capacity of larger models.
+5.3. Results
+Node assignment results.
+Fig. 4 presents the distribu-
+tion of samples according to the number of correctly as-
+signed nodes on the CityLoc-K. Most samples achieve three
+or more correct assignments, indicating that VLM-Loc is
+generally effective at grounding textual cues to correspond-
+ing scene graph nodes. On the right, the interquartile range
+(IQR) [15] illustrates the distribution of localization errors.
+A clear trend emerges: as the number of correctly assigned
+nodes increases, both the median error and the spread of
+0
+1
+2
+3
+4
+5
+6
+Number of Correct Node Assignments per Sample
+0
+200
+400
+600
+800
+1000
+1200
+1400
+Sample Count
+Sample Count
+Error IQR Box
+0
+10
+20
+30
+40
+50
+60
+70
+Localization Error (m)
+Figure 4. Relationship between localization error and the number
+of correctly assigned nodes on the CityLoc-K test set. More correct
+node assignments correspond to lower localization errors.
+the error distribution decrease substantially, with notably
+stable performance once four or more nodes are correctly
+grounded. This strong correlation highlights the importance
+of accurate node assignment, as reliable grounding of tex-
+tual descriptions directly leads to precise localization.
+Localization accuracy.
+Localization results of the base-
+line methods and our proposed VLM-Loc are presented
+in Tab. 5. On CityLoc-K, VLM-Loc achieves the best lo-
+calization performance and significantly outperforms the
+strongest baseline CMMLoc, with improvements of 15.46\%
+and 14.20\% in Recall@5m on the validation and test sets,
+respectively. Qualitative examples in Fig. 5 further show
+that VLM-Loc consistently surpasses all baselines across
+diverse scenes. Results show that VLM-Loc attains strong
+spatial understanding through BEV and scene graph repre-
+sentations, and performs structured reasoning via the PNA
+mechanism, yielding more accurate and interpretable local-
+ization than existing baselines. More qualitative results are
+available in the supplementary material.
+Generalization ability.
+To evaluate cross-domain gen-
+eralization, we directly transfer the models trained on
+CityLoc-K to the CityLoc-C split and assess their localiza-
+tion accuracy without extra fine-tuning. The point cloud
+data of CityLoc-C originates from the SensatUrban [20]
+dataset, which contains photogrammetric point clouds cap-
+tured by drones and thus exhibit characteristics markedly
+7
+Figure 5. Qualitative results of VLM-Loc and baseline methods on the CityLoc-K. Each example visualizes the predicted and GT positions
+on colorized BEV maps rendered with semantic labels. The red circles ●and black circles ●denote the GT and predicted positions,
+respectively. The localization error is shown below each image, and green/red borders indicate localization error below/above 5 m.
+Method
+CityLoc-C
+R@5 m
+R@10 m
+R@15 m
+Text2Pos [25]
+8.11
+27.21
+50.01
+Text2Loc [57]
+9.45
+29.44
+51.17
+MNCL [33]
+13.68
+35.93
+53.78
+CMMLoc [58]
+11.68
+34.79
+54.71
+VLM-Loc
+21.37
+49.12
+68.26
+Table 6. Generalization results on the CityLoc-C benchmark.
+different from the vehicle-mounted LiDAR data used in
+CityLoc-K. As shown in Tab. 6, VLM-Loc achieves substan-
+tially higher recall across all thresholds (21.37\%, 49.12\%,
+and 68.26\% at 5/10/15m), significantly outperforming prior
+methods. These results demonstrate that VLM-Loc general-
+izes effectively to unseen environments and heterogeneous
+point cloud sources.
+6. Conclusion
+In this paper, we present VLM-Loc, a VLM-based frame-
+work for localization in point cloud maps using text queries.
+By leveraging the visual and textual understanding and the
+strong spatial reasoning capability of VLMs, our approach
+enables accurate localization from language cues in com-
+plex environments. VLM-Loc converts point cloud maps
+into BEV images and scene graphs, and introduces a par-
+tial node assignment mechanism that explicitly aligns tex-
+tual cues with spatial nodes. We also establish the CityLoc
+benchmark to evaluate fine-grained T2P localization. Ex-
+periments on CityLoc demonstrate that VLM-Loc achieves
+substantial improvements in localization accuracy and ro-
+bustness over existing baselines.
+Future work.
+We believe that this work paves the way for
+two promising research directions: (1) Strengthening multi-
+step reasoning and scene understanding so that models can
+handle longer and more compositional textual descriptions
+in complex outdoor environments. (2) Building upon the
+CityLoc benchmark to move from passive localization to-
+ward an active agent [30] that unifies localization with plan-
+ning and navigation in unseen environments, improving the
+ability to interact effectively with its surroundings.
+8
+Acknowledgements
+This work is supported in part by the Fundamental Research
+Funds for the Central Universities (Nankai University, No.
+070-63253235) and in part by NSFC (No. 62576176).
+References
+[1] Josh Achiam, Steven Adler, Sandhini Agarwal, Lama Ah-
+mad, Ilge Akkaya, Florencia Leoni Aleman, Diogo Almeida,
+Janko Altenschmidt, Sam Altman, Shyamal Anadkat, et al.
+Gpt-4 technical report.
+arXiv preprint arXiv:2303.08774,
+2023. 2
+[2] Panos Achlioptas, Ahmed Abdelreheem, Fei Xia, Zhen
+Chen, Mohamed Elhoseiny, and Leonidas Guibas. Referit3d:
+Neural listeners for fine-grained 3d object identification in
+real-world scenes. In European Conference on Computer Vi-
+sion (ECCV), pages 422–440, 2020. 2
+[3] Zhaochong An, Guolei Sun, Yun Liu, Runjia Li, Junlin
+Han, Ender Konukoglu, and Serge Belongie. Generalized
+few-shot 3d point cloud segmentation with vision-language
+model. In Proceedings of the Computer Vision and Pattern
+Recognition Conference, pages 16997–17007, 2025. 2
+[4] Relja Arandjelovic, Petr Gronat, Akihiko Torii, Tomas Pa-
+jdla, and Josef Sivic. Netvlad: Cnn architecture for weakly
+supervised place recognition. In Proceedings of the IEEE
+conference on computer vision and pattern recognition,
+pages 5297–5307, 2016. 2
+[5] Syed Hesham Syed Ariff, Yun Liu, Guolei Sun, Jing Yang,
+Henghui Ding, Xue Geng, and Xudong Jiang. Evaluating
+sam2 for video semantic segmentation. Machine Intelligence
+Research, 2026. 2
+[6] Jinze Bai, Shuai Bai, Yunfei Chu, Zeyu Cui, Kai Dang,
+Xiaodong Deng, Yang Fan, Wenbin Ge, Yu Han, Fei
+Huang, et al.
+Qwen technical report.
+arXiv preprint
+arXiv:2309.16609, 2023. 3
+[7] Shuai Bai, Yuxuan Cai, Ruizhe Chen, Keqin Chen, Xionghui
+Chen, Zesen Cheng, Lianghao Deng, Wei Ding, Chang Gao,
+Chunjiang Ge, et al.
+Qwen3-vl technical report.
+arXiv
+preprint arXiv:2511.21631, 2025. 7
+[8] Shuai Bai, Keqin Chen, Xuejing Liu, Jialin Wang, Wenbin
+Ge, Sibo Song, Kai Dang, Peng Wang, Shijie Wang, Jun
+Tang, et al. Qwen2. 5-vl technical report. arXiv preprint
+arXiv:2502.13923, 2025. 3
+[9] Zhongang Cai, Yubo Wang, Qingping Sun, Ruisi Wang,
+Chenyang Gu, Wanqi Yin, Zhiqian Lin, Zhitao Yang, Chen
+Wei, Oscar Qian, Hui En Pang, Xuanke Shi, Kewang Deng,
+Xiaoyang Han, Zukai Chen, Jiaqi Li, Xiangyu Fan, Hanming
+Deng, Lewei Lu, Bo Li, Ziwei Liu, Quan Wang, Dahua Lin,
+and Lei Yang.
+Holistic evaluation of multimodal llms on
+spatial intelligence, 2025. 2
+[10] Daniele Cattaneo, Matteo Vaghi, Simone Fontana, Au-
+gusto Luis Ballardini, and Domenico G Sorrenti.
+Global
+visual localization in lidar-maps through shared 2d-3d em-
+bedding space. In 2020 IEEE International Conference on
+Robotics and Automation (ICRA), pages 4365–4371. IEEE,
+2020. 2
+[11] Dave Zhenyu Chen, Angel X Chang, and Matthias Nießner.
+Scanrefer: 3d object localization in rgb-d scans using natu-
+ral language. In European Conference on Computer Vision
+(ECCV), pages 202–221, 2020. 2
+[12] Xieyuanli Chen, Thomas L¨abe, Andres Milioto, Timo
+R¨ohling, Olga Vysotska, Alexandre Haag, Jens Behley, and
+Cyrill Stachniss. Overlapnet: Loop closing for lidar-based
+slam. arXiv preprint arXiv:2105.11344, 2021. 1
+[13] Meng Chu, Zhedong Zheng, Wei Ji, Tingyu Wang, and
+Tat-Seng Chua.
+Towards natural language-guided drones:
+Geotext-1652 benchmark with spatial relation matching. In
+European Conference on Computer Vision, pages 213–231.
+Springer, 2024. 2
+[14] Wenliang Dai, Junnan Li, Dongxu Li, Anthony Tiong, Junqi
+Zhao, Weisheng Wang, Boyang Li, Pascale N Fung, and
+Steven Hoi. Instructblip: Towards general-purpose vision-
+language models with instruction tuning. Advances in neural
+information processing systems, 36:49250–49267, 2023. 3
+[15] Frederik Michel Dekking. A Modern Introduction to Proba-
+bility and Statistics: Understanding why and how. Springer
+Science \& Business Media, 2005. 7
+[16] Martin Ester, Hans-Peter Kriegel, J¨org Sander, Xiaowei Xu,
+et al. A density-based algorithm for discovering clusters in
+large spatial databases with noise. In kdd, pages 226–231,
+1996. 3
+[17] Zhaoxin Fan, Zhenbo Song, Hongyan Liu, Zhiwu Lu, Jun
+He, and Xiaoyong Du. Svt-net: Super light-weight sparse
+voxel transformer for large scale place recognition. In Pro-
+ceedings of the AAAI conference on artificial intelligence,
+pages 551–560, 2022. 2
+[18] Mingtao Feng, Zhen Li, Qi Li, Liang Zhang, XiangDong
+Zhang, Guangming Zhu, Hui Zhang, Yaonan Wang, and Aj-
+mal Mian. Free-form description guided 3d visual graph net-
+work for object grounding in point cloud. In Proceedings of
+the IEEE/CVF international conference on computer vision,
+pages 3722–3731, 2021. 2
+[19] Edward J Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-
+Zhu, Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen, et al.
+Lora: Low-rank adaptation of large language models. ICLR,
+1(2):3, 2022. 6
+[20] Qingyong Hu, Bo Yang, Sheikh Khalid, Wen Xiao, Niki
+Trigoni, and Andrew Markham.
+Sensaturban: Learning
+semantics from urban-scale photogrammetric point clouds.
+International Journal of Computer Vision, 130(2):316–343,
+2022. 3, 7, 1
+[21] Yufan Hu, Longhui Hu, Qingqun Kong, and Bin Fan. A sur-
+vey on end-to-end perception and prediction for autonomous
+driving.
+Machine Intelligence Research, 22(6):999–1030,
+2025. 1
+[22] Physical Intelligence, Kevin Black, Noah Brown, James
+Darpinian, Karan Dhabalia, Danny Driess, Adnan Esmail,
+Michael Equi, Chelsea Finn, Niccolo Fusai, et al. π0.5: a
+vision-language-action model with open-world generaliza-
+tion. arXiv preprint arXiv:2504.16054, 2025. 1
+[23] Ayush Jain, Nikolaos Gkanatsios, Ishita Mediratta, and Kate-
+rina Fragkiadaki. Bottom up top down detection transform-
+ers for language grounding in images and point clouds. In
+9
+European Conference on Computer Vision, pages 417–433.
+Springer, 2022. 2
+[24] Joshua
+Knights,
+Sebasti´an
+Barbas
+Laina,
+Peyman
+Moghadam, and Stefan Leutenegger.
+Solvr:
+Submap
+oriented lidar-visual re-localisation.
+In 2025 IEEE Inter-
+national Conference on Robotics and Automation (ICRA),
+pages 6387–6393. IEEE, 2025. 2
+[25] Manuel Kolmet, Qunjie Zhou, Aljoˇsa Oˇsep, and Laura Leal-
+Taix´e. Text2pos: Text-to-point-cloud cross-modal localiza-
+tion. In Proceedings of the IEEE/CVF Conference on Com-
+puter Vision and Pattern Recognition, pages 6687–6696,
+2022. 1, 2, 5, 7, 8, 3
+[26] Junnan Li, Ramprasaath Selvaraju, Akhilesh Gotmare,
+Shafiq Joty, Caiming Xiong, and Steven Chu Hong Hoi.
+Align before fuse: Vision and language representation learn-
+ing with momentum distillation. Advances in neural infor-
+mation processing systems, 34:9694–9705, 2021. 3
+[27] Junnan Li, Dongxu Li, Silvio Savarese, and Steven Hoi.
+Blip-2:
+Bootstrapping language-image pre-training with
+frozen image encoders and large language models. In In-
+ternational conference on machine learning, pages 19730–
+19742. PMLR, 2023. 3
+[28] Shijie Li, Xieyuanli Chen, Yun Liu, Dengxin Dai, Cyrill
+Stachniss, and Juergen Gall. Multi-scale interaction for real-
+time lidar data segmentation on an embedded platform. IEEE
+Robotics and Automation Letters, 7(2):738–745, 2022. 1
+[29] Wen Li, Yuyang Yang, Shangshu Yu, Guosheng Hu, Chenglu
+Wen, Ming Cheng, and Cheng Wang.
+Diffloc: Diffusion
+model for outdoor lidar localization.
+In Proceedings of
+the IEEE/CVF Conference on Computer Vision and Pattern
+Recognition, pages 15045–15054, 2024. 1
+[30] Xiyun Li, Tielin Zhang, Chenghao Liu, Shuang Xu, and Bo
+Xu. Theory of mind inspired large reasoning language model
+improved multi-agent reinforcement learning algorithm for
+robust and adaptive partner modelling. Machine Intelligence
+Research, pages 1–14, 2025. 8
+[31] Yun-Jin Li, Mariia Gladkova, Yan Xia, Rui Wang, and
+Daniel Cremers. Vxp: Voxel-cross-pixel large-scale image-
+lidar place recognition.
+arXiv preprint arXiv:2403.14594,
+2024. 2
+[32] Yiyi Liao, Jun Xie, and Andreas Geiger. Kitti-360: A novel
+dataset and benchmarks for urban scene understanding in 2d
+and 3d. IEEE Transactions on Pattern Analysis and Machine
+Intelligence, 45(3):3292–3310, 2022. 3, 1, 2
+[33] Dunqiang Liu, Shujun Huang, Wen Li, Siqi Shen, and Cheng
+Wang. Text to point cloud localization with multi-level neg-
+ative contrastive learning. In Proceedings of the AAAI Con-
+ference on Artificial Intelligence, pages 5397–5405, 2025. 1,
+3, 5, 7, 8
+[34] Haotian Liu, Chunyuan Li, Qingyang Wu, and Yong Jae Lee.
+Visual instruction tuning, 2023. 3
+[35] Haotian Liu, Chunyuan Li, Yuheng Li, and Yong Jae Lee.
+Improved baselines with visual instruction tuning. In Pro-
+ceedings of the IEEE/CVF conference on computer vision
+and pattern recognition, pages 26296–26306, 2024. 3
+[36] Yun Liu, Yu-Huan Wu, Guolei Sun, Le Zhang, Ajad
+Chhatkuli, and Luc Van Gool. Vision transformers with hi-
+erarchical attention. Machine intelligence research, 21(4):
+670–683, 2024. 3
+[37] Jack M Loomis and Joshua M Knapp. Visual perception of
+egocentric distance in real and virtual environments. In Vir-
+tual and adaptive environments, pages 21–46. CRC Press,
+2003. 2, 3
+[38] Ilya Loshchilov and Frank Hutter. Decoupled weight decay
+regularization. arXiv preprint arXiv:1711.05101, 2017. 6
+[39] Sha Lu, Xuecheng Xu, Dongkun Zhang, Yuxuan Wu, Hao-
+jian Lu, Xieyuanli Chen, Rong Xiong, and Yue Wang.
+Ring\#:
+Pr-by-pe global localization with roto-translation
+equivariant gram learning. IEEE Transactions on Robotics,
+2025. 2
+[40] Lun Luo, Si-Yuan Cao, Xiaorui Li, Jintao Xu, Rui Ai, Zhu
+Yu, and Xieyuanli Chen.
+Bevplace++: Fast, robust, and
+lightweight lidar global localization for unmanned ground
+vehicles. IEEE Transactions on Robotics, 2025. 2
+[41] Junyi Ma, Jun Zhang, Jintao Xu, Rui Ai, Weihao Gu, and
+Xieyuanli Chen. Overlaptransformer: An efficient and yaw-
+angle-invariant transformer network for lidar-based place
+recognition. IEEE Robotics and Automation Letters, 7(3):
+6958–6965, 2022. 2
+[42] Taiki Miyanishi, Fumiya Kitamori, Shuhei Kurita, Jungdae
+Lee, Motoaki Kawanabe, and Nakamasa Inoue. Cityrefer:
+geography-aware 3d visual grounding dataset on city-scale
+point cloud data. arXiv preprint arXiv:2310.18773, 2023. 3,
+1
+[43] Charles R Qi, Hao Su, Kaichun Mo, and Leonidas J Guibas.
+Pointnet: Deep learning on point sets for 3d classification
+and segmentation. In Proceedings of the IEEE conference
+on computer vision and pattern recognition, pages 652–660,
+2017. 2
+[44] Alec Radford, Jong Wook Kim, Chris Hallacy, Aditya
+Ramesh, Gabriel Goh, Sandhini Agarwal, Girish Sastry,
+Amanda Askell, Pamela Mishkin, Jack Clark, et al. Learning
+transferable visual models from natural language supervi-
+sion. In International conference on machine learning, pages
+8748–8763. PmLR, 2021. 3
+[45] Rebekka S Renner, Boris M Velichkovsky, and Jens R
+Helmert. The perception of egocentric distances in virtual
+environments-a review. ACM Computing Surveys (CSUR),
+46(2):1–40, 2013. 2
+[46] Junha Roh, Karthik Desingh, Ali Farhadi, and Dieter
+Fox. Languagerefer: Spatial-language model for 3d visual
+grounding. In Conference on Robot Learning, pages 1046–
+1056. PMLR, 2022. 2
+[47] Paul-Edouard Sarlin, Daniel DeTone, Tsun-Yi Yang, Armen
+Avetisyan, Julian Straub, Tomasz Malisiewicz, Samuel Rota
+Bulo, Richard Newcombe, Peter Kontschieder, and Vasileios
+Balntas. Orienternet: Visual localization in 2d public maps
+with neural matching. In Proceedings of the IEEE/CVF Con-
+ference on Computer Vision and Pattern Recognition, pages
+21632–21642, 2023. 4, 5
+[48] Guolei Sun, Yun Liu, Thomas Probst, Danda Pani Paudel,
+Nikola Popovic, and Luc Van Gool. Rethinking global con-
+text in crowd counting. Machine Intelligence Research, 21
+(4):640–651, 2024. 3
+10
+[49] Peter JG Teunissen, Oliver Montenbruck, et al.
+Springer
+handbook of global navigation satellite systems. Springer,
+2017. 1
+[50] Mikaela Angelina Uy and Gim Hee Lee. Pointnetvlad: Deep
+point cloud based retrieval for large-scale place recognition.
+In Proceedings of the IEEE conference on computer vision
+and pattern recognition, pages 4470–4479, 2018. 2
+[51] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszko-
+reit, Llion Jones, Aidan N Gomez, Łukasz Kaiser, and Illia
+Polosukhin. Attention is all you need. Advances in neural
+information processing systems, 30, 2017. 3
+[52] Guangzhi Wang, Hehe Fan, and Mohan Kankanhalli. Text to
+point cloud localization with relation-enhanced transformer.
+In Proceedings of the AAAI Conference on Artificial Intelli-
+gence, pages 2501–2509, 2023. 1, 2
+[53] Liuyi Wang, Zongtao He, Ronghao Dang, Mengjiao Shen,
+Chengju Liu, and Qijun Chen. Vision-and-language naviga-
+tion via causal learning. In Proceedings of the IEEE/CVF
+conference on computer vision and pattern recognition,
+pages 13139–13150, 2024. 1
+[54] Peng Wang, Shuai Bai, Sinan Tan, Shijie Wang, Zhihao Fan,
+Jinze Bai, Keqin Chen, Xuejing Liu, Jialin Wang, Wenbin
+Ge, et al. Qwen2-vl: Enhancing vision-language model’s
+perception of the world at any resolution.
+arXiv preprint
+arXiv:2409.12191, 2024. 3
+[55] Weiyun Wang, Zhangwei Gao, Lixin Gu, Hengjun Pu, Long
+Cui, Xingguang Wei, Zhaoyang Liu, Linglin Jing, Shenglong
+Ye, Jie Shao, et al.
+Internvl3. 5: Advancing open-source
+multimodal models in versatility, reasoning, and efficiency.
+arXiv preprint arXiv:2508.18265, 2025. 6, 7
+[56] Yan Xia, Mariia Gladkova, Rui Wang, Qianyun Li, Uwe
+Stilla, Joao F Henriques, and Daniel Cremers. Casspr: Cross
+attention single scan place recognition. In Proceedings of
+the IEEE/CVF international conference on computer vision,
+pages 8461–8472, 2023. 2
+[57] Yan Xia, Letian Shi, Zifeng Ding, Joao F Henriques, and
+Daniel Cremers. Text2loc: 3d point cloud localization from
+natural language.
+In Proceedings of the IEEE/CVF con-
+ference on computer vision and pattern recognition, pages
+14958–14967, 2024. 1, 2, 5, 7, 8
+[58] Yanlong Xu, Haoxuan Qu, Jun Liu, Wenxiao Zhang, and
+Xun Yang. Cmmloc: Advancing text-to-pointcloud localiza-
+tion with cauchy-mixture-model based framework. In Pro-
+ceedings of the Computer Vision and Pattern Recognition
+Conference, pages 6637–6647, 2025. 1, 2, 3, 5, 7, 8
+[59] An Yang, Anfeng Li, Baosong Yang, Beichen Zhang,
+Binyuan Hui, Bo Zheng, Bowen Yu, Chang Gao, Chengen
+Huang, Chenxu Lv, et al. Qwen3 technical report. arXiv
+preprint arXiv:2505.09388, 2025. 5
+[60] Zhiyong Yang and Dale Purves. A statistical explanation of
+visual space. Nature neuroscience, 6(6):632–640, 2003. 2, 3
+[61] Junyan Ye, Honglin Lin, Leyan Ou, Dairong Chen, Zihao
+Wang, Qi Zhu, Conghui He, and Weijia Li. Where am i?
+cross-view geo-localization with natural language descrip-
+tions. In Proceedings of the IEEE/CVF International Con-
+ference on Computer Vision, pages 5890–5900, 2025. 2
+[62] Wenxiao Zhang, Huajian Zhou, Zhen Dong, Qingan Yan,
+and Chunxia Xiao.
+Rank-pointretrieval: Reranking point
+cloud retrieval via a visually consistent registration evalu-
+ation.
+IEEE Transactions on Visualization and Computer
+Graphics, 29(9):3840–3854, 2022. 2
+[63] Yuze Zhao, Jintao Huang, Jinghan Hu, Xingjun Wang, Yun-
+lin Mao, Daoze Zhang, Zeyinzi Jiang, Zhikai Wu, Baole Ai,
+Ang Wang, et al. Swift: a scalable lightweight infrastructure
+for fine-tuning. In Proceedings of the AAAI Conference on
+Artificial Intelligence, pages 29733–29735, 2025. 6
+[64] Ying Zheng, Lei Yao, Yuejiao Su, Yi Zhang, Yi Wang,
+Sicheng Zhao, Yiyi Zhang, and Lap-Pui Chau. A survey of
+embodied learning for object-centric robotic manipulation.
+Machine Intelligence Research, 22(4):588–626, 2025. 1
+[65] Gengze Zhou, Yicong Hong, Zun Wang, Chongyang Zhao,
+Mohit Bansal, and Qi Wu.
+Same:
+Learning generic
+language-guided visual navigation with state-adaptive mix-
+ture of experts. In Proceedings of the IEEE/CVF Interna-
+tional Conference on Computer Vision, pages 7794–7807,
+2025. 1
+11
+VLM-Loc: Localization in Point Cloud Maps via Vision-Language Models
+Supplementary Material
+(a)
+(b)
+Figure 6. Example point clouds from the CityLoc benchmark. (a)
+A roadside LiDAR scene from KITTI-360 [32]. (b) A photogram-
+metric urban block from CityRefer [42].
+A. Overview
+In the supplementary material, we provide additional
+benchmark construction and statistics (Sec. B), implemen-
+tation details of textual query and system prompt (Sec. C),
+and further visualization results (Sec. E).
+B. The CityLoc Benchmark Details
+Our CityLoc benchmark consists of two subsets, including
+CityLoc-K for training, validation and testing, CityLoc-C
+for cross-domain testing, as shown in Fig. 6. The two splits
+differ significantly in semantic composition, sensing modal-
+ity, point cloud characteristics, and geographic region, of-
+fering a diverse and challenging setting for evaluating the
+generalization ability of T2P localization models.
+In this section, we provide additional details that com-
+plement the description in Sec. 3.
+We first describe the
+construction procedures of CityLoc-K and CityLoc-C in
+Sec. B.1 and Sec. B.2, respectively. In Sec. B.3 we then
+present the statistics of the proposed CityLoc benchmark.
+B.1. CityLoc-K Construction
+Data source.
+CityLoc-K is constructed based on the
+KITTI-360 dataset1, which contains large-scale LiDAR
+point clouds collected by vehicle-mounted sensors along ur-
+ban roads in Karlsruhe. We use 5 training sequences (00,
+02, 04, 06, 07), 1 validation sequence (10), and 3 testing
+sequences (03, 05, 09).
+Map center sampling.
+When constructing the maps, we
+sample map centers from the vehicle trajectory. Specifi-
+cally, we perform distance-based subsampling along the tra-
+jectory to ensure that any two selected centers are at least
+10 m apart. This ensures that sampling remains evenly dis-
+tributed across the entire trajectory, preventing points from
+clustering in specific regions and avoiding biased localiza-
+tion outcomes.
+Query location sampling.
+For each sampled map center,
+we further generate four query positions by randomly per-
+turbing its horizontal coordinates within ±15 m along both
+the East and North directions, thereby expanding the num-
+ber of query samples and positional diversity.
+B.2. CityLoc-C Construction
+Data source.
+CityLoc-C is derived from SensatUr-
+ban [20] and CityRefer [42]2. For convenience, we denote
+blocks in Birmingham and Cambridge as B\# and C\#, re-
+spectively. The dataset contains high-resolution photogram-
+metric point clouds with nearly three billion points collected
+across three UK cities, covering an area of 7.6 km2. We use
+the validation and test splits from Birmingham and Cam-
+bridge, selecting 4 blocks in Birmingham (B0, B5, B6, B12)
+and 7 blocks in Cambridge (C2, C3, C8, C10, C14, C21,
+C26) for cross-city generalization analysis.
+Map center sampling.
+CityRefer does not provide the
+sensor trajectory of the data acquisition process. Therefore,
+for map center sampling, we perform grid sampling on each
+point cloud block and retain maps that contain more than six
+objects. For query location sampling, we follow the same
+strategy used for CityLoc-K, as described in Sec. B.1.
+B.3. Benchmark Statistics
+Dataset-Level Statistics.
+CityLoc-K contains 2,767, 300,
+and 1,027 maps, together with 16,113, 1,772, and 6,109
+queries for training, validation, and testing, respectively.
+These maps span areas of 1.66, 0.19, and 0.60 km2.
+1Available under the Creative Commons Attribution-NonCommercial-
+ShareAlike 3.0 license.
+2Both datasets are released under the MIT License.
+1
+0
+5000
+10000
+15000
+20000
+Number of Objects
+vegetation
+building
+pole
+sidewalk
+garage
+traffic sign
+wall
+trash bin
+terrain
+road
+lamp
+smallpole
+fence
+box
+parking
+traffic light
+guard rail
+stop
+vending machine
+tunnel
+bridge
+CityLoc-K: Semantic Instance Distribution
+"stuff"
+"object"
+Figure 7. Semantic instance distribution in CityLoc-K.
+0
+500
+1000
+1500
+2000
+2500
+3000
+Number of Objects
+high vegetation
+traffic road
+ground
+street furniture
+building
+footpath
+parking
+wall
+water
+bridge
+CityLoc-C: Semantic Instance Distribution
+"stuff"
+"object"
+Figure 8. Semantic instance distribution in CityLoc-C.
+CityLoc-C includes 875 maps and 4,487 queries, covering
+0.90 km2 for cross-domain testing. The reported map area
+is computed as the union of the minimum bounding boxes
+of all maps.
+Distribution of semantic instances.
+For all semantic in-
+stances contained in the point cloud maps, we compute their
+distribution, as shown in Fig. 7 and Fig. 8. Here, “object”
+and “stuff” follow the definitions in KITTI-360 [32], refer-
+ring to countable and uncountable instances, respectively,
+and are rendered in orange and blue.
+C. Implementation Details
+C.1. Textual Query Generation
+Components.
+Each textual query T contains Nt hints.
+Each hint h describes an object by specifying its color,
+semantic category, and its directional relation with re-
+spect to the query location, following the template for-
+mat:
+"The pose is <direction> of <color>
+<semantic>."
+Direction computation.
+For each object o referenced in
+the textual description, we first project all its 3D points onto
+the horizontal plane and identify the closest point pclose ∈
+R2 to the query position ξ. If the distance between pclose
+and ξ is below δ = 2.5 m, the direction is assigned as “on-
+top”. Otherwise, we determine the relative orientation by
+comparing the horizontal offsets dx and dy between ξ and
+the centroid of o, as summarized in Eq. (3).
+  \textbackslash{}text \{Dir ec t
+i
+o
+n
+\}
+(
+\textbackslash{}
+x
+i
+,
+o
+)
+=
+\textbackslash{}
+b
+e
+g
+i
+n \{cases\}
+ \textbackslash{}t e xt \{``on- t op
+''\}, \&
+\textbackslash{}|(\textbackslash{} x i -\textbackslash{} mat hb f  \{
+p\}\_\{\textbackslash{}te
+xt \{ c lose \}\}) \textbackslash{}| \_ 2
+< \textbackslash{}delta
+ , \textbackslash{} \textbackslash{} [5pt ] \textbackslash{} te x t
+\{``east'
+'\}, \&  |dx | \textbackslash{} ge  |dy|\textbackslash{} \textbackslash{}text \{and\}\textbackslash{} dx \textbackslash{}ge 0, \textbackslash{}\textbackslash{}[3pt] \textbackslash{}text \{``west''\}, \& |dx| \textbackslash{}ge |dy|\textbackslash{} \textbackslash{}text \{and\}\textbackslash{} dx < 0, \textbackslash{}\textbackslash{}[3pt] \textbackslash{}text \{``north''\}, \& |dx| < |dy|\textbackslash{} \textbackslash{}text \{and\}\textbackslash{} dy \textbackslash{}ge 0, \textbackslash{}\textbackslash{}[3pt] \textbackslash{}text \{``south''\}, \& |dx| < |dy|\textbackslash{} \textbackslash{}text \{and\}\textbackslash{} dy < 0, \textbackslash{}end \{cases\} \textbackslash{}label \{eq:direction\}
+(3)
+Color mapping.
+Each object in the map is already
+associated with an RGB color ¯c (as described in Eq. (1)
+in the main paper).
+To obtain its textual color attribute,
+we map the object’s RGB value to the nearest entry
+in a predefined discrete color palette COLOR NAMES =
+\{dark-green, gray, gray-green, bright-gray, black, green, beige\}
+as in KITTI360Pose [25], using the corresponding template
+RGB centers C
+=
+\{c1, . . . , cK\} for nearest-neighbor
+assignment. The assigned textual label is obtained by
+  \textbackslash{}label  \{eq:c olor\_
+s
+ele cti
+o n\} \textbackslash{} tex
+t
+ \{color\}(o)=\textbackslash{}texttt \{COLOR\textbackslash{}\_NAMES\}\textbackslash{}!\textbackslash{}left [\textbackslash{}arg \textbackslash{}min \_\{k\}\textbackslash{}|\textbackslash{}bar \{\textbackslash{}mathbf \{c\}\}-\textbackslash{}mathbf \{c\}\_k\textbackslash{}|\textbackslash{}right ].
+(4)
+where k ∈\{1, . . . , K\}.
+Constructing large-scale, free-form textual descriptions
+from point cloud data is highly challenging and costly. Due
+to the complexity of real-world point cloud scenes, manu-
+ally extracting scene information to compose detailed de-
+scriptions is prohibitively expensive. Although some recent
+methods [13, 61] attempt to generate text by first extract-
+ing keywords and then prompting a large language model
+(LLM) (e.g., GPT-4 [1]). This process is generally not free
+and still requires manual verification, making it unsuitable
+for scalable dataset construction.
+For these reasons, we follow prior work [25] and adopt a
+rule-based template to encode the essential object-level cues
+for localization, including color, semantic category, and rel-
+ative direction. This approach allows us to construct infor-
+mative and scalable textual descriptions at minimal cost. It
+is fully free to generate, requires no LLMs, and avoids any
+manual post-verification, while still preserving the key in-
+formation necessary for fine-grained localization.
+C.2. System Prompt
+Our system prompt consists of six components designed to
+guide the VLM in performing the T2P localization task, as
+detailed in Tab. 7. The prompt could be formulated as :
+2
+Table 7. System prompt for VLM-Loc.
+You are a helpful assistant for spatial reasoning and grounding in BEV (bird’s-eye-view) images. You are also given
+a scene graph describing the environment as: \{node id, label, pixel center\}, where: - label = semantic label (e.g., “road”,
+“vegetation”, “building”, “pol
+\end{document}

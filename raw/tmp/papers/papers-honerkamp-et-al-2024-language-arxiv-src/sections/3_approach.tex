@@ -1,0 +1,100 @@
+\section{Problem Statement: Embodied Reasoning}%
+
+\input{figures/tex-figures/overview}
+In our setting, an embodied, robotic agent is situated in a large, unexplored environment and has to complete a given task, described by a language goal $g$. The agent is acting in a Partially Observable Markov Decision Process (POMDP) $\mathcal{M} = (\mathcal{S}, \mathcal{A}, \mathcal{O}, T(s' | s, a), P(o | s), r(s, a))$ where $\mathcal{S}, \mathcal{A}$ and $\mathcal{O}$ are the state, action and observation spaces, $T$ and $P$ describe the transition and observation probabilities, $s$, $s'$ are the \myworries{underlying} current and next state, $o$ is the \myworries{agent's} current observation \myworries{consisting of posed RGB-D frame $I_t$}, $a$ is the current action and $r$ is the reward. To succeed in these tasks, the agent has to perceive the environment and create a representation while reasoning about how to complete the tasks through exploration and interaction with the environment. 
+
+We introduce the task of \textit{semantic interactive object search}. In contrast to most existing works~\cite{chaplot2020learning, zhou2023esc, chen2023not, schmalstieg2022learning}, interactive object search requires manipulation of the environment to navigate and explore it. As in realistic, human-centric environments, doors may block pathways and objects are not openly visible but may be stored away in receptacles like drawers or cabinets.
+We extend the interactive task introduced in~\cite{schmalstieg2023learning} to a much larger number of objects and receptacles and a prior distribution of realistic room-object and object-object relations. As a result, other objects in the scene can provide valuable information about the position of the target. 
+While existing tasks such as the Habitat challenge and Robothor use semantic placements, they do not support any physical interactions or objects placed within receptacles. 
+
+We implement the task in the iGibson scenes~\cite{li2021igibson}, consisting of 15 interactive apartments based on scans of real houses. At the beginning of an episode, all doors are closed and the agent is given a task description in natural language. The task is deemed successful if the agent has observed an instance of the target category and calls $done()$.
+
+The iGibson scenes contain realistic furniture and room distributions, but few other objects are placed in relation to this. We enrich the scenes with realistic object placements, both within receptacles and on top of furniture, by extending and matching previously introduced prior distributions $P^{prior}$ over room and object relations~\cite{kurenkov2023modeling}\myworries{, by aligning room names manually and matching object names via SBERT cosine similarities. We then assume that all objects that can be found on top of an object and that fit in size,
+can also be found inside it and vice-versa}. 
+Given a valid scene instantiation, we then draw a target category $g \sim U(scene)$ from all categories in the scene.
+This results in the procedural generation of a wide range of tasks over 84 possible target classes. 
+Further details can be found in the \appref{app:environment}.\looseness=-1
+
+
+\section{\ourslong{}}
+To address the challenges of interactive open-vocabulary household tasks, we propose \textit{\ours{}}, which intertwines high-level reasoning with scalable dynamic scene representations. We ground large-language models in hierarchical 3D scene graphs $\mathcal{G}_{S}$ that hold object- and room-level entities as well as a more fine-grained Voronoi graph for navigation. The LLM provides high-level actions that are executed through low-level skills as shown in \figref{fig:scene-llm}. In general, we assume access to ground truth perception \myworries{for semantic masks, depth, localization and handle detection} as the focus of this work is on the reasoning aspect.
+
+\subsection{Hierarchical 3D Scene Graph}
+
+To provide an LLM with structured input, we craft a hierarchical scene graph that includes a navigational Voronoi graph.\looseness=-1
+
+
+\subsubsection{Dynamic RGB-D Mapping}
+The agent perceives posed RGB-D frames $\{I_{0}, \dots, I_{t}\}$ including semantics from the environment. The contained points are transformed into the global coordinate frame and arranged on a 3D voxel grid $\mathcal{M}_{t}$. As we tackle an interactive problem, our map is dynamically updated based on novel explored areas or the occurrence of object dynamics in the scene. To infer obstacle positions, walls and explored free space, we first obtain the highest occupied entry per stixel in $\mathcal{M}_{t}$. These entries are then turned into a two-dimensional bird's-eye-view (BEV) occupancy map $\mathcal{B}_{t}$ by inferring all occupied positions except for those classified as free space $\mathcal{F}_{t}$. The latter in turn represents the navigable area that is used for robot exploration.
+
+
+\subsubsection{Voronoi Graph} \myworries{Similar to Hydra~\cite{hughes2022hydra},} we abstract from the created dense maps by computing a navigational graph $\mathcal{G}_{\mathcal{V}}$. 
+%that is used in downstream tasks to associate objects in close vicinity or estimate geodesic distances. %By evaluating whether stixels of $\mathcal{M}_{t}$ hold the \textit{wall}, \textit{door} or \textit{window} semantic category, we construct a wall map $\mathcal{W}_{t}$. To increase robustness, 
+We first inflate $\mathcal{B}_{t}$ using an Euclidean signed distance field (ESDF) formulation for robustness, but overwrite free space coordinates as given in $\mathcal{F}_{t}$ as zero. Based on this, we compute a Generalized Voronoi Diagram (GVD) that holds a set of points $\mathcal{V}$ with the same clearance to the closest obstacles drawn from $\mathcal{B}_{t}$. 
+
+We exclude all nodes that lie in the immediate vicinity of obstacles or do not reside within $\mathcal{B}_{t}$. Given the GVD boundaries, we  construct edges $\mathcal{E}$ among $\mathcal{V}$ and obtain our navigational Voronoi graph $\mathcal{G}_{\mathcal{V}} = (\mathcal{V}, \mathcal{E})$. Throughout our experiments, we found that extracting the largest connected component of the graph provides the robot-centric Voronoi graph while other components commonly lie outside the explored area. Lastly, we sparsify $\mathcal{G}_{\mathcal{V}}$ to obtain fewer navigational nodes. 
+
+\subsubsection{3D Scene Graph}\label{sec:scenegraph}
+The \ours-policy operates on an attributed 3D scene graph $\mathcal{G}_{S}$ that holds different abstraction levels, namely rooms and objects. We first separate the global Voronoi graph $\mathcal{G}_{\mathcal{V}}$ into multiple regions. To do so, we eliminate edges and nodes of $G_{\mathcal{V}}$ near doors \myworries{instead of separating graphs at geometrical constrictions~\cite{hughes2022hydra}}. Using a mixture of Gaussians, we generate a two-dimensional probability distribution over all observed door \myworries{positions} in the environment:
+\begin{equation}
+    % \footnotesize
+    \rho_{\mathcal{N}}(\boldsymbol{x}, \boldsymbol{H}) = \frac{1}{N_{D}}\sum_{i=1}^{N_D} K_{\boldsymbol{H}}(\boldsymbol{x}-\boldsymbol{x_i}),
+\end{equation}
+where $\boldsymbol{x}_{i}= (x_i,y_i)$ are the door center coordinates, $K_{\boldsymbol{H}}$ is the scaled Gaussian kernel of observed doors and $\boldsymbol{H}$ the bandwidth matrix\myworries{, which we set to 2.0 based on manual tuning on the training scenes}. %Edges that fall into these regions are identified by computing the discrete integral of probability values along the edge. 
+Edges \myworries{that fall into high-probability regions and} exceed an empirically tuned probability threshold are disregarded along with isolated nodes. Following this principle, we obtain the separated Voronoi graph $\mathcal{G}_{\mathcal{V}}^{R}$ covering distinct rooms.
+In the next step, we infer the high-level connectivity among rooms by calculating the shortest paths between nodes of $\mathcal{G}_{\mathcal{V}}$ that belong to disjoint components of $\mathcal{G}_{\mathcal{V}}^{R}$. Whenever a path \textit{traverses} just two distinct rooms as given by $\mathcal{G}_{\mathcal{V}}^{R}$, the two rooms count as immediate neighbors. 
+% Based on this connectivity, our policy is provided with adjacent room information given the current robot position.
+Finally, we map objects to rooms. For each object $o \in \mathcal{G}_{S}$, we identify the node that minimizes the distance \myworries{$d_{vo}$} to the closest viewpoint $v_p$ from which the object was seen. To this end, we calculate the shortest path from the object $o$ to this viewpoint. It consists of the path on the Voronoi graph \myworries{$\mathcal{G}_{\mathcal{V}}$,} and the Euclidean distances $d$ from the Voronoi nodes \myworries{$n_o$ and $n_{v_p}$} to the object $o$ and viewpoint $v_p$, respectively. By weighting the distance to the object with an exponent of $\lambda=1.3$, we ensure to prefer nodes close to the object. \myworries{Objects are then assigned to the room label $R$ of the node $n_o$ that minimizes \eqref{eq:object_assignment}}. This prohibits the erroneous assignments of objects to a neighboring room through walls. Doors may be connected to multiple rooms. 
+\begin{equation}\label{eq:object_assignment}
+\myworries{d_{vo}} = \min_{n_o \myworries{, n_{v_p}} \in \mathcal{G}_{\mathcal{V}}^{R}} path(n_o, n_{v_p}) + d(o, n_o)^{\lambda} + d(v_p, n_{v_p})
+\end{equation}
+
+\input{figures/tex-figures/room-cls}
+
+\subsubsection{Room Classification}
+Similar to Chen~\textit{et~al.}~\cite{chen2022leveraging}, we perform room classification by providing an LLM with the set of object categories contained in each room. We perform this as open-set classification, in which we let the LLM freely pick the room categories deemed most appropriate. 
+
+The resulting LLM prompts are detailed in \figref{fig:roomprompt}. Room classification is performed in each high-level policy step, as the explored scene and scene graph evolve.
+\myworries{We provide a concise overview of all scene graph layers in \tabref{tab:scene_graph_structure}.}
+
+
+\subsection{High-Level Action Space}
+
+We design an object-centric action space, which is tightly intertwined with the different granularities of the scene representation. It consists of the following high-level actions:
+
+
+    \para{navigate(\texttt{room\_name}, \texttt{object\_name}):} Navigation to an object in a room via an A$^*$ planner in the explored BEV-map $\mathcal{B}_{t}$, inflated by \SI{0.1}{\meter}. It first navigates to the Voronoi node associated with the object, then to the most central, free point on an arc around the object. This enables robust navigation to objects in partially explored space and ensures navigation to the correct room through the Voronoi assignment detailed in \secref{sec:scenegraph}. Navigation is considered successful if the agent reaches within \SI{1.5}{\meter} of the object.\\
+    \para{go\_to\_and\_open(\texttt{room\_name},  \texttt{object\_name}):} Navigate to a specific object, then open it. For doors, continue to navigate into the opened door frame.\\ 
+    \para{close(\texttt{room\_name},  \texttt{object\_name}):} Equivalent to opening.\\
+    \para{explore(\texttt{room\_name}):} Move to an unexplored frontier within this room. Deemed successful if within \SI{0.5}{\meter} of the frontier.\\
+    \para{done():} Terminate the episode and evaluate if the target object has been found.
+
+Ambiguities of multiple instances of the specified class in a room are resolved by selecting the closest instance. 
+The subpolicies then generate actions in the low-level action space and return once they succeed or encounter a failure. Throughout their execution, they continuously update the scene representations. Refer to the \appref{app:environment} for details.\looseness=-1
+
+\vspace{-0.2cm}
+\subsection{Grounded High-Level Planning}
+\input{figures/tex-figures/policy}
+
+We encode the accumulated knowledge of the scene graph into natural language by extracting the relevant components and embedding them in a problem-specific structured manner. Our method fulfills three properties: (i) grounding - guiding the LLM to adhere to the physical realities of the scene, (ii) specificity - avoiding long or irrelevant context queries that increase hallucinations and the difficulty of the planning problem~\cite{rana2023sayplan, agia2022taskography}, and (iii) open-set - our \myworries{reasoning} is open-vocabulary and performs in a zero-shot manner, enabling direct deployment with unknown semantics and perception models. The resulting prompt for the language model is shown in \figref{fig:prompt}. In the following, we describe the main components of structured encoding. We demonstrate the importance of this structure in \secref{sec:experiments}. \looseness=-1
+
+\subsubsection{Scene Structure} 
+We encode the main room-object structure from the scene graph into a structured list of rooms and their containing objects and encode path distances (based on an A$^*$-planner) by binning them and mapping them to adjectives~\cite{chalvatzaki2023learning}, as detailed in \appref{app:language}.
+We then employ the following filtering to allow for compact text encodings: we summarize matching nodes within a room with a counter, we filter out open doors that provide no new connectivity, and we encode object states directly within the object name, e.g. as \textit{"opened"} or \textit{"closed [object-name]"}.
+
+\subsubsection{Partial Observability}
+As the environment is initially unknown, it requires explicit reasoning about exploration-exploitation trade-offs. We identify frontiers to explorable areas~\cite{yamauchi1997frontier}, then leverage the scene graph to provide them with semantic meaning. Firstly, we associate each frontier with a room through matching with $G_{\mathcal{V}}^{R}$. Secondly, we apply hole-filling to the BEV map to differentiate whether a frontier is an encapsulated area within a room, such as occluded space behind furniture, or whether the frontier is leading out to new areas.
+Correspondingly, we then represent them as \textit{"unexplored area"} within a room, while frontiers that lead to other areas are listed separately, see \figref{fig:prompt}. 
+The second type of unexplored space is receptacles that may contain target objects. Together with the encoded object states, we find that the language model is capable of inferring affordances from the object descriptions, removing the need to explicitly encode them. If trying to open objects that cannot be opened, the according subpolicy will fail and the LLM has to reason about an appropriate response.
+
+
+\subsubsection{History in Dynamic Scenes}
+Given the size of the scenes, the conversation history quickly grows too large to provide to a language model directly.
+Instead, we aim to find the most compact representation of previous actions to fulfill the Markov property. For each high-level decision, we encode the latest scene representation and start a new query to the LLM. As the scene representation is dynamically updated, this automatically encodes all newly acquired knowledge.
+To account for previous interactions, we provide the LLM with a history of the last $h$ actions. But as the scene graph changes dynamically, the previous room- and object-centric function calls may no longer match the current scene. Instead, we keep track of interaction positions, and then re-align the previous actions by matching the positions to their closest Voronoi nodes and associated room labels.
+We then provide the LLM with a list of the re-aligned function calls, as shown in \figref{fig:prompt}. \myworries{E.g., the agent executes \textit{explore(\texttt{living room})}. But revealing a fridge, later classifies the same room as kitchen. The realigned history will then correctly reflect this action as \textit{explore(\texttt{kitchen})}.}\looseness=-1
+
+\subsubsection{Re-trial and Re-planning}\label{sec:replanning}
+Extracting meaningful feedback for failure reasons for robots in the real world remains an open problem~\cite{liu2023reflect}, as the number of possible failure reasons is almost unlimited. Instead, we provide very limited feedback about subpolicy success, which can be readily generated in the real world. We rely on a simple success state to the action history, stating \textit{"success", "failure"}, or \textit{"invalid argument"} in case the output of the LLM could not be matched to the scene graph.
+We differentiate two cases of replanning: if the agent attempted interactions or commands that cannot be parsed or are deemed infeasible without attempting execution, we have not gained any new information about the scene, and we continue the conversation with the message \textit{"The last action $<$function-call$>$ failed. Please try another command."}. In case of more than five failures without state change, we terminate the episode as unsuccessful.
+If a subpolicy attempted execution but failed to complete its task, we re-encode the latest scene, update the action history, and let the LLM make a normal next decision with the updated state.

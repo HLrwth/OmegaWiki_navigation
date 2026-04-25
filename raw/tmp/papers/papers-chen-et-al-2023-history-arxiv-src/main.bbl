@@ -1,0 +1,422 @@
+\begin{thebibliography}{10}
+
+\bibitem{anderson2018evaluation}
+Peter Anderson, Angel Chang, Devendra~Singh Chaplot, Alexey Dosovitskiy,
+  Saurabh Gupta, Vladlen Koltun, Jana Kosecka, Jitendra Malik, Roozbeh
+  Mottaghi, Manolis Savva, et~al.
+\newblock On evaluation of embodied navigation agents.
+\newblock {\em arXiv preprint arXiv:1807.06757}, 2018.
+
+\bibitem{chen2019touchdown}
+Howard Chen, Alane Suhr, Dipendra Misra, Noah Snavely, and Yoav Artzi.
+\newblock Touchdown: Natural language navigation and spatial reasoning in
+  visual street environments.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition}, pages 12538--12547, 2019.
+
+\bibitem{jain2019stay}
+Vihan Jain, Gabriel Magalhaes, Alexander Ku, Ashish Vaswani, Eugene Ie, and
+  Jason Baldridge.
+\newblock Stay on the path: Instruction fidelity in vision-and-language
+  navigation.
+\newblock In {\em Proceedings of the 57th Annual Meeting of the Association for
+  Computational Linguistics}, pages 1862--1872, 2019.
+
+\bibitem{zhang2020diagnosing}
+Yubo Zhang, Hao Tan, and Mohit Bansal.
+\newblock Diagnosing the environment bias in vision-and-language navigation.
+\newblock {\em International Joint Conferences on Artificial Intelligence},
+  2020.
+
+\bibitem{hong2020recurrent}
+Yicong Hong, Qi~Wu, Yuankai Qi, Cristian Rodriguez-Opazo, and Stephen Gould.
+\newblock Vln bert: A recurrent vision-and-language bert for navigation.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition}, pages 1643--1653, 2021.
+
+\bibitem{anderson2018vision}
+Peter Anderson, Qi~Wu, Damien Teney, Jake Bruce, Mark Johnson, Niko
+  S{\"u}nderhauf, Ian Reid, Stephen Gould, and Anton Van Den~Hengel.
+\newblock Vision-and-language navigation: Interpreting visually-grounded
+  navigation instructions in real environments.
+\newblock In {\em Proceedings of the IEEE Conference on Computer Vision and
+  Pattern Recognition}, pages 3674--3683, 2018.
+
+\bibitem{ku2020room}
+Alexander Ku, Peter Anderson, Roma Patel, Eugene Ie, and Jason Baldridge.
+\newblock Room-across-room: Multilingual vision-and-language navigation with
+  dense spatiotemporal grounding.
+\newblock In {\em Proceedings of the 2020 Conference on Empirical Methods in
+  Natural Language Processing (EMNLP)}, pages 4392--4412, 2020.
+
+\bibitem{qi2020reverie}
+Yuankai Qi, Qi~Wu, Peter Anderson, Xin Wang, William~Yang Wang, Chunhua Shen,
+  and Anton van~den Hengel.
+\newblock Reverie: Remote embodied visual referring expression in real indoor
+  environments.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition}, pages 9982--9991, 2020.
+
+\bibitem{thomason2020vision}
+Jesse Thomason, Michael Murray, Maya Cakmak, and Luke Zettlemoyer.
+\newblock Vision-and-dialog navigation.
+\newblock In {\em Conference on Robot Learning}, pages 394--406. PMLR, 2020.
+
+\bibitem{yu2018mattnet}
+Licheng Yu, Zhe Lin, Xiaohui Shen, Jimei Yang, Xin Lu, Mohit Bansal, and
+  Tamara~L Berg.
+\newblock Mattnet: Modular attention network for referring expression
+  comprehension.
+\newblock In {\em Proceedings of the IEEE Conference on Computer Vision and
+  Pattern Recognition}, pages 1307--1315, 2018.
+
+\bibitem{fried2018speaker}
+Daniel Fried, Ronghang Hu, Volkan Cirik, Anna Rohrbach, Jacob Andreas,
+  Louis-Philippe Morency, Taylor Berg-Kirkpatrick, Kate Saenko, Dan Klein, and
+  Trevor Darrell.
+\newblock Speaker-follower models for vision-and-language navigation.
+\newblock In {\em Proceedings of the 32nd International Conference on Neural
+  Information Processing Systems}, pages 3318--3329, 2018.
+
+\bibitem{tan2019learning}
+Hao Tan, Licheng Yu, and Mohit Bansal.
+\newblock Learning to navigate unseen environments: Back translation with
+  environmental dropout.
+\newblock In {\em Proceedings of the 2019 Conference of the North American
+  Chapter of the Association for Computational Linguistics: Human Language
+  Technologies, Volume 1 (Long and Short Papers)}, pages 2610--2621, 2019.
+
+\bibitem{ma2019self}
+Chih-Yao Ma, Jiasen Lu, Zuxuan Wu, Ghassan AlRegib, Zsolt Kira, Richard Socher,
+  and Caiming Xiong.
+\newblock Self-monitoring navigation agent via auxiliary progress estimation.
+\newblock In {\em Proceedings of the International Conference on Learning
+  Representations}, 2019.
+
+\bibitem{wang2019reinforced}
+Xin Wang, Qiuyuan Huang, Asli Celikyilmaz, Jianfeng Gao, Dinghan Shen,
+  Yuan-Fang Wang, William~Yang Wang, and Lei Zhang.
+\newblock Reinforced cross-modal matching and self-supervised imitation
+  learning for vision-language navigation.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition}, pages 6629--6638, 2019.
+
+\bibitem{hong2020language}
+Yicong Hong, Cristian Rodriguez, Yuankai Qi, Qi~Wu, and Stephen Gould.
+\newblock Language and visual entity relationship graph for agent navigation.
+\newblock {\em Advances in Neural Information Processing Systems},
+  33:7685--7696, 2020.
+
+\bibitem{lin2021scene}
+Xiangru Lin, Guanbin Li, and Yizhou Yu.
+\newblock Scene-intuitive agent for remote embodied visual grounding.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition}, pages 7036--7045, 2021.
+
+\bibitem{fang2019scene}
+Kuan Fang, Alexander Toshev, Li~Fei-Fei, and Silvio Savarese.
+\newblock Scene memory transformer for embodied agents in long-horizon tasks.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition}, pages 538--547, 2019.
+
+\bibitem{deng2020evolving}
+Zhiwei Deng, Karthik Narasimhan, and Olga Russakovsky.
+\newblock Evolving graphical planner: Contextual global planning for
+  vision-and-language navigation.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~33, 2020.
+
+\bibitem{wang2021structured}
+Hanqing Wang, Wenguan Wang, Wei Liang, Caiming Xiong, and Jianbing Shen.
+\newblock Structured scene memory for vision-language navigation.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition}, pages 8455--8464, 2021.
+
+\bibitem{li2019robust}
+Xiujun Li, Chunyuan Li, Qiaolin Xia, Yonatan Bisk, Asli Celikyilmaz, Jianfeng
+  Gao, Noah~A Smith, and Yejin Choi.
+\newblock Robust navigation with language pretraining and stochastic sampling.
+\newblock In {\em Proceedings of the 2019 Conference on Empirical Methods in
+  Natural Language Processing and the 9th International Joint Conference on
+  Natural Language Processing (EMNLP-IJCNLP)}, pages 1494--1499, 2019.
+
+\bibitem{devlin2019bert}
+Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova.
+\newblock Bert: Pre-training of deep bidirectional transformers for language
+  understanding.
+\newblock In {\em Proceedings of the 2019 Conference of the North American
+  Chapter of the Association for Computational Linguistics: Human Language
+  Technologies, Volume 1 (Long and Short Papers)}, pages 4171--4186, 2019.
+
+\bibitem{hao2020towards}
+Weituo Hao, Chunyuan Li, Xiujun Li, Lawrence Carin, and Jianfeng Gao.
+\newblock Towards learning a generic agent for vision-and-language navigation
+  via pre-training.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition}, pages 13137--13146, 2020.
+
+\bibitem{ranzato2015sequence}
+Marc'Aurelio Ranzato, Sumit Chopra, Michael Auli, and Wojciech Zaremba.
+\newblock Sequence level training with recurrent neural networks.
+\newblock {\em International Conference on Learning Representations}, 2016.
+
+\bibitem{ross2011reduction}
+St{\'e}phane Ross, Geoffrey Gordon, and Drew Bagnell.
+\newblock A reduction of imitation learning and structured prediction to
+  no-regret online learning.
+\newblock In {\em Proceedings of the fourteenth international conference on
+  artificial intelligence and statistics}, pages 627--635. JMLR Workshop and
+  Conference Proceedings, 2011.
+
+\bibitem{bengio2015scheduled}
+Samy Bengio, Oriol Vinyals, Navdeep Jaitly, and Noam Shazeer.
+\newblock Scheduled sampling for sequence prediction with recurrent neural
+  networks.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~28, 2015.
+
+\bibitem{sutton2018reinforcement}
+Richard~S Sutton and Andrew~G Barto.
+\newblock {\em Reinforcement learning: An introduction}.
+\newblock MIT press, 2018.
+
+\bibitem{parisotto2020stabilizing}
+Emilio Parisotto, Francis Song, Jack Rae, Razvan Pascanu, Caglar Gulcehre,
+  Siddhant Jayakumar, Max Jaderberg, Raphael~Lopez Kaufman, Aidan Clark, Seb
+  Noury, et~al.
+\newblock Stabilizing transformers for reinforcement learning.
+\newblock In {\em International Conference on Machine Learning}, pages
+  7487--7498. PMLR, 2020.
+
+\bibitem{mnih2016asynchronous}
+Volodymyr Mnih, Adria~Puigdomenech Badia, Mehdi Mirza, Alex Graves, Timothy
+  Lillicrap, Tim Harley, David Silver, and Koray Kavukcuoglu.
+\newblock Asynchronous methods for deep reinforcement learning.
+\newblock In {\em International conference on machine learning}, pages
+  1928--1937. PMLR, 2016.
+
+\bibitem{shridhar2020alfred}
+Mohit Shridhar, Jesse Thomason, Daniel Gordon, Yonatan Bisk, Winson Han,
+  Roozbeh Mottaghi, Luke Zettlemoyer, and Dieter Fox.
+\newblock Alfred: A benchmark for interpreting grounded instructions for
+  everyday tasks.
+\newblock In {\em Proceedings of the IEEE/CVF conference on computer vision and
+  pattern recognition}, pages 10740--10749, 2020.
+
+\bibitem{wang2020soft}
+Hu~Wang, Qi~Wu, and Chunhua Shen.
+\newblock Soft expert reward learning for vision-and-language navigation.
+\newblock In {\em Computer Vision--ECCV 2020: 16th European Conference,
+  Glasgow, UK, August 23--28, 2020, Proceedings, Part IX 16}, pages 126--141.
+  Springer, 2020.
+
+\bibitem{vaswani2017attention}
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones,
+  Aidan~N Gomez, {\L}ukasz Kaiser, and Illia Polosukhin.
+\newblock Attention is all you need.
+\newblock In {\em Advances in neural information processing systems}, pages
+  5998--6008, 2017.
+
+\bibitem{landi2019perceive}
+Federico Landi, Lorenzo Baraldi, Marcella Cornia, Massimiliano Corsini, and
+  Rita Cucchiara.
+\newblock Perceive, transform, and act: Multi-modal attention networks for
+  vision-and-language navigation.
+\newblock {\em arXiv preprint arXiv:1911.12377}, 2019.
+
+\bibitem{he2016deep}
+Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
+\newblock Deep residual learning for image recognition.
+\newblock In {\em Proceedings of the IEEE conference on computer vision and
+  pattern recognition}, pages 770--778, 2016.
+
+\bibitem{hochreiter1997long}
+Sepp Hochreiter and J{\"u}rgen Schmidhuber.
+\newblock Long short-term memory.
+\newblock {\em Neural computation}, 9(8):1735--1780, 1997.
+
+\bibitem{gupta2017cognitive}
+Saurabh Gupta, James Davidson, Sergey Levine, Rahul Sukthankar, and Jitendra
+  Malik.
+\newblock Cognitive mapping and planning for visual navigation.
+\newblock In {\em Proceedings of the IEEE Conference on Computer Vision and
+  Pattern Recognition}, pages 2616--2625, 2017.
+
+\bibitem{savinov2018semi}
+Nikolay Savinov, Alexey Dosovitskiy, and Vladlen Koltun.
+\newblock Semi-parametric topological memory for navigation.
+\newblock {\em International Conference on Learning Representations}, 2018.
+
+\bibitem{pashevich2021episodic}
+Alexander Pashevich, Cordelia Schmid, and Chen Sun.
+\newblock Episodic transformer for vision-and-language navigation.
+\newblock In {\em Proceedings of the IEEE/CVF International Conference on
+  Computer Vision}, pages 15942--15952, 2021.
+
+\bibitem{chen2020uniter}
+Yen-Chun Chen, Linjie Li, Licheng Yu, Ahmed El~Kholy, Faisal Ahmed, Zhe Gan,
+  Yu~Cheng, and Jingjing Liu.
+\newblock Uniter: Universal image-text representation learning.
+\newblock In {\em European Conference on Computer Vision}, pages 104--120.
+  Springer, 2020.
+
+\bibitem{li2020oscar}
+Xiujun Li, Xi~Yin, Chunyuan Li, Pengchuan Zhang, Xiaowei Hu, Lei Zhang, Lijuan
+  Wang, Houdong Hu, Li~Dong, Furu Wei, et~al.
+\newblock Oscar: Object-semantics aligned pre-training for vision-language
+  tasks.
+\newblock In {\em European Conference on Computer Vision}, pages 121--137.
+  Springer, 2020.
+
+\bibitem{lu2019vilbert}
+Jiasen Lu, Dhruv Batra, Devi Parikh, and Stefan Lee.
+\newblock {ViLBERT}: Pretraining task-agnostic visiolinguistic representations
+  for vision-and-language tasks.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~32, 2019.
+
+\bibitem{tan2019lxmert}
+Hao Tan and Mohit Bansal.
+\newblock {LXMERT}: Learning cross-modality encoder representations from
+  transformers.
+\newblock In {\em Proceedings of the 2019 Conference on Empirical Methods in
+  Natural Language Processing and the 9th International Joint Conference on
+  Natural Language Processing (EMNLP-IJCNLP)}, pages 5103--5114, 2019.
+
+\bibitem{kim2021vilt}
+Wonjae Kim, Bokyung Son, and Ildoo Kim.
+\newblock Vilt: Vision-and-language transformer without convolution or region
+  supervision.
+\newblock In {\em Proceedings of the 38th International Conference on Machine
+  Learning}, pages 5583--5594, 2021.
+
+\bibitem{dosovitskiy2020image}
+Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn,
+  Xiaohua Zhai, Thomas Unterthiner, Mostafa Dehghani, Matthias Minderer, Georg
+  Heigold, Sylvain Gelly, et~al.
+\newblock An image is worth 16$\times$ 16 words: Transformers for image
+  recognition at scale.
+\newblock {\em International Conference on Learning Representations}, 2020.
+
+\bibitem{majumdar2020improving}
+Arjun Majumdar, Ayush Shrivastava, Stefan Lee, Peter Anderson, Devi Parikh, and
+  Dhruv Batra.
+\newblock Improving vision-and-language navigation with image-text pairs from
+  the web.
+\newblock In {\em European Conference on Computer Vision}, pages 259--274.
+  Springer, 2020.
+
+\bibitem{ba2016layer}
+Jimmy~Lei Ba, Jamie~Ryan Kiros, and Geoffrey~E Hinton.
+\newblock Layer normalization.
+\newblock {\em arXiv preprint arXiv:1607.06450}, 2016.
+
+\bibitem{arnab2021vivit}
+Anurag Arnab, Mostafa Dehghani, Georg Heigold, Chen Sun, Mario Lu\v{c}i\'c, and
+  Cordelia Schmid.
+\newblock Vivit: A video vision transformer.
+\newblock In {\em Proceedings of the IEEE/CVF International Conference on
+  Computer Vision}, pages 6836--6846, 2021.
+
+\bibitem{cao2020behind}
+Jize Cao, Zhe Gan, Yu~Cheng, Licheng Yu, Yen-Chun Chen, and Jingjing Liu.
+\newblock Behind the scene: Revealing the secrets of pre-trained
+  vision-and-language models.
+\newblock In {\em European Conference on Computer Vision}, pages 565--580.
+  Springer, 2020.
+
+\bibitem{deng2009imagenet}
+Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, and Li~Fei-Fei.
+\newblock {ImageNet}: A large-scale hierarchical image database.
+\newblock In {\em 2009 IEEE conference on computer vision and pattern
+  recognition}, pages 248--255. {IEEE}, 2009.
+
+\bibitem{chang2017matterport3d}
+Angel Chang, Angela Dai, Thomas Funkhouser, Maciej Halber, Matthias Niebner,
+  Manolis Savva, Shuran Song, Andy Zeng, and Yinda Zhang.
+\newblock Matterport3d: Learning from rgb-d data in indoor environments.
+\newblock In {\em 2017 International Conference on 3D Vision (3DV)}, pages
+  667--676. IEEE, 2017.
+
+\bibitem{ilharco2019general}
+Gabriel Ilharco, Vihan Jain, Alexander Ku, Eugene Ie, and Jason Baldridge.
+\newblock General evaluation for instruction conditioned navigation using
+  dynamic time warping.
+\newblock In {\em Visually Grounded Interaction and Language (ViGIL), NeurIPS
+  2019 Workshop}, 2019.
+
+\bibitem{zhu2020vision}
+Fengda Zhu, Yi~Zhu, Xiaojun Chang, and Xiaodan Liang.
+\newblock Vision-language navigation with self-supervised auxiliary reasoning
+  tasks.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition}, pages 10012--10022, 2020.
+
+\bibitem{shrivastava2021visitron}
+Ayush Shrivastava, Karthik Gopalakrishnan, Yang Liu, Robinson Piramuthu, Gokhan
+  T{\"u}r, Devi Parikh, and Dilek Hakkani-T{\"u}r.
+\newblock Visitron: Visual semantics-aligned interactively trained
+  object-navigator.
+\newblock {\em arXiv preprint arXiv:2105.11589}, 2021.
+
+\bibitem{wang2020environment}
+Xin~Eric Wang, Vihan Jain, Eugene Ie, William~Yang Wang, Zornitsa Kozareva, and
+  Sujith Ravi.
+\newblock Environment-agnostic multitask learning for natural language grounded
+  navigation.
+\newblock In {\em Computer Vision--ECCV 2020: 16th European Conference,
+  Glasgow, UK, August 23--28, 2020, Proceedings, Part XXIV 16}, pages 413--430.
+  Springer, 2020.
+
+\bibitem{krantz2020beyond}
+Jacob Krantz, Erik Wijmans, Arjun Majumdar, Dhruv Batra, and Stefan Lee.
+\newblock Beyond the nav-graph: Vision-and-language navigation in continuous
+  environments.
+\newblock In {\em European Conference on Computer Vision}, pages 104--120.
+  Springer, 2020.
+
+\bibitem{gutmann2010noise}
+Michael Gutmann and Aapo Hyv{\"a}rinen.
+\newblock Noise-contrastive estimation: A new estimation principle for
+  unnormalized statistical models.
+\newblock In {\em Proceedings of the Thirteenth International Conference on
+  Artificial Intelligence and Statistics}, pages 297--304. JMLR Workshop and
+  Conference Proceedings, 2010.
+
+\bibitem{loshchilov2017decoupled}
+Ilya Loshchilov and Frank Hutter.
+\newblock Decoupled weight decay regularization.
+\newblock In {\em 7th International Conference on Learning Representations},
+  2019.
+
+\bibitem{cubuk2020randaugment}
+Ekin~D Cubuk, Barret Zoph, Jonathon Shlens, and Quoc~V Le.
+\newblock Randaugment: Practical automated data augmentation with a reduced
+  search space.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition Workshops}, pages 702--703, 2020.
+
+\bibitem{huang2016deep}
+Gao Huang, Yu~Sun, Zhuang Liu, Daniel Sedra, and Kilian~Q Weinberger.
+\newblock Deep networks with stochastic depth.
+\newblock In {\em European conference on computer vision}, pages 646--661.
+  Springer, 2016.
+
+\bibitem{conneau2020unsupervised}
+Alexis Conneau, Kartikay Khandelwal, Naman Goyal, Vishrav Chaudhary, Guillaume
+  Wenzek, Francisco Guzm{\'a}n, {\'E}douard Grave, Myle Ott, Luke Zettlemoyer,
+  and Veselin Stoyanov.
+\newblock Unsupervised cross-lingual representation learning at scale.
+\newblock In {\em Proceedings of the 58th Annual Meeting of the Association for
+  Computational Linguistics}, pages 8440--8451, 2020.
+
+\bibitem{radford2021learning}
+Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh,
+  Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark,
+  et~al.
+\newblock Learning transferable visual models from natural language
+  supervision.
+\newblock In {\em Proceedings of the 38th International Conference on Machine
+  Learning}, pages 8748--8763, 2021.
+
+\end{thebibliography}

@@ -1,0 +1,35 @@
+\begin{table*}[t] \small
+    \caption{\textbf{Quantitative 3D geometry reconstruction results on DDAD~\cite{ddad}.}}
+    \vspace{-3mm}
+    \label{tab:ddad_geometry}
+    \centering
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\tabcolsep}{6.66pt}     %
+    \scalebox{0.9}{
+    \begin{tabular}{cc|c|c|c|c|c}
+        \toprule
+        
+         {\textbf{Method}} & Paradigm & {Acc $\downarrow$} & {Comp $\downarrow$} & {Abs Rel $\downarrow$} & {$\delta$\textless{}$1.25\uparrow$} & AUC $\uparrow$ \\ 
+        \midrule
+
+        VGGT*~\cite{vggt} & Full-Seq. & 2.322 & 2.879 & 0.798 & 0.395 & 86.3 \\
+        
+        MapAnything~\cite{mapanything} & Full-Seq. & 7.442 & 7.928 & 1.836 & 0.207 & 87.4 \\
+
+        DVGT~\cite{dvgt} & Full-Seq. & \textbf{0.751} & \textbf{1.017} & \underline{0.145} & \underline{0.848} & \textbf{95.3} \\
+
+        \midrule
+        
+        CUT3R*~\cite{cut3r} & Streaming & 2.827 & 4.724 & 0.875 & 0.317 & 48.6 \\ 
+
+        StreamVGGT*~\cite{streamvggt} & Streaming & 2.655 & 2.731 & 0.810 & 0.419 & 91.9 \\
+
+        Driv3R*~\cite{driv3r} & Streaming & \underline{0.950} & \underline{1.259} & 0.185 & 0.740 & -- \\
+
+        \model & Streaming & 1.770 & 1.837 & \textbf{0.093} & \textbf{0.919} & \underline{92.5} \\
+        
+        \bottomrule
+    \end{tabular}
+    }
+    \vspace{-7mm}
+\end{table*}

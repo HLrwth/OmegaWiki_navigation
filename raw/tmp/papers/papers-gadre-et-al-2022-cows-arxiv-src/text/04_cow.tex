@@ -1,0 +1,114 @@
+\section{CLIP on Wheels (CoW) Baselines}
+\label{sec:cow}
+
+\begin{figure}[tp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/CoW_task.pdf}
+    \vspace*{-5mm}
+    \caption{\textbf{CLIP on Wheels (CoW) overview.}
+    A CoW uses a policy to explore and an object localizer (e.g., an open-vocabulary object detector) to determine if an object goal is in view.
+    }
+    \vspace{-5mm}
+    \label{fig:cow}
+\end{figure}
+
+To address L-ZSON, we investigate a simple baseline approach, CoW, which adapts open-vocabulary models like CLIP to make them suitable for the task.
+A CoW takes as input an egocentric RGB-D image and an object goal specified in language.
+As a CoW moves, it updates a top-down map of the world created using RGB-D observations and pose estimates (Sec.~\ref{sec:map}).
+Each CoW gets an exploration policy and a zero-shot object localization module as seen in Fig.~\ref{fig:cow}.
+To observe diverse views of the scene, a CoW explores using a policy (Sec.~\ref{sec:exploration}).
+As the CoW roams, it keeps track of its confidence about the target object's location using an object localization module (Sec.~\ref{sec:localization}) and its top-down map.
+When a CoW's confidence exceeds a threshold, it plans to the location of the goal and issues the \textsc{Stop} action.
+We now describe the ingredients used to make the CoWs evaluated in our experiments (Sec.~\ref{sec:experiments}). 
+
+\subsection{Depth-based Mapping}
+\label{sec:map}
+As a CoW moves, it constructs a top-down map using input depth, pose estimates, and known agent height.
+The map is initialized using known camera intrinsics and the first depth image.
+Since a CoW knows the intended consequences of its actions (e.g., \textsc{MoveForward} should result in a 0.25m translation), each action is represented as a pose delta transform to approximate a transition.
+To deal with noise associated with actuation or depth, a CoW maintains a map at 0.125m resolution.
+To improve map accuracy, a CoW checks for failed actions by comparing successive depth frames for movements (see  Appx.~\ref{appx:map} for details).
+Using known agent height (0.9m), map cells are projected to the ground plane to maintain a top-down representation of the world, which suffices for most navigation applications.
+Cells close to the floor are considered free space (white points in Fig.~\ref{fig:map_top}~(a)), while other cells are considered occupied (blue points in Fig.~\ref{fig:map_top}~(a)).
+
+\begin{figure}[tp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/CoW_map.pdf}
+    \vspace*{-5mm}
+
+    \caption{\textbf{Mapping.}
+    Top-down map created from egocentric depth observations as a CoW roams a space.
+    (a) Frontier Based Exploration~\cite{Yamauchi1997Frontier} showing a planned path exploration path to the next frontier.
+    (b) Back-projected object relevance scores provide object goal targets when a CoW has found an object.
+    }
+    \vspace{-5mm}
+    \label{fig:map_top}
+\end{figure}
+
+\subsection{Exploration}
+\label{sec:exploration}
+Exploration generates diverse egocentric views so a CoW is more likely to view the language-specified target object.
+We consider two exploration methods, \emph{frontier-based} and 
+\emph{learning-based}.
+
+\mypara{Frontier based exploration (FBE)~\cite{Yamauchi1997Frontier}.}
+Using the top-down map discussed in Sec.~\ref{sec:map}, a CoW can navigate using a simple exploration heuristic: move to the frontier between free and unknown space to discover new regions.
+Once the navigator reaches a frontier (visualized as purple points in Fig.~\ref{fig:map_top}~(a)), it moves greedily to the next closest frontier.
+Since the map is updated at every timestep, a noisy pose estimate can contribute to inaccuracies.
+For example, narrow passages may collapse in the map due to pose drift.
+To circumvent such problems, we reinitialize the map when no paths exist to any frontiers in the map.
+
+\mypara{Learnable exploration.}
+In addition to FBE, we investigate learnable alternatives, which may explore more intelligently.
+We consider an architecture and reward structure similar to prior work in embodied AI (e.g., \cite{weihs2021visual,Khandelwal2021Simple,gadre2022continuous}).
+Specifically, we adopt a frozen CLIP backbone with a trainable GRU~\cite{Cho2014OnTP} and linear heads for the actor and critic networks.
+We train agents independently in \hab~\cite{habitat19iccv} and \robo~\cite{Deitke2020RoboTHOR} simulation environments for 60M steps each, using DD-PPO~\cite{Schulman2017ProximalPO,Wijmans2019DDPPOLN} in the AllenAct~\cite{Weihs2020AllenActAF} framework.
+We employ a simple count-based reward~\cite{Strehl2008AnAO}, which self-supervised exploration methods often attempt to approximate (e.g., \cite{Burda2019ExplorationBR}).
+All training scenes are disjoint from downstream navigation test scenes; however, learnable exploration involves millions of steps of simulation training, which the FBE heuristic does not necessitate.
+For details on reward, hyperparameters, and training, see Appx.~\ref{appx:exp}.
+
+\subsection{Object Localization}
+\label{sec:localization}
+
+Successful navigation depends on object localization: the ability to tell \emph{if} and \emph{where} an object is in an image.
+Regions of high object relevance, extracted from 2D images, are projected to the depth-based map (Fig.~\ref{fig:map_top}~(b)) where they serve as natural navigation targets.
+To determine if and when a target is in an image, we consider the following object localization modules, used in our experiments (Sec.~\ref{sec:experiments}).
+For more details see Appx.~\ref{appx:loc}.
+
+\mypara{CLIP~\cite{Radford2021LearningTV} with $k$  referring expressions.}
+We match a CLIP visual embedding for the current observation against $k$ different CLIP text embeddings, which specify potential locations of the target object.
+For example, ``a plant in the top left of the image."
+CLIP computes similarity between the image and text features to determine relevance scores over the language specified image regions.
+
+\mypara{CLIP~\cite{Radford2021LearningTV} with $k$ image patches.}
+We discretize the image into $k$ smaller patches, and run CLIP vision backbone inference on each of them to obtain patch features.
+We then convolve each patch feature with a CLIP text embedding for the target object.
+If the object is in a patch, the relevance score for that patch should be high.
+
+\mypara{CLIP~\cite{Radford2021LearningTV} with gradient relevance~\cite{Chefer2021TransformerIB}.}
+We adapt a network interpretability method~\cite{Selvaraju2019GradCAM,Chefer2021TransformerIB} to extract object relevancy from vision transformers (ViTs)~\cite{Dosovitskiy2021AnII}.
+Using a target CLIP text embedding and gradient information accumulated through the CLIP vision backbone, Chefer~\etal~\cite{Chefer2021TransformerIB} construct a relevance map over the image pixels, which qualitatively segments the target.
+These relevance methods typically assume the target object is visible and normalized between zero and one.
+We observe that removing this normalization produces high relevance when the target is in view and low relevance otherwise, hence providing signal for true positive and true negative detections.
+
+\mypara{MDETR segmentation~\cite{Kamath2021MDETRM}.}
+Kamath~\etal~\cite{Kamath2021MDETRM} extend the DETR detector~\cite{Carion2020EndtoEndOD} to take arbitrary text and images as input and output box detections.
+They fine-tune their base model on PhraseCut~\cite{Wu2020PhraseCutLI}, a dataset of paired masks and attribute descriptions, to support segmentation.
+We use this MDETR model to obtain object relevance for targets directly.
+
+\mypara{OWL-ViT detection~\cite{Minderer2022SimpleOO}.} Minderer~\etal~\cite{Minderer2022SimpleOO} study a recipe to turn CLIP-like models into object detectors by fine-tuning on a set prediction task.
+Similar to MDETR, we use OWL-ViT to directly query images for targets.
+
+\mypara{Post-processing.}
+The aforementioned models give continuous valued predictions.
+However, we are interested in binary masks giving if and where objects are in images.
+Hence, we threshold predictions for each model (see Appx.~\ref{appx:loc} for details).
+We further investigate two strategies for using the masks downstream: (1) using the entire mask or (2) using only the center pixel of masks.
+The second strategy is reasonable because only part of an object needs to be detected for successful navigation.
+
+\mypara{Target driven planning.}
+Recall, CoWs have depth sensors.
+We back-project object relevance from 2D images into the depth-based map (Sec.~\ref{sec:map}).
+We keep only the max relevance for each map cell (Fig.~\ref{fig:map_top}~(b)).
+CoWs can then plan to high relevance areas in the map.
+See Appx.~\ref{appx:moreviz} for additional method visualization.

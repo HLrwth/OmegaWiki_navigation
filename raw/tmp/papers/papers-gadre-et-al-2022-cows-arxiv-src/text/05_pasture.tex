@@ -1,0 +1,71 @@
+\section{The \dataset Benchmark}
+\label{sec:pasture}
+
+\begin{figure}[tp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/uncommon_viz.pdf}
+    \vspace*{-5mm}
+    \caption{\textbf{Uncommon objects} in \dataset.
+    }
+    \vspace{-5mm}
+    \label{fig:uncommon}
+\end{figure} 
+
+To evaluate CoW baselines and future methods on L-ZSON, we introduce the \dataset evaluation benchmark.
+\dataset builds on \robo validation scenes, which have parallel environments in the real-world.
+We target \robo to facilitate future real-world benchmarking.
+\dataset probes for seven capabilities explained in Sec.~\ref{sec:capabilities}.
+We provide dataset statistics in Sec.~\ref{sec:stats}.
+
+\subsection{\textbf{\dataset} Tasks}
+\label{sec:capabilities}
+
+\dataset evaluates seven core L-ZSON capabilities.
+
+\mypara{Uncommon objects.} 
+Traditional benchmarks (e.g., \robo and \hab MP3D) evaluate agents on common object categories like TVs; however, given the rich diversity of objects in homes, we would like to understand navigation performance on \emph{uncommon objects}.
+Hence we add 12 new objects to each room.
+We use names shown in Fig.~\ref{fig:uncommon} as instance labels, which are minimal descriptions to identify each object.
+Some identifiers refer to text in images (e.g., ``whiteboard saying CVPR") or to appearance attributes (e.g., ``wooden toy airplane").
+Other objects are less common in North America, like ``mat\'{e}", which is a popular Argentinian drink.
+
+\mypara{Appearance descriptions.}
+To evaluate if baselines can take advantage of visual attributes, we introduce descriptions of the form: ``\{\emph{size}\}, \{\emph{color}\}, \{\emph{material}\} \{\emph{object}\}".
+For example: ``small, red apple", ``orange basketball", ``small, black, metallic alarm clock".
+Objects are considered small if their 3D bounding box diagonal is below a threshold. We determine color and materials by inspection.
+
+\mypara{Spatial descriptions.}
+To test if agents can leverage spatial information in navigation, we introduce descriptions: ``\{\emph{object}\} on top of \{$x$\}, near \{$y$\}, \{$z$\}, ...".
+For example, ``house plant on a dresser near a spray bottle".
+To determine [on top of] relations, we use \textsc{THOR} metadata and to determine [nearness] we use a distance threshold between pairs of objects.
+We inspect all descriptions for correctness.
+
+\mypara{Appearance descriptions with distractors.}
+To probe if appearance attributes better facilitate finding objects in the presence of distractors, we reuse the appearance captions from before, but evaluate on an modified environment with two visually distinct instances of each \robo object category.
+For example, for the task of finding a ``red apple", we have both a red apple and a green apple in the room.
+A navigator must leverage appearance information---and not just class information---to successfully complete the task.
+
+\mypara{Spatial descriptions with distractors.}
+This capability is similar to the one above; however, we evaluate with spatial descriptions in the presence of distractor objects.
+
+\mypara{Hidden object descriptions.}
+An ideal object navigator should find objects, even when they are hidden.
+To test this capability, we introduce descriptions: ``\{\emph{object}\} under/in \{\emph{x}\}".
+For example, ``basketball in the dresser drawers" or ``vase under the sofa".
+We sample large objects (e.g., beds, sofas, dressers) in each scene to determine [under/in] relations.
+Additionally we remove visible instances of \{\emph{object}\} from the room.
+
+\mypara{Hidden object descriptions with distractors.}
+We use the hidden object descriptions from before, but reintroduce visible instances of \{\emph{object}\} to serve as distractors.
+Consider finding a ``mug under the bed".
+A distractor mug will also appear in the scene making the task more challenging.
+
+\subsection{Dataset Creation and Statistics}
+\label{sec:stats}
+\dataset contains three variations for each of the original 15 validation \robo rooms: uncommon objects added, additional object instances added, and target objects removed.
+For each of the seven settings presented above, we evaluate over 12 object instances in 15 rooms with two initial agent starting locations.
+Hence \dataset consists of 2,520 tasks, which is a similar order of magnitude to \robo (1,800) and \hab MP3D (2,195) validation sets.
+For appearance attributes, 47\% of the objects are considered ``small". Each object gets an average of 1.2 color descriptors out of 22 possible choices, and 0.6 material descriptors out of 5 possible choices.
+Similarly, for spatial attributes, each object gets one object it is on top of or in (e.g., ``vase in a shelving unit'') and an average of 1.9 objects it is near.
+For a sample of appearance and spatial attributes see Fig.~\ref{fig:teaser}.
+For more dataset details and statistics see Appx.~\ref{appx:dataset}.

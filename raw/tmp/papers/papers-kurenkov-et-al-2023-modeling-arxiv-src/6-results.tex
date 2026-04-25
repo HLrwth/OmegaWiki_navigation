@@ -1,0 +1,136 @@
+\section{Experiment Results}
+\label{s:er}
+We evaluate our NEP variants against all baselines on the test set (unseen environments) for all three tasks. We train each NEP model with a dataset of 10,000 SGMs collected over 100 different environments, with 100 steps being taken per environment. The data collection is done by having the Bayesian baseline do the relevant task while creating and storing SGM graphs along the way.
+
+%\begin{table}[h!]
+%\centering
+%\caption{\label{tab:train_test} Train and test accuracy for the NEP models. TODO cut? }
+%\vspace{-0.1cm}
+%\resizebox{\linewidth}{!}{
+%    \begin{tabular}{l|ccc}
+%        \toprule
+%         & NEP-MLP & NEP-GCN & NEP-HEAT \\
+%        \midrule
+%         Train & 0.242 &  0.247  & 0.247  \\
+%         \ Test & 0.244 & 0.237 & 0.243 \\
+%        \midrule
+%    \end{tabular}
+%    }
+%\end{table}
+
+ 
+%L2 error is computed between the logits and the ground truth error and averaged across the entire train and test set. In general, all models suffer from a degree of overfitting, which is more so the case for the GNN models. TODO detailed training results are included in the appendix.
+%As shown in table \ref{tab:predict_location_results}, the GNN models having greater L2 test error does not appear to correspond to worse performance on downstream tasks. Nevertheless, it is possible that models with GNNs may benefit from additional regularization.
+
+\begin{table*}[t!]
+\centering
+\caption{\label{tab:results} The mean accuracy and standard deviation (averaged across 100 runs/environments) are shown for three tasks and different environment conditions. Lower is better for Predict Object Location and Find Object. Dynamic nodes refer to whether nodes are added and removed throughout scene evolution, which makes the problem significantly more challenging. \\ }
+\vspace{0.1cm}
+\resizebox{0.95\textwidth}{!}{
+    \begin{tabular}{c|cc|cc|cc}
+        \toprule
+        Task & 
+        \multicolumn{2}{c|}{Predict Object Location $\uparrow$} &
+        \multicolumn{2}{c|}{Predict Relative Location Likelihood $\uparrow$} &
+        \multicolumn{2}{c}{Find Object $\downarrow$}
+        \\
+        \cmidrule(lr){1-1}\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+        Dynamic Nodes? & \multicolumn{1}{c}{Y} & \multicolumn{1}{c|}{N} & \multicolumn{1}{c}{Y} & \multicolumn{1}{c|}{N} &  \multicolumn{1}{c}{Y} & \multicolumn{1}{c}{N}\\ 
+        \midrule
+    Random     & 0.046 $\pm$ 0.005     &     0.044 $\pm$ 0.005     &      0.381 $\pm$ 0.001     &    0.384 $\pm$ 0.001 & 8.769 $\pm$ 1.092  & 8.750 $\pm$ 1.100  \\
+    
+    Priors     & 0.159 $\pm$ 0.019    &    0.180 $\pm$ 0.025     &     0.536 $\pm$ 0.001    &    0.546 $\pm$ 0.002    &    5.911 $\pm$ 1.433 & 5.869 $\pm$ 1.438    \\
+
+    Frequentist     & 0.271 $\pm$ 0.029     &    0.315 $\pm$ 0.038    &     0.668 $\pm$ 0.001 &    0.728 $\pm$  0.002  &  4.550 $\pm$ 1.571 & 4.218 $\pm$ 1.624   \\
+    
+    Myopic     & 0.282 $\pm$ 0.030    &    0.339 $\pm$ 0.043     &     0.029 $\pm$ 0.000    &     0.017 $\pm$  0.000 & 6.333 $\pm$ 2.202 &  6.048 $\pm$ 2.186   \\
+    
+    HMS   &     0.194 $\pm$ 0.023     &     0.210 $\pm$ 0.033     &      0.529 $\pm$ 0.001     &     0.582 $\pm$ 0.002 & 5.357 $\pm$ 1.379 &  5.254 $\pm$ 1.458 \\
+    
+    Bayesian     & 0.286 $\pm$ 0.028    &    0.308 $\pm$ 0.034     &     0.699 $\pm$ 0.002    &  0.725 $\pm$ 0.0 02 &  3.469 $\pm$ 0.761 & 3.610 $\pm$ 0.970 \\
+    
+    \textbf{NEP-MLP}    & 0.302 $\pm$ 0.032     &     0.336 $\pm$ 0.038     &   0.661 $\pm$ 0.002 &  0.736$\pm$ 0.002  & 3.650 $\pm$ 1.035 & 3.445 $\pm$ 0.948    \\
+
+    \textbf{NEP-GCN}    &  0.324 $\pm$ 0.034     &     0.359 $\pm$ 0.041     &    \textbf{0.728 $\pm$ 0.001} &     \textbf{0.792 $\pm$ 0.002}  & 3.629 $\pm$ 1.042 & 3.191 $\pm$ 0.866    \\
+    
+    %NEP-HAN   & TBD $\pm$ TBD     &     TBD $\pm$ TBD     &     0.150 $\pm$ 0.021    &     0.229 $\pm$ 0.027 & TBD  $\pm$ TBD & TBD  $\pm$ TBD \\
+    
+    %NEP-HGT   & TBD $\pm$ TBD     &    TBD $\pm$ TBD     &    0.211 $\pm$ 0.025     &      0.265  $\pm$ 0.029  & TBD  $\pm$ TBD & TBD  $\pm$ TBD    \\
+    
+    \textbf{NEP-HEAT}   &  \textbf{0.351 $\pm$ 0.033}    &     \textbf{0.391 $\pm$ 0.041}     &     0.724 $\pm$ 0.002 &     0.783 $\pm$ 0.002 & \textbf{3.570 $\pm$ 1.032} & \textbf{3.186 $\pm$ 0.910} \\
+    
+    \midrule
+    Oracle     & 0.454 $\pm$ 0.039     &   0.475 $\pm$ 0.063     &     0.932 $\pm$ 0.002     &    0.939 $\pm$  0.002 & 3.001 $\pm$ 0.772 & 2.921 $\pm$ 0.764  \\
+        \midrule
+    \end{tabular}
+}
+    \vspace{-0.5cm}
+\end{table*}
+
+\subsection{Task Performance}
+
+\begin{figure}[h!]
+    \centering
+     \includegraphics[width=0.9\linewidth]{figs/main_result_1.png}
+     \vspace{-0.05cm}
+     \caption{The average accuracy and variance for the Predict Object Location task, averaged across 100 different environments. The x-axis is the environment steps. The y-axis is smoothed with averaging over 10 steps. NEP results are with the HEAT variant.}
+     \label{fig:main_result}
+     \vspace{-0.1cm}
+\end{figure}
+
+The main results can be seen in Fig.~\ref{fig:main_result} and Table~\ref{tab:results}. We have the following observations. 
+
+First, as seen in Fig.~\ref{fig:main_result}, the use of SGM enables the NEP to improve over time, unlike models that completely rely on the prior information and do not make any use of observations (Priors and HMS). The model also outperforms the baselines that do make use of observations (Frequentist, Myopic, and Bayesian), which we hypothesize is due to the NEP's understanding of object semantics, use of GNN-based feature propagation, and the self-attention mechanism that allows for edge comparisons.
+
+Second, the priors embedded in the SGM as well as learned semantic patterns make the NEP able perform better than all heuristics from the outset. This gives NEP a head start compared to the models that purely rely on observations made during test time (Myopic and Frequentist). These baselines do approach the performance of NEP over time, since eventually it's possible to model the dynamics perfectly. However, NEP still has the advantage of faster and better adaptation to new environments. 
+
+Third, NEP also significantly outperforms the Bayesian method, which is given access to both the priors and observations over time. We believe this is because the Bayesian approach reasons on a per-edge basis, whereas NEP is able to propagate information about edge features with the use of a GNN and fuse information about query edges with the use of self-attention. Thus, it is possible to share information about the dynamics of nodes with similar semantics. 
+
+Lastly, the detailed results in Table~\ref{tab:results} demonstrate several things. As could be expected, making the environment dynamic both in terms of object location and object presence makes the tasks harder, compared to always dealing with the same set of objects. The HEAT NEP variant generally performs best, but the simpler GCN variant performs slightly better on the predict relative likelihood task, possibly because producing a ranking of edges is easier than specifically predicting the most likely edge. Lastly, the first two tasks do correspond to better downstream performance on finding objects through a sequence of actions, as is our ultimate goal.
+
+The results support our initial hypothesis that combining the proposed representation (SGM) with the NEP model is suitable for the temporal link prediction tasks in our setting, as this combination allows generalization to unseen environments as well as online adaptation.
+
+\subsection{Ablations}
+We further perform several ablation studies to test the relative importance of the components in our model (Fig.~\ref{fig:model}). The results are shown in Table~\ref{tab:predict_location_ablations}. It is evident that all of our model designs contribute significantly to the model performance. The prior probability information is most critical, not only because it is included in node edge, but crucially also because it is used for selection of hypothetical edges; with no priors, hypothetical edges are sampled at random and so may not include the true object location. Even though the priors do not match the test environments' true dynamics, they are highly beneficial for improving performance. 
+
+The use of the transformer layers, a key aspect of the NEP model, turns out to be the second most important design choice. This validates our hypothesis that it is useful to perform self-attention over query edges prior to predicting their likelihoods. Interestingly, temporal features are the most important for the HEAT variant, suggesting it makes the most use of them for adapting to novel environments. Lastly, semantic features in the SGM turn out to be the least important, perhaps because temporal features alone are sufficient to infer semantics.
+
+\begin{table}
+\centering
+\caption{\label{tab:predict_location_ablations} Ablation study results. The mean accuracy and variance (averaged across 100 runs/environment) are reported for for the Predict Object Location task with dynamic nodes. Higher is better. }
+\resizebox{\linewidth}{!}{
+    \begin{tabular}{l|ccc}
+        \toprule
+         & NEP-MLP & NEP-GCN & NEP-HEAT \\
+        \midrule
+         Full Model & 0.302 $\pm$ 0.032 & 0.324 $\pm$ 0.034 & 0.351 $\pm$ 0.033 \\
+        \ (-) Prior probability & 0.260 $\pm$ 0.028 & 0.233 $\pm$ 0.024 & 0.267 $\pm$ 0.029\\
+         \ (-) Transformer & 0.263 $\pm$ 0.028 & 0.310 $\pm$ 0.034 & 0.314 $\pm$ 0.032 \\  
+         \ (-) Temporal features & 0.288 $\pm$ 0.032 & 0.320 $\pm$ 0.033& 0.322 $\pm$ 0.031 \\
+         \ (-) Semantic features & 0.263 $\pm$ 0.027 & 0.322 $\pm$ 0.030 & 0.328 $\pm$ 0.030 \\
+        \midrule
+        \end{tabular}
+    }
+    \vspace{-0.2cm}
+\end{table}
+
+\subsection{Downstream Task Performance in iGridson}
+We also evaluate the agent's performance on the Find Object task in the iGridson environment shown in Fig~\ref{fig:igridson}. The quantitative results are shown in Table~\ref{tab:igridson_results}. This environment contains only 21 furniture locations, so the agent is successful if it predicts the correct location by searching up to roughly half the options. Unlike the Find Object in Table~\ref{tab:results}, the iGridson representation includes a spatial layout rather than just a symbolic one. Therefore, it is possible to compute the path length the agent traverses across all its actions. The NEP method is always able to find the object, and does so within fewer actions and shorter paths. The variances for these metrics are surprisingly high, potentially because some objects are much harder to find than others. We hope to explore performance in iGridson more in the future.
+
+\begin{table}
+\centering
+\caption{\label{tab:igridson_results} Mean success rate, number of actions, and path length ($\pm$ standard deviation) to reach the query objects in the iGridson environment averaged over 10k runs. The agent is given at most 10 actions to reach the target object. 
+}
+\resizebox{\linewidth}{!}{
+    \begin{tabular}{c|ccc}
+        \toprule
+         & Success Rate & \# of Actions & Path Length \\
+        \midrule
+           Random   & 0.57 & 9.36 $\pm$ 4.09  & 141.74 $\pm$ 63.86\\
+         \ Myopic   & 0.57 & 9.31 $\pm$ 4.14  & 140.92 $\pm$ 64.40 \\
+         \ Bayesian & 0.84 & 5.06 $\pm$ 4.50  & 70.90 $\pm$ 63.06\\
+         \ \textbf{NEP-HEAT} & \textbf{1.00} & \textbf{1.56} $\pm$ \textbf{0.86}  & \textbf{30.05 $\pm$ 24.67}\\
+        \midrule
+    \end{tabular}
+    }
+\end{table}

@@ -1,0 +1,33 @@
+    \begin{table}
+        \scriptsize
+        \setlength{\tabcolsep}{4pt}
+        \centering
+        \caption{Prompt Ablations}\label{tab:prompt_ablations}
+        \begin{threeparttable}
+        \begin{tabularx}{\linewidth}{l|YYY|YYY}
+          \toprule
+            \multirow{2}{*}{Model} & \multirow{2}{*}{SR} & \multirow{2}{*}{SPL} & \multirow{2}{*}{AUC-E} & Object & Distance & Infeasible\\
+             &  &  &  & Interactions & Traveled & Actions\\
+            \midrule
+            Unstructured LLM (w/ action history and frontiers)   & 86.3 & 59.4 & 77.6 & \underline{3.6} & 18.5 & 0.41 \\
+            \midrule
+            Structured Room-Object encoding w/o history, w/o frontiers & 76.0 & 55.8 & 69.6 & 3.9 & \underline{13.7} & 0.85 \\
+            Structured Room-Object encoding + room-history, w/o frontiers & 79.4 & 54.9 & 72.4 & 4.2 & 15.5 & 0.94 \\
+            Structured Room-Object encoding + action-history, w/o frontiers & 79.4 & 55.0 & 72.2 & 4.3 & 15.6 & 0.91 \\
+            Structured Room-Object encoding w/o history w/ frontiers & 94.9 & \underline{63.0} & 84.1 & \underline{3.6} & 17.1 & 0.26 \\
+            Structured Room-Object encoding + room-history + frontiers & \underline{97.1} & \underline{63.0} & \underline{86.6} & 3.8 & 17.8 & 0.28 \\
+            \ours{} w/o distances and nearby objects & \underline{97.1} & 61.5 & 86.4 & 3.8 & 18.9 & 0.24 \\
+            \midrule
+            \ours{} (ours)           & \textbf{97.7} & \textbf{63.6} & \underline{87.2} & 3.9 & 18.2 & \underline{0.19} \\
+            \midrule
+            \ours{} w/ Hydra & 92.0 & 61.9 & 84.3 & \textbf{2.7} & \textbf{12.9} & \textbf{0.06}\\
+          \bottomrule
+        \end{tabularx}
+        \vspace{-0.cm}
+        \begin{tablenotes}[para,flushleft]
+           \footnotesize      
+           Notes: Best and second best highlighted in bold and underline. Object interactions, distance travelled and infeasible actions averaged over all episodes - including early terminated failures. Infeasible Actions: average number of steps the LLM produced an action that could not be executed, resulting in re-planning with continued conversation (cf. Sec. IV-C.4).
+         \end{tablenotes}
+       \end{threeparttable}
+       \vspace{-0.3cm}
+    \end{table}

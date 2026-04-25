@@ -1,0 +1,89 @@
+%!TEX root = ../main.tex
+
+\section{Introduction}
+\label{sec:intro}
+
+A key objective when learning robot navigation policies is to design techniques that are sample efficient and generalize to unseen spaces.
+A large body of reinforcement learning research focused on learning policies that directly map raw observations to actions~\cite{li2017deep,mnih2013playing}.
+More recent research %in the last few years 
+has shown that using mid-level representations, which provide an abstracted view of the world (\eg depth or 2D semantic segmentation) as inputs to a policy, is often more sample efficient and generalizes better~\citep{Sax2019corl-MidLevelReps,Chen2020corl-MidLevelReps,Zhou2019ScienceRobotics,Muller2018Corl,Mousavian2019ICRA}.
+Similarly, early deep reinforcement learning research involved stacking previous observations to represent history and retain memory~\citep{mnih2013playing,wu2016training}.
+However, more recent work achieves high-quality policies by relying on recurrent neural network architectures to implicitly learn an environment state, or using explicit spatially-structured memory similar to the ones produced by localization and mapping methods~\citep{shehroze2016doom,zhang2017neural,Chaplot2020CVPR}.
+
+
+\begin{figure}[t!]
+    \centering
+    \vspace{3mm}
+    % \hspace{-5mm}
+    \resizebox{1\columnwidth}{!}{\input{./includes/overview_figure.tex}}
+    \vspace{-4mm}
+    \caption{\label{fig:graph-obs}
+    \highlight{We design reinforcement-learning-based policies that map 3D Dynamic Scene Graphs (DSGs) directly to a platform-agnostic control space. 
+    An incrementally constructed DSG (a) is augmented with an \textit{Action Layer} (b), 
+    which encodes high-level DSG information into a robot-centric space. 
+    Policies based on graph neural networks (GNNs) (c) then map these
+    observations to actions (d).
+    \vspace{-6mm}
+    }}
+    %(a,b) Example 3D Dynamic Scene Graph (DSG): (a) shows the scene graph hierarchy and (b) highlights the environment topology
+    % (rooms and places) in a top-down view. (c) We design reinforcement learning-based policies that use graph neural networks to map 3D DSGs directly to low-level actions. DSGs are augmented with an \emph{Action} layer, which encodes high-level information from the DSG into a robot-centric space, thus enabling the robot to navigate immediate free-space while accomplishing high-level tasks.\vspace{-5mm}}
+\end{figure}
+
+While the use of mid-level representations enables the design of more effective navigation policies,
+these policies still require a robot to learn how to map mid-level representations to more appropriate higher-level concepts (\eg occupancy, topology of the environment, correlation between phenomena of interest and 3D locations) to support navigation.
+These mappings can be very complex.
+Similarly, the robot has to learn how to retain memory
+%represent history 
+in a way that is useful for the given task.
+If a robot already had access to higher-level representations and appropriate history, then it seems likely that training could be even more sample efficient and more generalizable to unseen spaces.
+%\highlight{This intuition is also consistent with early robotics research, which advocated for hierarchical and modular approaches to robot planning~\cite{Brooks86, Arkin90}. Nevertheless, recent work in robot learning has focused on end-to-end methods~\cite{Xu2017cvpre2e, CodeVilla2018icra, pmlr-v78-rusu17a}.}
+
+Recent advances in robot perception and computer vision provide unprecedented opportunities to build explicit spatial memory
+that yields a concise high-level description of the environment.
+% have led to the development of 
+% % Rather appropriately, perception researchers are developing 
+% concise models to represent hierarchical information about the environment.
+Modern SLAM systems can build 3D metric-semantic maps
+in real-time from semantically labeled images~\cite{Tateno17cvpr-CNN-SLAM,Lianos18eccv-VSO,Dong17cvpr-XVIO,Behley19iccv-semanticKitti,McCormac17icra-semanticFusion,Zheng19arxiv-metricSemantic,Tateno15iros-metricSemantic,Li16iros-metricSemantic,McCormac183dv-fusion++,Runz18ismar-maskfusion,Runz17icra-cofusion,Xu19icra-midFusion,Rosinol20icra-Kimera,Grinvald19ral-voxbloxpp,Rosinol20rss-dynamicSceneGraphs}.
+%~\citep{Rosinol19arxiv-Kimera}.
+More recent algorithms for spatial perception can construct \emph{3D scene graphs} from intermediate representations~\citep{Armeni19iccv-3DsceneGraphs} or directly from sensor data~\citep{Rosinol20rss-dynamicSceneGraphs,Rosinol21arxiv-Kimera}.
+%have been proposed as 
+3D scene graphs are powerful high-level representations of an environment, that capture its geometry, topology, and semantics.
+%A Dynamic Scene Graph (DSG) is a layered graph-like structure 
+% built on top of a 3D metric-semantic map~\citep{Rosinol20rss-dynamicSceneGraphs,Armeni19iccv-3DsceneGraphs}.
+%  that represents spatial and semantic information about environment in a self consistent way
+The nodes in a 3D scene graph correspond to entities in the environment (\eg
+objects, places, rooms, buildings), while edges describe relations
+among these entities (\eg ``object $i$ is in room $j$'').
+% The
+% model is hierarchical, in that nodes are grouped into layers
+% corresponding to different levels of abstraction (Fig. 4}
+A scene graph encodes the environment at multiple
+% Using 3D DSGs to learn navigation policies could be very promising to improve sample efficiency and generalization.
+% First, 3D DSGs encode multiple 
+levels of abstraction, which is useful to capture task-dependent regularities (\eg a given object is more likely to
+be present in certain rooms than others).
+%may be useful for different types of tasks and might simplify mod.
+% Moreover, a scene graph explicitly represents memory, and can describe both static and dynamic
+% entities and their spatio-temporal relations~\cite{Rosinol20rss-dynamicSceneGraphs}.
+
+\myParagraph{Contribution} We present a reinforcement learning framework for learning navigation policies on 3D scene graphs.
+In particular, we use the \emph{3D Dynamic Scene Graph} (DSG) \highlight{of Rosinol \etal} \citet{Rosinol20rss-dynamicSceneGraphs,Rosinol21arxiv-Kimera}, which includes
+a topological map of places and is specifically designed for navigation.
+Our approach, described in Section~\ref{sec:contribution}, uses graph neural networks to compute a navigation policy.
+A key element in our proposal is a mechanism to embed a globally-defined DSG into an agent-centric feature space.
+This mechanism enables us to learn \highlight{platform-agnostic policies for navigation (\eg go straight, turn) from DSG-derived observations.}
+In contrast, most related works using graphs for robot navigation 
+only predict subgoals over the graph (and then rely on an external low-level controller),
+% do not provide low-level control actions
+%propose approaches that are hierarchical 
+% (\ie~they rather predict subgoals over the graph and rely on an external controller), 
+require a priori knowledge of the environment, or are tailored to a specific task~\citep{kurenkov2021icra-HMS,Sunderhauf2020arxiv-keys,ZhuCoRL2020,NguyenCoRL2020}.
+
+We demonstrate our approach on a challenging multi-object search task in a simulated office environment (Section~\ref{sec:experiments}). The robot needs to search a previously unseen environment, while prioritizing search in areas where objects are more likely to be found.
+Our results show that our approach outperforms popular visuomotor navigation policies.
+Our experiments show that the hierarchical information in the \DSG helps the robot focus its search where a target object is more likely to be found. In particular, if we remove DSG nodes representing rooms {and objects}, then the number of target objects that the robot finds is reduced; this implies that the robot learns to correlate rooms and objects to where target objects are most likely found.
+Our experiments also show that retaining explicit memory via the \DSG helps the robot avoid revisiting areas it has already searched.
+%We intend to release our code after the double-blinded review.
+We intend to release our software and simulator.
+% An open-source implementation of our method and the simulator used for experiments will be made available.

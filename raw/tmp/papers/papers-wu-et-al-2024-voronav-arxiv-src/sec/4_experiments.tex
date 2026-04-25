@@ -1,0 +1,197 @@
+\section{Experiments}
+\label{sec:exp}
+
+
+\begin{table*}[htbp]
+  \caption{\textbf{Comprison with ZSON Baselines.}
+  Our proposed VoroNav outperforms the ZSON baselines on both HM3D and HSSD. To guarantee the zero-shot navigation capability of each method, we use Grounded-SAM to replace the vision modules of methods marked by an asteroid ($*$), which aligns with our model.}
+
+\vskip 0.05in
+
+  \centering
+  \resizebox{.8\textwidth}{!}{%
+  \begin{tabular}{lccccccc}
+    
+    \toprule
+    \multirow{2}{*}{Method} & \multirow{2}{*}{Planner} &\multirow{2}{*}{Training-free} & \multirow{2}{*}{LLM} & \multicolumn{2}{c}{HM3D} &\multicolumn{2}{c}{HSSD}  \\
+     \cmidrule(l{1pt}r{1pt}){5-6}\cmidrule(l{1pt}r{1pt}){7-8}
+    &&&& Success$\uparrow$ & SPL$\uparrow$ & Success$\uparrow$ & SPL$\uparrow$ \\
+    \midrule
+    Random Exploration$^{*}$& Random & $\checkmark$ & - & 26.5 & 9.2 & 30.2 & 12.7  \\
+    \midrule
+     Frontier \cite{yamauchi1997frontier}$^{*}$ & \multirow{2}{*}{Topological} & $\checkmark$ & - & 33.7  & 15.3 & 36.0 & 17.7  \\
+     Voronoi$^{*}$ & & $\checkmark$ & - & 38.7  & 23.3 &  40.3 & 22.2  \\
+    \midrule
+    L3MVN \cite{yu2023l3mvn}$^{*}$ & \multirow{4}{*}{Semantic} & $\checkmark$ &GPT-2& 35.2  & 16.5 & 38.4 & 19.4  \\%topological
+     Pixel-Nav \cite{cai2023bridging} && \texttimes &GPT-4 & 37.9  & 20.5 & - & -  \\
+     ESC \cite{zhou2023esc} && $\checkmark$ & GPT-3.5  & 39.2 & 22.3 & - & -  \\
+     \textbf{VoroNav (Ours)} && $\checkmark$ &GPT-3.5 & \textbf{42.0}  & \textbf{26.0} & \textbf{41.0} & \textbf{23.2}  \\
+
+    \bottomrule
+
+  \end{tabular}%
+    }
+\vspace{-10pt}
+  \label{tab:1}
+\end{table*}
+
+
+
+
+
+In order to assess the navigation capability and exploration efficiency of VoroNav, we carry out extensive experiments on two representative datasets: HM3D and HSSD datasets.
+
+\subsection{Baselines and Metrics}
+\label{subsec:exp_baseline}
+{\bf Datasets.} The HM3D dataset provides $20$ high-fidelity reconstructions of entire buildings and contains $2$K validation episodes for object navigation tasks. The HSSD dataset provides $40$ high-quality synthetic scenes and contains $1.2$K validation episodes for object navigation.
+
+
+{\bf Metrics.} 
+We adopt Success rate (Success) and Success weighted by Path Length (SPL) as the evaluation metrics \cite{anderson2018evaluation}, which are defined as follows:
+\vspace{-5pt}
+\begin{itemize}[leftmargin=10pt, itemsep=-2pt]
+\item \textbf{Success} represents the percentage of successful episodes to the total number of episodes. 
+\item \textbf{SPL} quantifies the agent's mobility efficiency in goal-oriented navigation by calculating the inverse ratio of the actual path length traversed to the optimal path length weighted by success rate.
+\end{itemize}
+\vspace{-5pt}
+{\bf Baselines.} 
+% To exhibit the performance of our training-free model, 
+We conduct comparative evaluations of VoroNav and several representative baseline planners, including: 
+\vspace{-5pt}
+\begin{itemize}[leftmargin=10pt, itemsep=-2pt]
+\item \textbf{Random Exploration} drives the robot to march to randomly sampled points in unexplored areas.
+\item \textbf{Frontier} \cite{yamauchi1997frontier} is an exploration method that selects the nearest boundary points of unexplored areas and unoccupied areas as the mid-term goals.
+\item \textbf{Voronoi} corresponds to VoroNav but without considering the semantic reward.
+\item \textbf{L3MVN} \cite{yu2023l3mvn} is a region-oriented navigation method that leverages LLM to select the optimal mid-term waypoint by evaluating regions clustered by the frontier points.
+\item \textbf{Pixel-Nav} \cite{cai2023bridging} is image-based zero-shot navigation that analyzes panoramic images and utilizes LLM to determine optimal pixel for exploration.
+\item \textbf{ESC} \cite{zhou2023esc} is a pioneering method employing an LLM to determine the mid-term goal from the frontier points during exploration.
+\end{itemize}
+\vspace{-5pt}
+Note that Random Exploration, Frontier, and Voronoi methods only utilize topological information of the map for planning, while L3MVN, Pixel-Nav, and ESC additionally require semantic information. 
+% The details of each method are presented in \Cref{tab:3}.
+
+
+
+
+
+
+
+
+
+
+
+
+
+\subsection{Results and Analysis}
+\subsubsection{Comparison with SOTA Methods}
+As shown in \Cref{tab:1}, our approach outperforms the best-performing competitor (+2.8\% Success and +3.7\% SPL on HM3D, +2.6\% Success and +3.8\% SPL on HSSD). 
+As expected, the Random Exploration method suffers from the blind exploration strategy, resulting in a high likelihood of targeting the wrong areas and walking back and forth during exploration. 
+The Frontier method consistently pursues the closest unexplored boundary, resulting in a more rapid exploration compared to the Random Exploration. 
+Yet, the Frontier method suffers from relatively low efficiency as it fails to prioritize rapidly locating the target at the perception level. 
+The Voronoi method shares similarities with the Frontier method in search for the nearest unexplored point.
+However, Voronoi enhances the navigation process by proceeding to informative neighbor nodes along the RVG paths, thereby pursuing to uncover larger areas with very few steps. 
+Both L3MVN and ESC adopt the frontier exploration strategy and leverage an LLM to select appropriate frontier points, whereas Pixel-Nav makes decisions after a fixed number of steps, utilizing LLMs to predict the direction with the highest probability of leading to the target, and subsequently employing an RGB-based policy to plan a route and navigate accordingly.
+These three semantic planning methods uniformly make decisions at predetermined intervals, which can lead to agents determining the mid-term goal in suboptimal positions with insufficient observations, thereby failing to fully unleash the reasoning power of LLM. Our VoroNav method further improves the navigation process while using scene descriptions of broader observations to assist LLM in reasoning and decision-making, thereby achieving better performance. 
+
+\Cref{fig:experiments} illustrates a successful episode of VoroNav navigating to the target with the help of the RVG and LLM. It visualizes the observations and the environments at four key global decisions in this episode, and the details of a representative LLM decision-making process.
+
+\subsubsection{Ablation Study}
+To manifest the contribution of each module, we compare VoroNav with three ablation models on both HM3D and HSSD datasets. 
+The Voronoi method keeps the same settings as in \Cref{subsec:exp_baseline}. 
+The Voro-path method omits the farsight descriptions in VoroNav and depends entirely on the path descriptions, whereas the Voro-farsight method excludes the path descriptions in VoroNav and depends merely on the farsight descriptions for decision-making. 
+As indicated in \Cref{tab:2}, both Voro-path and Voro-farsight show higher Success and SPL than Voronoi, indicating the benefits of integrating semantic information to augment navigation capabilities.
+Furthermore, VoroNav exhibits superior performance compared to all ablation models, demonstrating the positive outcomes of integrating both path and farsight descriptions to enhance the performance of LLM's reasoning.
+
+
+\begin{table}[t]
+  \caption{\textbf{Ablation Study.} We compare VoroNav with three ablation models: (1) Voronoi: Voronoi-based navigation without any semantic guidance; (2) Voro-path: VoroNav that eliminates the farsight descriptions; (3) Voro-farsight: VoroNav that eliminates the path descriptions.}
+
+\vskip 0.05in
+  
+  \centering
+  \resizebox{0.45\textwidth}{!}{
+  \begin{tabular}{ccccc}
+    \toprule
+    \multirow{2}{*}{Method}& \multicolumn{2}{c}{HM3D} &\multicolumn{2}{c}{HSSD}  \\
+     \cmidrule(l{1pt}r{1pt}){2-3}\cmidrule(l{1pt}r{1pt}){4-5}
+    & Success$\uparrow$ & SPL$\uparrow$ & Success$\uparrow$ & SPL$\uparrow$ \\
+    \midrule
+    Voronoi &38.7 & 23.3  & 40.3& 22.2  \\
+    Voro-path  & 40.0 & 24.2& 40.6& 23.0 \\
+    Voro-farsight & 41.2 & 25.2& 40.8& 22.7 \\
+    \textbf{VoroNav}  & \textbf{42.0}  & \textbf{26.0} & \textbf{41.0} & \textbf{23.2}  \\
+
+    \bottomrule
+  \end{tabular}
+}
+  \label{tab:2}
+  \vspace{-10pt}
+\end{table}
+
+
+\begin{figure*}[t]
+  \centering
+   \includegraphics[width=0.8\linewidth]{figs/result.pdf}
+
+   \caption{\textbf{Simulation Experiments.} Utilizing LLM, the agent explores efficiently, discovers the target with a minimal path cost, and finally navigates to the target object with success. In this figure, we visualize the RGB images and semantic maps of the four global decision instances, and the dialog box on the left exhibits the conversation between the agent and LLM in the first global decision process.}
+   \label{fig:experiments}
+   \vspace{-10pt}
+\end{figure*}
+
+
+
+\subsubsection{Planning Study}
+To verify that Voronoi-based methods are more suitable for visual navigation compared to Frontier-based methods, we introduce two metrics to evaluate the planning effect of each method: the Success weighted by Collision Avoidance (SCA) and the Success weighted by Explored Area (SEA).
+
+
+The metric SCA quantifies the proportion of non-collision steps to the total number of agent forward steps weighted by success rate, manifesting the tendency of obstacle avoidance in navigation, which is defined as follows:
+\begin{equation}
+  SCA=\frac{1}{N} \sum_{i=1}^{N} S_{i}  \left(1-\eta \frac{C_{i}}{F_{i}}\right),
+  \label{eq:SCA}
+\end{equation}
+where $N$ is the total number of episodes, the binary variable $S_i\in\{0,1\}$ indicates whether the $i^\text{th}$ episode is successful ($S_i=1$) or not ($S_i=0$). 
+The discount factor $\eta$ is predetermined and varies across datasets.
+We set $\eta = 0.1$ in HM3D and $\eta = 1$ in HSSD.
+The variables $C_i$ and $F_i$ represent the number of collisions and forward steps in the $i^\text{th}$ episode.
+
+The metric SEA measures the normalized ratio of the observed region to the path length weighted by success rate, denoting the efficiency of perceiving the surrounding environment, which is defined as follows: \begin{equation}
+  SEA=\frac{1}{N} \sum_{i=1}^{N} S_{i} \left(\gamma\frac{\sqrt{A_i}}{L_i}\right),
+  \label{eq:SCE}
+\end{equation}
+where $A_i$ and $L_i$ signify the area of the explored region and path length in the $i^\text{th}$ episode, respectively. The discount factor $\gamma$ is also predetermined, and we set $\gamma = 0.002$ in HM3D and $\gamma = 0.01$ in HSSD.
+
+
+As demonstrated in \Cref{tab:4}, we find that the SCA and SEA of Voronoi-based methods (Voronoi and VoroNav) significantly surpass those of Frontier-based methods (Frontier and L3MVN). 
+The higher SCA score suggests that, throughout the exploration process, the mid-term goals of the Voronoi-based methods are typically chosen at intersections within unoccupied regions, which are less likely to be in proximity to obstacles, thereby reducing the incidence of collisions compared to the frontier-based methods. 
+Specifically, if the agent gets too close to obstacles during navigation, it is easy to encounter blind spots in perceiving the surrounding environment, which can lead to collisions with undetected obstacles that lie within these blind spots during subsequent movement. 
+In contrast, our method involves less movement near obstacles during exploration, allowing for wider unobstructed views and thus more comprehensive observations, resulting in safer navigation. 
+Similarly, a higher SEA score indicates that the Voronoi-based methods favor intersections rich in information, enabling broader areas to be observed with minimal movement. 
+The enhanced perceptual range increases the probability of the agent discovering the target directly. 
+Meanwhile, this strategy yields potentially more valuable scene hints generated by comprehensive perception to inform LLM's decision-making, thus heightening the chances of locating the target object. 
+
+
+\begin{table}[t]
+  \caption{\textbf{Planning Study.}
+  We analyze the planning capability of different methods by comparing SCA and SEA. Our VoroNav method achieves the highest SCA and SEA scores, indicating advanced capability for obstacle avoidance and low-cost exploration.}
+
+\vskip 0.05in
+  
+  \centering
+  \resizebox{0.37\textwidth}{!}{%
+  \begin{tabular}{ccccc}
+    \toprule
+    \multirow{2}{*}{Method}& \multicolumn{2}{c}{HM3D} &\multicolumn{2}{c}{HSSD}  \\
+     \cmidrule(l{1pt}r{1pt}){2-3}\cmidrule(l{1pt}r{1pt}){4-5}
+    & SCA$\uparrow$ & SEA$\uparrow$ & SCA$\uparrow$ & SEA$\uparrow$ \\
+    \midrule
+    Frontier &24.2&17.4&35.5&16.5  \\
+    Voronoi  &29.4&17.9&40.2&18.6 \\
+    L3MVN &27.5&17.7&37.6&16.6 \\
+    \textbf{VoroNav}  &\textbf{39.8}&\textbf{20.9}&\textbf{40.9}&\textbf{19.3}  \\
+
+    \bottomrule
+  \end{tabular}%
+    }
+    \vspace{-20pt}
+  \label{tab:4}
+\end{table}

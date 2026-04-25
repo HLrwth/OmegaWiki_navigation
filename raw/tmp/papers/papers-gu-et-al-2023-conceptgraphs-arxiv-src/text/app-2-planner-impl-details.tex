@@ -1,0 +1,87 @@
+\section{LLM Planner: Implementation details}
+\label{app:sec:llm-planner-details}
+
+For task planning over 3D scene graphs, we use GPT-4 (\texttt{gpt-4-0613}) with a context length of 8K tokens\footnote{We also prototyped variants of this approach on off-the-shelf LLMs with larger context lengths, such as Claude-2 with a context length of 32K tokens, and found it to work reliably.}. We first convert each node in the 3D scene graph into a structured text format (here, a JSON string). Each entry in the JSON list corresponds to one object in the scene, and contains the following attributes:
+\begin{enumerate}
+    \item \textit{object id}: a unique (numerical) object identifier
+    \item \textit{bounding box extents}: dimensions of each side of the bounding cuboid
+    \item \textit{bounding box center}: centroid of the object bounding cuboid
+    \item \textit{object tag}: a brief tag describing the object
+    \item \textit{caption}: a one-sentence caption (possibly encoding mode details than present in the object tag
+\end{enumerate}
+
+Here is a sample snippet from the scene graph for the \texttt{room0} scene of the Replica~\cite{replica} dataset.
+
+\begin{lstlisting}[language=gptprompt, caption=Sample text entries in the 3D scene graph]
+[
+{
+    id: 2,
+    bbox_extent: [2.0, 0.7, 0.6],
+    bbox_center: [-0.6, 1.1, -1.2],
+    object_tag: wooden dresser or chest of drawers,
+    caption: A wooden dresser or chest of drawers
+},
+{
+    id: 3,
+    bbox_extent: [0.6, 0.5, 0.4],
+    bbox_center: [2.8, -0.4, -0.8],
+    object_tag: vase,
+    caption: a white, floral-patterned vase (or possibly a ceramic bowl)
+},
+...
+...
+{
+    id: 110,
+    bbox_extent: [1.2, 0.6, 0.0],
+    bbox_center: [2.2, 2.1, 1.2],
+    object_tag: light fixture,
+    caption: a light fixture hanging from the ceiling
+}
+]
+\end{lstlisting}
+
+
+For planning using the above text description of the scene, we instantiate the system prompt for GPT-4 as follows:
+
+\begin{lstlisting}[language=gptprompt, caption=System prompt for the LLM Planner interface]
+The input to the model is a 3D scene described in a JSON format. Each entry in the JSON describes one object in the scene, with the following five fields:
+1. "id": a unique object id
+2. "bbox_extent": extents of the 3D bounding box for the object
+3. "bbox_center": centroid of the 3D bounding box for the object
+4. "object_tag": a brief (but sometimes inaccurate) tag categorizing the object
+5. "caption": a brief caption for the object
+
+Once you have parsed the JSON and are ready to answer questions about the scene, say "I'm ready".
+
+The user will then begin to ask questions, and the task is to answer various user queries about the 3D scene. For each user question, respond with a JSON dictionary with the following fields:
+1. "inferred_query": your interpretaion of the user query in a succinct form
+2. "relevant_objects": list of relevant object ids for the user query (if applicable)
+3. "query_achievable": whether or not the user-specified query is achievable using the objects and descriptions provided in the 3D scene.
+4. "final_relevant_objects": A final list of objects relevant to the user-specified task. As much as possible, sort all objects in this list such that the most relevant object is listed first, followed by the second most relevant, and so on.
+5. "explanation": A brief explanation of what the most relevant object(s) is(are), and how they achieve the user-specified task.
+\end{lstlisting}
+
+Here are some example GPT-4 responses on our queries
+
+\begin{lstlisting}[language=gptprompt, caption=Sample queries and raw outputs from the LLM Planner]
+User: I need a quick gift. Help!
+
+LLM-Planner: {
+inferred_query: Find suitable object for a gift.,
+relevant_objects: [0, 6, 7, 23, 25, 31],
+query_achievable: true,
+final_relevant_objects: [6],
+explanation: The most suitable object for a gift could be the ceramic vase (id 6). Vases are commonly gifted items and this one could potentially be filled with a plant or flower arrangement, making a lovely present.
+}
+
+User: Need something to use as a paperweight
+
+LLM-Planner: {
+inferred_query: Find object to use as a paperweight.,
+relevant_objects: [0, 6, 7, 8, 15, 23, 29, 31],
+query_achievable: true,
+final_relevant_objects: [6],
+explanation: The ceramic vase (id 6) could potentially be used as a paperweight due to its small size and assumed weight.
+}
+\end{lstlisting}
+

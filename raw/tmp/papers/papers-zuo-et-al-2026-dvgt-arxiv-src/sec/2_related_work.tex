@@ -1,0 +1,30 @@
+\section{Related Work}
+\label{sec: related work}
+
+\textbf{End-to-end Autonomous Driving.}
+End-to-end autonomous driving aims to directly map raw sensor inputs to planning trajectories or control signals, jointly optimizing the entire system to minimize error accumulation.
+Pioneering works like UniAD~\cite{uniad} and VAD~\cite{vad} proposed the paradigm by integrating perception, prediction, and planning into a single framework, achieving planning-oriented joint optimization across all tasks. 
+Subsequent research shifted towards multi-modal trajectory generation. 
+VADv2~\cite{vadv2} and Hydra-MDP~\cite{hydra-mdp} modeled probabilistic planning by sampling from a fixed trajectory codebook. DiffusionDrive~\cite{diffusiondrive} proposed an anchor-based truncated diffusion model to capture the multi-modal distribution of trajectories, which is adopted by other methods~\cite{trajhf, transdiffuser, goalflow}. 
+Despite these advances, existing methods~\cite{genad, gaussianad, vadv2} fundamentally depend on manually defined perception tasks, such as detection~\cite{bevformer,bevdet,bevdepth,sparse4d}, tracking~\cite{bevfusion, sparse4dv3, sparsead, streampetr}, or occupancy~\cite{tpvformer,gaussianformer,gaussianformer2,gaussianworld,quadricformer} to understand driving scenes, which is extremely inefficient with world information.
+In contrast, our model explicitly reconstructs fine-grained dense geometry. By comprehensively modeling the geometric details, our approach facilitates robust trajectory planning.
+
+
+\textbf{VLA for Autonomous Driving.}
+The extensive world knowledge of Vision-Language Models (VLMs) have driven their applications in autonomous driving~\cite{lmdrive, drivemm, drivegpt4}, mainly focus on scene understanding and reasoning. 
+Subsequent research utilized VLMs to predict high-level meta-actions or driving decisions~\cite{alphadrive, senna, drivemlm}, which serve as intermediate guidance~\cite{senna,cotdrive} or supervision~\cite{vlp, vlm-ad, dima, vlm-e2e} for downstream planners or end-to-end models. 
+Although these methods facilitate the integration of VLM knowledge, the modular design hinders full end-to-end optimization.
+Recent advancements have integrated planning modules into the VLMs to map sensor inputs to planning trajectories directly. 
+Initial attempts sought to predict trajectories directly in text format~\cite{omnidrive, emma, luo2026unleashing, gpt-driver, wisead, luo2025adathinkdrive,luo2026last},
+while other methods explored incorporating specialized trajectory decoders to predict feasible actions, including the auto-regressive manner~\cite{opendrivevla, diffvla, autovla}, the diffusion module~\cite{drivemoe, orion, recogdrive}, or the MLP head~\cite{simlingo, carllava, dsdrive}. 
+In contrast, we propose a Vision-Geometry-Action (VGA) framework, as shown in~\cref{fig:vga}. By explicitly modeling fine-grained dense geometry, our approach connects visual inputs to driving actions through high-fidelity structural and dynamic scene understanding, thereby enhancing trajectory planning.
+
+\textbf{Visual Geometry Models.}
+Recent advances in general visual geometry models have shifted the paradigm from depth estimation to regressing dense pointmaps directly from unposed images. 
+Pioneering works like DUSt3R~\cite{dust3r} and its extensions~\cite{mast3r, spann3r, point3r} have demonstrated impressive capabilities in recovering 3D structure from image pairs. 
+More recently, large-scale geometry foundation models like VGGT~\cite{vggt} and $\pi^3$~\cite{pi3} have achieved robust geometry reconstruction across multi-view inputs. 
+However, these methods are limited to a relative scale and require post-alignment with sparse LiDAR points to recover the metric-scaled scene geometry. 
+To address this, DVGT~\cite{dvgt} proposed a driving visual geometry model to enable end-to-end reconstruction of driving scene geometry with metric scale. 
+But it relies on batch processing of multi-frame inputs, which leads to redundant computations for historical frames.
+While streaming alternatives like CUT3R~\cite{cut3r} and StreamVGGT~\cite{streamvggt} attempt to reduce latency, they typically maintain a feature cache that grows linearly with input length, making them unsuitable for infinite-length driving scenarios. 
+In contrast, we propose a window-based streaming architecture by maintaining a fixed-size historical cache and predicting local geometry only for the latest frame. Our approach thus ensures constant computational costs and supports efficient, long-term inference.

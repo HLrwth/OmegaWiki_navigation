@@ -1,0 +1,23 @@
+\begin{table}[tp]
+\centering
+\tabcolsep=0.07cm
+\scriptsize
+\begin{tabular}{cccc|yc|yc|yc|a}
+\toprule
+\multicolumn{4}{c|}{} & \multicolumn{2}{c|}{\hab}  & \multicolumn{2}{c|}{\robo}  & \multicolumn{2}{c|}{\robo} & Nav.\\
+\multicolumn{4}{c|}{CoW breeds} &\multicolumn{2}{c|}{(MP3D)}  & \multicolumn{2}{c|}{(subset)}  & \multicolumn{2}{c|}{(full)} & training\\
+ID & Loc. & Arch. & Post  & \textsc{SPL} & \textsc{SR} & \textsc{SPL} & \textsc{SR} & \textsc{SPL} & \textsc{SR} & steps\\\midrule
+\textcolor{tab:purple}{\Large{$\triangle$}} & CLIP-Grad. & B/32 & \checkmark  & \textbf{4.9} & 9.2 & 15.0  & 23.7 & 9.7 & 15.2 & \textbf{0}\\
+\textcolor{tab:cyan}{\Large{$\triangle$}} & OWL & B/32 & \checkmark  & 3.7 & 7.4 & \textbf{20.8}  & \textbf{32.5} & \textbf{16.9} & \textbf{26.7} & \textbf{0}\\\midrule
+\multicolumn{4}{c|}{EmbCLIP-ZSON~\cite{Khandelwal2021Simple}} & --  & -- & --  & 8.1 & -- & 14.0$^*$ & 60M\\\midrule
+\multicolumn{4}{c|}{SemanticNav-ZSON~\cite{majumdar2022zson}}& 4.8 & \textbf{15.3} & --  & -- & -- & -- & 500M\\
+
+\bottomrule
+\end{tabular}
+\caption{\textbf{Comparison to prior art on existing ZSON benchmarks.}
+CoWs are able to match or out-compete existing methods that leverage millions of steps of navigation training in the evaluation simulator.
+$^*$indicates a result from prior work that includes, non-zero-shot evaluation. Specifically, 1/4 of the evaluations are zero-shot on \robo (subset) and the remaining 3/4 on categories seen during training.
+} 
+\vspace*{-3mm}
+\label{tab:e2e}
+\end{table}

@@ -1,0 +1,203 @@
+\begin{thebibliography}{39}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Al-Halah et~al.(2022)Al-Halah, Ramakrishnan, and Grauman]{al2022zero}
+Al-Halah, Z., Ramakrishnan, S.~K., and Grauman, K.
+\newblock Zero experience required: Plug \& play modular transfer learning for semantic visual navigation.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pp.\  17031--17041, 2022.
+
+\bibitem[An et~al.(2023)An, Wang, Wang, Wang, Huang, He, and Wang]{an2023etpnav}
+An, D., Wang, H., Wang, W., Wang, Z., Huang, Y., He, K., and Wang, L.
+\newblock Etpnav: Evolving topological planning for vision-language navigation in continuous environments.
+\newblock \emph{arXiv preprint arXiv:2304.03047}, 2023.
+
+\bibitem[Anderson et~al.(2018)Anderson, Chang, Chaplot, Dosovitskiy, Gupta, Koltun, Kosecka, Malik, Mottaghi, Savva, et~al.]{anderson2018evaluation}
+Anderson, P., Chang, A., Chaplot, D.~S., Dosovitskiy, A., Gupta, S., Koltun, V., Kosecka, J., Malik, J., Mottaghi, R., Savva, M., et~al.
+\newblock On evaluation of embodied navigation agents.
+\newblock \emph{arXiv preprint arXiv:1807.06757}, 2018.
+
+\bibitem[Beckner et~al.(2009)Beckner, Blythe, Bybee, Christiansen, Croft, Ellis, Holland, Ke, Larsen-Freeman, and Schoenemann]{beckner2009language}
+Beckner, C., Blythe, R., Bybee, J., Christiansen, M.~H., Croft, W., Ellis, N.~C., Holland, J., Ke, J., Larsen-Freeman, D., and Schoenemann, T.
+\newblock Language is a complex adaptive system: Position paper.
+\newblock \emph{Language Learning}, 59:\penalty0 1--26, 2009.
+
+\bibitem[Brown et~al.(2020)Brown, Mann, Ryder, Subbiah, Kaplan, Dhariwal, Neelakantan, Shyam, Sastry, Askell, Agarwal, Herbert-Voss, Krueger, Henighan, Child, Ramesh, Ziegler, Wu, Winter, Hesse, Chen, Sigler, Litwin, Gray, Chess, Clark, Berner, McCandlish, Radford, Sutskever, and Amodei]{NEURIPS2020_1457c0d6}
+Brown, T., Mann, B., Ryder, N., Subbiah, M., Kaplan, J.~D., Dhariwal, P., Neelakantan, A., Shyam, P., Sastry, G., Askell, A., Agarwal, S., Herbert-Voss, A., Krueger, G., Henighan, T., Child, R., Ramesh, A., Ziegler, D., Wu, J., Winter, C., Hesse, C., Chen, M., Sigler, E., Litwin, M., Gray, S., Chess, B., Clark, J., Berner, C., McCandlish, S., Radford, A., Sutskever, I., and Amodei, D.
+\newblock Language models are few-shot learners.
+\newblock In Larochelle, H., Ranzato, M., Hadsell, R., Balcan, M., and Lin, H. (eds.), \emph{Advances in Neural Information Processing Systems}, volume~33, pp.\  1877--1901. Curran Associates, Inc., 2020.
+\newblock URL \url{https://proceedings.neurips.cc/paper_files/paper/2020/file/1457c0d6bfcb4967418bfb8ac142f64a-Paper.pdf}.
+
+\bibitem[Cai et~al.(2023)Cai, Huang, Cheng, Long, Gao, Sun, and Dong]{cai2023bridging}
+Cai, W., Huang, S., Cheng, G., Long, Y., Gao, P., Sun, C., and Dong, H.
+\newblock Bridging zero-shot object navigation and foundation models through pixel-guided navigation skill.
+\newblock \emph{arXiv preprint arXiv:2309.10309}, 2023.
+
+\bibitem[Chaplot et~al.(2020)Chaplot, Gandhi, Gupta, and Salakhutdinov]{chaplot2020object}
+Chaplot, D.~S., Gandhi, D.~P., Gupta, A., and Salakhutdinov, R.~R.
+\newblock Object goal navigation using goal-oriented semantic exploration.
+\newblock \emph{Advances in Neural Information Processing Systems}, 33:\penalty0 4247--4258, 2020.
+
+\bibitem[Chen et~al.(2023{\natexlab{a}})Chen, Xu, Cheng, Vela, and Xu]{chen2023zeroshot}
+Chen, H., Xu, R., Cheng, S., Vela, P.~A., and Xu, D.
+\newblock Zero-shot object searching using large-scale object relationship prior, 2023{\natexlab{a}}.
+
+\bibitem[Chen et~al.(2023{\natexlab{b}})Chen, Li, Kumar, Ghanem, and Yu]{chen2023train}
+Chen, J., Li, G., Kumar, S., Ghanem, B., and Yu, F.
+\newblock How to not train your dragon: Training-free embodied object goal navigation with semantic frontiers, 2023{\natexlab{b}}.
+
+\bibitem[Gadre et~al.(2023)Gadre, Wortsman, Ilharco, Schmidt, and Song]{gadre2023cows}
+Gadre, S.~Y., Wortsman, M., Ilharco, G., Schmidt, L., and Song, S.
+\newblock Cows on pasture: Baselines and benchmarks for language-driven zero-shot object navigation.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pp.\  23171--23181, 2023.
+
+\bibitem[Gervet et~al.(2023)Gervet, Chintala, Batra, Malik, and Chaplot]{gervet2023navigating}
+Gervet, T., Chintala, S., Batra, D., Malik, J., and Chaplot, D.~S.
+\newblock Navigating to objects in the real world.
+\newblock \emph{Science Robotics}, 8\penalty0 (79):\penalty0 eadf6991, 2023.
+
+\bibitem[Gupta et~al.(2018)Gupta, Murali, Gandhi, and Pinto]{gupta2018robot}
+Gupta, A., Murali, A., Gandhi, D.~P., and Pinto, L.
+\newblock Robot learning in homes: Improving generalization and reducing dataset bias.
+\newblock \emph{Advances in neural information processing systems}, 31, 2018.
+
+\bibitem[Kalra et~al.(2009)Kalra, Ferguson, and Stentz]{kalra2009incremental}
+Kalra, N., Ferguson, D., and Stentz, A.
+\newblock Incremental reconstruction of generalized voronoi diagrams on grids.
+\newblock \emph{Robotics and Autonomous Systems}, 57\penalty0 (2):\penalty0 123--128, 2009.
+
+\bibitem[Khandelwal et~al.(2022)Khandelwal, Weihs, Mottaghi, and Kembhavi]{khandelwal2022simple}
+Khandelwal, A., Weihs, L., Mottaghi, R., and Kembhavi, A.
+\newblock Simple but effective: Clip embeddings for embodied ai.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pp.\  14829--14838, 2022.
+
+\bibitem[Khanna et~al.(2023)Khanna, Mao, Jiang, Haresh, Shacklett, Batra, Clegg, Undersander, Chang, and Savva]{khanna2023habitat}
+Khanna, M., Mao, Y., Jiang, H., Haresh, S., Shacklett, B., Batra, D., Clegg, A., Undersander, E., Chang, A.~X., and Savva, M.
+\newblock Habitat synthetic scenes dataset (hssd-200): An analysis of 3d scene scale and realism tradeoffs for objectgoal navigation, 2023.
+
+\bibitem[Kirillov et~al.(2023)Kirillov, Mintun, Ravi, Mao, Rolland, Gustafson, Xiao, Whitehead, Berg, Lo, Doll{\'a}r, and Girshick]{kirillov2023segany}
+Kirillov, A., Mintun, E., Ravi, N., Mao, H., Rolland, C., Gustafson, L., Xiao, T., Whitehead, S., Berg, A.~C., Lo, W.-Y., Doll{\'a}r, P., and Girshick, R.
+\newblock Segment anything.
+\newblock \emph{arXiv:2304.02643}, 2023.
+
+\bibitem[Krantz et~al.(2020)Krantz, Wijmans, Majumdar, Batra, and Lee]{krantz2020beyond}
+Krantz, J., Wijmans, E., Majumdar, A., Batra, D., and Lee, S.
+\newblock Beyond the nav-graph: Vision-and-language navigation in continuous environments.
+\newblock In \emph{Computer Vision--ECCV 2020: 16th European Conference, Glasgow, UK, August 23--28, 2020, Proceedings, Part XXVIII 16}, pp.\  104--120. Springer, 2020.
+
+\bibitem[Krantz et~al.(2021)Krantz, Gokaslan, Batra, Lee, and Maksymets]{krantz2021waypoint}
+Krantz, J., Gokaslan, A., Batra, D., Lee, S., and Maksymets, O.
+\newblock Waypoint models for instruction-guided navigation in continuous environments.
+\newblock In \emph{Proceedings of the IEEE/CVF International Conference on Computer Vision}, pp.\  15162--15171, 2021.
+
+\bibitem[Kwon et~al.(2023)Kwon, Park, and Oh]{kwon2023renderable}
+Kwon, O., Park, J., and Oh, S.
+\newblock Renderable neural radiance map for visual navigation.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pp.\  9099--9108, 2023.
+
+\bibitem[Lai et~al.(2018)Lai, Chui, Sah, Chung, and Liu]{lai2018language}
+Lai, H.-L., Chui, K., Sah, W.-H., Chung, S.-F., and Liu, C.-L.
+\newblock Language communities, corpora, and cognition.
+\newblock \emph{Big Data in Computational Social Science and Humanities}, pp.\  195--206, 2018.
+
+\bibitem[Li et~al.(2022)Li, Li, Xiong, and Hoi]{li2022blip}
+Li, J., Li, D., Xiong, C., and Hoi, S.
+\newblock Blip: Bootstrapping language-image pre-training for unified vision-language understanding and generation.
+\newblock In \emph{International Conference on Machine Learning}, pp.\  12888--12900. PMLR, 2022.
+
+\bibitem[Li et~al.(2020)Li, Zuo, Peng, Yang, Zhu, Li, Liu, Su, Liang, and Zhou]{li2020improving}
+Li, L., Zuo, X., Peng, H., Yang, F., Zhu, H., Li, D., Liu, J., Su, F., Liang, Y., and Zhou, G.
+\newblock Improving autonomous exploration using reduced approximated generalized voronoi graphs.
+\newblock \emph{Journal of Intelligent \& Robotic Systems}, 99:\penalty0 91--113, 2020.
+
+\bibitem[Liu et~al.(2023{\natexlab{a}})Liu, Guo, Meng, and Xue]{liu2023revolt}
+Liu, J., Guo, J., Meng, Z., and Xue, J.
+\newblock Revolt: Relational reasoning and voronoi local graph planning for target-driven navigation.
+\newblock \emph{arXiv preprint arXiv:2301.02382}, 2023{\natexlab{a}}.
+
+\bibitem[Liu et~al.(2023{\natexlab{b}})Liu, Zeng, Ren, Li, Zhang, Yang, Li, Yang, Su, Zhu, et~al.]{liu2023grounding}
+Liu, S., Zeng, Z., Ren, T., Li, F., Zhang, H., Yang, J., Li, C., Yang, J., Su, H., Zhu, J., et~al.
+\newblock Grounding dino: Marrying dino with grounded pre-training for open-set object detection.
+\newblock \emph{arXiv preprint arXiv:2303.05499}, 2023{\natexlab{b}}.
+
+\bibitem[Majumdar et~al.(2022)Majumdar, Aggarwal, Devnani, Hoffman, and Batra]{majumdar2022zson}
+Majumdar, A., Aggarwal, G., Devnani, B.~S., Hoffman, J., and Batra, D.
+\newblock {ZSON}: Zero-shot object-goal navigation using multimodal goal embeddings.
+\newblock In Oh, A.~H., Agarwal, A., Belgrave, D., and Cho, K. (eds.), \emph{Advances in Neural Information Processing Systems}, 2022.
+\newblock URL \url{https://openreview.net/forum?id=VY1dqOF2RjC}.
+
+\bibitem[Naveed et~al.(2023)Naveed, Khan, Qiu, Saqib, Anwar, Usman, Barnes, and Mian]{naveed2023comprehensive}
+Naveed, H., Khan, A.~U., Qiu, S., Saqib, M., Anwar, S., Usman, M., Barnes, N., and Mian, A.
+\newblock A comprehensive overview of large language models.
+\newblock \emph{arXiv preprint arXiv:2307.06435}, 2023.
+
+\bibitem[Ouyang et~al.(2022)Ouyang, Wu, Jiang, Almeida, Wainwright, Mishkin, Zhang, Agarwal, Slama, Ray, Schulman, Hilton, Kelton, Miller, Simens, Askell, Welinder, Christiano, Leike, and Lowe]{ouyang2022training}
+Ouyang, L., Wu, J., Jiang, X., Almeida, D., Wainwright, C.~L., Mishkin, P., Zhang, C., Agarwal, S., Slama, K., Ray, A., Schulman, J., Hilton, J., Kelton, F., Miller, L., Simens, M., Askell, A., Welinder, P., Christiano, P., Leike, J., and Lowe, R.
+\newblock Training language models to follow instructions with human feedback, 2022.
+
+\bibitem[Park et~al.(2023)Park, Yoon, Hong, Yu, Pan, and Choi]{10161345}
+Park, J., Yoon, T., Hong, J., Yu, Y., Pan, M., and Choi, S.
+\newblock Zero-shot active visual search (zavis): Intelligent object search for robotic assistants.
+\newblock In \emph{2023 IEEE International Conference on Robotics and Automation (ICRA)}, pp.\  2004--2010, 2023.
+\newblock \doi{10.1109/ICRA48891.2023.10161345}.
+
+\bibitem[Ramakrishnan et~al.(2021)Ramakrishnan, Gokaslan, Wijmans, Maksymets, Clegg, Turner, Undersander, Galuba, Westbury, Chang, et~al.]{ramakrishnan2021habitat}
+Ramakrishnan, S.~K., Gokaslan, A., Wijmans, E., Maksymets, O., Clegg, A., Turner, J., Undersander, E., Galuba, W., Westbury, A., Chang, A.~X., et~al.
+\newblock Habitat-matterport 3d dataset (hm3d): 1000 large-scale 3d environments for embodied ai.
+\newblock \emph{arXiv preprint arXiv:2109.08238}, 2021.
+
+\bibitem[Ramakrishnan et~al.(2022)Ramakrishnan, Chaplot, Al-Halah, Malik, and Grauman]{ramakrishnan2022poni}
+Ramakrishnan, S.~K., Chaplot, D.~S., Al-Halah, Z., Malik, J., and Grauman, K.
+\newblock Poni: Potential functions for objectgoal navigation with interaction-free learning.
+\newblock In \emph{Computer Vision and Pattern Recognition (CVPR), 2022 IEEE Conference on}. IEEE, 2022.
+
+\bibitem[Sethian(1996)]{sethian1996fast}
+Sethian, J.~A.
+\newblock A fast marching level set method for monotonically advancing fronts.
+\newblock \emph{proceedings of the National Academy of Sciences}, 93\penalty0 (4):\penalty0 1591--1595, 1996.
+
+\bibitem[Shah et~al.(2023)Shah, Equi, Osinski, Xia, Ichter, and Levine]{shah2023lfg}
+Shah, D., Equi, M., Osinski, B., Xia, F., Ichter, B., and Levine, S.
+\newblock Navigation with large language models: Semantic guesswork as a heuristic for planning.
+\newblock In \emph{7th Annual Conference on Robot Learning}, 2023.
+\newblock URL \url{https://openreview.net/forum?id=PsV65r0itpo}.
+
+\bibitem[Van~der Walt et~al.(2014)Van~der Walt, Sch{\"o}nberger, Nunez-Iglesias, Boulogne, Warner, Yager, Gouillart, and Yu]{van2014scikit}
+Van~der Walt, S., Sch{\"o}nberger, J.~L., Nunez-Iglesias, J., Boulogne, F., Warner, J.~D., Yager, N., Gouillart, E., and Yu, T.
+\newblock scikit-image: image processing in python.
+\newblock \emph{PeerJ}, 2:\penalty0 e453, 2014.
+
+\bibitem[Yadav et~al.(2022)Yadav, Ramakrishnan, Turner, Gokaslan, Maksymets, Jain, Ramrakhya, Chang, Clegg, Savva, Undersander, Chaplot, and Batra]{habitatchallenge2022}
+Yadav, K., Ramakrishnan, S.~K., Turner, J., Gokaslan, A., Maksymets, O., Jain, R., Ramrakhya, R., Chang, A.~X., Clegg, A., Savva, M., Undersander, E., Chaplot, D.~S., and Batra, D.
+\newblock Habitat challenge 2022.
+\newblock \url{https://aihabitat.org/challenge/2022/}, 2022.
+
+\bibitem[Yamauchi(1997)]{yamauchi1997frontier}
+Yamauchi, B.
+\newblock A frontier-based approach for autonomous exploration.
+\newblock In \emph{Proceedings 1997 IEEE International Symposium on Computational Intelligence in Robotics and Automation CIRA'97.'Towards New Computational Principles for Robotics and Automation'}, pp.\  146--151. IEEE, 1997.
+
+\bibitem[Yu et~al.(2023{\natexlab{a}})Yu, Kasaei, and Cao]{yu2023conavgpt}
+Yu, B., Kasaei, H., and Cao, M.
+\newblock Co-navgpt: Multi-robot cooperative visual semantic navigation using large language models, 2023{\natexlab{a}}.
+
+\bibitem[Yu et~al.(2023{\natexlab{b}})Yu, Kasaei, and Cao]{yu2023l3mvn}
+Yu, B., Kasaei, H., and Cao, M.
+\newblock L3mvn: Leveraging large language models for visual target navigation.
+\newblock \emph{arXiv preprint arXiv:2304.05501}, 2023{\natexlab{b}}.
+
+\bibitem[Zhao et~al.(2023)Zhao, Zhang, He, Qiao, and Liu]{10161289}
+Zhao, Q., Zhang, L., He, B., Qiao, H., and Liu, Z.
+\newblock Zero-shot object goal visual navigation.
+\newblock In \emph{2023 IEEE International Conference on Robotics and Automation (ICRA)}, pp.\  2025--2031, 2023.
+\newblock \doi{10.1109/ICRA48891.2023.10161289}.
+
+\bibitem[Zhou et~al.(2023)Zhou, Zheng, Pryor, Shen, Jin, Getoor, and Wang]{zhou2023esc}
+Zhou, K., Zheng, K., Pryor, C., Shen, Y., Jin, H., Getoor, L., and Wang, X.~E.
+\newblock Esc: Exploration with soft commonsense constraints for zero-shot object navigation.
+\newblock \emph{arXiv preprint arXiv:2301.13166}, 2023.
+
+\end{thebibliography}

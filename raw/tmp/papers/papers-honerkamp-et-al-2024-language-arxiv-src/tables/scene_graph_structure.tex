@@ -1,0 +1,34 @@
+\begin{table*}
+    \centering
+    \caption{Scene Graph Structure}
+    \label{tab:scene_graph_structure}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{threeparttable}
+    \begin{tabularx}{\linewidth}{cl}
+      \toprule
+       Component & Description \\
+      \midrule
+       $\mathcal{G}_{\mathcal{V}} = (\mathcal{V},\mathcal{E})$
+ & Navigational Voronoi graph that undergoes sparsification and covers traversable map areas \\
+        & \\
+        $\downarrow$ & \\
+         & \\
+       $\mathcal{G}_{\mathcal{V}}^{\mathcal{R}} = (\mathcal{V}', \mathcal{E}')$ with 
+       $\mathcal{V}'=\{\mathcal{V}_1, \mathcal{V}_2, \ldots, \mathcal{V}_k \}$ & Deletion of edges with sufficient edge integrals computed over $\rho_{\mathcal{N}}$ (Eq. 2) results \\ 
+       where $\mathcal{V}_i \cap \mathcal{V}_j = \emptyset$ for all $i,j \in \{1,\ldots, k\}$ with $i \neq j$ & in pair-wise edge-disjoint sets $\mathcal{V}_i$ with each set covering a room $r_i$. \\
+        & \\
+        $\downarrow$ & \\
+         & \\
+         & We define the actual scene graph $\mathcal{G}_{S}$ over all object nodes $\mathcal{V}_{O}$ and room supernodes $\mathcal{V}_{R}$. \\
+        & Each room $r_i \in \mathcal{V}_{R}$ holds edges its corresponding Voronoi nodes $\mathcal{V}_i \in \mathcal{V}'$. \\
+        $\mathcal{G}_{S} = (\mathcal{V}_{O} \cup \mathcal{V}_\mathcal{R}\,,\, \mathcal{E}_{OR} \cup \mathcal{E}_{RR})$ & Each room $r_i \in \mathcal{V}_{R}$ (and its Voronoi nodes $\mathcal{V}_{i }$) undergoes semantic classification (Fig. 3).  \\
+         & The edges of $\mathcal{E}_{OR}$ connect objects $o \in \mathcal{G}_{S}$ with their associated room $r_i \in \mathcal{V}_{R}$ via Eq. 3. \\
+        & $\mathcal{E}_{RR}$ are the edges connecting neighboring rooms $r_i \in \mathcal{V}_{R}$ to one another. \\
+      \bottomrule
+    \end{tabularx}
+    \begin{tablenotes}[para,flushleft]
+       \footnotesize      
+       
+     \end{tablenotes}
+   \end{threeparttable}
+\end{table*}

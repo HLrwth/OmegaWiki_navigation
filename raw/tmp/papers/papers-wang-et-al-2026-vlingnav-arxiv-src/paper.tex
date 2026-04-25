@@ -1,0 +1,92 @@
+\documentclass[]{bytedance_seed}
+
+% single-column: \documentclass[]{bytedance_seed}, 
+%Please prioritize using single-column。
+
+% twocolumn: \documentclass[twocolumn]{bytedance_seed}
+
+\usepackage[toc,page,header]{appendix}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage{minitoc}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\input{package}
+\input{macro}
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%
+
+\title{VLingNav Embodied Navigation with Adaptive Reasoning and Visual-Assisted Linguistic Memory}
+% \title{VLingNav: Embodied Navigation with \\Adaptive Visual-Linguistic Resoning and Memory}
+
+\author{
+  Shaoan Wang$^{1,2,*}$, 
+  Yuanfei Luo$^{1,*}$,
+  Xingyu Chen$^{2,3,\dagger}$,
+  Aocheng Luo$^{2}$,\\ 
+  Dongyue Li$^{2}$, 
+  Chang Liu$^{2}$,
+  Sheng Chen$^{1,\ddagger}$, 
+  Yangang Zhang$^{1}$, 
+  Junzhi Yu$^{2,\dagger}$
+}
+
+%论文单位请使用ByteDance Seed
+\affiliation[1]{ByteDance Seed}
+\affiliation[2]{Peking University}
+\affiliation[3]{Zhongguancun Academy}
+
+
+\contribution[*]{Co-first authors}
+\contribution[\dagger]{Corresponding authors}
+\contribution[\ddagger]{Project lead}
+
+\input{sections/abstract}
+
+\date{\today}
+\correspondence{\email{wangshaoan@stu.pku.edu.cn}, \email{luoyuanfei@bytedance.com}}
+
+% You can add additional info fields as follows 
+\checkdata[Project Page]{\url{https://wsakobe.github.io/VLingNav-web/}}
+
+\begin{document}
+\maketitle
+
+%不需要目录就注释掉 注意目录不要和第一页放在一块 要有\newpage
+%\newpage
+%\tableofcontents
+%\newpage
+
+\input{sections/introduction_xchen}
+\input{sections/related_works}
+\input{sections/methodology}
+\input{sections/data_collection}
+\input{sections/training_recipe}
+\input{sections/experiment}
+\input{sections/discussion}
+\input{sections/limitation}
+
+\section{Acknowledgements}
+We sincerely thank Yunke Cai, Haiquan Chen, Shuai Chu, Taifeng Gao, Bo Jiang, Yunfei Li, Yunfei Liu, Tao Wang, Xibin Wu, and Tingshuai Yan for their strong support and fruitful discussions. % We gratefully acknowledge the Department Head, Hang Li, for his invaluable organizational support throughout this project.
+
+\clearpage
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\let\cleardoublepage\clearpage
+\pagestyle{empty}
+
+% \beginappendix
+% \input{sections/appendix}
+
+\end{document}

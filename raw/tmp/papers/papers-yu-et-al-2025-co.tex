@@ -1,0 +1,958 @@
+\title{Co-NavGPT Multi-Robot Cooperative Visual Semantic Navigation Using Vision Language Models}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+— Visual target navigation is a critical capability for autonomous robots operating in unknown environments, par- ticularly in human-robot interaction scenarios. While classical and learning-based methods have shown promise, most existing approaches lack common-sense reasoning and are typically designed for single-robot settings, leading to reduced efficiency and robustness in complex environments. To address these limitations, we introduce Co-NavGPT, a novel framework that integrates a Vision Language Model (VLM) as a global planner to enable common-sense multi-robot visual target navigation. Co-NavGPT aggregates sub-maps from multiple robots with diverse viewpoints into a unified global map, encoding robot states and frontier regions. The VLM uses this information to assign frontiers across the robots, facilitating coordinated and efficient exploration. Experiments on the Habitat-Matterport 3D (HM3D) demonstrate that Co-NavGPT outperforms existing baselines in terms of success rate and navigation efficiency, without requiring task-specific training. Ablation studies fur- ther confirm the importance of semantic priors from the VLM. We also validate the framework in real-world scenarios using quadrupedal robots. Supplementary video and code are available at: https://sites.google.com/view/co-navgpt2.
+\end{abstract}
+
+\section{Recovered Text}
+Co-NavGPT: Multi-Robot Cooperative Visual Semantic Navigation
+Using Vision Language Models
+Bangguo Yu, Qihao Yuan, Kailai Li, Hamidreza Kasaei, and Ming Cao
+Abstract— Visual target navigation is a critical capability for
+autonomous robots operating in unknown environments, par-
+ticularly in human-robot interaction scenarios. While classical
+and learning-based methods have shown promise, most existing
+approaches lack common-sense reasoning and are typically
+designed for single-robot settings, leading to reduced efficiency
+and robustness in complex environments. To address these
+limitations, we introduce Co-NavGPT, a novel framework that
+integrates a Vision Language Model (VLM) as a global planner
+to enable common-sense multi-robot visual target navigation.
+Co-NavGPT aggregates sub-maps from multiple robots with
+diverse viewpoints into a unified global map, encoding robot
+states and frontier regions. The VLM uses this information to
+assign frontiers across the robots, facilitating coordinated and
+efficient exploration. Experiments on the Habitat-Matterport
+3D (HM3D) demonstrate that Co-NavGPT outperforms existing
+baselines in terms of success rate and navigation efficiency,
+without requiring task-specific training. Ablation studies fur-
+ther confirm the importance of semantic priors from the
+VLM. We also validate the framework in real-world scenarios
+using quadrupedal robots. Supplementary video and code are
+available at: https://sites.google.com/view/co-navgpt2.
+I. INTRODUCTION
+Humans efficiently explore complex environments by
+leveraging common-sense knowledge of environmental struc-
+tures and collaborative strategies. Similarly, autonomous
+robots require reasoning abilities to effectively navigate and
+explore their environments. For example, consider a person
+instructing two robots in his house, “Hey, robots, please bring
+my cell phone to me.” In this task, implicitly, the first critical
+step is for the two robots to locate the specific object, namely
+the cell phone, collaboratively. Although substantial progress
+has been made in object-goal navigation and multi-robot
+exploration, efficiently enabling robots to collaboratively
+identify and locate target objects from visual inputs remains
+challenging due to semantic complexity and environmental
+intricacies. In this paper, we address the task of multi-robot
+visual target navigation, wherein multiple robots collabora-
+tively explore unknown environments to efficiently locate a
+specific target object. This capability serves as the enabling
+functionality for various practical robotic applications.
+Recent advances in simulation platforms [1], [2], large-
+scale 3D scene datasets [2], [3], map-based representa-
+tions [4], [5], and large foundation models [6], [7] have
+spurred significant interest in visual target navigation. Ex-
+isting approaches can be broadly categorized into end-to-
+end frameworks [6], [8] and modular pipelines [9], [10],
+All authors are with the Faculty of Science and Engineering, University
+of
+Groningen,
+9747
+AG
+Groningen,
+the
+Netherlands.
+\{b.yu,
+qihao.yuan, kailai.li, hamidreza.kasaei,
+m.cao\}@rug.nl
+Explore
+Frontier 3
+Frontier 2
+Frontier 1
+Vision Language Models
+Robot
+State
+Top-View
+Map
+Frontiers
+Find a TV
+Response
+Robot 1: Frontier 1
+Robot 2: Frontier 2
+p
+Fig. 1: Two robots visual target navigation example. When
+multiple unexplored frontiers are detected, the vision lan-
+guage model assigns the frontier for each robot based on the
+current observation and the target object.
+which aim to improve navigation performance by incor-
+porating spatial and semantic features [11], [12] through
+supervised or reinforcement learning. More recently, Vision
+Language Models (VLMs) have been introduced into nav-
+igation pipelines [13], [14], leveraging their strengths in
+semantic reasoning and object grounding. VLMs provide
+high-level semantic priors, enabling better understanding of
+object relationships and scene structure. However, the vast
+majority of existing methods are designed for single-robot
+settings. In large or complex environments, single-agent
+navigation often suffers from poor efficiency due to the need
+to explore vast unknown areas. Additionally, such systems
+are vulnerable to failure, as a single incorrect decision or
+unexpected obstacle can significantly delay or derail the
+navigation process. These limitations motivate the need for
+multi-robot collaboration in visual target navigation.
+Learning-based approaches typically require large amounts
+of data and corresponding computation to generalize across
+diverse environments, a challenge that becomes more pro-
+found in multi-robot scenarios [15]. With the emergence of
+VLMs, new opportunities have arisen for zero-shot and few-
+arXiv:2310.07937v3  [cs.RO]  6 May 2025
+shot planning in embodied tasks. VLMs possess inherent
+world knowledge and have shown promise as high-level plan-
+ners in instruction-following tasks [16], as well as in long-
+horizon, multi-agent coordination [17]–[19]. These capabil-
+ities make VLMs an ideal candidate for enabling common-
+sense reasoning in multi-robot exploration and navigation
+tasks.
+This paper addresses the challenge of multi-robot visual
+semantic navigation, wherein multiple robots collaboratively
+locate a target object in unknown environments. Specifi-
+cally, we introduce Co-NavGPT, a novel framework that
+leverages vision-language models to generate efficient ex-
+ploration and search policies for multi-robot cooperation.
+Within this framework, a VLM functions as a global planner,
+strategically assigning unexplored frontier regions to each
+robot. An illustrative example of visual target navigation,
+locating a television, is presented in Fig. 1. After mapping
+their environment, robots must select their next exploration
+frontier. Utilizing contextual information from the observed
+environment map, each robot’s state, and the given naviga-
+tion target, a VLM allocates the most relevant frontiers to
+individual robots, enhancing collaborative search efficiency.
+We evaluate Co-NavGPT on the Habitat simulation plat-
+form [20], comparing its navigation performance against
+existing multi-robot methods within extensive photorealistic
+3D environments from HM3D [3]. Ablation experiments
+further validate the effectiveness of integrating VLMs in
+multi-robot navigation tasks. Additionally, we demonstrate
+our method’s practical applicability using two quadrupedal
+robots in real-world experiments. In contrast to other multi-
+robot navigation methods, Co-NavGPT uniquely utilizes
+VLMs to encode frontier-enhanced environment representa-
+tions, thereby significantly improving scene understanding
+and cooperative navigation efficiency. Our results highlight
+the substantial potential of VLMs for managing complex
+multi-robot collaborative tasks.
+Our contributions are summarized as follows:
+• We propose Co-NavGPT, a novel framework that
+merges multi-robot observations into a global semantic
+map. The framework uses vision-language models to
+guide robots toward efficient collaborative exploration
+and navigation in unknown environments.
+• We design a VLM-based global planner that allocates
+frontier goals based on spatial context and semantic
+cues, enabling scalable multi-robot coordination without
+requiring task-specific training.
+• Experiments on HM3D demonstrate that our proposed
+multi-robot cooperative framework significantly im-
+proves visual target navigation performance. Further-
+more, we validate Co-NavGPT in real-world scenarios
+using two quadruped robotic platforms and achieve real-
+time performance in effective multi-robot navigation.
+II. RELATED WORK
+A. Visual Semantic Navigation
+Visual semantic navigation is a fundamental capability for
+intelligent agents, inspired by human-like semantic reasoning
+and object search. Early classical approaches constructed
+metric or topological maps of the environment and planned
+paths to target objects accordingly. More recently, end-to-
+end learning methods have gained traction. [8] introduced
+a reinforcement learning-based policy that encodes RGB
+observations and target images into a joint embedding space.
+Subsequent works have enhanced navigation performance
+through imitation learning [21], graph-based scene repre-
+sentations [11], auxiliary perception tasks [22], CLIP-based
+vision backbones [6], and data augmentation [23]. However,
+monolithic learning policies often suffer from poor sample
+efficiency and generalization to unseen environments. To
+address these limitations, [9] proposed a modular framework
+that separates semantic mapping, global planning, and local
+control, requiring learning only at the high-level planning
+stage. This design improves both learning efficiency and
+transferability. Subsequently, diverse feature representations,
+including topological graph [24], geometry [25], and seman-
+tic [26] maps, or potential functions [10], have been em-
+ployed to train high-level policies. Zero-shot [27], [28] and
+few-shot [10], [29] multi-modal frameworks further enhance
+scene generalization. However, single-robot methods still
+face limited exploration efficiency and low fault tolerance,
+especially in large or complex environments. In this work, we
+extend visual semantic navigation to multi-robot cooperative
+scenarios in unknown spaces, aiming to leverage VLMs for
+faster and more robust multi-robot target search.
+B. Multi-Robot Cooperative Navigation
+Many studies have addressed the limitations of single-
+robot systems by examining multi-robot cooperation across
+various domains, including active mapping [30], explo-
+ration [31], and target search [15]. Classical planning-based
+methods primarily focus on coordinating multiple robots for
+goal assignment [32], as exemplified by challenges like the
+multiple traveling salesman problem. In exploration tasks,
+both multi-agent reinforcement learning [31], [33] and graph-
+based methods [30] have been proposed to extend single-
+agent planners to multi-agent settings. [15] emphasized
+multi-agent visual semantic navigation, leveraging scene
+prior knowledge to locate objects within maps and sub-
+sequently formulating the navigation policy via reinforce-
+ment learning. While both planning-based and learning-based
+techniques have achieved success in multi-robot tasks, they
+often require real-world common-sense learning for robot
+assignment. In contrast, vision-language models encode rich,
+generalized prior knowledge, making them well-suited for
+multi-robot navigation. [19] employed large language mod-
+els (LLMs) as planners to facilitate collaboration among
+agents and humans in dialogue-driven scenarios. Building on
+this line of work, [18] incorporated domain knowledge via
+prompt engineering to guide multi-agent cooperation. [34]
+enabled the robots to discuss and reason about task strategies
+using LLMs. Recent work by [35] showed that structured
+annotations can improve VLMs interaction, motivating the
+adoption of mark-based visual prompting in both manip-
+ulation [36] and navigation [37] tasks. Building on these
+Environment
+ܽଵ, ܽଶ, …
+RGBD Image
+Response:
+Robot 1: frontier\_0
+Robot 2: frontier\_2
+…
+Local Policy
+Object Goal Nav: Find a Sofa
+Textual
+Prompt
+Robot 1
+…
+Merged 3D Map
+Task Definition
+Task Goal
+Robot Definition
+Robot
+State
+Frontiers
+GPS+Compass
+Mapping
+RGBD Image
+Robot 2
+GPS+Compass
+Mapping
+Pointcloud Map
+Navigation Strategy
+Understand Maps
+Collaborative Decision
+Self-Criticism
+I-O Format
+Observation
+Action Space
+All Candidate Frontiers
+VLM
+Top-view
+Map
+Point Cloud Map
+Point Cloud Map
+Obstacle Map
+3D Map with
+Planned Paths
+…
+Fig. 2: System architecture of the proposed multi-robot navigation framework. Each robot processes RGB-D observations to
+generate a local point cloud map, which is then merged into a global 3D map. The merged map, robot states, and candidate
+frontiers are encoded into a prompt and passed to a vision-language model, which acts as a global planner to assign frontier
+goals to each robot. A local policy then computes paths to the assigned frontiers based on the obstacle map, enabling
+coordinated exploration and target search.
+insights, our framework integrates a VLM as a global planner
+using frontier-based visual prompting. This enables contex-
+tual reasoning and robot-to-frontier assignment, resulting in
+more efficient exploration and search. To the best of our
+knowledge, VLMs have not yet been applied to these tasks.
+III. THE PROPOSED METHOD
+A. Task Definition
+In the multi-robot visual target navigation task, all robots
+cooperate to locate an object of a specified category within
+unknown scenes. The set of categories is described by C =
+\{c1, . . . , cm\} and the set of scenes can be represented by S =
+\{s1, . . . , sk\}. For each episode, n robots R =
+
+r1, . . . , rn
+are initialized at the same position pi within scene si, but
+with different initial orientations. All robots are assigned
+the same target category ci. Thus, each episode is defined
+by Ti = \{N, si, ci, pi\}. At each time step t, each robot
+ri receives an observation oi
+t from its own perspective and
+performs an action ai
+t simultaneously. The observation oi
+contains RGB-D images I, the location and orientation p
+of the robot, and the object category c. The action space
+a ∈A consists of six discrete actions: move forward,
+turn left, turn right, look up, look down, and
+stop. Executing move forward advances the robot by
+25 cm, while the rotation actions change the robot’s orienta-
+tion by 30◦in the corresponding direction. The stop action
+is triggered when the robot is close to the target object. An
+episode is considered successful if the robot issues the stop
+action while within 0.1 m of the target. Each robot is allowed
+a maximum of 500 time steps per episode.
+B. Overview
+As illustrated in Fig. 2, our framework leverages VLMs
+for goal selection in a multi-robot navigation setting. Each
+robot collects RGB-D observations to generate a local point
+cloud map. These individual maps are then merged into a
+global 3D representation based on the robots’ positions. The
+merged map, along with each robot’s state, a top-view map,
+and the set of detected frontiers, is encoded into a structured
+prompt and provided to the VLM. The VLM functions as a
+global planner, assigning distinct frontier goals to each robot
+based on contextual understanding. Given these long-horizon
+assignments, a local policy plans collision-free paths over the
+obstacle map, enabling each robot to explore and search for
+the target object efficiently.
+C. Map Representation
+1) 3D Point Cloud Map: For each robot ri, given a
+sequence of RGB-D images Ii = \{Ii
+1, . . . , Ii
+t\} and corre-
+sponding poses Pi = \{pi
+1, . . . , pi
+t\}, a 3D point cloud map
+Mi is constructed incrementally. At each frame Ii
+t, an open-
+vocabulary object detector Det(·) is first applied to identify
+candidate bounding boxes. A class-agnostic segmentation
+model Seg(·) then extracts segmentation masks for the de-
+tected objects. Depth information from each masked region,
+along with unsegmented areas, is projected into the global
+3D frame using Fproj(·) based on the current pose pi
+t. The
+local map Mi is updated with each incoming observation. To
+construct the global point cloud map M, all local maps Mi
+are merged into a common global coordinate frame according
+to each robot’s estimated pose:
+M =
+n
+X
+i=1
+t
+X
+τ=1
+Fproj
+ Seg(Det(Ii
+τ)), pi
+τ
+
+.
+(1)
+Each semantic mask is accordingly projected onto the global
+semantic point cloud map. To further refine the map, we
+apply DBSCAN clustering [38] to filter out noisy points.
+2) 2D Exploration Map: To support efficient exploration,
+we construct a 2D exploration map used for frontier extrac-
+tion and path planning. The 2D map is initialized with zeros
+at the beginning of each episode, with the robot positioned
+at the center. All 3D point cloud data M is projected onto
+a top-down 2D grid map, which consists of two channels:
+an obstacle map and an explored map. Points above the
+floor are selected and projected onto the obstacle map, while
+all 3D points contribute to the explored map. Frontiers are
+extracted from the boundaries of these two channels. First,
+the edge of the explored area is identified by detecting the
+largest contours in the explored map. Then, the frontier map
+is computed by dilating the obstacle edge and subtracting it
+from the explored area. Connected neighborhood analysis is
+applied to group frontier cells into clusters, and small clusters
+are discarded as noise. The resulting frontiers provide spatial
+candidates for the VLM-based planner described in the
+following section.
+D. VLM-based Multi-Robot Exploration
+After constructing the 3D point cloud and 2D exploration
+maps, the VLM is used to enable efficient multi-robot explo-
+ration by assigning frontiers to each robot. This is achieved
+via a specifically designed prompting scheme that encodes
+spatial and semantic context.
+1) Multi-Modal Prompting: To handle the complexity of
+environments, we design both textual and visual prompts to
+enhance the VLM’s understanding of the explored context.
+Visual Prompt: The visual prompt is derived from the
+global 3D point cloud, rendered into a colored top-view map
+that shares the same coordinate system and resolution as the
+2D exploration map. Each robot’s position is annotated using
+a circle and labeled with a unique ID. Since multiple frontiers
+may exist at each step, we generate one visual map per
+candidate, each masked with a frontier and labeled with its
+ID in the top-left corner to assist the VLM in identification.
+These maps provide both semantic and geometric informa-
+tion, enabling the VLM to reason over spatial configurations.
+An example of the visual prompt is shown in Fig. 2.
+Textual Prompt: The textual prompt encodes the task
+objective, environment assumptions, and expected output for-
+mat. It is designed to clarify the task structure and facilitate
+effective frontier assignment. The prompt includes: (i) a
+task description, (ii) contextual background, (iii) reasoning
+requirements, and (iv) a standardized input-output format.
+An example is shown below:
+Task: Locate the given target
+Context:
+We have multiple robots. Each robot perceives the environment
+and can navigate to explore unknown areas.
+The global top-view map shows the positions of each robot,
+candidate frontiers, and their IDs.
+Requirements:
+Understand: the scene layout, the robots’ state, and the frontiers.
+Analyze: collaborative exploration and efficient target searching.
+Decide: a frontier assignment policy such that each robot moves
+to an optimal frontier.
+Justify: Reconsider the decision with a concise explanation.
+Input: Multiple top-view maps, each containing one candidate
+frontier. A target object category is provided.
+Output: A JSON object indicating the frontier IDs assigned to
+each robot.
+Given the above, the textual and visual prompts inject
+structured commonsense into the VLM, improving its ability
+to generate accurate and explainable frontier assignments.
+Once the prompt is complete, it is passed to the VLM to
+obtain the final assignment for each robot.
+2) Decision Making: As noted in prior work [16], [17],
+while vision-language models are effective at generating
+high-level plans, they are less reliable for fine-grained low-
+level control. To address this, we use the VLM solely for
+global goal assignment. At each global step, an updated
+point cloud map is used to construct a visual prompt that
+captures both environmental and robot-specific information.
+The VLM then assigns a frontier waypoint to each robot,
+as illustrated in Fig. 2. The frontier assignment is guided
+by two criteria: (i) collaborative exploration of unknown
+regions, and (ii) semantic relevance to the target object. This
+encourages the selection of frontiers that not only expand the
+map coverage but are also more likely to be near the target
+based on the top-view semantic layout. If no viable frontiers
+are available, random points within the explored space are
+selected as fallback goals. The global planner updates these
+long-term goals every 25 local steps.
+3) Local Policy: Once a long-term goal is assigned,
+each robot plans a path using the Fast Marching Method
+(FMM) [39] from its current position to the goal. A short-
+range local goal is then selected along this path. The final
+action at ∈A is computed to reach this local goal, taking
+into account obstacles and robot dynamics. At each step,
+the robot updates its local map and recalculates the local
+goal based on new sensor observations. This local policy
+compensates for the limitations of VLMs in fine-grained
+decision-making, ensuring smooth and efficient navigation.
+(a) step 25
+(b) step 50
+(c) step 75
+(d) step 85
+Fig. 3: Visualization of the visual target navigation process in the Habitat simulator using two robots to locate a bed. The
+top row shows first-person RGB observations from both robots (Agent 0 in red, Agent 1 in blue) at different time steps. The
+bottom row presents the corresponding 2D exploration map and 3D point cloud map. The red and blue lines represent the
+respective paths of Agent 0 and Agent 1. Red and blue dots denote frontier goals assigned by the vision-language model.
+IV. EXPERIMENTS
+In this section, we compare our method with other multi-
+robot map-based baselines in the simulation to evaluate the
+performance of our framework. Additionally, we apply our
+process in two real-world robot platforms to validate its
+practicality for multi-robot navigational tasks.
+A. Simulation Experiment
+1) Dataset:
+We
+conduct
+experiments
+using
+the
+HM3D v0.2 dataset [3], which features high-resolution,
+photorealistic 3D reconstructions of real-world environments.
+Compared to earlier datasets [2], [8], HM3D offers larger
+and more complex scenes. Following the standard protocol,
+we use 36 validation scenes containing 1,000 episodes with
+semantic object annotations. We select six goal categories,
+following [9]: chair, sofa, plant, bed, toilet, and TV.
+2) Settings: All experiments are conducted using the
+Habitat simulator [20]. Each robot receives 480×640 RGB-
+D observations, odometry information, and a goal category
+encoded as an integer. We use YOLOv8 [40] for open-
+vocabulary detection Det(·) and Mobile-SAM [41] for class-
+agnostic segmentation Seg(·). The 2D exploration map cov-
+ers a 24 × 24 m area with a resolution of 0.05 m. For global
+planning, we employ GPT-4o [7] via the OpenAI API as
+the VLM. A visual prompt is generated at each global
+planning step to represent all robots and the environment
+state, and the VLM outputs a JSON to assign frontier goals.
+Our implementation is based on publicly available codes
+from [42], using two robots per episode, both starting from
+the same position with different initial orientations. The
+3D point cloud map and robot state are visualized using
+Open3D [43].
+3) Evaluation Metrics: We follow [44] to evaluate our
+method using the Success Rate (SR), Success weighted by
+the Path Length (SPL), and Distance to Goal (DTG) for
+multi-robot tasks. SR is defined as
+1
+N
+PN
+i=1 Si, and SPL
+is defined as
+1
+N
+PN
+i=1 Si
+li
+max(li,pi), where N is the number
+of episodes, Si = 1 is considered successful if any robot
+successfully locates the target; otherwise, the episode is
+deemed a failure. li denotes the shortest trajectory length
+from the start position to one of the success positions, pi
+stands for the shortest robot’s trajectory length in the current
+episode i. Lastly, DTG represents the minimal distance
+between the robots and the target goal when the episode
+ends.
+4) Baselines: To evaluate the navigation performance of
+our method, we compare it against several baselines. All
+baselines share the same framework for map construction
+using object detection; however, they differ in the global
+policy used for assigning robots to frontiers. After frontier
+selection, all robots follow the same local planning policy to
+execute actions.
+• Greedy [45]: Frontiers are assigned to robots in a
+greedy manner. Each robot selects the nearest unas-
+signed frontier as its goal.
+• Cost-Utility [46]: Each frontier cell f ∈F is scored
+using a cost-utility function:
+SCU(f) = U(f) −λCUC(f) ,
+(2)
+where U(f) denotes the utility based on frontier size,
+and C(f) represents the distance from the robot to
+the frontier. The parameter λCU balances the trade-off
+between utility and cost. Each robot selects the frontier
+with the highest SCU(f) score.
+• Random Sampling: Inspired by [29], this method
+randomly samples long-term goals from the map. This
+baseline reflects the potential of stochastic goal selection
+in complex and unstructured environments.
+• Multi-SemExp [9]: We extend the SemExp framework
+to a multi-robot setting. Two robots jointly explore the
+environment, and the task is considered successful if
+either robot finds the target object.
+5) Results
+and
+Discussion:
+The
+quantitative
+results
+are summarized in Table I. Among traditional baselines,
+the Cost-Utility method outperforms the Greedy strategy,
+demonstrating the benefit of jointly considering frontier size
+and travel cost during goal assignment. Interestingly, the
+random sampling strategy achieves even better performance
+TABLE I: Results of Comparative Study.
+Method
+SR↑
+SPL↑
+DTG↓
+Greedy [45]
+0.611
+0.328
+2.239
+Cost-Utility [46]
+0.625
+0.323
+2.030
+Random Sample on Map
+0.636
+0.336
+2.048
+Multi-SemExp [9]
+0.612
+0.327
+2.234
+Co-NavGPT (Ours)
+0.666
+0.368
+1.684
+TABLE II: Results of Ablation Study in HM3D.
+Ablation NUM Visual Prompt
+VLM
+Success↑SPL↑
+Single
+1
+Top-view Map
+GPT4o
+0.579
+0.211
+Mini.
+2
+Top-view Map GPT4o-mini
+0.641
+0.307
+Obs.
+2
+Obstacle Map
+GPT4o
+0.645
+0.363
+Ours
+2
+Top-view Map
+GPT4o
+0.666
+0.368
+than Cost-Utility. This suggests that long-range random
+exploration can help robots quickly spread out across large,
+unknown environments and cover more ground early. The
+Multi-SemExp baseline does not perform as well, likely
+due to limitations in its global policy, which was trained
+on small-scale local maps [9] and does not generalize well
+to larger multi-robot settings. Our proposed method, Co-
+NavGPT, consistently outperforms all baselines across all
+three metrics (SR, SPL, and DTG). These results demonstrate
+the effectiveness of the VLM-based reasoning in assigning
+semantically meaningful and spatially efficient goals for col-
+laborative exploration. An example trajectory of a successful
+episode in which the target is a bed is illustrated in Fig. 3.
+The sequence demonstrates how robots collaboratively ex-
+plore different regions to efficiently locate the target.
+6) Ablation Study: To evaluate the contribution of indi-
+vidual components in our framework, we conduct ablation
+studies on the HM3D dataset using the following variants:
+• Single: A single-robot configuration guided by a VLM-
+based global planning.
+• Mini.: Replacing GPT-4o [7] with the lighter GPT-4o-
+mini [47] to assess the impact of the VLM scale.
+• Obs.: Replacing the top-view semantic map with an
+obstacle-only map, while maintaining identical visual
+prompting format.
+The results, shown in Table II, demonstrate that our full
+model achieves the best performance in both success rate
+and SPL. Replacing the top-view map with the obstacle
+map (Obs.) leads to a drop in success rate, indicating
+the importance of semantic context (e.g., color and layout)
+in the VLM-based decision making. Substituting GPT-4o
+with GPT-4o-mini (Mini.) reduces performance across both
+metrics, suggesting that the reasoning capability of larger
+VLMs contributes significantly to task effectiveness. Finally,
+the single-robot configuration (Single) yields the lowest per-
+formance, highlighting the robustness and scalability benefits
+of the multi-robot framework.
+7) Failure Cases: Although our framework achieves high
+success rates across a wide range of scenes, we observe
+several failure cases that highlight its current limitations and
+opportunities for future improvement. In the experiments
+in the HM3D dataset, approximately 14\% of failures are
+attributed to exploration issues, while around 20\% stem
+from object detection errors. Exploration-related failures are
+primarily caused by situations where robots become trapped
+in incomplete or poorly reconstructed regions of the scene
+(e.g., topological holes), or where the target object is either
+absent, undetectable, or located on a different floor. Multi-
+floor navigation remains a challenge under the current setup.
+Detection-related failures mainly result from misclassifica-
+tions or missed detections, which serve as the primary
+detection backbone. In some cases, robots stop prematurely
+at positions distant from the actual target due to incorrect
+detections. Addressing these limitations, particularly in ro-
+bust multi-level planning and more reliable open-vocabulary
+object detection, remains an important direction for future
+work.
+B. Real-World Experiment
+We implement our framework for two Unitree Go2
+quadruped robots, each equipped with a RealSense D455
+RGB-D camera and a Livox Mid-360 LiDAR. The multi-
+agent system is deployed in a real-world, previously unseen
+lab environment. The navigation tasks include locating ob-
+jects, namely, a chair, a sink, and a person. To facilitate
+the real-world deployment, we configure the sensors and
+modules according to the settings as IV-A.2 in the simulation.
+The RGB-D camera is adjusted to match the resolution
+and depth range as in the simulation. Due to sensor noise
+caused by lighting and hardware variations, we apply DB-
+SCAN [38] to cluster dense point regions and filter outliers
+in the point cloud. We exploit the onboard Livox Mid-360
+LiDAR with the built-in IMU and employ FAST-LIO2 for
+localization [48], and conduct camera-to-LiDAR extrinsic
+calibration [49] to align depth data into the global frame.
+Before exploration begins, we apply Generalized-ICP [50] to
+compute initial pose alignment between the two robots, set-
+ting Robot 0’s initial frame as the global reference. Once the
+map is constructed from RGB-D observations, frontiers are
+extracted and assigned by the vision-language model. Based
+on the map and robot positions, our framework generates
+waypoints and corresponding discrete navigation actions.
+Figure 4 demonstrates three cases, where the proposed Co-
+NavGPT enabled cooperative navigation of different targets
+using the two quadruped robots. In each scenario, the VLM
+successfully assigns complementary frontiers to the robots,
+enabling cooperative exploration and efficient target search.
+The entire system runs in real time at approximately 5 FPS,
+which is sufficient for multi-robot navigation tasks in indoor
+environments.
+All perception and planning modules, including YOLOv8
+[40], Mobile-SAM [41], and our VLM-based planner, are
+deployed on a workstation equipped with an NVIDIA RTX
+4090 GPU. Sensor processing, LiDAR-based localization,
+Target
+Robot\_0’s View
+Robot\_1’s View
+Exploration Map
+3D Point Cloud Map
+Robot\_0
+Robot\_1
+Step 0
+Step 25
+Step 50
+Step 0
+Step 25
+Step 50
+S
+0
+Step 0
+(a) Target: A sink.
+Target
+Robot\_0’s View
+Robot\_1’s View
+Exploration Map
+3D Point Cloud Map
+Step 0
+Robot\_1
+Robot\_0
+Step 25
+Step 50
+Step 75
+Step 0
+Step 25
+Step 50
+Step 75
+St
+0
+(b) Target: A person.
+Robot\_0’s View
+Robot\_1’s View
+Exploration Map
+3D Point Cloud Map
+(c) Target: A chair.
+Fig. 4: Real-world multi-robot visual target navigation. Each
+scene shows the first-person RGB images, the exploration
+map, and the 3D point cloud map. In (a), the robots search
+for a sink; (b) search for a person; (c) search for a chair. Red
+and blue lines denote the trajectories of the two robots.
+and low-level control modules run onboard the robots. Our
+framework is hardware-agnostic and can be flexibly de-
+ployed, as it only requires RGB-D observations and pose
+estimates as input, and outputs discrete navigation actions.
+V. CONCLUSIONS
+We presented Co-NavGPT, a novel framework that lever-
+ages vision-language models for multi-robot cooperative
+visual target navigation. By encoding scene-level infor-
+mation into structured visual prompts, a VLM functions
+as a global planner, enabling efficient frontier assignment
+for collaborative exploration and object search. Extensive
+experiments in simulation demonstrate that our approach
+significantly outperforms existing multi-robot baselines in
+terms of success rate and path efficiency, without relying
+on any task-specific learning. Real-world experiments also
+validate its practicality for multi-robot navigational tasks.
+These results highlight the strong potential of VLMs in
+coordinating complex multi-agent behaviors. Future work
+includes investigating tighter integration between VLMs and
+embodied agents in 3D environments, particularly toward
+interactive decision-making, dynamic replanning, and closed-
+loop real-time control.
+REFERENCES
+[1] A. Szot, A. Clegg, E. Undersander, E. Wijmans, Y. Zhao, J. Turner,
+N. Maestre, M. Mukadam, D. Chaplot, O. Maksymets, A. Gokaslan,
+V. Vondrus, S. Dharur, F. Meier, W. Galuba, A. Chang, Z. Kira,
+V. Koltun, J. Malik, M. Savva, and D. Batra, “Habitat 2.0: Training
+Home Assistants to Rearrange their Habitat,” Advances in Neural
+Information Processing Systems, vol. 1, pp. 251–266, 2021.
+[2] F. Xia, A. R. Zamir, Z. He, A. Sax, J. Malik, and S. Savarese,
+“Gibson Env: Real-World Perception for Embodied Agents,” in 2018
+IEEE/CVF Conference on Computer Vision and Pattern Recognition,
+pp. 9068–9079, IEEE, jun 2018.
+[3] S. K. Ramakrishnan, A. Gokaslan, E. Wijmans, O. Maksymets,
+A. Clegg, J. Turner, E. Undersander, W. Galuba, A. Westbury, A. X.
+Chang, M. Savva, Y. Zhao, and D. Batra, “Habitat-Matterport 3D
+Dataset (HM3D): 1000 Large-scale 3D Environments for Embodied
+AI,” ArXiv, sep 2021.
+[4] C. Huang, O. Mees, A. Zeng, and W. Burgard, “Visual Language
+Maps for Robot Navigation,” in Proceedings - IEEE International
+Conference on Robotics and Automation, vol. 2023-May, pp. 10608–
+10615, IEEE, 2023.
+[5] Q. Gu, A. Kuwajerwala, S. Morin, K. M. Jatavallabhula, B. Sen,
+A. Agarwal, C. Rivera, W. Paul, K. Ellis, R. Chellappa, C. Gan,
+C. M. de Melo, J. B. Tenenbaum, A. Torralba, F. Shkurti, and L. Paull,
+“ConceptGraphs: Open-Vocabulary 3D Scene Graphs for Perception
+and Planning,” 2024 IEEE International Conference on Robotics and
+Automation (ICRA), pp. 5021–5028, 2023.
+[6] A. Khandelwal, L. Weihs, R. Mottaghi, and A. Kembhavi, “Simple but
+Effective: CLIP Embeddings for Embodied AI,” in 2022 IEEE/CVF
+Conference on Computer Vision and Pattern Recognition (CVPR),
+pp. 14809–14818, IEEE, jun 2022.
+[7] OpenAI, “Gpt-4o: Advancing cost-efficient intelligence,” 2024. Tech-
+nical Report.
+[8] Y. Zhu, R. Mottaghi, E. Kolve, J. J. Lim, A. Gupta, L. Fei-Fei, and
+A. Farhadi, “Target-driven visual navigation in indoor scenes using
+deep reinforcement learning,” in Proceedings - IEEE International
+Conference on Robotics and Automation, pp. 3357–3364, IEEE, may
+2017.
+[9] D. S. Chaplot, D. Gandhi, A. Gupta, and R. Salakhutdinov, “Object
+goal navigation using goal-oriented semantic exploration,” Advances in
+Neural Information Processing Systems, vol. 2020-Decem, pp. 1–12,
+2020.
+[10] S. K. Ramakrishnan, D. S. Chaplot, Z. Al-Halah, J. Malik, and
+K. Grauman, “PONI: Potential Functions for ObjectGoal Navigation
+with Interaction-free Learning,” Proceedings of the IEEE Computer
+Society Conference on Computer Vision and Pattern Recognition,
+vol. 2022-June, pp. 18868–18878, 2022.
+[11] Y. Lyu, Y. Shi, and X. Zhang, “Improving Target-driven Visual Navi-
+gation with Attention on 3D Spatial Relationships,” Neural Processing
+Letters, vol. 54, no. 5, pp. 3979–3998, 2022.
+[12] R. Druon, Y. Yoshiyasu, A. Kanezaki, and A. Watt, “Visual object
+search by learning spatial context,” IEEE Robotics and Automation
+Letters, vol. 5, no. 2, pp. 1279–1286, 2020.
+[13] J. Liang, W. Huang, F. Xia, P. Xu, K. Hausman, B. Ichter, P. Florence,
+and A. Zeng, “Code as Policies: Language Model Programs for
+Embodied Control,” Proceedings - IEEE International Conference on
+Robotics and Automation, vol. 2023-May, pp. 9493–9500, 2023.
+[14] G. Zhou, Y. Hong, and Q. Wu, “NavGPT: Explicit Reasoning in
+Vision-and-Language Navigation with Large Language Models,” Pro-
+ceedings of the AAAI Conference on Artificial Intelligence, vol. 38,
+no. 7, pp. 7641–7649, 2024.
+[15] X. Liu, D. Guo, H. Liu, and F. Sun, “Multi-Agent Embodied Visual
+Semantic Navigation with Scene Prior Knowledge,” IEEE Robotics
+and Automation Letters, vol. 7, no. 2, pp. 3154–3161, 2022.
+[16] W. Huang, P. Abbeel, D. Pathak, and I. Mordatch, “Language Models
+as Zero-Shot Planners: Extracting Actionable Knowledge for Embod-
+ied Agents,” Proceedings of Machine Learning Research, vol. 162,
+pp. 9118–9147, 2022.
+[17] C. H. Song, B. M. Sadler, J. Wu, W. L. Chao, C. Washington, and
+Y. Su, “LLM-Planner: Few-Shot Grounded Planning for Embodied
+Agents with Large Language Models,” Proceedings of the IEEE
+International Conference on Computer Vision, pp. 2986–2997, dec
+2023.
+[18] S. Hong, M. Zhuge, J. Chen, X. Zheng, Y. Cheng, C. Zhang, J. Wang,
+Z. Wang, S. K. S. Yau, Z. Lin, L. Zhou, C. Ran, L. Xiao, C. Wu,
+and J. Schmidhuber, “Metagpt: Meta Programming for a Multi-Agent
+Collaborative Framework,” 12th International Conference on Learning
+Representations, ICLR 2024, 2024.
+[19] H. Zhang, W. Du, J. Shan, Q. Zhou, Y. Du, J. B. Tenenbaum, T. Shu,
+and C. Gan, “Building Cooperative Embodied Agents Modularly With
+Large Language Models,” 12th International Conference on Learning
+Representations, ICLR 2024, pp. 1–22, 2024.
+[20] M. Savva, A. Kadian, O. Maksymets, Y. Zhao, E. Wijmans, B. Jain,
+J. Straub, J. Liu, V. Koltun, J. Malik, D. Parikh, and D. Batra,
+“Habitat: A Platform for Embodied AI Research,” in 2019 IEEE/CVF
+International Conference on Computer Vision (ICCV), vol. 2019-
+Octob, pp. 9338–9346, IEEE, oct 2019.
+[21] R. Ramrakhya, E. Undersander, D. Batra, and A. Das, “Habitat-Web:
+Learning Embodied Object-Search Strategies from Human Demon-
+strations at Scale,” Proceedings of the IEEE Computer Society Con-
+ference on Computer Vision and Pattern Recognition, vol. 2022-June,
+pp. 5163–5173, apr 2022.
+[22] J. Ye, D. Batra, A. Das, and E. Wijmans, “Auxiliary Tasks and
+Exploration Enable ObjectGoal Navigation,” Proceedings of the IEEE
+International Conference on Computer Vision, pp. 16097–16106,
+2021.
+[23] O. Maksymets, V. Cartillier, A. Gokaslan, E. Wijmans, W. Galuba,
+S. Lee, and D. Batra, “THDA: Treasure Hunt Data Augmentation
+for Semantic Navigation,” Proceedings of the IEEE International
+Conference on Computer Vision, pp. 15354–15363, 2021.
+[24] D. S. Chaplot, R. Salakhutdinov, A. Gupta, and S. Gupta, “Neural
+topological SLAM for visual navigation,” in Proceedings of the
+IEEE Computer Society Conference on Computer Vision and Pattern
+Recognition, pp. 12872–12881, 2020.
+[25] D. S. Chaplot, D. Gandhi, S. Gupta, A. Gupta, and R. Salakhutdinov,
+“Learning To Explore Using Active Neural Slam,” in 8th International
+Conference on Learning Representations, ICLR 2020, apr 2020.
+[26] Y. Liang, B. Chen, and S. Song, “SSCNav: Confidence-Aware Seman-
+tic Scene Completion for Visual Semantic Navigation,” in Proceed-
+ings - IEEE International Conference on Robotics and Automation,
+vol. 2021-May, pp. 13194–13200, IEEE, may 2021.
+[27] A. Majumdar, G. Aggarwal, B. Devnani, J. Hoffman, and D. Batra,
+“ZSON: Zero-Shot Object-Goal Navigation using Multimodal Goal
+Embeddings,” Advances in Neural Information Processing Systems,
+vol. 35, pp. 32340–32352, jun 2022.
+[28] Z. Al-Halah, S. K. Ramakrishnan, and K. Grauman, “Zero Experience
+Required: Plug \& Play Modular Transfer Learning for Semantic
+Visual Navigation,” Proceedings of the IEEE Computer Society Con-
+ference on Computer Vision and Pattern Recognition, vol. 2022-June,
+pp. 17010–17020, 2022.
+[29] B. Yu, H. Kasaei, and M. Cao, “L3MVN: Leveraging Large Language
+Models for Visual Target Navigation,” IEEE International Conference
+on Intelligent Robots and Systems, pp. 3554–3560, 2023.
+[30] K. Ye, S. Dong, Q. Fan, H. Wang, L. Yi, F. Xia, J. Wang, and B. Chen,
+“Multi-Robot Active Mapping via Neural Bipartite Graph Matching,”
+Proceedings of the IEEE Computer Society Conference on Computer
+Vision and Pattern Recognition, vol. 2022-June, pp. 14819–14828,
+2022.
+[31] C. Yu, X. Yang, J. Gao, H. Yang, Y. Wang, and Y. Wu, “Learning
+efficient multi-agent cooperative visual exploration,” in European
+Conference on Computer Vision, pp. 497–515, Springer, 2022.
+[32] D. Puig, M. A. Garcia, and L. Wu, “A new global optimization
+strategy for coordinated multi-robot exploration: Development and
+comparative evaluation,” Robotics and Autonomous Systems, vol. 59,
+no. 9, pp. 635–653, 2011.
+[33] C. Yu, X. Yang, J. Gao, J. Chen, Y. Li, J. Liu, Y. Xiang, R. Huang,
+H. Yang, Y. Wu, and Y. Wang, “Asynchronous Multi-Agent Rein-
+forcement Learning for Efficient Real-Time Multi-Robot Cooperative
+Exploration,” Proceedings of the International Joint Conference on
+Autonomous Agents and Multiagent Systems, AAMAS, vol. 2023-May,
+pp. 1108–1116, 2023.
+[34] Z. Mandi, S. Jain, and S. Song, “RoCo: Dialectic Multi-Robot
+Collaboration with Large Language Models,” in Proceedings - IEEE
+International Conference on Robotics and Automation, pp. 286–299,
+2024.
+[35] A. Shtedritski, C. Rupprecht, and A. Vedaldi, “What does clip know
+about a red circle? visual prompt engineering for vlms,” in Proceed-
+ings of the IEEE/CVF International Conference on Computer Vision,
+pp. 11987–11997, 2023.
+[36] K. Fang, F. Liu, P. Abbeel, and S. Levine, “MOKA: Open-World
+Robotic Manipulation through Mark-Based Visual Prompting,” in
+Robotics: Science and Systems, 2024.
+[37] D. Song, J. Liang, X. Xiao, and D. Manocha, “Tgs: Trajectory
+generation and selection using vision language models in mapless
+outdoor environments,” arXiv preprint arXiv:2408.02454, 2024.
+[38] M. Daszykowski and B. Walczak, “Density-Based Clustering Meth-
+ods,” in Comprehensive Chemometrics, vol. 2, pp. 565–580, Elsevier,
+2009.
+[39] J. A. Sethian, “A fast marching level set method for monotonically
+advancing fronts.,” Proceedings of the National Academy of Sciences,
+vol. 93, pp. 1591–1595, feb 1996.
+[40] G. Jocher, A. Chaurasia, and J. Qiu, “Ultralytics yolov8,” 2023.
+[41] C. Zhang, D. Han, Y. Qiao, J. U. Kim, S. H. Bae, S. Lee, and C. S.
+Hong, “Faster segment anything: Towards lightweight sam for mobile
+applications,” arXiv preprint arXiv:2306.14289, 2023.
+[42] B. Yu, Y. Liu, L. Han, H. Kasaei, T. Li, and M. Cao, “VLN-
+Game: Vision-Language Equilibrium Search for Zero-Shot Semantic
+Navigation,” pp. 1–15, nov 2024.
+[43] Q.-Y. Zhou, J. Park, and V. Koltun, “Open3D: A modern library for
+3D data processing,” arXiv:1801.09847, 2018.
+[44] P. Anderson, A. Chang, D. S. Chaplot, A. Dosovitskiy, S. Gupta,
+V. Koltun, J. Kosecka, J. Malik, R. Mottaghi, M. Savva, and A. R.
+Zamir, “On Evaluation of Embodied Navigation Agents,” arXiv, jul
+2018.
+[45] A. Visser and J. D. Hoog, “Discussion of multi-robot exploration
+in communication-limited environments,” in 2013 IEEE International
+Conference on Robotics and Automation, pp. 1–5, 2013.
+[46] M. Juli´a, A. Gil, and O. Reinoso, “A comparison of path planning
+strategies for autonomous exploration and mapping of unknown envi-
+ronments,” Autonomous Robots, vol. 33, pp. 427–444, nov 2012.
+[47] OpenAI, “Gpt-4o-mini: A compact and cost-effective multimodal
+model,” 2024. Technical Report.
+[48] W. Xu, Y. Cai, D. He, J. Lin, and F. Zhang, “Fast-lio2: Fast direct
+lidar-inertial odometry,” IEEE Transactions on Robotics, vol. 38, no. 4,
+pp. 2053–2073, 2022.
+[49] K. Koide, S. Oishi, M. Yokozuka, and A. Banno, “General, single-shot,
+target-less, and automatic lidar-camera extrinsic calibration toolbox,”
+in 2023 IEEE International Conference on Robotics and Automation
+(ICRA), pp. 11301–11307, 2023.
+[50] A. V. Segal, D. Haehnel, and S. Thrun, “Generalized-ICP,” in
+Robotics: Science and Systems, vol. 5, pp. 161–168, 2010.
+\end{document}

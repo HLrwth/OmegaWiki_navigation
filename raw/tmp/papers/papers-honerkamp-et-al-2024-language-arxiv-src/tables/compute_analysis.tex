@@ -1,0 +1,31 @@
+\begin{table}
+    \centering
+    \caption{Evaluation of the average runtime per component.}
+    \label{tab:compute}
+    \begin{threeparttable}
+    \begin{tabularx}{\linewidth}{cl|YYY}
+      \toprule
+        & Component & Time per step (\unit{\second}) & Total time (\unit{\second}) & Share (\%) \\
+      \midrule
+        \parbox[t]{1mm}{\multirow{5}{*}{\rotatebox[origin=c]{90}{Real-World}}}
+        & \textit{Total}                     & 24.1                & 457                & 100\\
+        % \midrule
+        & \textit{Low-level Execution}       & 13.2                & 250                & \phantom{0}55\\
+        & Navigation                         & \phantom{0}7.0      & 139                & \phantom{0}30\\
+        & Manipulation                       & 13.9                & 111                & \phantom{0}24\\
+        % \midrule
+        & \textit{High-level Reasoning}  & 10.9      & 207                & \phantom{0}45\\
+        \midrule
+        \parbox[t]{1mm}{\multirow{4}{*}{\rotatebox[origin=c]{90}{Simulation}}}
+        & \textit{High-level Reasoning}& 11.1              & \phantom{0}91.1             & \phantom{0}- \\
+        & Scene Graph Construction           & \phantom{0}3.0    & \phantom{0}31.5             & \phantom{0}- \\
+        & Room Classification                & \phantom{0}0.6    & \phantom{00}5.0   & \phantom{0}- \\
+        & LLM Reasoning                      & \phantom{0}7.5    & \phantom{0}64.6             & \phantom{0}- \\
+      \bottomrule
+    \end{tabularx}
+    \begin{tablenotes}[para,flushleft]
+       \footnotesize      
+       Notes: Time per step is the average time for one high-level step or subpolicy call. Total time is the average total time per episode. Real-world numbers are averaged over three episodes of the fuzzy-search experiments. Simulation numbers are averaged over 175 episodes in the iGibson simulator.
+     \end{tablenotes}
+   \end{threeparttable}
+\end{table}

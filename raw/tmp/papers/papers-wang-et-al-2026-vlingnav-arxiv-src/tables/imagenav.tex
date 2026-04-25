@@ -1,0 +1,25 @@
+\begin{table}[!t]
+    \centering
+    \small
+    \caption{\textbf{Performance on image goal navigation.} Comparison on HM3D Instance ImageNav benchmark~\citep{ramakrishnan2021habitat}. The \textbf{best} and the \underline{second best} results are denoted by \textbf{bold} and \underline{underline}.}
+    \label{tab:imgnav}
+    \begin{tabular}{lcc}
+        \toprule
+        Method & \multicolumn{2}{c}{\textbf{\textit{HM3D Instance ImageNav}}} \\
+        \cmidrule(lr){2-3}
+        & SR$\uparrow$ & SPL$\uparrow$ \\
+        \midrule
+        Krantz~\etal~\citep{krantz2022instance} & 8.3 & 3.5 \\
+        OVRL-v2-IIN~\citep{yadav2023ovrl} & 24.8 & 11.8 \\
+        PSL~\citep{sun2024prioritized} & 23.0 & 11.4 \\
+        GOAT~\citep{chang2023goat} & 37.4 & 16.1 \\
+        Mod-IIN~\citep{krantz2023navigating} & 56.1 & 23.3 \\
+        UniGoal~\citep{yin2025unigoal} & \underline{60.2} & 23.7 \\
+        \midrule
+        \rowcolor{gray!20}
+        \textbf{\ours(SFT)} & 51.1 & \underline{32.6} \\
+        \rowcolor{gray!20}
+        \textbf{\ours} & \textbf{60.8} & \textbf{37.4} \\
+        \bottomrule
+    \end{tabular}
+\end{table}

@@ -1,0 +1,66 @@
+\section{Experiments}\label{sec:experiments}
+As language models, we use \textsl{gpt-4-1106-preview} for the high-level reasoning and \textsl{gpt-3.5-turbo-1106} for the room classification task~\cite{openai2023gpt}. \myworries{For simplicity, we recompute the scene graph each time step. More advanced implementations would reduce costs through incremental updates.}
+
+\para{Baselines:}
+We compare our approach against heuristic-based, recent learning-based, and language-based methods. We provide all baselines except Unstructured LLM with a ground truth $done()$ decision when the object has been observed.\\
+\para{Random:} uniform random choice among all available actions \myworries{(detected frontiers and closed objects)}. \\
+\para{Greedy:} greedily triggers the closest \myworries{available} action \myworries{based on the shortest path calculated by an A$^*$-planner}.\\
+
+\para{ESC-Interact\myworries{ive}:} ESC is a recent approach for semantic object search~\cite{zhou2023esc} which scores frontiers based on object-object and object-room co-occurrences as well as their distance. We extend the approach to interactive search by using the same rules to score openable objects and then select the action with the highest value. 
+Co-occurrences are based on similarities of a finetuned Deberta-v3 language model~\cite{he2022debertav3}, following the authors' instructions. To isolate the impact of the decision making, we use the same scene graph and low-level policies as for our method.\\
+\para{HIMOS:} A hierarchical reinforcement learning approach~\cite{schmalstieg2023learning} which learns to combine frozen low-level policies for interactive object search, based on a semantic map memory. We adapt it by giving it the same subpolicies as our approach and scale it to the much larger number of objects in our scenes by restricting the instance navigation to target and articulated objects.\looseness=-1\\
+\para{Unstructured LLM:} This baseline provides the scene graph in a JSON format without any additional structure to the language model. The prompt structure is derived from SayPlan~\cite{rana2023sayplan}, adapted to the instructions and scene graph of our method. See \appref{app:baselines} for a prompt example.\looseness=-1\\
+\myworries{\para{\ours{} w/ Hydra:} We incorporate the room segmentation approach introduced by Hydra~\cite{hughes2022hydra} into our scene graph construction pipeline to measure the impact of our proposed door-wise room separation mechanism.}
+
+\para{Metrics:} We use three types of metrics to evaluate methods.\\
+\para{Success rate (SR):} the share of episodes in which the agent finds the target object. 
+We terminate an episode if the agent reaches 50 high-level steps, indicating being stuck.\\
+\para{Success weighted by Path Length (SPL)~\cite{anderson2018evaluation}} calculates the fraction of distance traveled to the shortest possible path and weights it by whether the episode was successful. This metric does not take into account the costs of object interactions.\\
+\para{Search efficiency curve and AUC-E:} While the commonly used success and SPL metrics allow for reducing the evaluation to a single number, they rely on an arbitrarily set maximum allowed time budget or number of environment steps. 
+As a result, these metrics do not differentiate between methods that search thoroughly but on average take more steps versus methods that search large areas very quickly, but that might fail to search every corner for small objects. Instead, we reason that the desired time budget depends heavily on the use case and propose a new metric that evaluates the full efficiency curve. For each possible budget (number of steps), we calculate the share of episodes that succeeded with this or fewer number of steps. This results in an efficiency curve, in which the best policies are located in the top left corner, enabling the comparison of success rates for arbitrary budgets.
+We can still reduce this to a single number by calculating the area under the efficiency curve (\textit{AUC-E}). A perfect (but unachievable) policy, that finds all objects in a single step will have a value of one, a policy that does not find any objects will have a value of zero. We calculate the integral up to 5,000 low-level steps, at which points almost all methods make no further progress.\looseness=-1
+
+
+\input{tables/sim_experiments}
+\input{figures/tex-figures/auc_curve_pgf}
+
+\subsection{Simulation Experiments}
+We instantiate the task in the iGibson simulator~\cite{li2021igibson} with a Fetch robot. In contrast to previous LLM-based works~\cite{rana2023sayplan, rajvanshi2023saynav}, we evaluate all approaches in completely unseen apartments, following the data split of the iGibson challenge into eight training scenes for the development of all modules and prompt engineering and seven test scenes. For each scene, we evaluate the agent over 25 procedurally generated episodes with randomized start poses, target objects, and object distributions.
+
+\para{Scene Understanding:}
+\myworries{We compare our door-based room separation algorithm against Hydra~\cite{hughes2022hydra}, which separates a Voronoi graph of places based on dilating obstacles. We evaluate the room segmentation precision and recall as defined by Hughes~\textit{et~al.}~\cite{hughes2022hydra} and the separated Voronoi graph purity at all high-level policy steps to account for robustness throughout exploration. As depicted in Tab.~\ref{tab:igibson_env_partitioning}, we observe greater average precision and recall of MoMa-LLM in terms of dense region segmentation as well as a lower variance across time. The sparsely evaluated graph purity shows that the separated Voronoi graphs of MoMa-LLM cover fewer ground-truth rooms per predicted room than graphs produced by Hydra, which may produce inferior results when facing non-apparent constrictions or object clutter. We found that real-world scenes contained in iGibson regularly feature constant-diameter corridors and narrow passages due to furniture placements, which impede detecting rooms based on geometrical constrictions. This demonstrates that room separation algorithms benefit from semantic cues such as detected doors, door frames, archways, or changing floor materials at room boundaries.} We found our policy to be robust to under-segmented rooms even though objects from multiple rooms were, e.g., considered part of a single room. By relying on the camera pose from which an object is observed we reduce the number of wrong object-room assignments \textit{through} walls. Following the door-wise separation of rooms, our approach however is prone to \textit{open} room concepts such as combined kitchen and living rooms. For more information and graph depictions, refer to the \appref{app:scene_graph_acc}.\looseness=-1
+
+\input{tables/env_partitioning}
+
+\para{Policies:}
+The results and efficiency curves for the search task are shown in \tabref{tab:sim_experiments} and \figref{fig:auc-vis-pgf}.
+We find that, given appropriate subpolicies, heuristics can complete a significant share of episodes. However, they are not sufficient for an efficient search strategy, resulting in low SPL and AUC-E. 
+Similarly, while HIMOS achieves a high success rate, it is unable to explore efficiently. We found that the RL agent struggled with the much larger action space that resulted from the many more interactable instances in our scenes.
+ESC in contrast, is able to exploit the co-occurrences to improve over the other baselines. However, given its pair-wise comparisons, it is unable to optimize over longer action sequences. In contrast, \ours{} achieves similar success rates as HIMOS with a much higher search efficiency, both in terms of SPL and AUC-E. We find that the structured prompt representation is essential for this, with the Unstructured LLM performing much worse.
+\myworries{We then perform a number of ablations of the language encodings. We find that encoding the frontiers is very important. Removing the history also leads to a, although smaller, drop in performance. Even a coarser representation of the history, consisting of only a list of visited rooms similar to \cite{rana2023sayplan}, is already beneficial, but slightly worse than the full action history. Lastly, we evaluate the impact of not encoding distances nor nearby objects and also find a small drop in performance.}
+
+This picture is fortified by the full efficiency curves in \figref{fig:auc-vis-pgf}, which show that the \ours{}\myworries{-based approaches} achieve the highest performance for all given time budgets\myworries{,  with only \ours{} w/ Hydra being more efficient for some of the small budgets, but not overall}. In contrast, random heuristics achieve very high coverage, resulting in good success rates, but often take very long to find specific objects. Further examining the different models, we find that \ours{} both travel much shorter distances and open fewer objects on average, indicating efficient and target-driven behavior. In contrast, Unstructured LLM produces almost 50\% more invalid actions. 
+Qualitatively, we find that \ours{} is robust to various room layouts, such as "combined kitchen and living rooms" that result in large room clusterings and can handle the open-vocabulary room classification well. \myworries{In contrast, Hydra tends to predict a larger number of small rooms.} For reasoning examples, refer to \appref{app:analysis}.\looseness=-1
+
+\vspace{-0.3em}
+\subsection{Real-World Experiments}
+
+We create a real-world apartment, consisting of four rooms: a combined kitchen and dining room, a living room, a long h
+allway, and a bathroom. We use a Toyota HSR robot, equipped with an RGB-D camera and a \SI{270}{\degree} LiDAR. We replace the navigation policies with the ROS Nav Stack and the manipulation actions with the N$^2$M$^2$ manipulation policies~\cite{honerkamp2023learning}. We rely on the same assumptions as in simulation and assume access to localization, accurate semantic perception, and handle detection. We implement this by pre-recording a map with the robot's LiDAR and annotating it with semantic labels. At test time, we create an occupancy map from the robot's RGBD camera and reveal the corresponding part of the semantic map to the agent. The pre-recorded map is also used for localization. To detect handles, we use AR-Markers placed on each object. For details refer to the \appref{app:real_environment}.\looseness=-1 
+
+We evaluate both \ours{} and the most efficient baseline, ESC\myworries{, on identical start positions and targets}. The results are shown in \tabref{tab:real_world_experiments}, \figref{fig:real_world}, and the video. Both methods succeeded in 8/10 episodes, demonstrating the successful transfer of the system to the real world. We find that the Voronoi- and scene graph construction transfer directly to the quite different, unseen layout. Similarly, the system directly transfers to the change in subpolicies, where the mobile manipulation policies ensure a the transition between all subpolicies.
+The two failures stemmed from irrecoverable failures of the subpolicies, in particular, collisions of the base during navigation or of the arm while opening the door.
+Comparing the methods, we find confirmation of the simulation results, with \ours{} moving and opening objects more target-driven and efficiently. Furthermore, the agent was able to react to the (unseen) subpolicy failures, such as re-trying to open a drawer when the gripper slipped off the handle.\looseness=-1
+
+\input{tables/real_world_experiments}
+\input{figures/tex-figures/real_world}
+
+\vspace{-0.25cm}
+\subsection{Towards General Household Tasks}
+As we move to more abstract and complex tasks, it becomes increasingly difficult to define problem-specific rules or heuristics.
+In contrast, our approach is readily expandable to a wide range of household and mobile manipulation tasks. Representative of this, we introduce a \textit{fuzzy search task}. In this task, the robot does not receive a specific object class to find, but rather a fuzzy description, such as  \textit{"I am hungry. Find me something for breakfast"}. The full set of queries are shown in \tabref{tab:fuzzy_search}.
+We find that the agent is capable of finding objects that satisfy respective queries, and correctly reasoning about task completion by calling \textit{done()}.
+We further test this capability with three tasks that cannot be solved with the given subpolicies (bottom part of \tabref{tab:fuzzy_search}). For these cases, the agent terminated the episode after finding the relevant objects, reasoning that these objects would now be sufficient for further completion of the tasks.
+This demonstrates the flexibility of our approach. We leave the extension to arbitrary tasks to future work.\looseness=-1
+
+

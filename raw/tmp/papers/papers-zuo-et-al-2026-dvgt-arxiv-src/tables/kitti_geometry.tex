@@ -1,0 +1,35 @@
+\begin{table*}[t] \small
+    \caption{\textbf{Quantitative 3D geometry reconstruction results on KITTI~\cite{kitti}.} * denotes performing post-alignment with sparse LiDAR to recover the metric scale.}
+    \vspace{-3mm}
+    \label{tab:kitti_geometry}
+    \centering
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\tabcolsep}{6.66pt}     %
+    \scalebox{0.9}{
+    \begin{tabular}{cc|c|c|c|c|c}
+        \toprule
+        
+         {\textbf{Method}} & Paradigm & {Acc $\downarrow$} & {Comp $\downarrow$} & {Abs Rel $\downarrow$} & {$\delta$\textless{}$1.25\uparrow$} & {AUC@30 $\uparrow$}\\ 
+        \midrule
+
+        VGGT*~\cite{vggt} & Full-Seq. & 1.154 &	1.294 &	0.158 &	0.801 &	\textbf{96.91}  \\
+        
+        MapAnything~\cite{mapanything} & Full-Seq. & 1.807 & \textbf{1.006} & 0.184 & 0.727 & 90.51  \\
+
+        DVGT~\cite{dvgt} & Full-Seq. & \textbf{0.846} & 1.468 & \underline{0.136} & \underline{0.849} & 87.63  \\
+
+        \midrule
+        
+        CUT3R*~\cite{cut3r} & Streaming & 0.973 & 2.054 & 0.217 & 0.660 & 51.82 \\
+
+        StreamVGGT*~\cite{streamvggt} & Streaming & 3.393 & 2.181 & 0.365 & 0.467 & \underline{95.57} \\
+
+        Driv3R*~\cite{driv3r} & Streaming & \underline{0.864} & \underline{1.083} & 0.164 & 0.784 & -  \\
+
+        \model & Streaming & 1.615 & 3.238 & \textbf{0.087} & \textbf{0.942} & 80.36 \\
+        
+        \bottomrule
+    \end{tabular}
+    }
+    \vspace{-7mm}
+\end{table*}

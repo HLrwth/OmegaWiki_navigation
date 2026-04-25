@@ -1,0 +1,261 @@
+\section{Experiments}
+\label{sec:expr}
+
+\subsection{Experimental setup}
+
+\noindent\textbf{Datasets.}
+We evaluate our method on four VLN tasks (seven datasets): \emph{VLN with fine-grained instructions} (R2R \cite{anderson2018vision}, RxR \cite{ku2020room}); \emph{VLN with high-level instructions} (REVERIE \cite{qi2020reverie}, R2R-Last); \emph{vision-and-dialogue navigation} (CVDN \cite{thomason2020vision}); and \emph{long-horizon VLN} (R4R \cite{jain2019stay}, R2R-Back).
+\parskip=0.1em
+\begin{itemize}[itemsep=0.1em,parsep=0em,topsep=0em,partopsep=0em,leftmargin=2em]
+	\item {\bfseries R2R}~\cite{anderson2018evaluation} builds upon Matterport3D \cite{chang2017matterport3d} and includes 90 photo-realistic houses with 10,567 panoramas. It contains 7,189 shortest-path trajectories, each associated with 3 instructions. The dataset is split into train, val seen, val unseen and test unseen sets with 61, 56, 11 and 18 houses respectively. Houses in val seen split are the same as training, while houses in val unseen and test splits are different from training.
+	\item {\bfseries RxR}~\cite{ku2020room} is a large multilingual VLN dataset based on Matterport 3D. The instructions are in three different languages (English, Hindi and Telugu). The dataset emphasizes the role of language in VLN by addressing biases in paths and describing more visible entities than R2R.
+	\item {\bfseries R4R}~\cite{jain2019stay} extends R2R dataset by concatenating two adjacent tail-to-head trajectories in R2R. Therefore, it has longer instructions and trajectories. The trajectories are also less biased as they are not necessarily the shortest-path from start to end location.
+	\item {\bfseries R2R-Back} is a new VLN setup proposed in this work. The agent is required to return to its start location after arriving at the destination. The agent needs to remember its navigation histories to solve the task. We add a return command at the end of each instruction in R2R and a reverse path from the end to start locations as expert demonstration. 
+	\item {\bfseries CVDN}~\cite{thomason2020vision} defines a navigation from dialog history task, which requires an agent to arrive at goal regions based on multi-turn question-answering dialogs. Such types of instructions are often ambiguous and under-specified. The lengths of instructions and paths are also long.
+	\item {\bfseries REVERIE}~\cite{qi2020reverie} replaces step-by-step instructions in R2R with high-level instructions, which mainly describe the target location and object. The agent, hence, is required to navigate to the goal without detailed guidance and depends on its past experiences.
+	\item {\bfseries R2R-Last} is our proposed VLN setup similar to REVERIE. It only uses the last sentence from the original R2R instructions describing the final destination.
+\end{itemize}
+
+\noindent\textbf{Evaluation metrics.}
+We adopt standard metrics \cite{anderson2018evaluation}, including (1) Trajectory Length (TL): the agent’s navigated path in meters; (2) Navigation Error (NE): the average distance in meters between the agent’s final position and the target; (3) Success Rate (SR): the ratio of trajectories reaching the destination with a maximum error of 3 meters to the target; and (4) Success Rate normalized by the ratio between the length of the shortest path and the predicted path (SPL). SPL is more relevant than SR as it balances the navigation accuracy and efficiency. 
+% The SR on the R2R-Back dataset is defined as arriving at the original target and then successfully returning back to the start, otherwise an agent that never moves would achieve 100\% SR.
+% The above metrics measure whether the agent successfully arrives at the target in shortest distance, however, trajectories in R4R and R2R-Back datasets are no more the shortest path between two locations.
+For long-horizon VLN task (R4R and R2R-Back), we further employ three metrics to measure the path fidelity between the predicted path and target path, including (5) Coverage weighted by Length Score (CLS) \cite{jain2019stay}; (6) the normalized Dynamic Time Warping (nDTW) \cite{ilharco2019general}; and (7) the Success weighted by nDTW (SDTW).  
+
+
+\noindent\textbf{Implementation details.}
+% details of architecture
+For the HAMT model, we set $N_L=9$ for language transformer, $N_h=2$ for panoramic transformer in hierarchical history encoding, and $N_x=4$ for cross-modal transformer.
+There are $K=36$ view images in each panoramic observation.
+We use ViT-B/16 \cite{dosovitskiy2020image} for image encoding if not otherwise specified.
+In training with proxy tasks, we randomly select proxy tasks for each mini-batch with predefined ratio. We train HAMT for 200k iterations with fixed ViT using learning rate of 5e-5 and batch size of 64 on 4 NVIDIA Tesla P100 GPUs ($\sim$1 day).
+The whole HAMT model is trained end-to-end for 20k iterations on 20 NVIDIA V100 GPUs with learning rate of 5e-5 for ViT and 1e-5 for the others ($\sim$20 hours).
+We use R2R training set and augmented pairs from \cite{hao2020towards} for training unless otherwise noted.
+In fine-tuning with RL+IL, we set $\lambda=0.2$ in Eq~(\ref{eqn:finetune_objective}) and $\gamma=0.9$. 
+The model is fine-tuned for 100k iterations with learning rate of 1e-5 and batch size of 8 on a single GPU. Unimodal encoders are fixed by default.
+The best model is selected according to performance on val unseen split.
+We use the same augmented data as \cite{hong2020recurrent} for R2R for fair comparison, while no augmented data is used for other datasets.
+Greedy search is applied in inference following the single-run setting.
+Please see supplementary material for more details. 
+
+\subsection{Ablation studies}
+In this section, we evaluate each component in the HAMT model, including: hierarchical history encoding, end-to-end training with proxy tasks, and fine-tuning objectives.
+
+\paragraph{How important is the history encoding for VLN?}
+\begin{wraptable}{r}{0.6\linewidth}
+\centering
+\small
+\vspace{-1em}
+\caption{R2R navigation results for alternative methods of history encoding. All methods use Resnet152 visual features and are trained from scratch on R2R dataset.}
+\label{tab:hist_cmpr_from_scratch}
+\begin{tabular}{ccccc} \toprule
+\multirow{2}{*}{\begin{tabular}[c]{@{}c@{}}History \\ Encoding \end{tabular}} & \multicolumn{2}{c}{Val Seen} & \multicolumn{2}{c}{Val Unseen}  \\ 
+ & SR$\uparrow$ & SPL$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$ \\ \midrule
+\begin{tabular}[c]{@{}c@{}}RecBERT \cite{hong2020recurrent} \\\end{tabular} & 62 & 59 & 50 & 46 \\ \midrule
+Recurrent & 60.9$_{\pm 1.0}$ & 56.6$_{\pm 1.1}$ & 52.2$_{\pm 0.7}$ & 47.0$_{\pm 0.5}$  \\
+Temporal-only & 61.5$_{\pm 0.8}$ & 57.7$_{\pm 0.7}$ & 53.2$_{\pm 0.1}$ & 48.0$_{\pm 0.4}$   \\
+Hierarchical & \textbf{65.5}$_{\pm 1.2}$ & \textbf{61.3}$_{\pm 1.4}$ & \textbf{54.4}$_{\pm 0.4}$ & \textbf{48.7}$_{\pm 0.4}$  \\ \bottomrule
+\end{tabular}
+\vspace{-1em}
+\end{wraptable}
+% \footnotetext[1]{The result is reported in \cite{hong2020recurrent} using Resnet152 visual features and  OSCAR structure without initialization.}
+
+For fair comparison with the state-of-the-art recurrent architecture RecBERT \cite{hong2020recurrent}, we use the same Resnet152 visual features and train all the models from scratch with RL+IL objectives to avoid the influence of different weight initialization.
+The models are optimized for 300k iterations end-to-end except for the visual feature.
+Table~\ref{tab:hist_cmpr_from_scratch} compares different history encoding approaches on R2R dataset.
+Our recurrent model slightly differs from RecBERT (no init. OSCAR) \cite{hong2020recurrent} in transformer architecture as shown in Figure~\ref{fig:model_architecture}. It  achieves slightly better performance on val unseen split.
+The temporal-only model uses transformer to encode agent's oriented visual observations in history sequence, and outperforms the recurrent method by relative gains of 1.9\% on SR and 2.1\% on SPL for val unseen split.
+Adding panoramic observations in a hierarchical way results in 4.2\% (SR) and 3.6\% (SLP) relative improvements on the val unseen split compared to the recurrent method.
+Even larger improvements are achieved on val seen split as the hierarchical model has a larger capacity to fit the seen environments.
+This evaluation demonstrates the advantage of our hierarchical history representation compared to the recurrent and temporal-only history representation.
+
+\begin{table}
+    \caption{Ablations for end-to-end HAMT training on R2R dataset using proposed proxy tasks.}
+     \label{tab:r2r_pretrain}
+    \begin{subtable}[h]{0.5\textwidth}
+        \centering
+        \small
+        \tabcolsep=0.06cm
+        \caption{Comparison of visual features and end-to-end training. The ``PT'' stands for proxy tasks in training; ``e2e'' for optimizing the visual representation.}
+        \label{tab:r2r_vit_e2e}
+        \begin{tabular}{cccccccc} \toprule
+        \multirow{2}{*}{feature} & \multirow{2}{*}{PT} & \multirow{2}{*}{e2e} & \multicolumn{2}{c}{Val Seen} & \multicolumn{2}{c}{Val Unseen} \\
+        & & & SR$\uparrow$ & SPL$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$ \\ \midrule
+        \multirow{2}{*}{\begin{tabular}[c]{@{}c@{}}Resnet \\ 152\end{tabular}} & $\times$ & $\times$ & 65.5$_{\pm 1.2}$ & 61.3$_{\pm 1.4}$ & 54.4$_{\pm 0.4}$ & 48.7$_{\pm 0.4}$ \\
+         & \checkmark & $\times$ & 69.3$_{\pm 1.0}$ & 64.8$_{\pm 1.2}$ & 63.5$_{\pm 0.5}$ & 57.5$_{\pm 0.5}$ \\ \midrule
+        \multirow{2}{*}{ViT} & \checkmark & $\times$ & \textbf{75.7}$_{\pm 1.0}$ & \textbf{72.5}$_{\pm 1.0}$ & 64.4$_{\pm 0.3}$ & 58.8$_{\pm 0.0}$ \\
+         & \checkmark & \checkmark & 75.0$_{\pm 0.9}$ & 71.7$_{\pm 0.7}$ & \textbf{65.7}$_{\pm 0.7}$ & \textbf{60.9}$_{\pm 0.7}$ \\ 
+        \bottomrule
+        \end{tabular}
+    \end{subtable}
+    \hfill
+    \begin{subtable}[h]{0.45\textwidth}
+        \small
+        \tabcolsep=0.06cm
+        \caption{Comparison of different proxy tasks. The ``SAP(R)'' denotes the single step action prediction and regression task, and ``SPREL'' is the spatial relationship prediction task.}
+        \label{tab:r2r_proxy_tasks}
+        \begin{tabular}{ccccccc} \toprule
+        \multirow{2}{*}{\begin{tabular}[c]{@{}c@{}}SAP \\ (R) \end{tabular}} & \multirow{2}{*}{\begin{tabular}[c]{@{}c@{}}SP \\ REL \end{tabular}} & \multicolumn{2}{c}{Val Seen} & \multicolumn{2}{c}{Val Unseen} \\
+        & & SR$\uparrow$ & SPL$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$ \\ \midrule
+        $\times$ & $\times$ & 71.2$_{\pm 2.3}$ & 67.2$_{\pm 2.0}$ & 62.8$_{\pm 1.3}$ & 57.7$_{\pm 1.0}$ \\ \midrule
+        \checkmark & $\times$ & 74.7$_{\pm 0.6}$ & 71.1$_{\pm 0.9}$ & 63.6$_{\pm 0.1}$ & 58.1$_{\pm 0.4}$ \\
+        \checkmark & \checkmark & \textbf{75.7}$_{\pm 1.0}$ & \textbf{72.5}$_{\pm 1.0}$ & \textbf{64.4}$_{\pm 0.3}$ & \textbf{58.8}$_{\pm 0.0}$\\ \bottomrule
+        \end{tabular}
+     \end{subtable}
+     \vspace{-1em}
+\end{table}
+
+
+\paragraph{How much does training with proxy tasks help?}
+We next evaluate the advantage of training HAMT end-to-end with proxy tasks.
+In Table~\ref{tab:r2r_vit_e2e}, the first row uses RL+IL objectives to train HAMT from scratch, while the second row uses proxy tasks for training prior to RL+IL fine-tuning.
+We can see that it significantly boosts the performance to first train with proxy tasks. It improves on val unseen split with 16.7\% and 18.0\% relative gains on SR and SPL respectively, indicating that training with auxiliary proxy tasks enables better generalization.
+In the third row, we replace the visual feature from Resnet152 to ViT. The ViT feature improves the performance on both val seen and val unseen splits, showing that more powerful visual representations matter.
+Finally, training ViT end-to-end obtains 2.1\% gains on SPL on val unseen split. 
+This is the first time to show that optimizing visual representations end-to-end is beneficial for VLN tasks.
+In Table~\ref{tab:r2r_proxy_tasks}, we evaluate the benefit of the two new proxy tasks for frozen ViT features using the other proxy tasks by default.
+The SAP(R) uses imitation learning to predict actions, which directly influences the navigation policy and improves the performance by a large margin.
+The SPREL is a self-supervised proxy task that forces the model to learn spatial relationships in panorama and helps generalization in unseen environments.
+More experiments to ablate contributions from history encoding and proxy tasks, contributions of proxy tasks in end-to-end training \etc are presented in supplementary material.
+
+\begin{wraptable}{r}{0.48\textwidth}
+	\centering
+	\small
+	\tabcolsep=0.1cm
+	\vspace{-1em}
+	\caption{Ablations for fine-tuning objectives of sequential action prediction on R2R dataset.}
+	\label{tab:r2r_finetune_rl}
+	\begin{tabular}{ccccccc} \toprule
+		\multirow{2}{*}{IL} & \multirow{2}{*}{RL}& \multicolumn{2}{c}{Val Seen} & \multicolumn{2}{c}{Val Unseen} \\
+		& & SR$\uparrow$ & SPL$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$ \\ \midrule
+		$\times$ & $\times$ & 57.9 & 54.8 & 51.8 & 48.9 \\
+		\checkmark & $\times$ & 63.7$_{\pm 2.1}$ & 61.7$_{\pm 2.2}$ & 57.2$_{\pm 0.1}$ & 54.7$_{\pm 0.3}$ \\
+		$\times$ & \checkmark & 70.5$_{\pm 2.9}$ & 65.6$_{\pm 2.8}$ & 63.5$_{\pm 1.4}$ & 57.5$_{\pm 1.1}$ \\
+		\checkmark & \checkmark & \textbf{75.0}$_{\pm 0.9}$ & \textbf{71.7}$_{\pm 0.7}$ & \textbf{65.7}$_{\pm 0.7}$ & \textbf{60.9}$_{\pm 0.7}$ \\
+		\bottomrule
+	\end{tabular}
+	\vspace{-1em}
+\end{wraptable}
+
+\paragraph{What is the impact of the fine-tuning objectives?}
+Table~\ref{tab:r2r_finetune_rl} presents results using different objectives in fine-tuning. 
+The first row directly applies HAMT trained by proxy tasks, which achieves lower performance than that after IL fine-tuning, because we mainly use augmented data in proxy task training to increase visual diversity, but such noisy data deteriorates action prediction performance.
+Previous work \cite{tan2019learning} has shown that RL alone performs poorly. However, training with proxy tasks stabilizes the followup RL fine-tuning. HAMT optimized by RL achieves much better performance than that when fine-tuning with IL on the SR metric. 
+It indicates that RL is able to learn better exploration strategy on unseen environments.
+However, as the reward for RL focuses more on shortest paths rather than path fidelity with instructions, the improvement on SPL metric is relatively small compared to SR metric. Moreover, the fluctuation of the pure RL objective is larger than IL.
+Therefore, mixing the RL and IL achieves the best performance.
+
+\subsection{Comparison to state of the art}
+
+\paragraph{VLN with fine-grained instructions: R2R and RxR.}
+\input{tables/r2r_sota}
+
+Table~\ref{tab:r2r_sota_cmpr} compares HAMT with previous VLN methods on the R2R benchmark.
+Our model outperforms state-of-the-art results of RecBERT~\cite{hong2020recurrent} by relative 5.9\% and 7.0\% improvements in SPL on val seen and unseen splits respectively.
+We achieve state-of-the-art performance under the single-run setting on the unseen testing split of the leaderboard\footnote{We report the published results on the testing unseen split as shown in  \url{https://eval.ai/web/challenges/challenge-page/97/leaderboard/270} (25/10/2021).}.
+It demonstrates the effectiveness and generalization of our model.
+We further provide computation time in inference for HAMT and RecBERT in the supplementary material to show the efficiency of our HAMT model.
+We also achieve large improvements on RxR dataset. The full results are presented in supplementary material.
+
+
+\paragraph{Long-horizon VLN: R4R and R2R-Back.}
+Table~\ref{tab:r4r_sota_cmpr} shows navigation results on R4R dataset.
+As R4R contains longer instructions and trajectories compared to R2R, we use the encoder-decoder variant of HAMT for better efficiency.
+Our method outperforms previous approaches in all metrics and shows particularly large improvements for the path fidelity related metrics.
+Compared to RecBERT, HAMT achives 8.2\% and 9.5\% relative improvement in CLS and nDTW respectively. The large improvements on these path fidelity related metrics indicate that HAMT is better to follow the designated path of the fine-grained instruction.
+Figure~\ref{fig:r4r_instr_lens} evaluates the performance of HAMT and RecBERT with respect to instruction length measured by words. Though the nDTW decreases for longer instructions, the relative improvement of HAMT increases with the instruction length.
+
+\begin{minipage}{0.55\textwidth}
+    \small
+    \vspace{0.5em}
+    \tabcolsep=0.13cm
+    \tabcaption{Comparison on R4R val unseen split.}
+    \label{tab:r4r_sota_cmpr}
+    \begin{tabular}{lccccccccccc} \toprule
+    	Methods & NE$\downarrow$ & SR$\uparrow$ & CLS$\uparrow$ & nDTW$\uparrow$ & SDTW$\uparrow$ \\ \midrule
+    	SF \cite{fried2018speaker} & 8.47 & 24 & 30 & - & -  \\
+		RCM \cite{wang2019reinforced} & - & 29 & 35 & 30 & 13 \\
+    	PTA \cite{landi2019perceive} & 8.25 & 24 & 37 & 32 & 10  \\
+    	EGP \cite{deng2020evolving} & 8.0 & 30.2& 44.4 & 37.4 & 17.5 \\
+    % 	SSM \cite{wang2021structured} & 8.27 & 32 & 53 & 39 & 19 \\
+		RelGraph \cite{hong2020language} & 7.43 & 36 & 41 & 47 & 34 \\
+    	RecBERT$^{\dagger}$ \cite{hong2020recurrent} & 6.67 & 43.6 & 51.4 & 45.1 & 29.9 \\ \midrule
+    	HAMT (Ours) & \textbf{6.09} & \textbf{44.6} & \textbf{57.7} & \textbf{50.3} & \textbf{31.8}  \\ \bottomrule
+	\end{tabular}
+	\vspace{0.8em}
+\end{minipage}
+\begin{minipage}{.4\textwidth}
+\centering
+\vspace{0.8em}
+\includegraphics[width=0.85\linewidth]{figures/r4r_instr_lengths.png}
+\figcaption{nDTW with respect to instruction length on R4R val unseen split.}
+\label{fig:r4r_instr_lens}
+\vspace{0.5em}
+\end{minipage}
+
+The navigation performance on R2R-Back dataset is presented in Table~\ref{tab:r2rback_sota_cmpr}. 
+We compare with two state-of-the-art recurrent models EnvDrop \cite{tan2019learning} and RecBERT \cite{hong2020recurrent} based on LSTM and transformer respectively (both models are trained on R2R-Back for fair comparison).
+The improvements are more significant on this task as it requires the agent to remember the way it came to the target to successfully return back. The recurrent state is insufficient to capture such history and leads to inferior performance compared to the HAMT model.
+
+\begin{table}[h]
+	\centering
+	\small
+	\tabcolsep=0.18cm
+	\vspace{-1.2em}
+	\caption{Comparison of methods on the R2R-Back dataset.}
+	\label{tab:r2rback_sota_cmpr}
+	\begin{tabular}{lcccccccccc} \toprule
+		\multirow{2}{*}{Methods} & \multicolumn{5}{c}{Val Seen} & \multicolumn{5}{c}{Val Unseen} \\ 
+	    & TL & SR$\uparrow$ & SPL$\uparrow$  & nDTW$\uparrow$  & SDTW$\uparrow$ & TL & SR$\uparrow$  & SPL$\uparrow$  & nDTW$\uparrow$  & SDTW$\uparrow$  \\ \midrule
+		EnvDrop$^{\dagger}$ \cite{tan2019learning} & 23.83 & 44.1 & 42.0 & 61.3 & 39.4 & 24.57 & 32.4 & 30.2 & 51.1 & 28.0 \\
+		RecBERT$^{\dagger}$ \cite{hong2020recurrent} & 22.33 & 51.4 & 48.4 & 67.3 & 45.7 & 23.35 & 41.1 & 37.7 & 58.2 & 35.6 \\ \midrule
+		HAMT (Ours) & 22.76 & \textbf{64.8} & \textbf{61.8} & \textbf{73.7} & \textbf{58.9} & 23.78 & \textbf{57.2} & \textbf{53.1} & \textbf{65.1} & \textbf{49.5} \\ \bottomrule
+	\end{tabular}
+	\vspace{-1em}
+\end{table}
+
+
+\paragraph{Vision-and-Dialog Navigation: CVDN.}
+
+\begin{wraptable}{l}{0.55\textwidth}
+\centering
+\small
+\tabcolsep=0.08cm
+\caption{Navigation performance on CVDN dataset.}
+\label{tab:cvdn_sota_cmpr}
+\begin{tabular}{lccc} \toprule
+ & Val Seen & Val Unseen & Test Unseen \\ \midrule
+PREVALENT \cite{hao2020towards} & - & 3.15 & 2.44 \\
+VISITRON \cite{shrivastava2021visitron} & 5.11 & 3.25 & 3.11 \\
+MT-RCM+EnvAg \cite{wang2020environment} & 5.07 & 4.65 & 3.91 \\ \midrule
+HAMT (Ours) & \textbf{6.91} & \textbf{5.13} & \textbf{5.58} \\ \bottomrule
+\end{tabular}
+\end{wraptable}
+
+The CVDN dataset contains dialogs as instructions and use Goal Progress (GP) in meters as the primary evaluation metric. GP measures the difference between completed distance and left distance to the goal, so the higher the better.
+There are two types of demonstrations in the dataset. One is shortest-path trajectory and the other is player's navigation trajectory.
+We mix the two types of demonstrations as supervision in training which has shown to be the most effective in previous works \cite{hao2020towards,shrivastava2021visitron,wang2020environment}.
+As navigation paths in CVDN dataset are much longer than R2R dataset, we adopt the encoder-decoder variant of HAMT.
+As shown in Table~\ref{tab:cvdn_sota_cmpr}, HAMT outperforms existing recurrent approaches on both seen and unseen environments, and achieves the top position in the leaderboard\footnote{\url{https://eval.ai/web/challenges/challenge-page/463/leaderboard/1292} (25/10/2021)}.
+It demonstrates that our HAMT model is generalizable to different types of instructions in new VLN tasks.
+
+
+\paragraph{VLN with high-level instructions: R2R-Last and REVERIE.}
+
+\begin{wraptable}{r}{.5\textwidth}
+\centering
+\small
+\vspace{-1em}
+	\caption{Comparison on the R2R-Last dataset.}
+	\label{tab:r2rlast_sota_cmpr}
+	\begin{tabular}{lcccc} \toprule
+		\multirow{2}{*}{Methods} & \multicolumn{2}{c}{Val Seen} & \multicolumn{2}{c}{Val Unseen} \\
+		& SR$\uparrow$ & SPL$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$  \\ \midrule
+		EnvDrop$^{\dagger}$ \cite{tan2019learning} & 42.8 & 38.4 &  34.3 & 28.3    \\
+		RecBERT$^{\dagger}$ \cite{hong2020recurrent} & 50.2 & 45.8 & 41.6 & 37.3  \\ \midrule
+		HAMT (Ours) & \textbf{53.3} & \textbf{50.3} & \textbf{45.2} & \textbf{41.2}  \\ \bottomrule
+	\end{tabular}
+\end{wraptable}
+Table~\ref{tab:r2rlast_sota_cmpr} shows results on the R2R-Last dataset that specifies the goal location and contains no step-by-step instructions.
+The HAMT model with the hierarchical history encoding is able to better accumulate the knowledge of the environment and achieves 9.8\% and 10.5\% relative gains on SPL metric on seen and unseen splits respectively compared to RecBERT \cite{hong2020recurrent}\blfootnote{$^\dagger$ We run the original implementation of methods released by the authors.}.
+The REVERIE dataset also contains high-level instructions but requires object grounding at the target location besides navigation. We provide results on REVERIE dataset in supplementary material. Our HAMT achieves SPL 30.20 and 26.67 on val unseen and test splits respectively, outperforming the state of the art navigation performance \cite{hong2020recurrent} by 5.3\% and 2.7\%.

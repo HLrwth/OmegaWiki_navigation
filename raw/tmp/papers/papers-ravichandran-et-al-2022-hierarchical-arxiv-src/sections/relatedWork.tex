@@ -1,0 +1,77 @@
+%!TEX root = ../main.tex
+
+
+\section{Related Work}
+\label{sec:relatedWork}
+
+
+% ---- Intermediate Representations ----
+\myParagraph{Intermediate Representations in Reinforcement Learning} Sax \etal \citet{Sax2019corl-MidLevelReps} and Zhou \etal \citet{Zhou2019ScienceRobotics} show that using mid-level representations (\eg depth, semantic segmentation, surface normals) in lieu of raw sensor data as observations to learned policies improves sample efficiency, performance, and generalization of learned policies. 
+Chen \etal \citet{Chen2020corl-MidLevelReps} experimentally validate these claims in sim-to-sim manipulation and sim-to-real navigation tasks. 
+Muller \etal \citet{Muller2018Corl} use semantic segmentation to train a navigation policy that was tested on a physical platform. 
+Mousavian \etal \citet{Mousavian2019ICRA} use semantic segmentation and object detection estimates as inputs to a target-driven navigation policy.
+Our work extends these findings by showing that \emph{high-level} abstractions, such as 3D scene graphs, can further boost performance by explicitly encoding geometric, topological, and semantic information. % in graphical structures.
+
+% ---- Semantic Knowledge ----
+\myParagraph{Semantic Knowledge for Robot Planning} Relationships provided through semantic knowledge embeddings have been shown to aid robot policy generalization to novel tasks and objects~\cite{Fulda2017corl, thomasonaaai18, darunaicra2019}. 
+Semantic priors have improved robot policy performance on tasks including target-driven navigation~\cite{Yang2019icml},
+%zhu2017icra, Wortsman_2019_CVPR},
+manipulation~\cite{MuraliCoRL2020, Scaliseiros19}, and task execution from natural language instructions~\cite{Arkinijrr2020}. 
+% \citet{Yang2019icml} use semantic  embeddings to improve target-driven navigation policies. 
+Several works associate object detections with prior embeddings to improve object search policies~\cite{DuECCV2020, Druon2020RAL}. 
+Chaplot \etal \citet{chaplot2020object} propose a modular object search method that first builds an internal semantic map; a policy then uses that map to predict goal locations executed by a model-based planner.
+Qiu \etal \citet{Qui2020CORL} fuse spatial information from an object detector and semantic information from a knowledge graph to create a hierarchical representation that captures object relations for target search.
+Though our representations capture metric-semantic information like~\cite{chaplot2020object}, they are built by 3D scene graphs and explicitly model scene hierarchy and trajectory history.
+While we do not use existing semantic corpuses (\eg Visual Genome~\cite{Krishnaijcv2017}), the representations we use provide semantic relationships over entities in the environment (\eg hallways, offices).
+
+% ---- Memory in RL ---- 
+\myParagraph{Memory in Reinforcement Learning} Maintaining a robust notion of memory has been a limiting factor for learned policies in tasks such as exploration~\cite{ChenICLR2019} and navigation~\cite{MirowskiICLR2016}.
+%
+Novel policy architectures have been proposed as a means of preserving memory~\cite{shehroze2016doom, zhang2017neural,chaplot2020learning, ParisottoICLR2018}.
+Gupta \etal \citet{Gupta2020IJCV} propose an architecture composed of 2D mapping and planning modules for navigation. 
+Chaplot \etal \citet{Chaplot2020CVPR} propose learning semantic and geometric representations in a graphical structure. 
+Wu \etal \citet{Wu2019ICCV} introduce Bayesian Relational Memory (BRM), a topological and semantic representation for navigation policies.
+%
+Building external representations of the environment has also been used as an alternative approach to capture memory~\cite{Chen2019RSS}. 
+Beeching \etal \citet{BeechingECCV2020} learn an internal graph representation constructed during a pre-episode rollout to inform a low-level 
+point-navigation policy. 
+Savinov \etal \citet{SavinovICLR2018} construct a topological map of an environment during an explorative rollout phase.
+ % which is leveraged by a navigation policy.
+%
+\highlight{These latter two works~\cite{BeechingECCV2020, SavinovICLR2018}} are most similar to our method.
+% Our method is most similar to \highlight{the latter two works}~\cite{BeechingECCV2020, SavinovICLR2018}. 
+However, the \highlight{graphs} we use capture multiple levels of abstraction, are not task specific, and can be constructed online.
+
+% ----  GNNs for RL ----
+\myParagraph{Graph Neural Networks for Reinforcement Learning}
+% Graph neural networks (GNNs) are used for learning on graphs and 
+RL frameworks have used Graph Neural Networks (GNNs) to learn policies for tasks including robot exploration~\cite{Chen2020GCNNExploration}, multi-agent coordination~\cite{Jiang2020GraphConvRL}, and active learning~\cite{hu2020GraphPolicyNetwork}.
+Gammelli \etal \citet{gammelli2021graph} use GNNs to learn vehicle routing policies over transportation networks.
+Wang \etal \citet{Wang2018NerveNet} model multi-joint robots through graphical structures and
+%. Then, they 
+use these graph representations to learn continuous control policies.
+Sunderhauf \citet{Sunderhauf2020arxiv-keys} uses semantic word embeddings to learn a policy that finds unmapped objects in graph representations of a scene. 
+These works employ graphs that are ``flat'' (rather than hierarchical) and are generated offline. Moreover, they 
+learn polices that operate over such graphs (\eg the robot plans over nodes in the graph rather than over low-level actions).
+Our method instead uses dynamically constructed graphs that capture multiple levels of abstraction, and directly learns an agent-centric navigation policy.
+% \todo{LC: we should make all of these sentences stronger. currently, they may read as slightly different design choices.}
+
+% ---- Scene Graphs ----
+\myParagraph{Scene Graphs} 2D scene graphs have been widely used in computer vision to describe object relationships in images~\cite{Krishnaijcv2017}. These representations have proven useful for tasks including image retrieval~\cite{Johnson_2015_CVPR, Schroeder_2020_CVPR_Workshops, Wang_2020_WACV}, image generation~\cite{johnson2018image, herzigeccv2020, Tripathi2019UsingSG}, and visual question answering~\cite{Ghosh2019GeneratingNL, Shi_2019_CVPR}. %Given the utility of scene graphs, 
+Much attention has been devoted to inferring scene graphs from images~\cite{xu2017scenegraph, yang2018graph, Dai2017relation, dai2017detecting, Li_2017_ICCV}.
+%
+3D Scene Graphs have been recently proposed as a hierarchical model of 3D environments.
+Armeni \etal \citet{Armeni19iccv-3DsceneGraphs} propose 3D scene graphs as a way to capture a hierarchy of spatial entities and their
+relationships in static 3D space.
+%hierarchical and semantic relationships in static 3D space.
+Rosinol \etal \citet{Rosinol20rss-dynamicSceneGraphs,Rosinol21arxiv-Kimera} extend 3D scene graphs to represent both static space and dynamic agents, while also describing the
+topology of the environment
+as a graph of places.
+%~\cite{rosinol2021kimera}. 
+%The resulting 3D \emph{Dynamic Scene Graphs} (DSGs) are reconstructed in an automated manner using visual-inertial sensor data.
+%and are constructed in an automated manner.
+3D scene graphs have proven useful for planning and decision-making in robotics. To this end, 
+Kurenkov \etal \citet{kurenkov2021icra-HMS} propose Hierarchical Mechanical Search (HMS) to locate objects in 3D scene graphs. 
+Nguyen \etal \citet{NguyenCoRL2020} learn scene graph representations from visual inputs in an unsupervised manner which are used for grasp planning.
+These works use scene graphs built offline to predict high-level actions (\eg subgoals for a waypoint planner).
+In contrast, we learn a policy that maps dynamically constructed scene graphs directly to low-level actions (\eg move forward, turn).

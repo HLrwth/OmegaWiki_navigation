@@ -1,0 +1,23 @@
+    \begin{table}
+    \vspace{-0.2cm}
+        \centering
+        \caption{Interactive Object Search Results in the Real World }
+        \vspace{-0.2cm}
+        \label{tab:real_world_experiments}%
+        \begin{threeparttable}
+        \begin{tabularx}{\linewidth}{l|YYYYY}
+          \toprule
+            \multirow{2}{*}{Model} & Success & Navig & Manip & Distance & Object \\
+                                   & Rate & Fails & Fails & Traveled & Interact. \\
+          \midrule
+            ESC-Inter. & 80\% & 2 & 0 & 33.9 & 3.5 \\
+            \ours{}    & 80\% & 1 & 1 & \textbf{17.9} & \textbf{2.2} \\
+          \bottomrule
+        \end{tabularx}
+        \begin{tablenotes}[para,flushleft]
+           \footnotesize      
+           Dist. travelled is the average distance travelled per episode in meters. Object interactions are the average number of object interactions per episode.
+         \end{tablenotes}
+       \end{threeparttable}
+    \vspace{-0.25cm}
+    \end{table}

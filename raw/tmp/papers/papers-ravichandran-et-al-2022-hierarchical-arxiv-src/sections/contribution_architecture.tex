@@ -1,0 +1,65 @@
+%!TEX root = ../main.tex
+
+This section describes how we turn a DSG (including both the graph structure and the node attributes) into
+% present the specifics of how we turn the hierarchical graph and attributes that comprise a DSG into 
+a feature-space for our policy network.
+This process results in a \emph{graph observation}, which
+is a graph structure derived from the DSG that summarizes the environment, the robot's trajectory, and its action space.
+%This observation is constructed in a causal manner from onboard sensors, thus is suitable for a real-time navigation.
+At a high level, at each time $t$, we construct the \emph{graph observation} by first selecting a subset of nodes in
+\DSGt (the portion of the scene graph observed until time $t$).
+Next, we transform those nodes' positions into the robot's local reference frame.
+% Next, we enrich the observation with robot trajectory data.
+Finally, we augment the observation with a subgraph, termed the \emph{Action layer}, which captures the robot's action space.
+%, that denotes freespace immediately around the robot.
+%This observation captures both immediate navigatable space and scene-level knowledge, thus provides a representation suitable for performing complex navigation-oriented tasks.
+
+More formally, the graph observation at time $t$ is a pair $\graphObservationAtt = (\nodeObservationAtt, \edgeObservationAtt)$ comprising nodes $\nodeObservationAtt$ and edges $\edgeObservationAtt$.
+Both a node $v^t_i \in \nodeObservationAtt$ and an edge $e^t_{ij} \in \edgeObservationAtt$
+are derived from either the current scene graph \DSGt or the Action layer.
+Each node $v^t_i$ has an associated feature vector $y^t_i$.
+% An edge $e^t_{ij}$ implies a relation between two nodes $v^t_i$ and $v^t_j$, and this relation is defined by the endpoint node types.
+% For example, an edge between Room nodes denotes scene topology, while an edge between Places nodes denote scene geometry.
+%\todo{unclear is these are treated differently}
+% Our method does not explicitly distinguish between such relationships; rather, any important distinctions may be learned by the policy.
+Fig.~\ref{fig:graph-obs}c shows an example graph observation.
+
+\myParagraph{Observation Graph Structure}
+To construct the observation, we first initialize the observation graph $\graphObservationAtt$ to include
+all nodes and edges in \DSGt except the 3D mesh in Layer 1; this choice is motivated by computational reasons (the 3D mesh typically includes millions of vertices) and comes with little loss since the Place nodes already encode traversability.
+Since we perform experiments in a single-building environment, we also omit the single node in Layer 5.
+% Since we perform experiments in static single-building environments we also omit the agent  observation do
+Then, we augment $\graphObservationAtt$ with a second graph $\GAL{t} = (\nodesAL{t}, \edgesAL{t})$ that we name the \emph{Action layer}, by adding nodes and edges $\nodesAL{t}$ and $\edgesAL{t}$ to $\nodeObservationAtt$ and $\edgeObservationAtt$.
+Nodes $v^t_{i} \in \nodesAL{t}$ are evenly placed on a circle of radius $r_{a}$ around the agent; these represent immediate space around the robot.
+We add an edge $e^t_{ij}$ to $\edgesAL{t}$ between an action node $v^t_{i} \in \nodesAL{t}$ and DSG node $v^t_{j} \in \nodeObservationAtt$
+if the following three conditions are met.
+First, node $v^t_{i}$ must lie in an obstacle-free location. % (we can easily check this condition using the ESDF in Layer 1 of the DSG). %, which we define as any non-occupied point in the scene.
+To efficiently check this condition, we use the ESDF in Layer~1 of the DSG.
+% which is already calculated to generate the DSG. 
+% The ESDF provides a dense representation of occupied space in the scene represented by voxels.
+To determine if a given node $v^t_{i}$ lies in free-space, we simply find the value of the ESDF voxel containing the position of $v^t_{i}$
+and check if the value---which describes the distance to the closest obstacle---is larger than a threshold $d_f$.
+% A voxel lies in freespace if it is least $d_f$ meters from an obstacle. 
+Second, $v^t_{j}$ must be within $d_{a}$ meters of $v^t_{i}$.
+Finally, the straight line between $v^t_{i}$ and $v^t_{j}$ must lie within free-space. % (again, easy to check by raycasting on the ESDF). 
+To determine if the straight line between two nodes $v^t_{i}$ and $v^t_{j}$ lies in free-space, we use an approximate raycast approach based on Bresenham's Line Algorithm~\citep{bresenham1965algorithm};
+this algorithm retrieves the set of voxels along the line $l_{ij}$, all of which must lie in free-space for $l_{ij}$ to be considered free-space.
+%
+The resulting graph $\graphObservationAtt$ includes Place, Object, Room, and Action nodes, and the corresponding edges
+(Fig.~\ref{fig:graph-obs}c). The additional graph $\GAL{t}$ essentially creates a bridge between the scene graph and the
+low-level action space of the robot.
+
+
+\myParagraph{Node Features}
+Each node $v^t_i$ in $\nodeObservationAtt$ is assigned a 10-dimensional feature vector $y^t_i$ that captures information from both the DSG and robot's trajectory history.
+The first three elements of $y^t_i$ contain the position of node $v^t_i$ relative to the robot.
+The next three elements encode the dimensions of an object's bounding box, if the node is associated with an object; otherwise, these indices are assigned a \texttt{NULL} value.
+The next two elements indicate the node category (\eg object, place, room, action) and, if applicable, its semantic class (\eg office, hallway, desk, chair, etc.).
+The next entry is binary and describes information relevant to robot traversal.
+In particular, this entry is equal to 1 under two conditions: (1) the node belongs to the DSG and the robot's trajectory has come within $d_t$ meters of the node's location, or (2) the node is in the Action layer and lies in free-space; otherwise, this value is 0.
+Finally, the last element contains $v^t_i$'s ESDF value if $v^t_i$ is a Place or Action node, 0 if $v^t_i$ is an Object node, and a \texttt{NULL} value if $v^t_i$ is a Room node.
+
+While in Section~\ref{sec:experiments} we observe this choice of features to produce good results,
+we remark that one may also adopt more complex
+feature embeddings (\eg encode semantic classes using vector embeddings as in~\cite{Sunderhauf2020arxiv-keys} or add extra dimensions to
+capture other attributes of the nodes).

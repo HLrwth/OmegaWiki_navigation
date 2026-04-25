@@ -1,0 +1,29 @@
+\section{Related Work}
+
+\noindent\textbf{Vision-and-Language Navigation (VLN)}
+As a representative multi-modal embodied AI task, VLN requires an agent to combine human instructions and visual observations to navigate and locate targets in real-world scenes.
+Previous learning-based approaches~\cite{wang2019reinforced,ma2019self, deng2020evolving,qi2020Object} proposed various model architectures and trained their models on domain-specific datasets. Besides, pretrained models~\cite{hong2021vln,chen2021history,chen2022think,qiao2022hop,guhur2021airbert,an2022bevbert,lin2022adapt,qiao2023march,wang2023scaling,pan2023langnav} have been widely applied to produce better multi-modal representations.
+Recently, to address the reliance on domain-specific data and the possible sim-to-real gap, some zero-shot agents based on GPT~\cite{zhou2023navgpt,long2023discuss} have been proposed. However, they suffer from several limitations.
+For example, NavGPT \cite{zhou2023navgpt} has limited performance and relies on a two-stage language-only system. 
+DiscussNav \cite{long2023discuss} introduces a sequential multi-experts system to discuss and summarize various information and fuses five repeated predictions to improve performance.
+Some of their designs limit the agent's capability to only address step-by-step instructions in the R2R dataset \cite{anderson2018vision}, and have not been validated on other styles of instructions (e.g., REVERIE \cite{qi2020reverie}). Besides, these agents are limited to local exploration as they can only reason and make decisions within adjacent navigable points.
+In this paper, we propose a map-guided prompting method with adaptive path planning for global exploration, achieving impressive performance on both R2R and REVERIE.
+
+\noindent\textbf{Large Language Models (LLMs)}
+LLMs \cite{openai2023gpt4,openai2023gpt4v-system,openai2023gpt4v-technical,vicuna2023,touvron2023llama,touvron2023llama2,anil2023palm} have demonstrated remarkable capabilities in multiple domains. Recently, LLM-based agents \cite{huang2023voxposer,mu2023embodiedgpt,ahn2022can,pan2023langnav,brohan2023rt,schumann2023velma,hu2023look,lin2024navcot} have also attracted significant interest of the community.
+For example, 
+VoxPoser \cite{huang2023voxposer} utilizes LLM and vision-language models to extract affordances and constraints, which enables motion planners to generate trajectories for manipulation.
+LangNav \cite{pan2023langnav} employs LLMs for navigation, but it merely utilizes GPT-4 \cite{openai2023gpt4} to synthesize some data and performs fine-tuning using Llama2 \cite{touvron2023llama2} as the backbone, rather than directly employing LLM as a zero-shot agent.
+In fact, the application of LLM-based zero-shot agents in navigation tasks is still limited, and how to prompt LLMs (including multimodal GPT-4V) to activate global thinking and planning abilities required by navigation task have yet to be explored~\cite{yang2023dawn}. 
+
+
+
+\noindent\textbf{Maps for Navigation}
+Maps used for navigation tasks can be primarily categorized into two types, i.e., metric maps and topological maps.
+Employing SLAM~\cite{fuentes2015visual} for constructing metric maps~\cite{chaplot2020object,thrun1998learning} is widely used in navigation. 
+However, this type of approach requires a trade-off between map size and computational efficiency, which affects navigation performance.
+To address this limitation, graph-based topological maps \cite{chen2021topological,chen2022think,an2022bevbert} have been proposed for pre-exploring environment or enabling global exploration, such as backtracking to previously visited nodes. 
+However, these methods are all designed for model learning. It remains unexplored how to build a map with prompts and leverage the powerful capabilities of LLMs for zero-shot reasoning and planning based on the map. 
+
+
+

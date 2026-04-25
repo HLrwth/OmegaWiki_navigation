@@ -1,0 +1,110 @@
+\documentclass[letterpaper, 10 pt, conference]{ieeeconf}  % Comment this line out if you need a4paper
+
+%\documentclass[a4paper, 10pt, conference]{ieeeconf}      % Use this line for a4 paper
+
+\IEEEoverridecommandlockouts                              % This command is only needed if 
+                                                          % you want to use the \thanks command
+
+\overrideIEEEmargins                                      % Needed to meet printer requirements.
+
+
+% ZR additions
+\usepackage{tikz}
+\usepackage{caption}
+% \usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\usepackage{adjustbox}
+\usepackage{fancyhdr}
+
+\input{./includes/preamble_packages}
+\input{./includes/preamble_symbols}
+\input{./includes/preamble_tikz_definitions}
+\input{sections/shortcuts} % local to this paper
+
+\newcommand{\citet}[1]{\highlight{\cite{#1}}}
+\newcommand{\citep}[1]{\cite{#1}}
+\renewcommand{\headrulewidth}{0pt}
+
+\fancypagestyle{firstpage}
+{
+  \vspace{-3mm}
+  \fancyhead[C]{\vspace{-10mm}Accepted for publication at ICRA 2022. Please cite as: \\
+    Z. Ravichandran, L. Peng, N. Hughes, J. D. Griffith, and L. Carlone, 
+    ``Hierarchical Representations and Explicit Memory: Learning Effective Navigation Policies on 3D Scene Graph using Graph Neural Networks," \textit{ICRA}, 2022.}
+}
+
+\title{Hierarchical Representations and Explicit Memory Learning Effective Navigation Policies on 3D Scene}
+
+
+\author{Zachary Ravichandran$^{1}$, Lisa Peng$^{2}$, Nathan Hughes$^{2}$, J. Daniel Griffith$^{1}$, and Luca Carlone$^{2}$% <-this % stops a space
+\thanks{
+  DISTRIBUTION STATEMENT A. Approved for public release. Distribution is unlimited.
+}%
+\thanks{
+  This material is based upon work supported by the Under Secretary of Defense for Research and Engineering under Air Force Contract No. FA8702-15-D-0001. Any opinions, findings, conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the Under Secretary of Defense for Research and Engineering.
+}%
+\thanks{$^{1}$Lincoln Laboratory, Massachusetts Institute of Technology, USA, \{zachary.ravichandran,dan.griffith\}@ll.mit.edu}%
+\thanks{$^{2}$Laboratory for Information \& Decision Systems, Massachusetts Institute of Technology, USA, \{lisapeng,na26933,lcarlone\}@mit.edu}%
+}
+
+
+\begin{document}
+
+
+\maketitle
+\pagestyle{plain}
+\thispagestyle{firstpage}
+
+
+%===============================================================================
+
+% \begin{abstract}
+\input{sections/abstract}
+% \end{abstract}
+\input{sections/supplemental_material}
+
+
+%===============================================================================
+\input{sections/intro}
+\input{sections/relatedWork}
+\input{sections/contribution}
+\input{sections/experiments}
+\input{sections/conclusion}
+%===============================================================================
+
+% The maximum paper length is 8 pages excluding references and acknowledgements, and 10 pages including references and acknowledgements
+
+\clearpage
+% The acknowledgments are automatically included only in the final and preprint versions of the paper.
+%\acknowledgments{If a paper is accepted, the final camera-ready version will (and probably should) include acknowledgments. All acknowledgments go at the end of the paper, including thanks to reviewers who gave useful comments, to colleagues who contributed to the ideas, and to funding agencies and corporate sponsors that provided financial support.}
+
+%===============================================================================
+
+
+% no \bibliographystyle is required, since the corl style is automatically used.
+% \bibliography{example}  % .bib
+% \clearpage
+% {%\smaller %\footnotesize
+
+\bibliographystyle{IEEEtran}
+\bibliography{./includes/refs.bib,./includes/myRefs.bib,./includes/rl_abstractions_refs.bib,./includes_supplemental/supplemental_refs.bib}
+% }
+
+\newpage
+\appendices
+% \textbf{\LARGE{Supplemental Material}}
+\setcounter{figure}{0}
+\setcounter{table}{0}
+\renewcommand{\thefigure}{A\arabic{figure}}
+\renewcommand{\thetable}{A\arabic{table}}
+\renewcommand{\thesection}{A\arabic{section}}
+
+\input{supplemental/summary.tex}
+\input{supplemental/implementation.tex}
+\input{supplemental/experimental_setup.tex}
+\input{supplemental/visualizations.tex}
+\input{supplemental/sim2real.tex}
+
+
+\end{document}

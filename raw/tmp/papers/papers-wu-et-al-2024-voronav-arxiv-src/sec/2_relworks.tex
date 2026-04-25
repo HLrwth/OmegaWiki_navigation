@@ -1,0 +1,27 @@
+\section{Related Work}
+\label{sec:rel}
+
+
+
+\subsection{Zero-shot Object Navigation}
+In contrast to conventional object navigation, ZSON aims to locate objects of unfamiliar categories and attain high exploration efficiency. 
+Image-based ZSON works \cite{majumdar2022zson,al2022zero, gadre2023cows} map the egocentric images and target object instructions to the embedding spaces, utilizing a trained policy network to predict subsequent actions. 
+In contrast, map-based ZSON works mostly adopt hierarchical structures, integrated with zero-shot object detectors that identify target objects. These approaches make informed decisions by leveraging prior knowledge of object relationships \cite{chen2023train} or by employing large language models \cite{zhou2023esc,yu2023l3mvn,shah2023lfg}. 
+
+
+\subsection{Scene Representation for Navigation}
+In the hierarchical framework of visual navigation, scene representation is used to process the received observation information into an explicit structure that can be directly utilized by subsequent decision-making. 
+Frontier-based works \cite{ramakrishnan2022poni,chen2023train,gadre2023cows,gervet2023navigating}
+model semantic information into frontiers extracted by online grid maps to complete exploration with specific tasks. 
+Graph-based works predict waypoints directly from RGB-D images \cite{krantz2020beyond, krantz2021waypoint,an2023etpnav} or from sparsified maps \cite{li2020improving,kwon2023renderable,liu2023revolt} to represent the environment as topological maps, integrating geographic and semantic information into nodes for waypoint navigation. 
+% 
+
+\subsection{LLM Guided Navigation}
+LLMs have become a new way of prior-knowledge reasoning in navigation due to its powerful information processing and generative capabilities. 
+For example, \citet{zhou2023esc} use LLM to predict the degree of correlation with the target object at the object level and the room level to infer where is the most likely location of the target object. 
+\citet{yu2023l3mvn} generate clusters of unexplored areas by frontiers, and leverage LLM to infer the correlation between the target object and the objects contained within each cluster to navigate to the scene closer to the target object. 
+\citet{gadre2023cows} adopt LLM to provide prior information at the object level to assist in target object localization. 
+\citet{shah2023lfg} feed chain-of-thought(CoT) into LLM for navigation that encourages exploration of areas with higher relevance while concurrently avoiding moving to areas that are unrelated to the target object. 
+\citet{cai2023bridging} cluster panoramic images into scene nodes by LLM, use CoT of LLM to determine whether exploration or exploitation, select the image with the highest likelihood of finding the target object, and navigate accordingly based on the chosen image. 
+\citet{yu2023conavgpt} apply the decision-making of LLM for multi-robot collaborative navigation, and the LLM centrally plans the mid-term goal for each robot by extracting information such as obstacles, frontiers, object coordinates, and robot states from online maps.
+

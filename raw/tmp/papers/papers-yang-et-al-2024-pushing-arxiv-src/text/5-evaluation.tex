@@ -1,0 +1,182 @@
+\begin{figure*}
+    \centering
+    \includegraphics[width=0.92\textwidth]
+    {images/qualitativevF.pdf} 
+    \caption{Qualitative examples of the \emph{same policy checkpoint} deployed on a tabletop manipulator solving the ``Cluttered Grasp'' task (top), a quadruped navigating to a goal in a forest (middle), and a drone navigating a cluttered office environment (bottom).}
+    % \vspace*{-1em}
+\end{figure*}
+
+
+\section{Evaluation}
+
+Our goal is to evaluate the performance of heterogeneous cross-embodiment policies in solving real-world manipulation and navigation tasks on a variety of embodiments. In addition, we aim to investigate the possibility of knowledge transfer across these embodiments. To this end, we seek to answer the following questions: 
+\begin{enumerate}
+    \item Can a single goal-conditioned policy successfully control widely varying embodiments for both navigation and manipulation? 
+    \item Can co-training with navigation data provide generalization benefits to manipulation policies? 
+    \item How does navigation data help manipulators generalize? 
+    \item What kind of navigation data enables better transfer to manipulation tasks? 
+    \item Can co-training with manipulation data provide generalization benefits to navigation policies?
+    \item Can heterogeneous cross-embodiment policies generalize zero-shot to new embodiments? 
+\end{enumerate}
+
+%%SL.1.28: I think having a set of scenarios and then a set of questions is good, but there is some awkwardness right now because some of the questions don't seem to apply to any of the scenarios (e.g., the last one about mobile manipulation). Maybe there is no significantly better solution, but maybe consider if there is a more logical way to present this? Also, some of the questions are much less explanatory -- why does it matter if it can control a zero shot mobile manipulator? The others are maybe more self-explanatory, but even there maybe there is a way to phrase it to make it more obvious how each question follows from the previous one and relates to the bigger picture
+
+\subsection{Evaluation Embodiments}
+In order to demonstrate the ability of our policy to fit to a wide range of embodiments, we evaluate on five low-cost, open-source robot manipulators and mobile robots, including a mobile manipulator (see~\cref{fig:teaser}):
+\begin{itemize}
+    \item \textbf{WidowX250S:} A 6-DoF robotic arm with a parallel jaw gripper, with a camera on the wrist.
+    \item \textbf{LoCoBot:} An indoor mobile robot with a forward-facing camera.
+    \item \textbf{Clearpath Jackal:} A fast mobile robot with a forward-facing camera capable of moving indoors and outdoors.
+    \item \textbf{DJI Tello:} A quadrotor with a forward-facing camera.  
+    \item \textbf{Unitree Go1:} A quadruped with a forward-facing camera. 
+    \item \textbf{Mobile ALOHA:} A bimanual mobile manipulation platform with a mobile base and two ViperX arms~\cite{fu2024mobile}. Each arm has a camera on the wrist, and the base has a forward-facing camera.
+\end{itemize}
+
+\subsection{Manipulation and Navigation Tasks}
+We aim to test whether navigation data can provide generalization benefits to manipulators. We evaluate our method on $5$ tasks outlined below. These tasks were constructed to require information from the goal image for the policy to obtain high success.
+\begin{enumerate}
+    \item \textbf{Two-object Reaching.} A simple environment with two different objects to the left and to the right of the manipulator. Given the goal image, the manipulator needs to move to the correct object, similar to the setup in navigation.
+    \item \textbf{Cluttered Grasp.} A grasping task where the robot has to pick the correct object out of $5$ different objects seen in its training data. The positions and interactions between the objects are randomized and may not be seen in the training dataset. 
+    \item \textbf{Novel Cluttered Grasp.} A cluttered grasping task with $5$ held-out objects. The manipulator needs to pick the correct object as specified by the goal image.
+    \item \textbf{Toy Kitchen.} A more semantically meaningful environment where the robot needs to pick up a strawberry and eggplant from the sink. This exact environment is not explicitly seen in the training data, although similar toy kitchen setups exist in the BRIDGE dataset.
+    \item \textbf{Shelf Manipulation.} A task where the WidowX250S has to pick out the right object from a shelf compartment. This location of the shelf is randomized. This task evaluates the ability of the policy to generalize to variations in distance to an axis perpendicular to the egocentric camera while avoiding colliding with the shelf.  
+\end{enumerate}
+
+To evaluate our navigation policies, we chose two novel locations that were not seen in any of the training datasets.
+\begin{enumerate}
+    \item \textbf{\BAIR Hallway:} A navigation task in a hallway with clutter. The robot must navigate around two corners without colliding with obstacles and stop at the last goal location.
+    \item \textbf{\BAIR Kitchen:} A navigation task in a more open kitchen environment. As with the previous task, the robot must navigate to the final goal image location without colliding with obstacles. 
+\end{enumerate}
+%%SL.1.28: pictures would really help
+
+Before rolling out our policy for manipulation tasks, we collect a goal image for each task by rearranging the environment and teleoperating the manipulator to the desired state. For navigation, we create a topological map $\mathcal{M}$ by recording the robot's observations with a frequency of $4$ Hz while moving the robot base throughout the environment. We ensure that this map has sufficient coverage of the locations which the robot may traverse during evaluation time. 
+
+\begin{figure*}
+    \includegraphics[width=\textwidth]
+    {images/manip_quantitativevF.pdf} 
+    \caption{\textbf{Does navigation help manipulation?} By aligning action coordinate frames, training on navigation and driving datasets results in a $20\%$ improvement across five challenging tabletop manipulation tasks (success \% on y-axis).}
+    \label{fig:manipeval}
+    % \vspace*{-1em}
+\end{figure*}
+
+\subsection{Experiment Setup}
+\label{evaluation:setup}
+To investigate the impact of certain navigation datasets on manipulation and vice versa, we ablate including the various datasets. For clarity, we label the GNM dataset as \textbf{GNM}, the BDD100k dataset as \textbf{Driving} and the combination of OXE and our own tabletop manipulation dataset as \textbf{Manip}. Although we can obtain successful results on our navigation robots by solely using prior open-source datasets, collecting our own dataset specific to our embodiments and control schemes was necessary for manipulation. While navigation policies generalize in zero-shot to new embodiments, current manipulation policies require in-distribution data for the target embodiment and control scheme in order to identify the correct action space and understand important visual features of the robot ~\cite{embodimentcollaboration2023open}. Therefore, to ensure a nonzero success rate for our method on our embodiments, we collect our own manipulation data. This dataset contains expert demonstrations on the WidowX250s and ViperX300s collected via VR teleoperation. The WidowX250s dataset consists of manipulation with a set of $5$ training objects. For each in-distribution object, we collect $50$ grasping demonstrations while randomizing the locations of the other objects. The ViperX300s dataset consists of $50$ pick and place trajectories each for a set of $3$ training objects. This entire dataset spans $400$ trajectories collected over the course of $8$ hours.
+
+\section{Analysis}
+
+
+
+\begin{comment}
+\begin{figure}
+    \includegraphics[width=\columnwidth]
+    {images/gc_analysis.pdf} 
+    \caption{TODO }
+    \label{fig:gc_analysis}
+    \vspace*{-1em}
+\end{figure}
+\end{comment}
+
+
+
+\subsection{Can a single goal-conditioned policy successfully control widely varying embodiments for both navigation and manipulation? }
+We report evaluation results for our method for manipulation in Figure~\ref{fig:manipeval} and for navigation results in Figure \ref{fig:nav}. Our method obtains an average of $71\%$ success rate over $5$ different manipulation tasks, and an average of $80\%$ success rate on $2$ navigation tasks each on $4$ different embodiments. This demonstrates our policy's ability to fit to both manipulation and navigation datasets. In addition, our policy can identify and output an action for the appropriate embodiment given its current and goal observations. For example, when given observations from a mobile manipulator, the policy outputs a waypoint in the second and third dimensions along with values that are near $0$ in the other dimensions. This is consistent with the scheme we used to align manipulation and navigation actions. 
+\begin{figure*}
+    \includegraphics[width=\textwidth]
+    {images/nav_results_pltvF.pdf} 
+    \caption{\textbf{Does manipulation help navigation?} Across three different robots in challenging indoor and outdoor environments, adding manipulation datasets leads to $5-7\%$ improvement in navigation performance (success \% on y-axis).\label{fig:nav}}
+    % \vspace*{-1em}
+\end{figure*}
+
+
+
+%We also compare the success rate of our policy using compared to OCTO \cite{octo_2023}, a recently-released Generalist Behavior Policy (GRP), in \ref{table:thirdperson}. OCTO achieves state-of-the-art success rates in the toy kitchen environment, with similar performance to RT-2-X without the use of a VLM \cite{octo_2023}. We evaluate these policies with a third-person perspective over three sets of tasks in the BRIDGE toy kitchen setup \cite{ebert2021bridge}. While OCTO supports egocentric manipulation tasks, it failed to generalize to our experimental setting and hence, we did not include it in comparisons. Our method obtained comparable results to OCTO, with an average of $30\%$ versus $32.5\%$ . While using navigation data does help with egocentric manipulation, we do not see any performance differences in third-person tasks between policies that have been co-trained with navigation data and those that haven't. We believe that this is due to equivariance relationships between manipulation and navigation not holding for third-person viewpoints.  
+ 
+
+\subsection{Can co-training with navigation data provide generalization benefits to manipulation policies?}
+Figure \ref{fig:manipeval} shows the success rate of various dataset mixtures on manipulation tasks. Training our policy on a manipulation and navigation data split had a $20\%$ greater success rate over $5$ tasks compared to training only on manipulation data. The largest gap in performance between the joint navigation-manipulation policies and the manipulation-only policies was in the Novel Cluttered Grasp and Shelf Manipulation scenarios. These scenarios involve spatial reasoning in novel environments (e.g., in Shelf Manipulation, the policy must learn which actions don't collide with the shelf), requiring the policy to understand the location of its current state with respect to the goal. 
+
+For the Cluttered Grasp tasks, the gap in performance between the joint navigation-manipulation policy is larger in the out-of-distribution variant than the in-distribution variant. A plausible explanation could be that the navigation data regularizes the policy's intermediary representations to capture relative spatial information between current and goal images. In Shelf Manipulation, the robot needs to grasp an object located on a shelf with randomized positions. This requires the robot to avoid colliding with the shelf as well as gauge its distance to the object, which is fundamentally similar to the collision avoidance task in ground navigation. Gauging object distance is analogous to testing the robustness to a change in table height in tabletop manipulation, which previous works have identified as a common distribution shift artifact leading to failure~\cite{hsu2022visionbased, xie2023decomposing}.
+
+
+\subsection{Can co-training with manipulation data provide generalization benefits to navigation policies?}
+Figure~\ref{fig:nav} reports our navigation results. Each dataset mixture was evaluated on four different robots across two indoor domains, then averaged to get a success rate. Three of these robots--the LoCoBot, Jackal, and Unitree Go1--were present in the training dataset, while the DJI Tello is a novel embodiment. Due to a difference in the camera lens used by the DJI tello, we noticed that the performance of the drone degraded significantly in environments without clear markers of corners. Therefore, while the LoCoBot, Clearpath Jackal, and Unitree Go1 were evaluated in everyday environments, the DJI Tello had to be evaluated in scenes with bright objects to indicate corners at which to turn. 
+
+On the Jackal, LoCoBot, and Unitree Go1, we observed greater success rates for policies that were co-trained with navigation and manipulation data, with \textit{GNM + Driving + Manip} being  $12\%$, $7\%$ and $1\%$ better than \textit{GNM-only} respectively. With \textit{GNM + Manip}, the success rate is $7\%$, $15\%$, and $17\%$ respectively. On the DJI Tello, the \textit{GNM + Driving + Manip} performs similarly to the \textit{GNM-only} policy, each with $95\%$ success rate. Averaged over the embodiments, the policy trained with manipulation data had $5-7\%$ higher success than the navigation-only policy. While we qualitatively observed that these policies had better estimates for the closest node and had less collision with the environment, we acknowledge that the $5-7\%$ difference is not particularly large and can potentially be explained due to the variance between evaluation runs. We believe that this gap will widen more in-the-wild manipulation data or mobile manipulation data in the future.
+ 
+\subsection{How does navigation data help manipulators generalize?}
+\begin{table}[!htb] 
+    \centering
+    \begin{tabular}{lccc}
+    \toprule
+    \textbf{Datasets} & \textbf{Cluttered} & \textbf{Novel Cluttered} & \textbf{Shelf} \\
+    \midrule
+    %GNM + M3ED + BDD + Manip  & 0.742& 0.746& 0.653\\
+    GNM + BDD + Manip & 0.749& 0.740& 0.644\\
+    GNM + Manip & 0.743& 0.735& 0.648\\    
+    %M3ED + BDD + Manip & 0.737& 0.718& 0.632\\    
+    Manip-only & 0.733& 0.703& 0.614\\
+    \bottomrule
+    \end{tabular}
+     \caption{\textbf{Embedding Analysis.} Transformer features for policies co-trained with all datasets have a stronger linear correlation ($R^2$ coeff.) with the temporal distance than manip.-only policies.}
+    \label{table:cca}
+\end{table}
+
+
+To investigate our hypothesis that navigation data can help a manipulator understand its position with respect to its goal, we collected a small dataset of trajectories for each policy and computed our policy's embedding before the action and distance heads. Then, we ran canonical correlation analysis between these features and the temporal distance between the current state and the goal and recorded the resulting coefficients of determination ($R^{2}$) in Table~\ref{table:cca}. Our results show a positive correlation between ratio of the coefficient of determination between data splits and the ratio of the success rates on manipulation tasks. In particular, the ratio of the performance of the full manipulation-navigation policy and the manipulation-only policy are $1.230$, $2.75$, and $1.14$ on the Cluttered Grasp, Novel Cluttered Grasp, and Shelf Manipulation tasks. The ratio of the $R^{2}$ coefficients between these policies are $1.011$, $1.061$, and $1.049$ respectively. The observation that higher correlation values are indicative of better performance supports our hypothesis that goal-conditioned policies co-trained with navigation data better understand their relationship with a goal image.
+
+To further examine whether information from the goal image is essential to transferring navigation data to manipulation, we ran an ablation of our method without goal-conditioning. Table \ref{table:nogoalconditioning} shows the results of these policies in the novel cluttered grasp task. Note that while goal-conditioned experiments record the proportion of trials in which the robot grasped the $\textit{correct}$ object, the unconditioned experiments record the proportion of trials in which the robot grasped \textit{any} object. The gap in performance between adding \textit{GNM + Manip} and \textit{Manip-only} in the goal-conditioned and the unconditioned policies are $35\%$ and $5\%$ respectively. Operating under the assumption that the diffusion policy is powerful enough to model the different possible tasks from the current observation without conditioning on the goal image, we can conclude that information transfer between manipulation and navigation policies is negligible without goal conditioning. 
+
+\subsection{What kind of navigation data enables better transfer to manipulation tasks? }
+We ablate which datasets inside of GNM \cite{shah2023gnm} we co-train with to investigate which types of navigation environments are more conducive to transfer to manipulation. We provide further information about the location and length of each dataset in Appendix \ref{appendix:gnm}. Figure~\ref{fig:nav_data_ablate} indicates that trail-like outdoor datasets such as Tartan and Seattle do not provide positive transfer to manipulation scenarios. Meanwhile co-training with indoor manipulation environments such SACSoN and GO Stanford lead to significant improvements in manipulation performance. We hypothesize that this difference is due to the presence of sharper angles and objects with well-defined boundaries in indoor navigation data.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{cccc}
+    \toprule
+    \textbf{GNM + Manip} & \textbf{Manip-only} & \textbf{GNM + Manip} & \textbf{Manip-only} \\
+    \textbf{GC} & \textbf{GC} & \textbf{UC} & \textbf{UC} \\
+    \midrule
+    $55\%$ & $20\%$ &  $45\%$ & $40\%$\\
+    \bottomrule
+    \end{tabular}
+     \caption{\textbf{Is goal-conditioning important for transfer?} There is a $30\%$ higher gap in performance between goal-conditioned (GC) co-trained policies and manipulation-only policies compared to unconditioned (UC).}
+    \label{table:nogoalconditioning}
+\end{table}
+
+\begin{figure*}
+    \includegraphics[width=\textwidth]
+    {images/nav_data_ablatevF.pdf} 
+    \caption{\textbf{What type of navigation data helps positive transfer?} Manipulation policies co-trained with indoor and outdoor navigation data on sidewalks perform better than policies co-trained on forest trails and off-road environments.}
+    \label{fig:nav_data_ablate}
+\end{figure*}
+\subsection{Can heterogeneous cross-embodiment policies generalize zero-shot to new embodiments?}
+
+%One hope for policies trained on diverse embodiments is the ability to operate effectively on an entirely novel embodiment, without requiring any extra data. However, achieving this type of generalization can be challenging due to disparities in observations and the inevitable varying interpretations of actions stemming from differences in morphology. Our heterogeneous cross-embodiment policy takes a step towards solving this problem, demonstrating zero-shot generalization on a mobile manipulator. Note that the policy was not trained with data from these embodiments. 
+
+%Table~\ref{table:zeroshot} shows that our policy achieved $48.5\%$ success in indoor navigation with a drone. This success was averaged over the office hallway and office kitchen environments described above. Although the drone flew at a different altitude than a wheeled robot, the policy was able to generalize to the domain shift in images.
+
+By training our policies with both manipulation and navigation data, heterogeneous cross-embodiment policies can allow robots that require both manipulation and navigation to leverage preexisting domain-specific large-scale datasets. To test the limit of this generalization capability, we evaluate our policy on the Mobile Aloha platform \cite{fu2024mobile}. While the robot is capable of bimanual mobile manipulation, we simplify the platform by only using the right manipulator. To obtain actions for both navigation and manipulation, we run our policy twice: one from an egocentric camera mounted to the robot arm, and one from the navigation camera. We threshold the magnitude of the policy's action prediction to determine when to run the manipulation policy. Namely, if the policy is close to the final goal image and the actions are small, we allow the manipulation policy to control the robot arm.
+
+We evaluate our policy on the $\textit{Egg Nav/Pick/Place}$ task, where the robot has to approach a table, pick up an egg, and place it onto a plate (see Fig.~\ref{fig:mobile_aloha}). Despite the fact that neither the table nor the egg was seen in the training data of the policy, the robot achieves a $50\%$ success rate, demonstrating the method's effectiveness in controlling a new embodiment. Qualitatively, the robot succeeds when the robot manipulator is located in a good position with respect to the object. However, small changes in the mobile base can elicit large changes in position of the robot arm with respect to the scene, and the robot can fail to move its base such that its arm into a favorable position before executing the task.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.92\columnwidth]{images/mobile_aloha.pdf}
+    \caption{Our cross-embodiment policy trained on manipulation and navigation data zero-shot generalizes to a mobile manipulator, succeeding in the ``Egg Nav/Pick/Place'' task.}
+    \label{fig:mobile_aloha}
+    % \vspace*{-1.5em}
+\end{figure}
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{cc}
+    \toprule
+    \textbf{Datasets} \textbf{Egg Nav/Pick/Place} \\
+    \midrule
+    GNM + Driving + Manip  & 50\% \\
+    \bottomrule
+    \end{tabular}
+     \caption{\textbf{Zero-shot Embodiment Generalization Experiments.} Our policy demonstrates the ability to transfer to new embodiments that were not seen in the training data.}
+    \label{table:zeroshot}
+    \vspace*{-1em}
+\end{table}

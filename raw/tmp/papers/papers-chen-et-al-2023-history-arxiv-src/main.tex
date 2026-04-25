@@ -1,0 +1,121 @@
+\documentclass{article}
+
+% if you need to pass options to natbib, use, e.g.:
+\PassOptionsToPackage{numbers, compress}{natbib}
+% before loading neurips_2021
+
+% ready for submission
+\usepackage[final]{neurips_2021}
+
+% to compile a preprint version, e.g., for submission to arXiv, add add the
+% [preprint] option:
+%     \usepackage[preprint]{neurips_2021}
+
+% to compile a camera-ready version, add the [final] option, e.g.:
+%     \usepackage[final]{neurips_2021}
+
+% to avoid loading the natbib package, add option nonatbib:
+%    \usepackage[nonatbib]{neurips_2021}
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{xcolor}         % colors
+\usepackage[pagebackref=true,breaklinks=true,letterpaper=true,colorlinks,bookmarks=false]{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage[pdftex]{graphicx}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{wrapfig}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amssymb}
+\usepackage{amsmath}
+
+
+\makeatletter
+\newcommand\figcaption{\def\@captype{figure}\caption}
+\newcommand\tabcaption{\def\@captype{table}\caption}
+\makeatother
+
+\newcommand\blfootnote[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}\footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+\newcommand{\todo}[1]{{\color{red}{\bf TODO}: {#1}}}
+\newcommand{\cs}[1]{{\color{green}{\bf TODO}: {#1}}}
+\newcommand{\shizhe}[1]{{\color{green!40!red}[\textbf{Shizhe}: #1]}}
+\newcommand{\cordelia}[1]{{\color{red}[\textbf{Cordelia}: #1]}}
+\newcommand{\pl}[1]{{\color{blue}[\textbf{PL}: #1]}}
+\newcommand{\ivan}[1]{{\color{magenta}[\textbf{Ivan}: #1]}}
+
+\def\onedot{. }
+\def\eg{\emph{e.g}\onedot} \def\Eg{\emph{E.g}\onedot}
+\def\ie{\emph{i.e}\onedot} \def\Ie{\emph{I.e}\onedot}
+\def\cf{\emph{c.f}\onedot} \def\Cf{\emph{C.f}\onedot}
+\def\etc{\emph{etc}\onedot} \def\vs{\emph{vs}\onedot}
+\def\wrt{w.r.t\onedot} \def\dof{d.o.f\onedot}
+\def\etal{\emph{et al}\onedot}
+
+
+%\title{History Aware Multimodal Transformer for Vision-and-Language Navigation}
+\title{History Aware Multimodal Transformer for Vision-and-Language Navigation}
+
+% The \author macro works with any number of authors. There are two commands
+% used to separate the names and addresses of multiple authors: \And and \AND.
+%
+% Using \And between authors leaves it to LaTeX to determine where to break the
+% lines. Using \AND forces a line break at that point. So, if LaTeX puts 3 of 4
+% authors names on the first line, and the last on the second line, try using
+% \AND instead of \And before the third author name.
+\author{Shizhe Chen, Pierre-Louis Guhur, Cordelia Schmid, Ivan Laptev\\[3pt]
+Inria, \'Ecole normale sup\'erieure, CNRS, PSL Research University\\ [3pt]
+{\small \texttt{\{shizhe.chen, pierre-louis.guhur, cordelia.schmid, ivan.laptev\}@inria.fr}}\\ [3pt]
+{\small \url{https://cshizhe.github.io/projects/vln_hamt.html}}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Vision-and-language navigation (VLN) aims to build autonomous visual agents that follow instructions and navigate in real scenes. To remember previously visited locations and actions taken, most approaches to VLN implement memory using recurrent states. Instead, we introduce a History Aware Multimodal Transformer (HAMT) to incorporate a long-horizon history into multimodal decision making. HAMT efficiently encodes all the past panoramic observations via a hierarchical vision transformer (ViT), which first encodes individual images with ViT, then models 
+spatial relation between images in a panoramic observation and finally takes into account temporal relation between panoramas in the history. It, then, jointly combines text, history and current observation to predict the next action. We first train HAMT end-to-end using several proxy tasks including single step action prediction and spatial relation prediction, and then use reinforcement learning to further improve the navigation policy. HAMT achieves new state of the art on a broad range of VLN tasks, including VLN with \emph{fine-grained instructions} (R2R, RxR), \emph{high-level instructions} (R2R-Last, REVERIE), \emph{dialogs} (CVDN) as well as \emph{long-horizon VLN} (R4R, R2R-Back). We demonstrate HAMT to be particularly effective for navigation tasks with longer trajectories. 
+% We evaluate our model on three challenging VLN tasks, namely \emph{fine-grained VLN} (R2R), \emph{long-horizon VLN} (R4R and R2R-Back) and \emph{VLN with high-level instructions} (R2R-Last and REVERIE). HAMT outperforms the state of the art and achieves excellent results in all tasks. We also demonstrate HAMT to be particularly effective for navigation tasks  with longer trajectories. 
+\end{abstract}
+
+\input{introduction}
+
+\input{related_work}
+
+\input{method}
+
+\input{experiment}
+
+\input{conclusion}
+
+\begin{ack}
+This work was granted access to the HPC resources of IDRIS under the allocation 101002 made by GENCI. 
+It was funded in part by the French government under management of Agence Nationale de la Recherche as part of the ``Investissements d'avenir'' program, reference ANR19-P3IA-0001 (PRAIRIE 3IA Institute) and by Louis Vuitton ENS Chair on Artificial Intelligence.
+\end{ack}
+
+%\bibliographystyle{unsrt}
+%\bibliography{reference}
+\input{main.bbl}
+
+
+
+
+% \input{checklist}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\input{supp}
+
+\end{document}

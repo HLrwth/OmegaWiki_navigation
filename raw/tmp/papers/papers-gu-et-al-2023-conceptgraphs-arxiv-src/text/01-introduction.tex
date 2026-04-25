@@ -1,0 +1,64 @@
+\section{Introduction}
+\label{sec:intro}
+
+
+
+
+Scene representation is one of the key design choices that can facilitate downstream planning for a variety of tasks, including mobility and manipulation. 
+Robots need to build these representations online from onboard sensors as they navigate through an environment. 
+For efficient execution of complex tasks
+such representations should be: \underline{\emph{scalable and efficient to maintain}}, as the volume of the scene and the duration of the robot's operation increases;  \underline{\emph{open-vocabulary}}, not limited to making inferences about a set of concepts that is predefined at training time, but capable of handling new objects and concepts at inference time; and \underline{\emph{with a flexible level of detail}} to enable planning over a range of tasks, from ones that require dense geometric information for mobility and manipulation, to ones that need abstract semantic information and object-level affordance information for task planning. We propose \textbf{\coolname{}}, a 3D scene representation method for robot perception and planning that satisfies all the above requirements.
+
+
+\subsection{Related Work}
+
+\textbf{Closed-vocabulary semantic mapping in 3D.}
+Early works reconstruct the 3D map through online algorithms like simultaneous localization and mapping (SLAM)~\cite{newcombe2011kinectfusion, whelan2015elasticfusion, wen2023bundlesdf, sucar2021imap, zhu2022niceslam} or offline methods like structure-from-motion (SfM)~\cite{schonberger2016sfm, schonberger2016pixelwise}. 
+Aside from reconstructing 3D geometry, recent works also use deep learning-based object detection and segmentation models to reconstruct the 3D scene representations with dense semantic mapping~\cite{mccormac2017semanticfusion, runz2018maskfusion, mccormac2018fusion++, narita2019panopticfusion} or object-level decomposition~\cite{Qian2022pocd, qian2023povslam, li2021odam, zins2022oaslam}. 
+While these methods achieve impressive results in mapping semantic information to 3D, they are closed-vocabulary and their applicability is limited to object categories annotated in their training datasets.
+
+
+
+
+
+
+
+
+
+
+
+
+\textbf{3D scene representations using foundation models.} 
+There have been significant recent efforts~\cite{liu20233dovs, conceptfusion, peng2023openscene, ding2023lowis3d, ding2023pla, zhang2023clipfo3d, tschernezki2022n3f, kobayashi2022ffd, clipfields, tsagkas2023vlfields, lerf2023, huang23avlmaps, shen2023distilled, Engelmann2023openreno, mazur2023feature} focused on building 3D representations by leveraging \textit{foundation models} - large, powerful models that capture a diverse set of concepts and accomplish a wide range of tasks~\cite{clip, gpt4, kirillov2023sam, liu2023grounding, stablediffusion}. 
+Such models have excelled in tackling open-vocabulary challenges in 2D vision.
+However, they require an ``internet-scale" of training data, and no 3D datasets exist yet of a comparable size. 
+Recent works have therefore attempted to \textit{ground} the 2D representations produced by image and language foundation models to the 3D world and show impressive results on open-vocabulary tasks, including language-guided object grounding~\cite{conceptfusion, clipfields, peng2023openscene, lerf2023,hong20223d}, 3D reasoning~\cite{hong20233d,hong20233d-llm}, robot manipulation~\cite{shridar2021cliport, sharma2023llerftogo} and navigation~\cite{gadre2022cow, shah2022lmnav}. 
+These approaches project dense per-pixel features from images to 3D to build explicit representations such as pointclouds~\cite{conceptfusion, peng2023openscene, ding2023lowis3d, ding2023pla, zhang2023clipfo3d} or implicit neural representations~\cite{liu20233dovs, tschernezki2022n3f, kobayashi2022ffd, clipfields, tsagkas2023vlfields, lerf2023, huang23avlmaps, shen2023distilled, Engelmann2023openreno, mazur2023feature}.
+
+
+However, such methods have two key limitations. 
+First, assigning every point a semantic feature vector is highly redundant and consumes more memory than necessary, greatly limiting scalability to large scenes.
+Second, these dense representations do not admit an easy decomposition -- this lack of structure makes them less amenable to dynamic updates to the map (crucial for robotics).
+
+
+\textbf{3D scene graphs.}
+3D scene graphs (3DSGs) address the second limitation by compactly and efficiently describing scenes with graph structures, with nodes representing objects and edges encoding inter-object relationships~\cite{Fisher2011scenegraph, gay2019visual, Armeni20193DSG, kim20193dsg, wald2020learning}. 
+These approaches have enabled building real-time systems that can dynamically build up hierarchical 3D scene representations~\cite{rosinol2021kimera, hughes2022hydra, wu2021scenegraphfusion}, and more recently shown that various robotics planning tasks can benefit from efficiency and compactness of 3DSGs ~\cite{agia2022taskography, rana2023sayplan}.
+However, existing work on building 3D scene graphs has been confined to the closed-vocabulary setting, limiting their applicability to a small set of tasks.
+
+
+\subsection{Overview of Our Contribution}
+In this work, we mitigate all the aforementioned limitations and propose \textbf{\coolname{}}, an open-vocabulary and object-centric 3D representation for robot perception and planning.
+In \coolname, each object is represented as a node with geometric and semantic features, and relationships among objects are encoded in the graph edges. 
+At the core of \coolname{} is an object-centric 3D mapping technique that integrates geometric cues from conventional 3D mapping systems, and semantic cues from vision and language foundation models~\cite{oquab2023dinov2, clip, kirillov2023sam, liu2023grounding,zhang2023ram, llava}.
+Objects are assigned language tags by leveraging large language models (LLMs)~\cite{gpt4} and large vision-language models (LVLMs)~\cite{llava}, which provide semantically rich descriptions and enable free-form language querying, all while using off-the-shelf models (no training/finetuning). 
+The scene graph structure allows us to efficiently represent large scenes with a low memory footprint and makes for efficient task planning.
+
+In experiments, we demonstrate that \coolname~ is able to discover, map, and caption a large number of objects in a scene. Further, we conduct real-world trials on multiple robot platforms over a wide range of downstream tasks, including manipulation, navigation, localization, and map updates. 
+To summarize, our key \textbf{contributions} are:
+\begin{itemize}
+  \item We propose a novel \underline{object-centric mapping system} that integrates geometric cues from traditional 3D mapping systems and semantic cues from 2D foundation models. %
+  \item We construct \underline{open-vocabulary 3D scene graphs}; efficient and structured semantic abstractions for perception and planning.
+  \item We implement \coolname{} on \underline{real-world} wheeled and legged robotic platforms and demonstrate a number of downstream perception and planning capabilities for complex/abstract language queries.
+\end{itemize}
+

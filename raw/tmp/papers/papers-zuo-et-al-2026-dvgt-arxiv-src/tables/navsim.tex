@@ -1,0 +1,36 @@
+\begin{table*}[t]
+\caption{\textbf{Closed-loop planning results on NAVSIM v1 \texttt{navtest} split}. $\dagger$ denotes using reinforcement learning to boost planning scores. Future states represent world-modeling-based methods. C and L denote camera and LiDAR, respectively.}
+\vspace{-4mm}
+\label{tab:navsim}
+\centering
+\resizebox{1.0\textwidth}{!}{
+\begin{tabular}{l|cc|cccccc}
+    \toprule
+    Method & Input & Aux. Sup. & NC $\uparrow$ &DAC $\uparrow$ & TTC $\uparrow$& Comf. $\uparrow$ & EP $\uparrow$ & \cellcolor{gray!30}PDMS $\uparrow$  \\
+    \midrule
+    PARA-Drive~\cite{para-drive} & C & Map \& Mot. \& Occ & 97.9 & 92.4 & 93.0 & 99.8 & 79.3 & \cellcolor{gray!30}84.0 \\
+    VADv2~\cite{vadv2} & C & Map \& Mot. \& Traffic & 97.2 & 89.1 & 91.6 & 100 & 76.0 & \cellcolor{gray!30}80.9 \\
+    UniAD~\cite{uniad} & C & Map \& Box \& Mot. \& Occ & 97.8 & 91.9 & 92.9 & 100 & 78.8 & \cellcolor{gray!30}83.4 \\
+    Transfuser~\cite{transfuser} & C \& L & Map \& Box & 97.7 & 92.8 & 92.8 & 100 & 79.2 & \cellcolor{gray!30}84.0 \\
+    Hydra-MDP~\cite{hydra-mdp} & C \& L & Map \& Box & 98.3 & 96.0 & 94.6 & 100 & 78.7 & \cellcolor{gray!30}86.5 \\
+    GoalFlow~\cite{goalflow} & C \& L & Map \& Box & 98.3 & 93.8 & 94.3 & 100 & 79.8 & \cellcolor{gray!30}85.7 \\
+    ARTEMIS~\cite{artemis} & C \& L & Map \& Box & 98.3 & 95.1 & 94.3 & 100 & 81.4 & \cellcolor{gray!30}87.0 \\
+    DiffusionDrive~\cite{diffusiondrive} & C \& L & Map \& Box & 98.2 & 96.2 & 94.7 & 100 & 82.2 & \cellcolor{gray!30}88.1 \\
+    WoTE~\cite{wote} & C \& L & Map \& Box & 98.5 & 96.8 & 94.9 & 99.9 & 81.9 & \cellcolor{gray!30}88.3 \\
+    DriveSuprim~\cite{drivesuprim} & C \& L & Map \& Box & 97.8 & 97.3 & 93.6 & 100 & 86.7 & \cellcolor{gray!30}89.9 \\ 
+    \midrule
+    AutoVLA~\cite{autovla} & C & Language & 96.9 & 92.4 & 88.1 & 99.9 & 75.8 & \cellcolor{gray!30}80.5 \\
+    AdaThinkDrive\cite{luo2025adathinkdrive} & C & Language &98.5 &94.4 &94.9 &100 &79.9 &\cellcolor{gray!30}86.2 \\
+    ReCogDrive~\cite{recogdrive} & C & Language & 98.3 & 95.1 & 94.3 & 100 & 81.1 & \cellcolor{gray!30}86.8 \\
+    DriveVLA-W0~\cite{drivevla-w0} & C & Future States & 98.7 & 99.1 & 95.3 & 99.3 & 83.3 & \cellcolor{gray!30}\textbf{90.2} \\
+    \midrule
+    AutoVLA$^\dagger$~\cite{autovla} & C & Language \& RL & 98.4 & 95.6 & 98.0 & 99.9 & 85.9 & \cellcolor{gray!30}89.1 \\
+    ReCogDrive$^\dagger$~\cite{recogdrive} & C & Language \& RL & 98.2 & 97.8 & 95.2 & 99.8 & 83.5 & \cellcolor{gray!30}89.6 \\
+    \midrule
+    \model & C & Dense Geometry & 97.8 & 97.2 & 93.9 & 100 & 83.4 & \cellcolor{gray!30}{88.6}\\
+    \textbf{DVGT-2-NAVSIM} & C & Dense Geometry & 98.7 & 97.9 & 95.8 & 100 & 84.3 & \cellcolor{gray!30}\textbf{90.3}\\
+    \bottomrule
+\end{tabular}%
+}
+\vspace{-4mm}
+\end{table*}

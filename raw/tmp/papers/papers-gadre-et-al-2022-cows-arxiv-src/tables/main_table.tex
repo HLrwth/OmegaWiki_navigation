@@ -1,0 +1,45 @@
+\begin{table*}
+\centering
+\scriptsize
+\begin{tabular}{cllc|ccccccc|yc|yc}
+\toprule
+ & & & &\multicolumn{9}{c|}{\dataset} & \multicolumn{2}{c}{\robo}\\
+ \multicolumn{4}{c|}{CoW breeds} & Uncom. & Appear. & Space & Appear. & Space & Hid. & Hid. & \multicolumn{2}{c|}{Avg.} & \multicolumn{2}{c}{}\\
+ & & & & & & & distract & distract & & \multicolumn{1}{c|}{distract} & & & &\\
+ID & Localizer & Arch. & Post & \textsc{{SR}} & \textsc{{SR}} & \textsc{{SR}} & \textsc{{SR}} & \textsc{{SR}} & \textsc{{SR}} & \textsc{{SR}} & \textsc{{SPL}} & \textsc{{SR}} & \textsc{{SPL}} & \textsc{{SR}}\\\midrule
+\textcolor{tab:pink}{\Large{$\blacktriangle$}} & CLIP-Ref. & B/32 & & 2.8& 1.4& 1.4& 0.8& 1.4& 4.7& 5.0& 1.2 & 2.5 & 1.6 & 2.2\\
+\textcolor{tab:pink}{\Large{$\triangle$}} & CLIP-Ref. & B/32 & \checkmark& 3.6& 0.6& 1.7& 0.6& 1.7& 2.2& 2.5& 0.9 & 1.8 & 1.0 & 1.8\\
+\textcolor{tab:pink}{\Large{$\blacksquare$}} & CLIP-Ref. & B/16 & & 1.4& 1.7& 1.7& 1.9& 1.9& 2.8& 2.2& 1.7 & 1.9 & 2.4 & 2.6\\
+\textcolor{tab:pink}{\Large{$\square$}} & CLIP-Ref. & B/16 & \checkmark& 1.4& 2.8& 2.8& 3.1& 3.3& 1.7& 1.9& 1.7 & 2.4 & 2.1 & 2.7\\\midrule
+\textcolor{tab:orange}{\Large{$\blacktriangle$}} & CLIP-Patch & B/32 & & 10.6& 9.7& 6.7& 6.4& 6.4& 16.7& 16.7& 7.5 & 10.4 & 9.0 & 14.3\\
+\textcolor{tab:orange}{\Large{$\triangle$}} & CLIP-Patch & B/32 & \checkmark& 18.1& 13.3& 13.3& 8.6& 10.8& 17.5& \textbf{17.8}& 9.0 & 14.2 & 10.6 & 20.3\\
+\textcolor{tab:orange}{\Large{$\blacksquare$}} & CLIP-Patch & B/16 & & 5.6& 7.8& 3.9& 5.0& 3.9& 10.6& 10.8& 5.4 & 6.8 & 8.2 & 10.3\\
+\textcolor{tab:orange}{\Large{$\square$}} & CLIP-Patch & B/16 & \checkmark& 10.6& 11.4& 7.8& 10.8& 8.1& 16.4& 15.6& 7.7 & 11.5 & 9.7 & 15.7\\\midrule
+\textcolor{tab:purple}{\Large{$\blacktriangle$}} & CLIP-Grad. & B/32 & & 13.6& 10.6& 9.2& 7.5& 7.2& 13.9& 12.8& 8.3 & 10.7 & 9.6 & 13.8\\
+\textcolor{tab:purple}{\Large{$\triangle$}} & CLIP-Grad. & B/32 & \checkmark& 16.1& 11.9& 11.7& 9.7& 10.3& 14.4& 16.1& 9.2 & 12.9 & 9.7 & 15.2\\
+\textcolor{tab:purple}{\Large{$\blacksquare$}} & CLIP-Grad. & B/16 & & 6.1& 5.8& 5.0& 5.0& 4.7& 8.3& 6.9& 4.9 & 6.0 & 7.3 & 8.8\\
+\textcolor{tab:purple}{\Large{$\square$}} & CLIP-Grad. & B/16 & \checkmark& 8.1& 10.8& 8.6& 8.6& 6.7& 11.1& 11.4& 6.7 & 9.3 & 8.6 & 11.6\\\midrule
+\textcolor{tab:green}{\Large{$\blacklozenge$}} & MDETR & B3 & & 3.1& 6.9& 4.4& 7.2& 4.7& 7.8& 8.9& 5.3 & 6.2 & 8.3 & 9.8\\
+\textcolor{tab:green}{\Large{$\lozenge$}} & MDETR & B3 & \checkmark& 3.1& 7.2& 5.0& 6.9& 4.7& 8.1& 8.9& 5.4 & 6.3 & 8.4 & 9.9\\\midrule
+\textcolor{tab:cyan}{\Large{$\blacktriangle$}} & OWL & B/32 & & 23.1& 26.1& 14.4& 18.3& 11.7& 13.9& 13.1& 11.1 & 17.2 & 16.6 & 25.4\\
+\textcolor{tab:cyan}{\Large{$\triangle$}} & OWL & B/32 & \checkmark& \textbf{32.8}& 26.4& \textbf{19.4}& \textbf{19.4}& \textbf{16.1}& \textbf{19.2}& 14.4& \textbf{12.6} & \textbf{21.1} & 16.9 & 26.7\\
+\textcolor{tab:cyan}{\Large{$\blacksquare$}} & OWL & B/16 & & 25.8& 23.6& 15.3& 17.2& 12.5& 13.1& 13.9& 11.4 & 17.3 & 16.2 & 24.8\\
+\textcolor{tab:cyan}{\Large{$\square$}} & OWL & B/16 & \checkmark& 31.9& \textbf{26.9}& 18.9& \textbf{19.4}& 14.7& 18.1& 15.8& \textbf{12.6} & 20.8 & \textbf{17.2} & \textbf{27.5}\\\midrule
+% \multicolumn{4}{c|}{Supervised SoTA} & & & & & & & & & & &\\
+% \multicolumn{4}{c|}{} & & & & & & & & & & &\\
+\multicolumn{4}{c|}{\textcolor{gray}{ProcTHOR fine-tune (supervised)}~\cite{procthor}} & \textcolor{gray}{n/a} & \textcolor{gray}{n/a} & \textcolor{gray}{n/a} & \textcolor{gray}{n/a} & \textcolor{gray}{n/a} & \textcolor{gray}{n/a} & \textcolor{gray}{n/a} & \textcolor{gray}{n/a} & \textcolor{gray}{n/a} & \textcolor{gray}{27.4} & \textcolor{gray}{66.4}\\
+
+\bottomrule
+\end{tabular}
+\vspace*{-1mm}
+\caption{\textbf{Benchmarking CoWs on \dataset for L-ZSON.} On \dataset we identify several key takeaways.
+(1) Average success on \dataset is lower than on \robo; however, CoWs are surprisingly good at finding uncommon objects (Uncom.), often finding them at higher rates than more common \robo objects.
+(2) Comparing filled ($\newmoon$) vs. unfilled ($\fullmoon$) row IDs, we notice post-processing mask predictions by using only the center pixel as a representative target for navigation helps in general (see Sec.~\ref{sec:localization} for more details on post-processing).
+(3) Comparing square ($\square$) vs. triangle ($\triangle$) IDs, we see that architectures (Arch.) using \emph{more compute} (i.e., ViT-B/16) often perform comparably or worse than their competitors (i.e., ViT-B/32). This is especially true for CLIP~\cite{Radford2021LearningTV} models (indicated in \textcolor{tab:pink}{pink}, \textcolor{tab:orange}{orange}, and \textcolor{tab:purple}{purple}).
+(4) \textcolor{tab:cyan}{Blue} OWL-ViT~\cite{Minderer2022SimpleOO} models perform best.
+(5) \dataset tasks with distractor objects (distract) hurt performance and natural language specification is not sufficient to mitigate against the added difficulties in these tasks.
+(6) A supervised baseline shown in \textcolor{gray}{gray} significantly outperforms CoWs on \robo; however, it is unable to support \dataset tasks out-of-the-box.
+}
+\label{'tab:main'}
+\vspace*{-5mm}
+\end{table*}

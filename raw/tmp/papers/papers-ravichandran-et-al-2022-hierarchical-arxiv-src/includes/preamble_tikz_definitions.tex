@@ -1,0 +1,89 @@
+\usepackage{tikz}
+%\usetikzlibrary{decorations.markings}
+\usetikzlibrary{positioning}
+
+
+
+%transforms all coordinates the same way when used (use it within a scope!)
+% Input: point of origins x and y coordinate
+\def\cma{0.35}
+\def\cmb{0.3}
+\newcommand{\myGlobalTransformation}[2]
+{
+	\pgftransformcm{1}{0}{\cma}{\cmb}{\pgfpoint{#1}{#2}}
+}
+
+% Stuff for constructing layers
+\newlength{\layerwidth}
+\setlength{\layerwidth}{4cm}
+
+\newlength{\layerheight}
+\setlength{\layerheight}{4cm}
+
+\newcommand{\addLayer}[3]
+{
+	\begin{scope}[cm={1,0,\cma,\cmb,(0,#1)}]
+		\draw [fill=#2, fill opacity=0.2, dotted] (0,0) rectangle ++(\layerwidth,\layerheight);
+		\node[text width=2cm, align=left, above] (0,0) {#3};
+	\end{scope}
+}
+
+\newcommand{\addAgentLayer}[5]
+{
+	\begin{scope}[cm={1,0,\cma,\cmb,(0,#1)}]
+		\draw [fill=#2, fill opacity=0.3, dashed] (#4,#5) circle (\layerwidth/4);
+		\coordinate (A) at (#4, #5);
+        \node[text width=2cm, align=left, above] (0, 0) {#3};
+		%\node[right=\layerwidth/4 of A] {#3};
+	\end{scope}
+}
+
+\newcommand{\addImage}[2]
+{
+	\begin{scope}[cm={1,0,\cma,\cmb,(0,#1)}]
+		\node[transform shape, inner sep=0pt, above right, opacity=0.6] (russell) at (0,0) {\includegraphics[width=\layerwidth,height=\layerheight,trim=100 135 140 130, clip]{#2}};
+	\end{scope}
+}
+
+
+% Colors
+\definecolor{cscene}{rgb}{1,1,1}
+\definecolor{c2}{rgb}{0.15,0.278,0.33}
+\definecolor{c3}{rgb}{0.16,0.62,0.56}
+\definecolor{c4}{rgb}{0.91,0.77,0.42}
+\definecolor{cagent}{rgb}{0.91,0.44,0.32}
+% 0.96, 0.64, 0.38
+
+\definecolor{intercolor}{rgb}{0.5,0.5,0.5}
+
+
+% Layer Heights
+\newlength{\scene}
+\setlength{\scene}{0cm}
+
+\newlength{\layertwo}
+\setlength{\layertwo}{1.25cm}
+
+\newlength{\layerthree}
+\setlength{\layerthree}{2.5cm}
+
+\newlength{\layerfour}
+\setlength{\layerfour}{3.75cm}
+
+\newlength{\layeragent}
+\setlength{\layeragent}{0cm}
+
+
+% Node Styles
+\pgfmathsetmacro{\minimalwidth}{0.2}
+\pgfmathsetmacro{\nodeinnersep}{0.0}
+
+\tikzstyle node2=[circle, draw, fill=c2, fill opacity=0.5, cm={1,0,\cma,\cmb,(0,0)}, minimum width=\minimalwidth*1cm,inner sep=0]
+\tikzstyle node3=[circle, draw, fill=c3, fill opacity=0.5, cm={1,0,\cma,\cmb,(0,0)}, minimum width=\minimalwidth*1cm,inner sep=0]
+\tikzstyle node4=[circle, draw, fill=c4, fill opacity=0.5, cm={1,0,\cma,\cmb,(0,0)}, minimum width=\minimalwidth*1cm,inner sep=0]
+\tikzstyle nodeagent=[circle, draw, fill=cagent, fill opacity=0.75, cm={1,0,\cma,\cmb,(0,0)}, minimum width=\minimalwidth*1cm,inner sep=0]
+
+% Connection Styles
+\tikzstyle inter=[dashed, color=intercolor, opacity=0.7]
+\tikzstyle same=[solid, opacity=0.7]
+\tikzstyle highlight=[line width=2pt, dashed, color=cagent, opacity=0.7]

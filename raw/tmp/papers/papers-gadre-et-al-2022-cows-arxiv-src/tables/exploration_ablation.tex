@@ -1,0 +1,19 @@
+\begin{table}[tp]
+\centering
+\tabcolsep=0.05cm
+\scriptsize
+\begin{tabular}{cccc|l|yc|yc}
+\toprule
+\multicolumn{5}{c|}{CoW breeds} & \multicolumn{2}{c|}{\dataset (Avg.)} &\multicolumn{2}{c}{\robo}\\
+ID & Loc. & Arch. & Post  & Exp. Strategy  & \textsc{SPL} & \textsc{SR} & \textsc{SPL} & \textsc{SR}\\\midrule
+\textcolor{tab:cyan}{\Large{$\triangle$}} & OWL & B/32 & \checkmark  & \robo learn. & 10.2 & 17.3 & 13.1 & 20.9\\
+\textcolor{tab:cyan}{\Large{$\triangle$}} & OWL & B/32 & \checkmark  & \hab learn. & 8.6 & 19.4 & 9.8 & 20.4\\
+\textcolor{tab:cyan}{\Large{$\triangle$}} & OWL & B/32 & \checkmark & FBE & \textbf{12.6} & \textbf{21.1} & \textbf{16.9} & \textbf{26.7}\\\bottomrule
+
+\end{tabular}
+\vspace*{-1mm}
+\caption{\textbf{Exploration ablation.} For a fixed object localizer (OWL-ViT B/32 with post processing), we ablate over different choices of exploration policy: the FBE heuristic, agents trained in \robo, and \hab (MP3D). We find that FBE outperforms learnable alternatives on both \dataset and \robo. \hab learnable model perform worst, but are not trained on any \dataset or \robo data.
+}
+\label{tab:learn}
+\vspace{-3mm}
+\end{table}

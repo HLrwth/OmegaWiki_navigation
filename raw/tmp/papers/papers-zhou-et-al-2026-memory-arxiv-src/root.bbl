@@ -1,0 +1,197 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{#1}
+\csname url@rmstyle\endcsname
+\providecommand{\newblock}{\relax}
+\providecommand{\bibinfo}[2]{#2}
+\providecommand\BIBentrySTDinterwordspacing{\spaceskip=0pt\relax}
+\providecommand\BIBentryALTinterwordstretchfactor{4}
+\providecommand\BIBentryALTinterwordspacing{\spaceskip=\fontdimen2\font plus
+\BIBentryALTinterwordstretchfactor\fontdimen3\font minus \fontdimen4\font\relax}
+\providecommand\BIBforeignlanguage[2]{{%
+\expandafter\ifx\csname l@#1\endcsname\relax
+\typeout{** WARNING: IEEEtran.bst: No hyphenation pattern has been}%
+\typeout{** loaded for the language `#1'. Using the pattern for}%
+\typeout{** the default language instead.}%
+\else
+\language=\csname l@#1\endcsname
+\fi
+#2}}
+
+\bibitem{savva2019habitat}
+M.~Savva, A.~Kadian, O.~Maksymets, Y.~Zhao, E.~Wijmans, B.~Jain, J.~Straub, J.~Liu, V.~Koltun, J.~Malik, \emph{et~al.}, ``Habitat: A platform for embodied ai research,'' in \emph{Proceedings of the IEEE/CVF international conference on computer vision}, 2019, pp. 9339--9347.
+
+\bibitem{gadre2023cows}
+S.~Y. Gadre, M.~Wortsman, G.~Ilharco, L.~Schmidt, and S.~Song, ``Cows on pasture: Baselines and benchmarks for language-driven zero-shot object navigation,'' in \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, 2023, pp. 23\,171--23\,181.
+
+\bibitem{ahn2022saycan}
+M.~Ahn, A.~Brohan, N.~Brown, Y.~Chebotar, O.~Cortes, B.~David, C.~Finn, C.~Fu, K.~Gopalakrishnan, K.~Hausman, \emph{et~al.}, ``Do as i can, not as i say: Grounding language in robotic affordances,'' \emph{arXiv preprint arXiv:2204.01691}, 2022.
+
+\bibitem{takmaz2023openmask3d}
+A.~Takmaz, E.~Fedele, R.~W. Sumner, M.~Pollefeys, F.~Tombari, and F.~Engelmann, ``Openmask3d: Open-vocabulary 3d instance segmentation,'' \emph{arXiv preprint arXiv:2306.13631}, 2023.
+
+\bibitem{arnaudmcvay2025locate3d}
+S.~Arnaud, P.~McVay, A.~Martin, A.~Majumdar, K.~M. Jatavallabhula, P.~Thomas, R.~Partsey, D.~Dugas, A.~Gejji, A.~Sax, \emph{et~al.}, ``Locate 3d: Real-world object localization via self-supervised learning in 3d,'' \emph{arXiv preprint arXiv:2504.14151}, 2025.
+
+\bibitem{chaplot2020semexp}
+D.~S. Chaplot, D.~P. Gandhi, A.~Gupta, and R.~R. Salakhutdinov, ``Object goal navigation using goal-oriented semantic exploration,'' \emph{Advances in Neural Information Processing Systems}, vol.~33, pp. 4247--4258, 2020.
+
+\bibitem{yokoyama2024vlfm}
+N.~Yokoyama, S.~Ha, D.~Batra, J.~Wang, and B.~Bucher, ``Vlfm: Vision-language frontier maps for zero-shot semantic navigation,'' in \emph{2024 IEEE International Conference on Robotics and Automation (ICRA)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2024, pp. 42--48.
+
+\bibitem{reijgwart2020voxgraph}
+V.~Reijgwart, A.~Millane, H.~Oleynikova, R.~Siegwart, C.~Cadena, and J.~Nieto, ``Voxgraph: Globally consistent, volumetric mapping using signed distance function submaps,'' \emph{IEEE Robotics and Automation Letters}, vol.~5, no.~1, pp. 227--234, 2019.
+
+\bibitem{oleynikova2017voxblox}
+H.~Oleynikova, Z.~Taylor, M.~Fehr, R.~Siegwart, and J.~Nieto, ``Voxblox: Incremental 3d euclidean signed distance fields for on-board mav planning,'' in \emph{2017 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2017, pp. 1366--1373.
+
+\bibitem{hornung2013octomap}
+A.~Hornung, K.~M. Wurm, M.~Bennewitz, C.~Stachniss, and W.~Burgard, ``Octomap: An efficient probabilistic 3d mapping framework based on octrees,'' \emph{Autonomous robots}, vol.~34, no.~3, pp. 189--206, 2013.
+
+\bibitem{rosinol2020kimera}
+A.~Rosinol, M.~Abate, Y.~Chang, and L.~Carlone, ``Kimera: an open-source library for real-time metric-semantic localization and mapping,'' in \emph{2020 IEEE international conference on robotics and automation (ICRA)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2020, pp. 1689--1696.
+
+\bibitem{chang2021kimeramulti}
+Y.~Chang, Y.~Tian, J.~P. How, and L.~Carlone, ``Kimera-multi: a system for distributed multi-robot metric-semantic simultaneous localization and mapping,'' in \emph{2021 IEEE international conference on robotics and automation (ICRA)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2021, pp. 11\,210--11\,218.
+
+\bibitem{rosinol2020dynamicscenegraphs}
+A.~Rosinol, A.~Gupta, M.~Abate, J.~Shi, and L.~Carlone, ``3d dynamic scene graphs: Actionable spatial perception with places, objects, and humans,'' \emph{arXiv preprint arXiv:2002.06289}, 2020.
+
+\bibitem{hughes2022hydra}
+N.~Hughes, Y.~Chang, and L.~Carlone, ``Hydra: A real-time spatial perception system for 3d scene graph construction and optimization,'' \emph{arXiv preprint arXiv:2201.13360}, 2022.
+
+\bibitem{maggio2024clio}
+D.~Maggio, Y.~Chang, N.~Hughes, M.~Trang, D.~Griffith, C.~Dougherty, E.~Cristofalo, L.~Schmid, and L.~Carlone, ``Clio: Real-time task-driven open-set 3d scene graphs,'' \emph{IEEE Robotics and Automation Letters}, vol.~9, no.~10, pp. 8921--8928, 2024.
+
+\bibitem{huang2023vlmaps}
+C.~Huang, O.~Mees, A.~Zeng, and W.~Burgard, ``Visual language maps for robot navigation,'' in \emph{2023 IEEE International Conference on Robotics and Automation (ICRA)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2023, pp. 10\,608--10\,615.
+
+\bibitem{Werby-RSS-24}
+A.~Werby, C.~Huang, M.~B{\"u}chner, A.~Valada, and W.~Burgard, ``Hierarchical open-vocabulary 3d scene graphs for language-grounded robot navigation,'' in \emph{First Workshop on Vision-Language Models for Navigation and Manipulation at ICRA 2024}, 2024.
+
+\bibitem{gu2024conceptgraphs}
+Q.~Gu, A.~Kuwajerwala, S.~Morin, K.~M. Jatavallabhula, B.~Sen, A.~Agarwal, C.~Rivera, W.~Paul, K.~Ellis, R.~Chellappa, \emph{et~al.}, ``Conceptgraphs: Open-vocabulary 3d scene graphs for perception and planning,'' in \emph{2024 IEEE International Conference on Robotics and Automation (ICRA)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2024, pp. 5021--5028.
+
+\bibitem{arandjelovic2016netvlad}
+R.~Arandjelovic, P.~Gronat, A.~Torii, T.~Pajdla, and J.~Sivic, ``Netvlad: Cnn architecture for weakly supervised place recognition,'' in \emph{Proceedings of the IEEE conference on computer vision and pattern recognition}, 2016, pp. 5297--5307.
+
+\bibitem{sarlin2020superglue}
+P.-E. Sarlin, D.~DeTone, T.~Malisiewicz, and A.~Rabinovich, ``Superglue: Learning feature matching with graph neural networks,'' in \emph{Proceedings of the IEEE/CVF conference on computer vision and pattern recognition}, 2020, pp. 4938--4947.
+
+\bibitem{lin2025depth3}
+H.~Lin, S.~Chen, J.~Liew, D.~Y. Chen, Z.~Li, G.~Shi, J.~Feng, and B.~Kang, ``Depth anything 3: Recovering the visual space from any views,'' \emph{arXiv preprint arXiv:2511.10647}, 2025.
+
+\bibitem{liu2023llava}
+H.~Liu, C.~Li, Q.~Wu, and Y.~J. Lee, ``Visual instruction tuning,'' \emph{Advances in neural information processing systems}, vol.~36, pp. 34\,892--34\,916, 2023.
+
+\bibitem{tschannen2025siglip2multilingualvisionlanguage}
+M.~Tschannen, A.~Gritsenko, X.~Wang, M.~F. Naeem, I.~Alabdulmohsin, N.~Parthasarathy, T.~Evans, L.~Beyer, Y.~Xia, B.~Mustafa, \emph{et~al.}, ``Siglip 2: Multilingual vision-language encoders with improved semantic understanding, localization, and dense features,'' \emph{arXiv preprint arXiv:2502.14786}, 2025.
+
+\bibitem{johnson2019billion}
+J.~Johnson, M.~Douze, and H.~J{\'e}gou, ``Billion-scale similarity search with gpus,'' \emph{IEEE transactions on big data}, vol.~7, no.~3, pp. 535--547, 2019.
+
+\bibitem{li2022language}
+B.~Li, K.~Q. Weinberger, S.~Belongie, V.~Koltun, and R.~Ranftl, ``Language-driven semantic segmentation,'' \emph{arXiv preprint arXiv:2201.03546}, 2022.
+
+\bibitem{zhang2025openfungraph}
+C.~Zhang, A.~Delitzas, F.~Wang, R.~Zhang, X.~Ji, M.~Pollefeys, and F.~Engelmann, ``Open-vocabulary functional 3d scene graphs for real-world indoor spaces,'' in \emph{Proceedings of the Computer Vision and Pattern Recognition Conference}, 2025, pp. 19\,401--19\,413.
+
+\bibitem{werby2025keysg}
+A.~Werby, D.~Rotondi, F.~Scaparro, and K.~O. Arras, ``Keysg: Hierarchical keyframe-based 3d scene graphs,'' \emph{arXiv preprint arXiv:2510.01049}, 2025.
+
+\bibitem{liu2024dynamem}
+P.~Liu, Z.~Guo, M.~Warke, S.~Chintala, C.~Paxton, N.~M.~M. Shafiullah, and L.~Pinto, ``Dynamem: Online dynamic spatio-semantic memory for open world mobile manipulation,'' in \emph{2025 IEEE International Conference on Robotics and Automation (ICRA)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2025, pp. 13\,346--13\,355.
+
+\bibitem{zhou2025lagmemo}
+H.~Zhou, X.~Wang, H.~Li, F.~Sun, S.~Guo, G.~Qi, J.~Xu, and H.~Zhao, ``Lagmemo: Language 3d gaussian splatting memory for multi-modal open-vocabulary multi-goal visual navigation,'' \emph{arXiv preprint arXiv:2510.24118}, 2025.
+
+\bibitem{radford2021clip}
+A.~Radford, J.~W. Kim, C.~Hallacy, A.~Ramesh, G.~Goh, S.~Agarwal, G.~Sastry, A.~Askell, P.~Mishkin, J.~Clark, \emph{et~al.}, ``Learning transferable visual models from natural language supervision,'' in \emph{International conference on machine learning}.\hskip 1em plus 0.5em minus 0.4em\relax PmLR, 2021, pp. 8748--8763.
+
+\bibitem{jia2021align}
+C.~Jia, Y.~Yang, Y.~Xia, Y.-T. Chen, Z.~Parekh, H.~Pham, Q.~Le, Y.-H. Sung, Z.~Li, and T.~Duerig, ``Scaling up visual and vision-language representation learning with noisy text supervision,'' in \emph{International conference on machine learning}.\hskip 1em plus 0.5em minus 0.4em\relax PMLR, 2021, pp. 4904--4916.
+
+\bibitem{singh2022flava}
+A.~Singh, R.~Hu, V.~Goswami, G.~Couairon, W.~Galuba, M.~Rohrbach, and D.~Kiela, ``Flava: A foundational language and vision alignment model,'' in \emph{Proceedings of the IEEE/CVF conference on computer vision and pattern recognition}, 2022, pp. 15\,638--15\,650.
+
+\bibitem{Qwen2.5-VL}
+S.~Bai, K.~Chen, X.~Liu, J.~Wang, W.~Ge, S.~Song, K.~Dang, P.~Wang, S.~Wang, J.~Tang, H.~Zhong, Y.~Zhu, M.~Yang, Z.~Li, J.~Wan, P.~Wang, W.~Ding, Z.~Fu, Y.~Xu, J.~Ye, X.~Zhang, T.~Xie, Z.~Cheng, H.~Zhang, Z.~Yang, H.~Xu, and J.~Lin, ``Qwen2.5-{VL} technical report,'' \emph{arXiv preprint arXiv:2502.13923}, 2025.
+
+\bibitem{wijmans2020ddppo}
+E.~Wijmans, A.~Kadian, A.~Morcos, S.~Lee, I.~Essa, D.~Parikh, M.~Savva, and D.~Batra, ``Dd-ppo: Learning near-perfect pointgoal navigators from 2.5 billion frames,'' \emph{arXiv preprint arXiv:1911.00357}, 2019.
+
+\bibitem{ramrakhya2022habitatweb}
+R.~Ramrakhya, E.~Undersander, D.~Batra, and A.~Das, ``Habitat-web: Learning embodied object-search strategies from human demonstrations at scale,'' in \emph{Proceedings of the IEEE/CVF conference on computer vision and pattern recognition}, 2022, pp. 5173--5183.
+
+\bibitem{yadav2023ovrl}
+K.~Yadav, R.~Ramrakhya, A.~Majumdar, V.-P. Berges, S.~Kuhar, D.~Batra, A.~Baevski, and O.~Maksymets, ``Offline visual representation learning for embodied navigation,'' in \emph{Workshop on Reincarnating Reinforcement Learning at ICLR 2023}, 2023.
+
+\bibitem{ramrakhya2023pirlnav}
+R.~Ramrakhya, D.~Batra, E.~Wijmans, and A.~Das, ``Pirlnav: Pretraining with imitation and rl finetuning for objectnav,'' in \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, 2023, pp. 17\,896--17\,906.
+
+\bibitem{majumdar2022zson}
+A.~Majumdar, G.~Aggarwal, B.~Devnani, J.~Hoffman, and D.~Batra, ``Zson: Zero-shot object-goal navigation using multimodal goal embeddings,'' \emph{Advances in Neural Information Processing Systems}, vol.~35, pp. 32\,340--32\,352, 2022.
+
+\bibitem{sun2024psl}
+X.~Sun, L.~Liu, H.~Zhi, R.~Qiu, and J.~Liang, ``Prioritized semantic learning for zero-shot instance navigation,'' in \emph{European Conference on Computer Vision}.\hskip 1em plus 0.5em minus 0.4em\relax Springer, 2024, pp. 161--178.
+
+\bibitem{chang2023goatthing}
+M.~Chang, T.~Gervet, M.~Khanna, S.~Yenamandra, D.~Shah, S.~Y. Min, K.~Shah, C.~Paxton, S.~Gupta, D.~Batra, \emph{et~al.}, ``Goat: Go to any thing,'' \emph{arXiv preprint arXiv:2311.06430}, 2023.
+
+\bibitem{zhang2025uninavid}
+J.~Zhang, K.~Wang, S.~Wang, M.~Li, H.~Liu, S.~Wei, Z.~Wang, Z.~Zhang, and H.~Wang, ``Uni-navid: A video-based vision-language-action model for unifying embodied navigation tasks,'' \emph{arXiv preprint arXiv:2412.06224}, 2024.
+
+\bibitem{zhou2023esc}
+K.~Zhou, K.~Zheng, C.~Pryor, Y.~Shen, H.~Jin, L.~Getoor, and X.~E. Wang, ``Esc: Exploration with soft commonsense constraints for zero-shot object navigation,'' in \emph{International Conference on Machine Learning}.\hskip 1em plus 0.5em minus 0.4em\relax PMLR, 2023, pp. 42\,829--42\,842.
+
+\bibitem{kuang2024openfmnav}
+Y.~Kuang, H.~Lin, and M.~Jiang, ``Openfmnav: Towards open-set zero-shot object navigation via vision-language foundation models,'' in \emph{Findings of the Association for Computational Linguistics: NAACL 2024}, 2024, pp. 338--351.
+
+\bibitem{yin2025unigoal}
+H.~Yin, X.~Xu, L.~Zhao, Z.~Wang, J.~Zhou, and J.~Lu, ``Unigoal: Towards universal zero-shot goal-oriented navigation,'' in \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, 2025, pp. 19\,057--19\,066.
+
+\bibitem{ziliotto2025tango}
+F.~Ziliotto, T.~Campari, L.~Serafini, and L.~Ballan, ``Tango: training-free embodied ai agents for open-world tasks,'' in \emph{Proceedings of the Computer Vision and Pattern Recognition Conference}, 2025, pp. 24\,603--24\,613.
+
+\bibitem{long2024instructnav}
+Y.~Long, W.~Cai, H.~Wang, G.~Zhan, and H.~Dong, ``Instructnav: Zero-shot system for generic instruction navigation in unexplored environment,'' \emph{arXiv preprint arXiv:2406.04882}, 2024.
+
+\bibitem{zhang2024trihelper}
+L.~Zhang, Q.~Zhang, H.~Wang, E.~Xiao, Z.~Jiang, H.~Chen, and R.~Xu, ``Trihelper: Zero-shot object navigation with dynamic assistance,'' in \emph{2024 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2024, pp. 10\,035--10\,042.
+
+\bibitem{yin2024sgnav}
+H.~Yin, X.~Xu, Z.~Wu, J.~Zhou, and J.~Lu, ``Sg-nav: Online 3d scene graph prompting for llm-based zero-shot object navigation,'' \emph{Advances in neural information processing systems}, vol.~37, pp. 5285--5307, 2024.
+
+\bibitem{carion2025sam3}
+N.~Carion, L.~Gustafson, Y.-T. Hu, S.~Debnath, R.~Hu, D.~Suris, C.~Ryali, K.~V. Alwala, H.~Khedr, A.~Huang, \emph{et~al.}, ``Sam 3: Segment anything with concepts,'' \emph{arXiv preprint arXiv:2511.16719}, 2025.
+
+\bibitem{khanna2024goatbench}
+M.~Khanna, R.~Ramrakhya, G.~Chhablani, S.~Yenamandra, T.~Gervet, M.~Chang, Z.~Kira, D.~S. Chaplot, D.~Batra, and R.~Mottaghi, ``Goat-bench: A benchmark for multi-modal lifelong navigation,'' in \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, 2024, pp. 16\,373--16\,383.
+
+\bibitem{ramakrishnan2021hm3d}
+S.~K. Ramakrishnan, A.~Gokaslan, E.~Wijmans, O.~Maksymets, A.~Clegg, J.~Turner, E.~Undersander, W.~Galuba, A.~Westbury, A.~X. Chang, \emph{et~al.}, ``Habitat-matterport 3d dataset (hm3d): 1000 large-scale 3d environments for embodied ai,'' \emph{arXiv preprint arXiv:2109.08238}, 2021.
+
+\bibitem{chang2017matterport3d}
+A.~Chang, A.~Dai, T.~Funkhouser, M.~Halber, M.~Niessner, M.~Savva, S.~Song, A.~Zeng, and Y.~Zhang, ``Matterport3d: Learning from rgb-d data in indoor environments,'' \emph{arXiv preprint arXiv:1709.06158}, 2017.
+
+\bibitem{yokoyama2024hm3dovon}
+N.~Yokoyama, R.~Ramrakhya, A.~Das, D.~Batra, and S.~Ha, ``Hm3d-ovon: A dataset and benchmark for open-vocabulary object goal navigation,'' in \emph{2024 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2024, pp. 5543--5550.
+
+\bibitem{yu2023l3mvn}
+B.~Yu, H.~Kasaei, and M.~Cao, ``L3mvn: Leveraging large language models for visual target navigation,'' in \emph{2023 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2023, pp. 3554--3560.
+
+\bibitem{yadav2023ovrlv2}
+K.~Yadav, A.~Majumdar, R.~Ramrakhya, N.~Yokoyama, A.~Baevski, Z.~Kira, O.~Maksymets, and D.~Batra, ``Ovrl-v2: A simple state-of-art baseline for imagenav and objectnav,'' \emph{arXiv preprint arXiv:2303.07798}, 2023.
+
+\bibitem{zhu2025mtu3d}
+Z.~Zhu, X.~Wang, Y.~Li, Z.~Zhang, X.~Ma, Y.~Chen, B.~Jia, W.~Liang, Q.~Yu, Z.~Deng, \emph{et~al.}, ``Move to understand a 3d scene: Bridging visual grounding and exploration for efficient and versatile embodied navigation,'' in \emph{Proceedings of the IEEE/CVF International Conference on Computer Vision}, 2025, pp. 8120--8132.
+
+\bibitem{anderson2018spl}
+P.~Anderson, A.~Chang, D.~S. Chaplot, A.~Dosovitskiy, S.~Gupta, V.~Koltun, J.~Kosecka, J.~Malik, R.~Mottaghi, M.~Savva, \emph{et~al.}, ``On evaluation of embodied navigation agents,'' \emph{arXiv preprint arXiv:1807.06757}, 2018.
+
+\bibitem{song2015sunrgbd}
+S.~Song, S.~P. Lichtenberg, and J.~Xiao, ``Sun rgb-d: A rgb-d scene understanding benchmark suite,'' in \emph{Proceedings of the IEEE conference on computer vision and pattern recognition}, 2015, pp. 567--576.
+
+\bibitem{sarlin2022lamar}
+P.-E. Sarlin, M.~Dusmanu, J.~L. Sch{\"o}nberger, P.~Speciale, L.~Gruber, V.~Larsson, O.~Miksik, and M.~Pollefeys, ``Lamar: Benchmarking localization and mapping for augmented reality,'' in \emph{European Conference on Computer Vision}.\hskip 1em plus 0.5em minus 0.4em\relax Springer, 2022, pp. 686--704.
+
+\end{thebibliography}

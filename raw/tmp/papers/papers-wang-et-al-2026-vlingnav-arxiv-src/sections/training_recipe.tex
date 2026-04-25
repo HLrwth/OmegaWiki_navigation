@@ -1,0 +1,69 @@
+\section{Training Recipe}
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/Fig5.pdf}
+    \caption{Online post-training with a hybrid rollout procedure.}
+    \label{fig:rollout}
+\end{figure}
+
+\subsection{Model Pre-train}
+The VLM backbone used in \ours does not natively support adaptive reasoning. To address this, we first conduct a pre-training stage on our custom open-world adaptive CoT video dataset (detailed in Sec.~\ref{sec:data}). Following standard VLM training paradigms, we fine-tune the model for a single epoch. This process equips the model with the foundational ability to perform adaptive visual reasoning. The training is supervised using a standard cross-entropy (CE) loss, applied at the token level.
+
+\subsection{Supervised Fine-Tuning}
+Following the pre-training phase, we perform supervised fine-tuning (SFT) to establish robust navigation and video reasoning capabilities. Specifically, we train the model using standard imitation learning on a combined dataset that integrates our embodied navigation data with the open-world video data. This co-training strategy ensures the model retains general-purpose visual reasoning while acquiring task-specific navigation skills. The training objective can be formalized as:
+\begin{equation}\label{eq:sft}
+\min_{\theta}\;\; \mathcal{L}_{\text{SFT}}(\theta)=\alpha\mathcal{L}_{\text{MSE}}(\hat{\tau}_t,\tau_t^{gt})+(1-\alpha)\mathcal{L}_{\text{CE}}(E_t^{pred},E_t^{gt})
+\end{equation}
+where $\mathcal{L}_{\text{MSE}}$ is the Mean Squared Error loss that supervises the predicted action trajectory $\hat{\tau}_t$ against the ground-truth trajectory $\tau^{gt}_t$, $\mathcal{L}_{\text{CE}}$ is the Cross-Entropy loss that supervises the generation of all textual outputs, including both the CoT reasoning and the VQA responses. $\alpha$ is a hyperparameter that balances the contribution of the two loss components.
+
+\subsection{Online Expert-guided Post-training}
+%To overcome the performance bottlenecks of imitation learning—namely causal confusion and covariate shift—and to bridge the gap between high-level semantic understanding and precise low-level control, we introduce a final post-training phase with online policy optimization. Unlike supervised fine-tuning, which is constrained by static dataset quality, this online phase allows the model to explore its environment and iteratively optimize its policy through real-time interaction.
+To address the limitations of offline imitation learning, such as covariate shift, and to better align the VLM's high-level representations with the closed-loop robot continuous action, we introduce an online post-training stage.
+Starting from the SFT checkpoint, the agent actively interacts with the simulation environment to collect fresh, on-policy trajectories. The policy is then updated using a hybrid objective function. This objective combines outcome-driven optimization with expert-guided supervision. This dual approach allows the model to explore more effective strategies while preventing catastrophic forgetting of the expert policy.
+
+\subsubsection{Probabilistic Continuous Action Model}
+Existing VLA architectures often employ discrete tokenization for actions, which sacrifices precision; others use generative models like diffusion or flow matching, which incur high computational costs due to iterative denoising. To address this trade-off between high-precision continuous control and efficient inference, we propose a lightweight probabilistic projection head.
+
+Let $\mathbf{h}_t$ denote the visual-linguistic features extracted from the VLM backbone at timestep $t$. We parameterize the policy $\pi_{\theta}(\mathbf{a}_t | \mathbf{s}_t)$ as a multivariate Gaussian distribution. Specifically, the action head projects $\mathbf{h}_t$ to predict the mean $\boldsymbol{\mu}_{\theta}(\mathbf{h}_t)$ and the logarithm of the standard deviation $\log \boldsymbol{\sigma}_{\theta}(\mathbf{h}_t)$:
+\begin{equation}
+\pi_{\theta}(\mathbf{a}_t | \mathbf{s}_t) = \mathcal{N}\left(\boldsymbol{\mu}_{\theta}(\mathbf{h}_t), \text{diag}\left(\boldsymbol{\sigma}_{\theta}(\mathbf{h}_t)^2\right)\right)
+\end{equation}
+
+During online post-training rollout, stochastic exploration is implemented by sampling actions $\mathbf{a}_t$ from the policy distribution $\mathbf{a}_t \sim \pi_\theta(\cdot \mid \mathbf{s}_t)$. In contrast, for the validation phase, deterministic execution is adopted, where actions $\mathbf{a}_t$ are set to the mean value $\mathbf{a}_t=\boldsymbol{\mu}_\theta(\mathbf{h}_t)$ of the policy’s action distribution conditioned on the hidden state $\mathbf{h}_t$.
+
+\subsubsection{Hybrid Rollout}
+To balance exploration with successful task completion, we employ a hybrid data collection strategy. As illustrated in Fig.~\ref{fig:rollout}, we alternate between two rollout modes:
+
+\begin{itemize}
+    \item Naive rollout: The current policy $\pi_{\theta}$ interacts with the environment independently. We store the complete interaction trajectories $\tau = \{(\mathbf{s}_t, \mathbf{a}_t, r_t)\}$, and only successful trajectories are filtered out and incorporated into the hybrid buffer. As on-policy data, this dataset accurately reflects the current policy's capabilities and provides high-quality positive examples for reinforcing successful action sequences.
+    
+    \item Expert-guided rollout: To address inefficient exploration and mitigate erroneous behaviors, the system incorporates an expert policy $\pi^*$ (implemented via a Shortest Path planner in simulator). When the agent triggers an irrational condition (\eg, oscillating or stuck for $k$ steps, here $k=15$) or eventually fails. By taking control and demonstrating a recovery path, the expert provides high-quality, corrective trajectories. These demonstrations are then added to the hybrid buffer, enriching it with valuable examples of how to escape difficult states and improving overall agent robustness.
+\end{itemize}
+
+\subsubsection{Online Fine-tuning with Augmented Loss}
+Pure reinforcement learning can be unstable and sample-inefficient under sparse rewards and long horizons, while pure imitation learning may overfit to the expert state distribution and suffer from covariate shift. We therefore adopt a demonstration-augmented online post-training scheme~\citep{rajeswaran2017learning}, where interaction data provides an outcome-driven learning signal and expert-guided trajectories provide a stabilizing supervised signal. Specially, we optimize the following composite objective:
+\begin{equation}
+\label{eq:posttrain_obj}
+\begin{aligned}
+\min_{\theta}\;\; \mathcal{L}_{\text{post}}(\theta)
+&= \lambda\mathcal{L}_{\text{RL}}(\theta) + (1-\lambda)\mathcal{L}_{\text{SFT}}(\theta) \\
+\text{where }\;\; \mathcal{L}_{\text{RL}}(\theta)
+&= -\mathbb{E}_t
+\left[
+\min\Big(
+r_t(\theta) A_t,\;
+\mathrm{clip}(r_t(\theta), 1-\epsilon, 1+\epsilon)\,A_t
+\Big)
+\right],
+\end{aligned}
+\end{equation}
+where $\mathcal{L}_{\text{RL}}$ is a PPO-style policy-gradient objective，and we use REINFORCE++~\citep{hu2025reinforce++} to calculate the advantage $A_t$. $\mathcal{L}_{\text{SFT}}$ is the imitation loss defined in Eq.~\ref{eq:sft}.
+% This formulation leverages the strengths of both paradigms: the RL component optimizes the policy for task completion using sparse, outcome-based rewards, while the BC component stabilizes training by grounding the policy updates in expert demonstrations. 
+% This formulation improves sample efficiency and mitigates the catastrophic forgetting often observed during RL.
+\newpage
+\subsection{Implementation Details}
+\subsubsection{Training Details} 
+\ours is trained on a cluster with 128 NVIDIA A100 GPUs using a three-stage training pipeline. In the first stage, we leverage open-world video data for pre-training to endow the model with adaptive general visual reasoning capabilities. Consistent with standard VLM practices~\citep{liu2023llava}, this pre-training runs for a single epoch. In the second stage, all embodied navigation data and open-world video data are mixed and randomly shuffled for co-training 20K steps with a total batch size of 512. In the online post-training phase, the policy undergoes 10 rollout iterations of updates using the training datasets of HM3D OVON, HM3D Instance ImageNav and EVT-Bench DT benchmarks. For each iteration, we use the current policy to collect 128 episodes of on-policy data, which are then added to the hybrid buffer before the model is updated. For open-world video data, all videos are sampled at 1 FPS to reduce redundancy between consecutive frames. Throughout all stage training, only the visual encoder’s parameters are frozen; all other components are updated. The hyperparameters are set to $\alpha=0.5$ and $\lambda=0.01$, which is determined by the scale of different losses.
+
+\subsubsection{Inference Details} 
+During inference, we maintain a compact and consistent model architecture by not using task-specific tokens for task partitioning. Instead, at each step, the model autoregressively predicts a CoT indicator token. Based on this indicator, it may then generate CoT content. Finally, the hidden state corresponding to the last generated token is fed into the action module, which predicts the robot's future motion trajectory.

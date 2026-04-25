@@ -1,0 +1,45 @@
+\begin{table}
+	\centering
+	\small
+	\tabcolsep=0.15cm
+% 	\vspace{-1.5em}
+	\caption{Comparison with state-of-the-art methods on R2R dataset.}
+	\label{tab:r2r_sota_cmpr}
+	\begin{tabular}{lcccccccccccc} \toprule
+		\multirow{2}{*}{Methods} & \multicolumn{4}{c}{Validation Seen} & \multicolumn{4}{c}{Validation Unseen} & \multicolumn{4}{c}{Test Unseen} \\
+		& TL & NE$\downarrow$ & SR$\uparrow$ & SPL$\uparrow$ & TL & NE$\downarrow$ & SR$\uparrow$ & SPL$\uparrow$ & TL & NE$\downarrow$ & SR$\uparrow$ & SPL$\uparrow$ \\ \midrule
+		Seq2Seq \cite{anderson2018vision} & 11.33 & 6.01 & 39 & - & 8.39 & 7.81 & 22 & - & 8.13 & 7.85 & 20 & 18 \\
+		SF \cite{fried2018speaker} & - & 3.36 & 66 & - & - & 6.62 & 35 & - & 14.82 & 6.62 & 35 & 28 \\
+		PRESS \cite{li2019robust}& 10.57 & 4.39 & 58 & 55 & 10.36 & 5.28 & 49 & 45 & 10.77 & 5.49 & 49 & 45 \\
+		EnvDrop \cite{tan2019learning} & 11.00 & 3.99 & 62 & 59 & 10.70 & 5.22 & 52 & 48 & 11.66 & 5.23 & 51 & 47 \\
+		AuxRN \cite{zhu2020vision} & - & 3.33 & 70 & 67 & - & 5.28 & 55 & 50 & - & 5.15 & 55 & 51 \\
+		PREVALENT \cite{hao2020towards} & 10.32 & 3.67 & 69 & 65 & 10.19 & 4.71 & 58 & 53 & 10.51 & 5.30 & 54 & 51 \\
+		RelGraph \cite{hong2020language}& 10.13 & 3.47 & 67 & 65 & 9.99 & 4.73 & 57 & 53 & 10.29 & 4.75 & 55 & 52 \\
+		RecBERT \cite{hong2020recurrent} & 11.13 & 2.90 & 72 & 68 & 12.01 & 3.93 & 63 & 57 & 12.35 & 4.09 & 63 & 57 \\ \midrule
+		HAMT (Ours) & 11.15 & \textbf{2.51} & \textbf{76} & \textbf{72} & 11.46 & \textbf{3.62} & \textbf{66} & \textbf{61} & 12.27 & \textbf{3.93} & \textbf{65} & \textbf{60} \\ \bottomrule
+		%HAMT (Ours) & 10.94 & 2.70 & 75 & 72 & 11.87 & 3.65 & 65 & 59 & 12.65 & 4.11 & 63 & 58 \\ \bottomrule
+	\end{tabular}
+	\vspace{-1em}
+\end{table}
+
+
+% \begin{table}
+% \centering
+% \small
+% \tabcolsep=0.15cm
+% \caption{Comparison with state-of-the-art methods on R2R dataset.}
+% \label{tab:r2r_sota_cmpr}
+% \begin{tabular}{lcccccccccccc} \toprule
+% \multirow{2}{*}{Methods} & \multicolumn{4}{c}{Validation Seen} & \multicolumn{4}{c}{Validation Unseen} & \multicolumn{4}{c}{Test Unseen} \\
+% & TL & NE$\downarrow$ & SR$\uparrow$ & SPL$\uparrow$ & TL & NE$\downarrow$ & SR$\uparrow$ & SPL$\uparrow$ & TL & NE$\downarrow$ & SR$\uparrow$ & SPL$\uparrow$ \\ \midrule
+% Seq2Seq \cite{anderson2018vision} & 11.33 & 6.01 & 39 & - & 8.39 & 7.81 & 22 & - & 8.13 & 7.85 & 20 & 18 \\
+% SF \cite{fried2018speaker} & - & 3.36 & 66 & - & - & 6.62 & 35 & - & 14.82 & 6.62 & 35 & 28 \\
+% PRESS \cite{li2019robust}& 10.57 & 4.39 & 58 & 55 & 10.36 & 5.28 & 49 & 45 & 10.77 & 5.49 & 49 & 45 \\
+% EnvDrop \cite{tan2019learning} & 11.00 & 3.99 & 62 & 59 & 10.70 & 5.22 & 52 & 48 & 11.66 & 5.23 & 51 & 47 \\
+% AuxRN \cite{zhu2020vision} & - & 3.33 & 70 & 67 & - & 5.28 & 55 & 50 & - & 5.15 & 55 & 51 \\
+% PREVALENT \cite{hao2020towards} & 10.32 & 3.67 & 69 & 65 & 10.19 & 4.71 & 58 & 53 & 10.51 & 5.30 & 54 & 51 \\
+% RelGraph \cite{hong2020language}& 10.13 & 3.47 & 67 & 65 & 9.99 & 4.73 & 57 & 53 & 10.29 & 4.75 & 55 & 52 \\
+% RecBERT \cite{hong2020recurrent} & 11.13 & 2.90 & 72 & 68 & 12.01 & 3.93 & 63 & 57 & 12.35 & 4.09 & 63 & 57 \\ \midrule
+% THOR (Ours) & 10.94 & 2.70 & 75 & 72 & 11.87 & 3.65 & 65 & 59 & 12.65 & 4.11 & 63 & 58 \\ \bottomrule
+% \end{tabular}
+% \end{table}

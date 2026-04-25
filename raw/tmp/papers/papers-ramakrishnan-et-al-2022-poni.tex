@@ -1,0 +1,1365 @@
+\title{PONI Potential Functions for ObjectGoal Navigation with Interaction-free Learning}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+State-of-the-art approaches to ObjectGoal navigation (ObjectNav) rely on reinforcement learning and typically require significant computational resources and time for learning. We propose Potential functions for ObjectGoal Navigation with Interaction-free learning (PONI), a modu- lar approach that disentangles the skills of ‘where to look?’ for an object and ‘how to navigate to (x, y)?’. Our key in- sight is that ‘where to look?’ can be treated purely as a perception problem, and learned without environment in- teractions. To address this, we propose a network that pre- dicts two complementary potential functions conditioned on a semantic map and uses them to decide where to look for an unseen object. We train the potential function network using supervised learning on a passive dataset of top-down semantic maps, and integrate it into a modular framework to perform ObjectNav. Experiments on Gibson and Mat- terport3D demonstrate that our method achieves the state- of-the-art for ObjectNav while incurring up to 1,600× less computational cost for training. Code and pre-trained mod- els are available.1
+\end{abstract}
+
+\section{Recovered Text}
+PONI: Potential Functions for ObjectGoal Navigation
+with Interaction-free Learning
+Santhosh Kumar Ramakrishnan1,2, Devendra Singh Chaplot1, Ziad Al-Halah2,
+Jitendra Malik1,3, Kristen Grauman1,2
+1Meta AI 2UT Austin 3UC Berkeley
+Abstract
+State-of-the-art approaches to ObjectGoal navigation
+(ObjectNav) rely on reinforcement learning and typically
+require significant computational resources and time for
+learning. We propose Potential functions for ObjectGoal
+Navigation with Interaction-free learning (PONI), a modu-
+lar approach that disentangles the skills of ‘where to look?’
+for an object and ‘how to navigate to (x, y)?’. Our key in-
+sight is that ‘where to look?’ can be treated purely as a
+perception problem, and learned without environment in-
+teractions. To address this, we propose a network that pre-
+dicts two complementary potential functions conditioned on
+a semantic map and uses them to decide where to look for
+an unseen object. We train the potential function network
+using supervised learning on a passive dataset of top-down
+semantic maps, and integrate it into a modular framework
+to perform ObjectNav. Experiments on Gibson and Mat-
+terport3D demonstrate that our method achieves the state-
+of-the-art for ObjectNav while incurring up to 1,600× less
+computational cost for training. Code and pre-trained mod-
+els are available.1
+1. Introduction
+Embodied visual navigation is the computer vision prob-
+lem where an agent uses visual sensing to actively interact
+with the world and perform navigation tasks [2, 3, 6, 52].
+We have witnessed substantial progress in embodied visual
+navigation over the past decade, fueled by the availability of
+large-scale photorealistic 3D scene datasets [10,46,61] and
+fast simulators for embodied navigation [34,52,61].
+ObjectNav has gained popularity in recent years [2, 6,
+51]. Here, an agent enters a novel and unmapped 3D scene,
+and is given an object category to navigate to (e.g., a chair).
+To successfully solve the task, the agent needs to efficiently
+navigate to the object and stop near it within a given time
+budget. This is a fundamental problem for embodied agents
+which requires semantic reasoning about the world (e.g.,
+1Website: https://vision.cs.utexas.edu/projects/poni/
+TV is in the living room, oven is in the kitchen, and chairs
+are near tables), and it serves as a precursor to more com-
+plex object manipulation tasks [34,56].
+Prior work has made good progress on this task by
+formulating it as a reinforcement learning (RL) problem
+and developing useful representations [21, 63], auxiliary
+tasks [64], data augmentation techniques [38], and im-
+proved reward functions [38]. Despite this progress, end-to-
+end RL incurs high computational cost, has poor sample ef-
+ficiency, and tends to generalize poorly to new scenes [8,13,
+38] since skills like moving without collisions, exploration,
+and stopping near the object are all learned from scratch
+purely using RL. Modular navigation methods aim to ad-
+dress these issues by disentangling ‘where to look for an ob-
+ject?’ and ‘how to navigate to (x, y)?’ [13,37]. These meth-
+ods have emerged as strong competitors to end-to-end RL
+with good sample efficiency, better generalization to new
+scenes, and simulation to real-world transfer [12,13]. How-
+ever, since ‘where to look?’ is formulated as an RL prob-
+lem with interactive reward-based learning, these methods
+require extensive computational resources (∼8 GPUs) over
+multiple days for training.
+We hypothesize that the ‘where to look?’ question for an
+unseen object is fundamentally a perception problem, and
+can be learned without any interactions. Based on this in-
+sight, we introduce a simple-yet-effective method for Ob-
+jectNav – Potential functions for ObjectGoal Navigation
+with Interaction-free learning (PONI). A potential function
+is a 0-1 valued function defined at the frontiers of a 2D top-
+down semantic map2, i.e., the map locations that lie on the
+edges of the explored and unexplored regions (see Fig. 1,
+right). It represents the value of visiting each location in
+order to find the object (higher the value, the better). Given
+the potential function, we can decide ‘where to look?’ by
+simply selecting the maximum potential location.
+We propose the potential function network, a convolu-
+tional encoder-decoder model that estimates the potential
+function from a partially filled semantic map. Critically,
+we propose to train it interaction-free using a dataset of
+2The 2D semantic map contains the object category per map location.
+1
+Figure 1. Potential functions for ObjectGoal Navigation with Interaction-free learning (PONI). We introduce a method to decide
+‘where to look?’ for an unseen object in indoor 3D environments. Our key insight is that this is fundamentally a perception problem that
+can be solved without any interactive learning. We address this problem by defining a potential function, which is [0, 1]-valued function
+that represents the value of visiting each location in order to find the object. Given the potential function, we can simply select its argmax
+location to decide where to look for the object. We propose a potential function network that uses geometric and semantic cues from
+a partially filled semantic map to predict the potential function for the object of interest (e.g., a shower). We train this network in a
+non-interactive fashion on a dataset of semantic maps, and integrate it into a modular framework for performing ObjectNav.
+top-down semantic maps obtained from 3D semantic an-
+notations [10, 61] (see Fig. 1, center). This is unlike prior
+work on RL which interactively learns ObjectNav policies
+by designing reward functions using the same semantic an-
+notations [13,38,64]. Specifically, our network predicts two
+complementary potential functions by leveraging geometric
+and semantic cues in the semantic map (e.g., the environ-
+ment layout, room-object, and object-object relationships).
+The area potential function captures the unexplored areas in
+the map for efficient exploration, while the object potential
+function is a geodesic-distance based function that helps de-
+cide how to reach the object. Once trained, we deploy the
+potential function network in a modular framework for Ob-
+jectNav, where we combine the area and object potential
+predictions to decide where to look for a goal object.
+We perform experiments on the photorealistic 3D envi-
+ronments of Gibson [61] and Matterport3D [10]. Our pro-
+posed method outperforms a state-of-the-art modular RL
+method [13] on Gibson with 7× lower training cost, and a
+state-of-the-art end-to-end RL method [38] on MP3D with
+1,600× lower training cost. Our method sets the state-of-
+the-art on the Habitat ObjectNav challenge leaderboard [6]
+when compared to previously published methods.
+2. Related Work
+Visual navigation. Prior work has proposed a variety of
+visual navigation tasks such as PointNav [2,51,52], Object-
+Nav [6, 51], RoomNav [2, 51], ImageNav [1, 50, 66], Au-
+dioNav [15,16], instruction following [3,35], and question
+answering [19, 25]. Research into memory models such as
+recurrent networks [31,52,58], metric maps [18,26,30,47],
+topological graphs [14, 50], and episodic memory [23] has
+facilitated significant improvements on these tasks. In this
+work, we propose a novel strategy to tackle ObjectNav.
+ObjectGoal navigation. Recent work on end-to-end RL
+for ObjectNav has proposed improved visual representa-
+tions [41, 63], auxiliary tasks [64], and data augmentation
+techniques [38] to improve generalization to novel scenes.
+Improved visual representations include semantic segmen-
+tations [41], spatial attention maps [39], and object relation
+graphs [20,21,40,43,63,65]. Prior work also learns auxil-
+iary tasks such as predicting agent dynamics, environment
+states, and map coverage simultaneously with ObjectNav
+and achieves promising results [64]. Most recently, trea-
+sure hunt data augmentation [38] achieved state-of-the-art
+on ObjectNav by training with artificially inserted objects
+and improving the RL reward [38].
+Modular RL methods for ObjectNav have also emerged
+as strong competitors to end-to-end RL [13,37]. They rely
+on individual modules for semantic mapping, high-level se-
+mantic exploration (i.e., where to look?), and low-level nav-
+igation (i.e., how to navigate to (x, y)?).
+The semantic
+exploration module is learned through RL, yet it is more
+sample-efficient and generalizes better than end-to-end RL
+due to modularity and shorter time horizons. We propose a
+novel strategy for the semantic exploration module. Specif-
+ically, we decide ‘where to look?’ using a potential func-
+tion network that is trained non-interactively via supervised
+learning on a dataset of semantic maps. When integrated
+into a state-of-the-art modular pipeline [13], our method
+achieves better performance while incurring significantly
+lower computational cost for training.
+Non-interactive learning for navigation.
+Learning
+from passive (non-interactive) data has emerged as a good
+recipe for learning navigation policies. Behavior cloning
+learns navigation policies from expert action supervision [3,
+18,19,26,57], but typically underperforms for complex nav-
+igation tasks [11, 14] and may require subsequent RL fine-
+tuning [18, 19].
+Prior work also focuses on pre-training
+visual representations from image supervision [19, 53],
+environment-level representations from videos [48], and
+2
+learning navigation subroutines from videos [36]. However,
+they require subsequent policy learning to solve specific
+navigation tasks of interest. Recent work on self-supervised
+navigation directly learns distance and semantic scoring
+functions using passive image [14] and video [11, 27] col-
+lections, and uses analytical strategies for ImageNav and
+ObjectNav. In contrast, we propose a supervised strategy to
+learn ObjectNav policies from a passive dataset of 2D se-
+mantic maps, and demonstrate state-of-the-art performance
+with high computational efficiency for training.
+Waypoint-based navigation. Prior work on waypoint-
+based navigation repeatedly predicts intermediate goals en
+route to the target, then uses low-level navigators to reach
+these intermediate goals [5, 12, 17, 24, 42]. Such policies
+can be learned through reinforcement learning [12, 17, 37,
+45, 60], supervised learning [5, 24, 55], or just analytical
+planning without any learning [62]. Potential functions can
+be interpreted as a Q-value function for ObjectNav [37], but
+predicted only on frontiers and learned in a supervised fash-
+ion from collections of top-down semantic maps. The ap-
+proach in [55] learns to predict value functions at the fron-
+tiers for PointGoal navigation, i.e., to a known (x, y) loca-
+tion, in synthetically generated mazes and lab floor-plans.
+In contrast, we tackle the more challenging ObjectNav task
+where the goal location is not known a priori, and we focus
+on diverse real-world indoor environments where semantic
+reasoning is required to find the goal (e.g., object-object and
+object-room relationships). We introduce the area potential
+function to encourage exploration and information gather-
+ing, and the object potential function to perform semantic
+reasoning. We empirically demonstrate the value of these
+components for ObjectNav in Sec. 5.
+3. Approach
+We next formally define the ObjectNav task and intro-
+duce our method.
+3.1. ObjectNav Definition
+An agent is tasked with navigating to an object specified
+by its category label (e.g., chair) in an unexplored environ-
+ment [6]. At the start of an episode, the agent is spawned
+at a random navigable location in the environment. At each
+time-step t, the agent receives 640 × 480 RGB-D sensor
+readings st, (x, y, θ) odometer readings, and the goal cate-
+gory o. The odometer readings are aggregated over time to
+obtain the agent’s pose pt (relative to pose at t = 0). The
+agent then executes an action at ∼A, where A consists of
+move forward, turn left, turn right, and stop. The
+agent is required to navigate within ds = 1.0m of the object
+and execute stop to successfully complete the task. The
+episode terminates when the agent executes stop, or if it
+exceeds a time budget of T = 500 steps.
+3.2. Method Overview
+We propose Potential functions for ObjectGoal Naviga-
+tion (PONI), a modular architecture for addressing Object-
+Nav (see Fig. 2). Our model consists of three components.
+The semantic mapper uses RGB-D and pose sensor readings
+to build an allocentric semantic map (mt) of the world cap-
+turing which objects are where on the ground plane (Fig. 2,
+left). The potential function network (πpf) performs geo-
+metric and semantic reasoning on top of the semantic map
+and samples a long-term goal location gt to explore to find
+the goal object o. The local policy then navigates the agent
+towards the long-term goal using analytical path planning,
+and the process repeats until the episode ends. Our key con-
+tribution lies in the design and optimization of πpf. Next,
+we discuss the individual components.
+3.3. Potential Function Network
+The potential function network addresses the ‘where to
+look?’ problem for an unseen goal object o. It uses the se-
+mantic map mt and the goal object o to predict two potential
+functions that provide complementary information for Ob-
+jectNav (see Fig. 2, center). The area potential function U a
+t
+serves as a guide for efficient exploration, and helps find
+unexplored areas in the environment. Analogous to explo-
+ration rewards in RL [13, 38], it provides a useful explo-
+ration bias for ObjectNav. When the semantic map is not
+informative (for example, at the start of the episode), U a
+t is
+critical to quickly explore the environment and gather infor-
+mation. The object potential function U o
+t serves as a guide
+to efficiently search for the goal object o. When the seman-
+tic map is sufficiently informative, U o
+t is critical to perform
+semantic reasoning and quickly find the object. The poten-
+tial function network combines these potential functions to
+sample the long-term goal, effectively trading-off between
+exploring the environment and finding the object.
+We first define the area and object potential functions
+which are analytically computed using a complete map of
+the environment during training, and then describe the po-
+tential function network architecture which learns to infer
+them given an incomplete map.
+In Fig. 3, we show an example semantic map and its
+corresponding potential functions. The ‘complete seman-
+tic map’ is the full map of an environment, and the ‘partial
+semantic map’ only contains the areas observed by an agent
+navigating in the environment. We define the area and ob-
+ject potentials only at the map frontiers, i.e., the edges be-
+tween explored free-spaces (light-gray) and unexplored ar-
+eas (white) on the partial semantic map (Fig. 3, column 2).
+Potential functions at the frontiers are sufficient for finding
+an unseen object since the path to any other unexplored lo-
+cation must pass through the frontier (by definition). In our
+experiments, we also find that predicting potential functions
+only at the frontiers is more effective than predicting it at all
+3
+Figure 2. Architecture for PONI: Our model consists of three components. The semantic mapper uses RGB-D and pose sensor readings
+to build an allocentric map mt of the world. The potential function network πpf uses the semantic map and the goal object category ot
+to predict the area and object potential functions. The two potentials are averaged and the maximum location is sampled as the long-term
+goal. The local policy πL navigates the agent towards the long-term goal gt using analytical path-planning.
+map locations (see Sec. 5).
+Area potential function (U a
+t ) The area potential U a
+t (f) at
+a frontier f measures the amount of free-space left to ex-
+plore beyond f, i.e., navigable cells which are unexplored
+in the partial semantic map. To calculate U a
+t (f) on training
+data, we first group the unexplored free-space cells into con-
+nected components C = \{c1, · · · , cn\} using OpenCV [7],
+and then associate each connected component ci to the map
+frontiers. A component c is associated with frontier f only
+if at least one pixel in c is an 8-connected neighbor [59] of
+some pixel in f. For each frontier f, we can then calculate
+the area potential U a
+t (f) as the sum of areas of connected
+components associated with f, normalized by the total free-
+space on the complete map.3 To get the overall area poten-
+tial function U a
+t for the map, we set all non-frontier pixels
+to 0, and set a frontier’s area potential to the corresponding
+frontier pixels (as shown in Fig. 3, column 3).
+Object potential function (U o
+t ) The object potential func-
+tion U o
+t for object ot is a function of the geodesic distance
+between a frontier location x and ot.
+U \_t^o (o \_ t,
+x
+)  = \textbackslash{}tex tr
+m \{m
+a x\}\textbackslash{}
+bigg (1 - \textbackslash{}frac \{d\_\{g\}(o\_t, x)\}\{d\_\{\textbackslash{}textrm \{max\}\}\},~0.0\textbackslash{}bigg )
+(1)
+where dg is the geodesic distance between x and the 1.0m
+success zone surrounding the nearest object from category
+ot (similar to [6]), and dmax is the distance at which U o
+t de-
+cays to 0, selected via validation experiments. This object
+potential function facilitates efficient object search and is
+reminiscent of the heuristic in A* search [28].
+Next, we define the potential function network that in-
+fers the area and object potential functions from the partial
+semantic map. It consists of three components: the seman-
+tic map encoder E, the area potential decoder Da, and the
+object potential decoder Do, as shown in Fig. 2.
+3For MP3D, we normalize by a fixed constant since the maps are huge.
+Map encoder (E) It extracts spatial features from the se-
+mantic map: et = E(mt) using a standard UNet encoder
+with 4 downsampling convolutional blocks [49].
+Area potential decoder (Da) It predicts the area poten-
+tial function conditioned on the encoder features: U a
+t
+=
+Da(et). We use a standard UNet decoder which consists
+of 4 upsampling convolutional blocks with a sigmoid acti-
+vation function on the last layer. The output is a 1-channel
+map that represents the area potential at each map location.
+Object potential decoder (Do) It predicts the object po-
+tential function for all valid object categories conditioned
+on the encoder features: U o
+t = Do(et). We use a standard
+UNet decoder which consists of 4 upsampling convolutional
+blocks with a sigmoid activation function on the last layer.
+The output is a N-channel map representing the object po-
+tential for each object category (1 to N) at each location. To
+get the potential for a specific object category o, we select
+the corresponding map channel from U o
+t .
+Long-term goal sampling We linearly combine the area
+and object potentials to obtain the overall potential which
+trades off between discovering unexplored areas and finding
+the object:
+  \textbackslash{} la b
+e l  \{ e qn: j
+o int\_potential\} U\_t = \textbackslash{}alpha U\_t^a + (1 - \textbackslash{}alpha ) U\_t^o,
+(2)
+where α = 0.5 is decided via validation experiments. To
+sample a long-term goal, we zero-out Ut at all explored map
+locations (except frontiers) since we define the potentials
+only on the frontiers. Since the geometrically-calculated
+map frontiers can be noisy during navigation, we retain the
+predictions from the unexplored locations, providing the
+model some flexibility in deciding the frontier boundaries.
+We then sample the maximum location of the filtered Ut as
+the long-term goal.
+3.4. Semantic Mapper
+The semantic mapper is responsible for aggregating the
+semantic information from individual RGB-D observations
+4
+Figure 3. An example of potential functions (PFs). From left-to-right, we show the complete semantic map of the environment, the
+partial semantic map which only contains the parts observed by the agent, the area PF, and the object PF for the category ‘toilet’. The area
+and object PFs in red are defined on the frontiers and overlayed on the partial semantic map. The intensity of red indicates the value of the
+PF. While the area PF is high for frontiers that lead to more unexplored areas of the environment, the object PF is high for frontiers that are
+closest to the object. Note that during training these maps are augmented with random translation and rotation (see Sec. 3.6).
+from time 0 to t into an allocentric semantic map mt. We
+use the mapping procedure from a state-of-the-art semantic
+exploration method [13]. The depth observations are used
+to compute point-clouds that are registered to an allocen-
+tric coordinate system using the agent’s poses (p0, · · · , pt).
+Each point in the point-cloud is classified into one of N
+object classes and 1 background class by segmenting the
+corresponding RGB image using state-of-the-art segmenta-
+tion models [29, 32]. The point-cloud is projected to the
+top-down map space by using differentiable geometric op-
+erations [30] to obtain the (N +2)×M ×M semantic map
+mt. Channels 1 and 2 correspond to obstacles and explored
+areas, and the rest contain the N object categories.
+3.5. Analytical Local Policy
+The local policy πL navigates the agent to the long-term
+goal sampled by the potential function network. It uses the
+Fast Marching Method [54] to compute the shortest path
+from the current location pt to the long-term goal gt using
+the obstacle channel from the semantic map mt. The local
+policy then takes deterministic actions to navigate the agent
+along this shortest path. This was found to be as effective
+as a learned local policy in prior work [12,13].
+3.6. Training for Potential Function Network
+Our key insight is that the ‘where to look?’ question for
+ObjectNav can be treated as a pure perception problem, and
+learned without any interactions in a simulated 3D environ-
+ment. Specifically, we train the potential function network
+πpf on a dataset of semantic maps that are pre-computed
+from semantic annotations in 3D scene datasets [10, 61].4
+First, we project the semantic point-cloud annotations for a
+3D scene to per-floor 2D semantic maps using the publicly
+available code from Semantic MapNet [9]. We then apply
+random translations and rotations to the map as a form of
+data augmentation. This gives an augmented and complete
+semantic map mc of the 3D scene with two channels for
+4The same semantic annotations are used for most ObjectNav methods.
+obstacles and explored regions, and N channels for objects
+(see column 1 in Fig. 3).
+From this complete semantic map mc, we create a train-
+ing data tuple (mp, U a, U o) which consists of the partial
+semantic map, and the area and object potential functions
+(see columns 2 to 4 in Fig. 3). The partial map mp is a sub-
+set of mc, and serves as a proxy for the semantic map an
+embodied agent would observe while navigating in the 3D
+environment. It is computed as follows. We initialize an all-
+zeroes ‘exploration mask’ me with the same size as mc. We
+then randomly pick two free-space locations on the mc and
+compute the shortest path between them using a classical
+planner [54]. For each location x on the shortest-path, we
+set a S × S square patch centered around x to 1 in me, in-
+dicating that these parts of the map have been explored. We
+copy values from the mc to mp only for locations that are set
+to ‘explored’ in me. The remaining locations in mp are left
+unexplored. The distances to each object from the frontiers
+in mp are obtained using shortest-path planning [28,54] on
+the complete map mc. The area and object potential func-
+tions are computed as discussed in Sec. 3.3.
+Given a set of complete semantic maps \{mc
+1, mc
+2, · · · \}
+obtained from 3D scenes, we create the dataset D for train-
+ing the potential function network as described above:
+  \textbackslash{}mat
+hc a l
+ \{ D \}
+ = \textbackslash{}\{(
+m^ p \_
+1 ,  U
+^ a\_ 1 ,  U^o\_1), (m^p\_2, U^a\_2, U^o\_2), \textbackslash{}cdots \textbackslash{}\} \textbackslash{}vspace \{-0.02in\}
+(3)
+The potential function network is then trained to predict
+(U a, U o) from mp using D.
+Given a partial map mp,
+the map encoder extracts features e, and the area and ob-
+ject potential decoders infer potentials ˆU a and ˆU o, respec-
+tively. The models are trained end-to-end using the loss
+L = La + Lc, where La and Lc are pixel-wise mean-
+squared errors for the area and object potential functions.
+  L
+\_
+a =
+\textbackslash{}fr
+ac \{ 1\} \{|\textbackslash{}m a t hcal
+ \{F\}|
+\}\textbackslash{}sum \_\{x \textbackslash{}in \textbackslash{}mathcal \{F\}\}\textbackslash{}big |\textbackslash{}big |\textbackslash{}hat \{U\}^a(x) - U^a(x)\textbackslash{}big |\textbackslash{}big |\_2^2
+(4)
+  L
+\_
+c =
+\textbackslash{}
+fra
+c
+\{1\}
+\{|\textbackslash{}m at hcal  \{ F \} |N\}\textbackslash{} su
+m \_\{x
+ \textbackslash{}in \textbackslash{}mathcal \{F\}\}\textbackslash{}sum \_\{n = 1\}^\{N\} \textbackslash{}big |\textbackslash{}big |\textbackslash{}hat \{U\}^o(x, n) - U^o(x, n)\textbackslash{}big |\textbackslash{}big |\_2^2
+(5)
+5
+Here, F is the set of frontier pixels, and N is the number
+of object categories. The potential function network trained
+here is directly transferred to our PONI model in Fig. 2.
+4. Experimental Setup
+We perform experiments on Gibson [61] and Matter-
+port3D (MP3D) [10] datasets with the Habitat simula-
+tor [52]. Both Gibson and MP3D contain photorealistic 3D
+reconstructions of real-world environments. For Gibson, we
+use 25 train / 5 val scenes from the Gibson tiny split which
+have associated semantic annotations [4]. For MP3D, we
+use the standard splits of 61 train / 11 val / 18 test scenes.
+We use the ObjectNav setup defined in Sec. 3.1. These
+design choices are consistent with the CVPR 2021 Object-
+Nav Challenge [6]. Note that the depth and odometer are
+noise-free in simulation. Only the semantic mapper relies
+on depth and pose, and this was shown to work well in the
+real world with noisy pose and depth in prior work [13].
+For Gibson experiments, we use the ObjectNav dataset
+from SemExp [13] which consists of 6 goal categories:
+‘chair’, ‘couch’, ‘potted plant’, ‘bed’, ‘toilet’, and ‘tv’.
+For MP3D experiments, we use the Habitat ObjectNav
+dataset [52] which consists of 21 goal categories (listed in
+supplementary). The semantic maps for training the poten-
+tial function network use these categories as well.
+Evaluation metrics We measure ObjectNav performance
+using four metrics. Success is the ratio of episodes where
+a method succeeded. SPL is the success weighted by the
+path length and measures the efficiency of the agent’s path
+relative to the oracle shortest path length [6]. DTS is the
+distance (in m) of the agent from the success threshold of
+the goal object at the end of the episode [6]. SoftSPL is a
+softer version of SPL which measures efficiency based on
+the progress towards the goal (even with 0 success). It was
+introduced in the Habitat 2020 PointNav challenge.
+4.1. Baselines
+We use three types of baselines: non-interactive, end-to-
+end RL, and modular.
+Non-interactive Baselines.
+BC: We use behavior cloning to train a ResNet-50 based re-
+current policy [58] which uses RGB-D, agent pose, and goal
+object category as inputs.
+Predict-θ: It classifies the direction to the nearest object.
+The directions from 0◦to 360◦are discretized into 8 classes.
+During ObjectNav, it navigates to the closest frontier along
+the predicted direction.
+Predict-xy: It predicts the (x, y) map location of the
+nearest object (same action space as [13]). During Object-
+Nav, it navigates to the predicted (x, y) location.
+Predict-A: It classifies the navigation action to take to
+reach the nearest object along the shortest-path. The pre-
+dicted action is executed at each step during ObjectNav.
+The Predict-* baselines are obtained by changing the
+output parameterization of the potential function network
+in our PONI model (see Fig. 2). These are trained on the
+same dataset of semantic maps from Sec. 3.6.
+End-to-end RL Baselines.
+DD-PPO [58]: It represents vanilla end-to-end RL with
+distributed training over several nodes.
+Red-Rabbit [64]:
+It augments DD-PPO with multiple
+auxiliary tasks that improve sample efficiency and general-
+ization to unseen environments. This was the winning entry
+to the Habitat ObjectNav challenge held at CVPR 2021.
+THDA [38]: It introduces ‘Treasure Hunt Data Augmenta-
+tion’ and improves the RL reward and model inputs, which
+results in better generalization to new scenes—at the time
+of submission, the state-of-the-art on MP3D.
+Modular Baselines.
+SemExp [13]: This is the state-of-the-art modular method
+for ObjectNav. It uses RL-based interactive training to learn
+a policy for sampling long-term goals. It was the winning
+entry to the ObjectNav challenge held at CVPR 2020.
+FBE [62]: This is a classical frontier-based exploration ap-
+proach that builds a 2D occupancy map of the world and
+navigates to the nearest map frontiers. When the semantic
+segmentation model detects the goal object, it navigates to
+the goal using an analytical local policy and executes stop.
+ANS [12]: This is a modular RL policy trained to maximize
+area coverage. It uses the same heuristic as FBE for goal
+detecting and stopping.
+FBE and ANS perform goal-agnostic exploration and help
+benchmark the value of goal-driven behavior for ObjectNav.
+For DD-PPO, Red-Rabbit, THDA and SemExp, we use the
+publicly available MP3D results on the Habitat ObjectNav
+challenge leaderboard. For SemExp on Gibson, and ANS,
+we evaluate the pre-trained models released by the authors.
+4.2. Implementation Details
+On Gibson, we finetune a COCO-pretrained Mask-
+RCNN [29] on images from the training split of Gibson tiny
+with 15 object categories from [13]. On MP3D, we use a
+RedNet [32] segmentation model that is trained in [38], and
+predict 21 object categories.
+The potential function network uses a UNet-based
+encoder-decoder architecture [49]. This model is trained
+on a dataset of semantic maps as described in Sec. 3.6. For
+Gibson, we extract 63 train / 13 val maps from each floor
+in Gibson tiny. For MP3D, we extract 153 train / 21 val
+maps from each floor. For each dataset, we pre-compute
+400,000 train / 1,000 val (mp, U a, U o) tuples as discussed
+in Sec. 3.6. We train the model using PyTorch [44] for 3
+epochs. We use the Adam optimizer [33] with a learning
+6
+Gibson (val)
+MP3D (val)
+Method
+Succ. ↑
+SPL ↑
+DTS ↓
+Succ. ↑
+SPL ↑
+DTS ↓
+BC
+12.2
+8.3
+3.90
+3.8
+2.1
+7.5
+Predict-A
+14.7
+13.6
+3.45
+2.7
+1.6
+7.8
+Predict-θ
+69.9
+35.7
+1.44
+29.0
+10.6
+5.7
+Predict-xy
+66.9
+34.2
+1.69
+29.4
+10.7
+5.5
+DD-PPO [58]
+15.0
+10.7
+3.24
+8.0
+1.8
+6.9
+Red-Rabbit [64]
+-
+-
+-
+34.6
+7.9
+-
+THDA [38]
+-
+-
+-
+28.4
+11.0
+5.6
+FBE [62]
+64.3
+28.3
+1.78
+22.7
+7.2
+6.7
+ANS [12]
+67.1
+34.9
+1.66
+27.3
+9.2
+5.8
+SemExp [13]
+71.7
+39.6
+1.39
+-
+-
+-
+PONI (ours)
+73.6
+41.0
+1.25
+31.8
+12.1
+5.1
+Table 1. ObjectNav validation results on Gibson and MP3D.
+We train with 3 seeds and report the average performance. The
+missing results were not reported in the corresponding papers.
+Non-interactive
+baselines
+End-to-end RL
+baselines
+Modular
+baselines
+PONI (ours)
+Gibson
+MP3D
+Figure 4. ObjectNav performance vs. training cost. We quantify
+training cost using \# GPU hours used to train the model. PONI
+achieves state-of-the-art performance with up to 1,600× lower
+training cost. Note: the MP3D plot uses a log-scale for X axis.
+rate of 0.001 that is decayed by a factor of 10 after 2 epochs.
+During ObjectNav transfer, we found it beneficial to
+sample a long-term goal with a frequency of T=1 steps for
+PONI (based on val performance). This is unlike prior mod-
+ular methods [12, 13, 45] which learn to sample long-term
+goals with T=25 steps. For Predict-θ and Predict-xy,
+we found T=25 to work better.
+5. Results
+Tab. 1 presents the ObjectNav performance on the Gib-
+son and MP3D validation splits. We group the baselines
+into non-interactive (rows 1 - 4), end-to-end RL (rows 5 -
+7), and modular methods (rows 8 - 10).
+Comparison to non-interactive baselines.
+PONI is
+the best method for learning ObjectNav without interac-
+tions (see rows 1 - 4, 11 in Tab. 1).
+On Gibson (val),
+PONI outperforms the next best non-interactive method
+(i.e., Predict-θ) with 3.7\% higher success, 5.2\% higher
+SPL, and 0.19m lower DTS. On MP3D (val), PONI outper-
+forms the next-best method (i.e., Predict-xy) with 2.4\%
+higher success, 1.4\% higher SPL, and 0.4m lower DTS.
+Note that PONI is better than Predict-θ and Predict-xy
+even though they are all trained on the same dataset of se-
+mantic maps with the same encoder backbone. This indi-
+cates that it is better to explicitly predict the area and object
+potential functions for navigation, instead of directly pre-
+dicting where the objects are. BC and Predict-A perform
+poorly suggesting that directly learning to classify shortest-
+path actions is inadequate.
+Comparison to end-to-end RL baselines. PONI also
+outperforms the state-of-the-art in end-to-end RL (see rows
+5 - 7 in Tab. 1). PONI is significantly better than vanilla
+RL in DD-PPO on both Gibson (val) and MP3D (val).
+Red-Rabbit and THDA improve upon DD-PPO using tech-
+niques such as auxiliary tasks, data augmentation, and better
+reward-designs. When compared to these, PONI achieves
+more efficient navigation with 1−4\% higher SPL and com-
+petitive success rates on MP3D (val).
+Comparison to modular baselines. PONI is the best
+modular method for ObjectNav (see rows 8 - 11 in Tab. 1).
+PONI convincingly outperforms the goal-agnostic baselines
+FBE and ANS on all metrics and datasets, confirming the
+value of goal-oriented search for ObjectNav. PONI is also
+better than SemExp, the previous state-of-the-art modular
+method, on Gibson (val) even though they rely on the same
+semantic mapper and analytical local policy. This confirms
+our hypothesis that the ‘where to look?’ question can be
+fundamentally treated as a perception problem and learned
+without any interactions. See Fig. 5 for a qualitative visual-
+ization of PONI.
+Analysis of computational cost. In Fig. 4, we plot the
+ObjectNav SPL of different methods as a function of the
+computational cost for training. We quantify computational
+cost using the effective number of GPU hours (i.e., \# GPUs
+× training time).5 See Fig. 4. PONI achieves the state-of-
+the-art on Gibson (val) and MP3D (val) while having one
+of the lowest computational costs for training. In particu-
+lar, PONI outperforms the prior SoTA on Gibson (SemExp)
+with 7× lower training cost, and the prior SoTA on MP3D
+(THDA) with 1,600× lower training cost. This highlights the
+value of treating ‘where to look?’ as a perception problem.
+Performance on Habitat Leaderboard. We submitted
+our best-performing model to the Habitat challenge leader-
+board. The results are in Tab. 2. At the time of submission,
+our method achieved the state-of-the-art relative to prior
+published entries, confirming our validation results.
+Ablation study. We perform an ablation study to under-
+stand the impact of different components of PONI. There are
+three key components that contribute to our performance:
+the object potential function (U o), the area potential func-
+tion (U a), and the fact that they are defined only at the
+5For end-to-end RL, we use the training cost reported in the papers.
+7
+Figure 5. Qualitative example of navigation using potential functions. We visualize parts of an ObjectNav episode on Gibson (val),
+starting from T=1 until the agent finds the goal object (bed). For each step, we show the egocentric RGB view, the predicted semantic map,
+object and area potential functions. We indicate the maximum location that the agent navigates to using a blue cross on the PF map(s)
+responsible for the maximum. At the episode start (T=1 to 65), the agent is guided by the area PF which is high near frontiers leading to
+unexplored areas, allowing it to explore and gather information. The object PF plays a limited role here. After having gathered information,
+the model predicts higher object PF near the bedroom entrance at T=72, while the area PF remains high at multiple frontiers unrelated to
+the object location. The agent uses the new signal from the object PF to enter the bedroom and find the bed at T=84. This highlights the
+value of the two potential functions and how they are combined to perform ObjectNav. Please see supplementary for more examples.
+MP3D (test-standard)
+Method
+SPL ↑
+SoftSPL ↑
+DTS ↓
+Success ↑
+PONI (ours)
+8.82
+17.08
+8.68
+20.01
+THDA [38]
+8.75
+16.96
+9.20
+21.08
+Red-Rabbit [64]
+6.22
+12.14
+9.14
+23.67
+SemExp [13]
+7.07
+14.50
+8.82
+17.85
+DD-PPO [58]
+0.00
+0.94
+10.32
+0.00
+Table 2. Habitat ObjectNav challenge results. We report the
+test-standard results from the top-performing published methods
+on the EvalAI leaderboard (as of November 14th, 2021). PONI is
+the state-of-the-art on 3 out of 4 metrics.
+PONI ablations
+Gibson (val)
+MP3D (val)
+U o
+F-only
+U a
+GT†
+Succ. ↑
+SPL ↑
+DTS ↓
+Succ. ↑
+SPL ↑
+DTS ↓
+✓
+58.8
+34.9
+2.18
+30.5
+11.6
+5.1
+✓
+✓
+65.1
+37.9
+1.76
+30.8
+12.0
+5.2
+✓
+✓
+72.7
+39.4
+1.20
+31.1
+11.8
+5.3
+✓
+✓
+✓
+73.6
+41.0
+1.25
+31.8
+12.1
+5.1
+✓
+✓
+✓
+✓
+86.5
+51.5
+0.76
+58.2
+27.5
+3.4
+Table 3. Ablation study of PONI. We study the impact of the ob-
+ject potential function U o, area potential function U a, the choice
+to define potential functions only at the frontiers (F-only), and
+ground-truth image segmentation (GT). † This is privileged.
+frontiers (F-only). We additionally study the impact of us-
+ing ground-truth image segmentation (GT). In Tab. 3 (rows
+1-4), we compare the performance of our complete model
+with variants that have one or more components missing.
+The complete model with the 3 components achieves the
+best performance (row 4, Tab. 3). When U o is removed (row
+3, Tab. 3), both success rate and SPL drop by a good margin,
+indicating the value of goal-oriented search within PONI.
+When U a is removed (row 2, Tab. 3), the performance drops
+even more, which shows the importance of exploration for
+ObjectNav, echoing findings from recent work that encour-
+age exploration for ObjectNav via rewards [13,38] and teth-
+ered policies [64].
+In row 5, we augment our complete
+model with the ground-truth semantic segmentation (GT).
+We observe that the performance improves significantly on
+all cases. Since the image segmentation impacts semantic
+mapping and the stopping behavior for the local policy, seg-
+mentation failures are a major source of error for PONI.
+6. Conclusion
+We presented PONI, a modular approach for ObjectNav.
+Our key idea is to treat ‘where to look for an unseen object?’
+purely as a perception problem and address it without any
+interactions. To this end, we proposed the potential function
+network, an encoder-decoder model that predicts two com-
+plementary potential functions to decide ‘where to look?’
+for a goal object. We proposed a novel strategy to train this
+model in a supervised fashion using a dataset of semantic
+maps obtained from 3D semantic annotations, unlike exist-
+ing ObjectNav methods which design reward functions for
+RL-based policy learning. Through experiments on Gib-
+son and Matterport3D, we demonstrated that our method
+achieves the state-of-the-art for ObjectNav while incurring
+significantly lower training cost. We hope that our work
+will spur future research into compute-efficient training for
+embodied navigation.
+7. Acknowledgements
+UT Austin is supported in part by the IFML NSF AI In-
+stitute, the FRL Cog. Sci. Consortium, and DARPA L2M.
+K.G is paid as a Research Scientist by Meta AI. We thank
+the CVPR reviewers and meta-reviewers for their valuable
+feedback and suggestions. We thank Vincent Cartiller for
+sharing image segmentation models for MP3D.
+8
+References
+[1] Ziad Al-Halah, Santhosh K. Ramakrishnan, and Kristen
+Grauman. Zero experience required: Plug \& play modular
+transfer learning for semantic visual navigation. In Computer
+Vision and Pattern Recognition (CVPR), 2022 IEEE Confer-
+ence on. IEEE, 2022. 2
+[2] Peter Anderson, Angel Chang, Devendra Singh Chaplot,
+Alexey Dosovitskiy, Saurabh Gupta, Vladlen Koltun, Jana
+Kosecka, Jitendra Malik, Roozbeh Mottaghi, Manolis Savva,
+et al. On evaluation of embodied navigation agents. arXiv
+preprint arXiv:1807.06757, 2018. 1, 2
+[3] Peter Anderson, Qi Wu, Damien Teney, Jake Bruce, Mark
+Johnson, Niko S¨underhauf, Ian Reid, Stephen Gould, and
+Anton Van Den Hengel. Vision-and-language navigation: In-
+terpreting visually-grounded navigation instructions in real
+environments.
+In Proceedings of the IEEE Conference
+on Computer Vision and Pattern Recognition, pages 3674–
+3683, 2018. 1, 2
+[4] Iro Armeni, Zhi-Yang He, JunYoung Gwak, Amir R Zamir,
+Martin Fischer, Jitendra Malik, and Silvio Savarese. 3d scene
+graph: A structure for unified semantics, 3d space, and cam-
+era. In Proceedings of the IEEE International Conference on
+Computer Vision, pages 5664–5673, 2019. 6, 14
+[5] Somil Bansal, Varun Tolani, Saurabh Gupta, Jitendra Malik,
+and Claire Tomlin. Combining optimal control and learning
+for visual navigation in novel environments. In Conference
+on Robot Learning, pages 420–429. PMLR, 2020. 3
+[6] Dhruv Batra, Aaron Gokaslan, Aniruddha Kembhavi, Olek-
+sandr Maksymets,
+Roozbeh Mottaghi,
+Manolis Savva,
+Alexander Toshev, and Erik Wijmans. Objectnav revisited:
+On evaluation of embodied agents navigating to objects.
+arXiv preprint arXiv:2006.13171, 2020. 1, 2, 3, 4, 6, 14
+[7] G. Bradski. The OpenCV Library. Dr. Dobb’s Journal of
+Software Tools, 2000. 4
+[8] Tommaso Campari, Paolo Eccher, Luciano Serafini, and
+Lamberto Ballan. Exploiting scene-specific features for ob-
+ject goal navigation. In European Conference on Computer
+Vision, pages 406–421. Springer, 2020. 1
+[9] Vincent Cartillier, Zhile Ren, Neha Jain, Stefan Lee, Irfan
+Essa, and Dhruv Batra. Semantic mapnet: Building allo-
+centric semantic maps and representations from egocentric
+views. In Proceedings of the AAAI Conference on Artificial
+Intelligence, volume 35, pages 964–972, 2021. 5, 14
+[10] Angel Chang, Angela Dai, Thomas Funkhouser, Maciej Hal-
+ber, Matthias Niessner, Manolis Savva, Shuran Song, Andy
+Zeng, and Yinda Zhang.
+Matterport3D: Learning from
+RGB-D data in indoor environments.
+Fifth International
+Conference on 3D Vision (3DV), 2017.
+Matterport3D li-
+cense available at http://kaldir.vc.in.tum.de/
+matterport/MP\_TOS.pdf. 1, 2, 5, 6, 14
+[11] Matthew Chang, Arjun Gupta, and Saurabh Gupta. Seman-
+tic visual navigation by watching youtube videos.
+arXiv
+preprint arXiv:2006.10034, 2020. 2, 3, 12
+[12] Devendra Singh Chaplot, Dhiraj Gandhi, Saurabh Gupta,
+Abhinav Gupta, and Ruslan Salakhutdinov. Learning to ex-
+plore using active neural slam. In International Conference
+on Learning Representations, 2019. 1, 3, 5, 6, 7
+[13] Devendra Singh Chaplot, Dhiraj Prakashchand Gandhi, Ab-
+hinav Gupta, and Russ R Salakhutdinov. Object goal naviga-
+tion using goal-oriented semantic exploration. Advances in
+Neural Information Processing Systems, 33, 2020. 1, 2, 3, 5,
+6, 7, 8, 12, 13, 14
+[14] Devendra Singh Chaplot, Ruslan Salakhutdinov, Abhinav
+Gupta, and Saurabh Gupta. Neural topological slam for vi-
+sual navigation. In Proceedings of the IEEE/CVF Conference
+on Computer Vision and Pattern Recognition, pages 12875–
+12884, 2020. 2, 3
+[15] Changan Chen, Ziad Al-Halah, and Kristen Grauman. Se-
+mantic audio-visual navigation.
+In Proceedings of the
+IEEE/CVF Conference on Computer Vision and Pattern
+Recognition, pages 15516–15525, 2021. 2
+[16] Changan Chen, Unnat Jain, Carl Schissler, Sebastia Vi-
+cenc Amengual Gari, Ziad Al-Halah, Vamsi Krishna Ithapu,
+Philip Robinson, and Kristen Grauman.
+Soundspaces:
+Audio-visual navigation in 3d environments. In Computer
+Vision–ECCV 2020: 16th European Conference, Glasgow,
+UK, August 23–28, 2020, Proceedings, Part VI 16, pages 17–
+36. Springer, 2020. 2
+[17] Changan Chen, Sagnik Majumder, Ziad Al-Halah, Ruohan
+Gao, Santhosh Kumar Ramakrishnan, and Kristen Grauman.
+Learning to set waypoints for audio-visual navigation. In In-
+ternational Conference on Learning Representations, 2020.
+3
+[18] Tao Chen, Saurabh Gupta, and Abhinav Gupta. Learning
+exploration policies for navigation. In International Confer-
+ence on Learning Representations, 2018. 2
+[19] Abhishek Das, Samyak Datta, Georgia Gkioxari, Stefan Lee,
+Devi Parikh, and Dhruv Batra. Embodied question answer-
+ing. In Proceedings of the IEEE Conference on Computer
+Vision and Pattern Recognition, pages 1–10, 2018. 2
+[20] Raphael Druon, Yusuke Yoshiyasu, Asako Kanezaki, and
+Alassane Watt. Visual object search by learning spatial con-
+text.
+IEEE Robotics and Automation Letters, 5(2):1279–
+1286, 2020. 2
+[21] Heming Du, Xin Yu, and Liang Zheng. Learning object re-
+lation graph and tentative policy for visual navigation. In
+European Conference on Computer Vision, pages 19–34.
+Springer, 2020. 1, 2
+[22] Martin Ester, Hans-Peter Kriegel, J¨org Sander, and Xiaowei
+Xu. A density-based algorithm for discovering clusters in
+large spatial databases with noise. In KDD, 1996. 14
+[23] Kuan Fang, Alexander Toshev, Li Fei-Fei, and Silvio
+Savarese. Scene memory transformer for embodied agents
+in long-horizon tasks. In Proceedings of the IEEE/CVF Con-
+ference on Computer Vision and Pattern Recognition, pages
+538–547, 2019. 2
+[24] Chuang Gan, Yiwei Zhang, Jiajun Wu, Boqing Gong, and
+Joshua B Tenenbaum. Look, listen, and act: Towards audio-
+visual embodied navigation. In ICRA, 2020. 3
+[25] Daniel Gordon, Aniruddha Kembhavi, Mohammad Raste-
+gari, Joseph Redmon, Dieter Fox, and Ali Farhadi.
+Iqa:
+Visual question answering in interactive environments. In
+Proceedings of the IEEE conference on computer vision and
+pattern recognition, pages 4089–4098, 2018. 2
+9
+[26] Saurabh Gupta, James Davidson, Sergey Levine, Rahul Suk-
+thankar, and Jitendra Malik. Cognitive mapping and plan-
+ning for visual navigation. In Proceedings of the IEEE Con-
+ference on Computer Vision and Pattern Recognition, pages
+2616–2625, 2017. 2
+[27] Meera Hahn, Devendra Chaplot, Shubham Tulsiani, Mustafa
+Mukadam, James M Rehg, and Abhinav Gupta. No rl, no
+simulation: Learning to navigate without navigating. arXiv
+preprint arXiv:2110.09470, 2021. 3
+[28] Peter E Hart, Nils J Nilsson, and Bertram Raphael. A for-
+mal basis for the heuristic determination of minimum cost
+paths. IEEE transactions on Systems Science and Cybernet-
+ics, 4(2):100–107, 1968. 4, 5
+[29] Kaiming He, Georgia Gkioxari, Piotr Doll´ar, and Ross Gir-
+shick. Mask r-cnn. In Proceedings of the IEEE international
+conference on computer vision, pages 2961–2969, 2017. 5,
+6
+[30] Joao F Henriques and Andrea Vedaldi. Mapnet: An allocen-
+tric spatial memory for mapping environments. In proceed-
+ings of the IEEE Conference on Computer Vision and Pattern
+Recognition, pages 8476–8484, 2018. 2, 5
+[31] Sepp Hochreiter and J¨urgen Schmidhuber. Long short-term
+memory. Neural computation, 9(8):1735–1780, 1997. 2
+[32] Jindong Jiang, Lunan Zheng, Fei Luo, and Zhijun Zhang.
+Rednet: Residual encoder-decoder network for indoor rgb-
+d semantic segmentation. arXiv preprint arXiv:1806.01054,
+2018. 5, 6
+[33] Diederik P Kingma and Jimmy Ba. Adam: A method for
+stochastic optimization.
+arXiv preprint arXiv:1412.6980,
+2014. 6
+[34] Eric Kolve, Roozbeh Mottaghi, Winson Han, Eli VanderBilt,
+Luca Weihs, Alvaro Herrasti, Daniel Gordon, Yuke Zhu, Ab-
+hinav Gupta, and Ali Farhadi. AI2-Thor: An interactive 3D
+environment for visual AI. arXiv preprint arXiv:1712.05474,
+2017. 1
+[35] Jacob Krantz, Erik Wijmans, Arjun Majumdar, Dhruv Batra,
+and Stefan Lee. Beyond the nav-graph: Vision-and-language
+navigation in continuous environments. In European Confer-
+ence on Computer Vision, pages 104–120. Springer, 2020. 2
+[36] Ashish Kumar, Saurabh Gupta, and Jitendra Malik. Learn-
+ing navigation subroutines from egocentric videos. In Con-
+ference on Robot Learning, pages 617–626. PMLR, 2020.
+3
+[37] Yiqing Liang, Boyuan Chen, and Shuran Song.
+Sscnav:
+Confidence-aware semantic scene completion for visual se-
+mantic navigation. In 2021 IEEE International Conference
+on Robotics and Automation (ICRA), pages 13194–13200.
+IEEE, 2021. 1, 2, 3
+[38] Oleksandr Maksymets, Vincent Cartillier, Aaron Gokaslan,
+Erik Wijmans, Wojciech Galuba, Stefan Lee, and Dhruv Ba-
+tra.
+Thda: Treasure hunt data augmentation for semantic
+navigation. In Proceedings of the IEEE/CVF International
+Conference on Computer Vision, pages 15374–15383, 2021.
+1, 2, 3, 6, 7, 8, 12
+[39] Bar Mayo, Tamir Hazan, and Ayellet Tal. Visual navigation
+with spatial attention. In Proceedings of the IEEE/CVF Con-
+ference on Computer Vision and Pattern Recognition, pages
+16898–16907, 2021. 2
+[40] Mahdi Kazemi Moghaddam, Qi Wu, Ehsan Abbasnejad, and
+Javen Shi. Optimistic agent: Accurate graph-based value es-
+timation for more successful visual navigation. In Proceed-
+ings of the IEEE/CVF Winter Conference on Applications of
+Computer Vision, pages 3733–3742, 2021. 2
+[41] Arsalan Mousavian, Alexander Toshev, Marek Fiˇser, Jana
+Koˇseck´a, Ayzaan Wahid, and James Davidson. Visual repre-
+sentations for semantic target driven navigation. In 2019 In-
+ternational Conference on Robotics and Automation (ICRA),
+pages 8846–8852. IEEE, 2019. 2
+[42] Suraj Nair and Chelsea Finn. Hierarchical foresight: Self-
+supervised learning of long-horizon tasks via visual subgoal
+generation. arXiv preprint arXiv:1909.05829, 2019. 3
+[43] Anwesan Pal, Yiding Qiu, and Henrik Christensen. Learning
+hierarchical relationships for object-goal navigation. In Con-
+ference on Robot Learning, pages 517–528. PMLR, 2021. 2
+[44] Adam Paszke, Sam Gross, Francisco Massa, Adam Lerer,
+James Bradbury, Gregory Chanan, Trevor Killeen, Zeming
+Lin, Natalia Gimelshein, Luca Antiga, Alban Desmaison,
+Andreas Kopf, Edward Yang, Zachary DeVito, Martin Rai-
+son, Alykhan Tejani, Sasank Chilamkurthy, Benoit Steiner,
+Lu Fang, Junjie Bai, and Soumith Chintala. Pytorch: An im-
+perative style, high-performance deep learning library. In H.
+Wallach, H. Larochelle, A. Beygelzimer, F. d'Alch´e-Buc, E.
+Fox, and R. Garnett, editors, Advances in Neural Informa-
+tion Processing Systems 32, pages 8024–8035. Curran Asso-
+ciates, Inc., 2019. 6
+[45] Santhosh K Ramakrishnan, Ziad Al-Halah, and Kristen
+Grauman. Occupancy anticipation for efficient exploration
+and navigation. In European Conference on Computer Vi-
+sion, pages 400–418. Springer, 2020. 3, 7
+[46] Santhosh K Ramakrishnan, Aaron Gokaslan, Erik Wijmans,
+Oleksandr Maksymets, Alex Clegg, John Turner, Eric Un-
+dersander, Wojciech Galuba, Andrew Westbury, Angel X
+Chang, et al. Habitat-matterport 3d dataset (hm3d): 1000
+large-scale 3d environments for embodied ai. arXiv preprint
+arXiv:2109.08238, 2021. 1
+[47] Santhosh K. Ramakrishnan, Dinesh Jayaraman, and Kristen
+Grauman. An exploration of embodied visual exploration.
+International Journal of Computer Vision, 2021. 2
+[48] Santhosh K Ramakrishnan, Tushar Nagarajan, Ziad Al-
+Halah, and Kristen Grauman. Environment predictive cod-
+ing for embodied agents. arXiv preprint arXiv:2102.02337,
+2021. 2
+[49] Olaf Ronneberger, Philipp Fischer, and Thomas Brox. U-
+net: Convolutional networks for biomedical image segmen-
+tation. In International Conference on Medical image com-
+puting and computer-assisted intervention, pages 234–241.
+Springer, 2015. 4, 6
+[50] Nikolay Savinov, Alexey Dosovitskiy, and Vladlen Koltun.
+Semi-parametric topological memory for navigation. In In-
+ternational Conference on Learning Representations, 2018.
+2
+[51] Manolis Savva, Angel X. Chang, Alexey Dosovitskiy,
+Thomas Funkhouser, and Vladlen Koltun. MINOS: Multi-
+modal indoor simulator for navigation in complex environ-
+ments. arXiv:1712.03931, 2017. 1, 2
+10
+[52] Manolis Savva, Abhishek Kadian, Oleksandr Maksymets,
+Yili Zhao, Erik Wijmans, Bhavana Jain, Julian Straub, Jia
+Liu, Vladlen Koltun, Jitendra Malik, et al.
+Habitat: A
+platform for embodied ai research. In Proceedings of the
+IEEE/CVF International Conference on Computer Vision,
+pages 9339–9347, 2019. 1, 2, 6, 13, 14
+[53] Alexander Sax, Jeffrey O Zhang, Bradley Emi, Amir Za-
+mir, Silvio Savarese, Leonidas Guibas, and Jitendra Malik.
+Learning to navigate using mid-level visual priors. In Con-
+ference on Robot Learning, pages 791–812. PMLR, 2020.
+2
+[54] James A Sethian. Fast marching methods. SIAM review,
+41(2):199–235, 1999. 5
+[55] Gregory J Stein, Christopher Bradley, and Nicholas Roy.
+Learning over subgoals for efficient navigation of structured,
+unknown environments. In Conference on Robot Learning,
+pages 213–222. PMLR, 2018. 3
+[56] Andrew Szot, Alex Clegg, Eric Undersander, Erik Wijmans,
+Yili Zhao, John Turner, Noah Maestre, Mustafa Mukadam,
+Devendra Chaplot, Oleksandr Maksymets, Aaron Gokaslan,
+Vladimir Vondrus, Sameer Dharur, Franziska Meier, Woj-
+ciech Galuba, Angel Chang, Zsolt Kira, Vladlen Koltun, Ji-
+tendra Malik, Manolis Savva, and Dhruv Batra. Habitat 2.0:
+Training home assistants to rearrange their habitat.
+arXiv
+preprint arXiv:2106.14405, 2021. 1
+[57] Erik Wijmans, Samyak Datta, Oleksandr Maksymets, Ab-
+hishek Das, Georgia Gkioxari, Stefan Lee, Irfan Essa, Devi
+Parikh, and Dhruv Batra. Embodied question answering in
+photorealistic environments with point cloud perception. In
+Proceedings of the IEEE/CVF Conference on Computer Vi-
+sion and Pattern Recognition, pages 6659–6668, 2019. 2
+[58] Erik Wijmans, Abhishek Kadian, Ari Morcos, Stefan Lee, Ir-
+fan Essa, Devi Parikh, Manolis Savva, and Dhruv Batra. Dd-
+ppo: Learning near-perfect pointgoal navigators from 2.5 bil-
+lion frames. In International Conference on Learning Rep-
+resentations, 2019. 2, 6, 7, 8, 12
+[59] Wikipedia. Pixel connectivity — Wikipedia, the free ency-
+clopedia. http://en.wikipedia.org/w/index.
+php ? title = Pixel \% 20connectivity \& oldid =
+1071816307, 2022. [Online; accessed 22-March-2022].
+4
+[60] Jimmy Wu, Xingyuan Sun, Andy Zeng, Shuran Song,
+Johnny
+Lee,
+Szymon
+Rusinkiewicz,
+and
+Thomas
+Funkhouser.
+Spatial action maps for mobile manipula-
+tion. arXiv preprint arXiv:2004.09141, 2020. 3
+[61] Fei Xia, Amir R. Zamir, Zhi-Yang He, Alexander Sax, Ji-
+tendra Malik, and Silvio Savarese.
+Gibson Env:
+real-
+world perception for embodied agents.
+In Computer Vi-
+sion and Pattern Recognition (CVPR), 2018 IEEE Con-
+ference on. IEEE, 2018.
+Gibson license is available at
+http://svl.stanford.edu/gibson2/assets/
+GDS\_agreement.pdf. 1, 2, 5, 6
+[62] Brian Yamauchi. A frontier-based approach for autonomous
+exploration. In Proceedings 1997 IEEE International Sym-
+posium on Computational Intelligence in Robotics and Au-
+tomation CIRA’97.’Towards New Computational Principles
+for Robotics and Automation’, pages 146–151. IEEE, 1997.
+3, 6, 7
+[63] Wei Yang, Xiaolong Wang, Ali Farhadi, Abhinav Gupta, and
+Roozbeh Mottaghi. Visual semantic navigation using scene
+priors. arXiv preprint arXiv:1810.06543, 2018. 1, 2, 12
+[64] Joel Ye, Dhruv Batra, Abhishek Das, and Erik Wijmans.
+Auxiliary tasks and exploration enable objectgoal naviga-
+tion. In Proceedings of the IEEE/CVF International Con-
+ference on Computer Vision, pages 16117–16126, 2021. 1,
+2, 6, 7, 8, 12
+[65] Sixian Zhang, Xinhang Song, Yubing Bai, Weijie Li, Yakui
+Chu, and Shuqiang Jiang. Hierarchical object-to-zone graph
+for object navigation. In Proceedings of the IEEE/CVF In-
+ternational Conference on Computer Vision, pages 15130–
+15140, 2021. 2
+[66] Yuke Zhu, Roozbeh Mottaghi, Eric Kolve, Joseph J Lim, Ab-
+hinav Gupta, Li Fei-Fei, and Ali Farhadi. Target-driven vi-
+sual navigation in indoor scenes using deep reinforcement
+learning. In 2017 IEEE international conference on robotics
+and automation (ICRA), pages 3357–3364. IEEE, 2017. 2
+11
+Supplementary Materials
+We now provide additional information about our exper-
+imental settings and supporting qualitative visualizations.
+Below is a summary of the sections in the supplementary:
+• (§S1) Limitations
+• (§S2) Additional experimental details
+• (§S3) Non-interactive baseline implementation details
+• (§S4) Masking strategy for semantic maps
+• (§S5) Action costs for long-term goal sampling
+• (§S6) Influence of object PF over time
+• (§S7) Examples of semantic maps
+• (§S8) Examples of potential functions
+• (§S9) Visualizing ObjectNav episodes
+In our project website, we visualize complete ObjectNav
+trajectories and provides an intuition of how PONI works.
+These are animated versions of the ObjectNav episodes vi-
+sualized in Fig. 5 from the main paper, and Fig. S6 in the
+supplementary.
+S1. Limitations
+In Sec. 5 from the main paper, we discussed the benefits
+of our proposed PONI method both in terms of achieving
+state-of-the-art results on ObjectNav, as well as computa-
+tional benefits during training. However, we would like to
+acknowledge some limitations of our approach.
+One of our main limitations is our reliance on the se-
+mantic map as the only source for deciding when an object
+is found (i.e., to execute STOP). As discussed in the abla-
+tion study from Sec. 5, our performance is sensitive to the
+image segmentation quality. The success rate goes down
+by 14.9\% in Gibson and 45.4\% on MP3D relative to the
+performance with ground-truth segmentation (see Tab. S1).
+Note that our ratio of SPL to success remains relatively
+stable (only 6\% reduction on Gibson and 19\% on MP3D),
+indicating that our search efficiency is not affected signifi-
+cantly by segmentation errors. Unlike end-to-end RL meth-
+ods which may learn to be robust to the sensory noise, we
+do not have an inbuilt mechanism to handle failures in seg-
+mentation. This limitation of interaction-free learning can
+potentially be addressed by using the latest advances in seg-
+mentation. Additionally, segmentation errors in simulation
+can be caused by reconstruction artifacts in the 3D scenes.
+Experimenting on higher quality scenes, or testing in the
+real world may address this limitation.
+We also rely on access to human-annotated semantic in-
+formation in 3D scenes. While this is standard practice for
+Gibson (val)
+MP3D (val)
+Method
+Succ.
+SPL
+SPL / Succ.
+Succ.
+SPL
+SPL / Succ.
+PONI + GT-s
+86.5
+51.5
+0.596
+58.2
+27.5
+0.47
+PONI
+73.6
+41.0
+0.557
+31.8
+12.1
+0.38
+Relative drop
+-14.9\%
+-20.4\%
+-6.5\%
+-45.4\%
+-56.0\%
+-19.1\%
+Table S1. Impact of segmentation errors on PONI’s ObjectNav
+performance. The first row shows performance with ground-truth
+segmentation. The last row shows the relative drop in the perfor-
+mance when we remove ground-truth segmentation.
+most approaches in ObjectNav [13, 38, 63, 64], alternative
+strategies exist for learning ObjectNav without access to
+any ground-truth semantic annotations in 3D scenes [11].
+Such self-supervised approaches have the potential to be
+more scalable than our supervised approach.
+However,
+to the best of our knowledge, there are no purely self-
+supervised methods that achieve state-of-the-art results for
+ObjectNav.
+S2. Additional experimental details
+We provide additional information about the experi-
+ments to supplement the main paper.
+The Gibson Ob-
+jectNav dataset from [13] consists of 6 object categories:
+‘chair’, ‘couch’, ‘potted plant’, ‘bed’, ‘toilet’, and ‘tv’.
+The train split episodes are generated on-the-fly during
+training from 25 train scenes in Gibson tiny.
+The val
+split consists of 1,000 episodes from 5 val scenes in Gib-
+son tiny.
+The MP3D ObjectNav dataset from the Habi-
+tat challenge consists of 21 object categories: ‘chair’, ‘ta-
+ble’, ‘picture’, ‘cabinet’, ‘cushion’, ‘sofa’, ‘bed’, ‘chest of
+drawers’, ‘plant’, ‘sink’, ‘toilet’, ‘stool’, ‘towel’, ‘tv moni-
+tor’, ‘shower’, ‘bathtub’, ‘counter’, ‘fireplace’, ‘gym equip-
+ment’, ‘seating’, and ‘clothes’. The train / val splits consist
+of 263,2422 / 2,195 episodes from 61 / 11 MP3D scenes.
+We share these datasets publicly on our project website:
+https://vision.cs.utexas.edu/projects/poni/.
+S3. Non-interactive baseline details
+We provide more details about the non-interactive base-
+lines from Sec.4.1 in the main paper.
+BC: We train a recurrent policy using behavior cloning.
+The policy consists of a ResNet-50 backbone for encoding
+RGB-D observations, and MLP layers to encode the agent’s
+pose and goal object category. The outputs of these mod-
+els are concatenated and fed to a 2-layer LSTM with 512-
+D hidden states to aggregate observations over time. The
+LSTM hidden states are used by a linear layer to predict a
+probability distribution over the set of agent actions. This
+is a standard policy architecture for recent navigation meth-
+ods [38, 58]. The idea in behavior cloning is to supervise
+the policy to classify the ground-truth action sampled by an
+12
+expert at each step. We use the greedy shortest-path sam-
+pler from Habitat [52] to sample expert actions to the goal
+object. The model is trained using the cross-entropy loss.
+Predict-θ: We modify the potential function network
+from Sec. 3.3 in the main paper to predict the direction to
+the nearest object from each category. We d
+\end{document}
