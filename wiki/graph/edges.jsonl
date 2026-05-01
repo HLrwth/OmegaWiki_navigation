@@ -1,0 +1,1 @@
+{"from": "vl-nav-neuro-symbolic-vision-language", "to": "scene-graph", "type": "supports", "evidence": "VL-Nav NeSy planner uses symbolic 3D scene graph to ground VLM reasoning for navigation", "date": "2026-05-01"}
