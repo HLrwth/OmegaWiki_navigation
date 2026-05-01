@@ -1,0 +1,1 @@
+{"from": "modeling-dynamic-environments-scene-graph", "to": "scene-graph", "type": "extends", "evidence": "SGM extends scene graph representation with temporal memory for dynamic environments", "date": "2026-05-01"}
