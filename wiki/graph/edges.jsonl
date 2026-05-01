@@ -1,0 +1,2 @@
+{"from": "multimodal-transformer-variable-length-memory-vision", "to": "variable-length-episode-memory", "type": "extends", "evidence": "MTVM introduces variable-length memory bank storing cross-attention activations for navigation history", "date": "2026-05-01"}
+{"from": "multimodal-transformer-variable-length-memory-vision", "to": "variable-length-memory-bank-improves-vln", "type": "supports", "evidence": "MTVM achieves +2% SR on R2R and -1.5m goal progress on CVDN", "date": "2026-05-01"}

@@ -38,6 +38,10 @@ Modern approaches span three paradigms: (1) supervised encoder-decoder agents tr
 
 See ingested papers for current benchmark numbers on R2R, REVERIE, and object-goal navigation tasks.
 
+### Recent work
+
+- (2022) [[multimodal-transformer-variable-length-memory-vision]] — variable-length memory bank for VLN; +2% SR on R2R (ECCV 2022)
+
 ## Open problems
 
 - Persistent long-term memory for multi-room and multi-step navigation
