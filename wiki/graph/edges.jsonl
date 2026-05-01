@@ -1,0 +1,2 @@
+{"from": "gc-vln-instruction-graph-constraints-training", "to": "scene-graph", "type": "extends", "evidence": "GC-VLN represents instruction as a DAG of spatial constraints — a constrained scene graph for navigation", "date": "2026-05-01"}
+{"from": "gc-vln-instruction-graph-constraints-training", "to": "constraint-driven-navigation-outperforms-zero-shot-vln", "type": "supports", "evidence": "Significant SR and efficiency gains over SOTA zero-shot VLN on benchmarks and real world", "date": "2026-05-01"}
