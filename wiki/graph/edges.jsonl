@@ -1,0 +1,2 @@
+{"from": "papers/hirose-et-al-2025-omnivla", "to": "concepts/omni-modal-goal-conditioning", "type": "supports", "evidence": "OmniVLA uses randomized modality fusion for omni-modal navigation", "date": "2026-05-01"}
+{"from": "papers/hirose-et-al-2025-omnivla", "to": "claims/multimodal-goal-conditioning-improves-navigation-generalization", "type": "supports", "evidence": "Outperforms single-modality baselines across all goal modalities", "date": "2026-05-01"}
