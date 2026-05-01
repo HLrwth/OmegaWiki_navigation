@@ -1,0 +1,1 @@
+{"from": "esc-exploration-soft-commonsense-constraints-zero", "to": "open-vocabulary-perception", "type": "supports", "evidence": "ESC uses open-vocabulary VLM for zero-shot object grounding in navigation", "date": "2026-05-01"}
