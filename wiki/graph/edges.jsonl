@@ -1,0 +1,1 @@
+{"from": "task-driven-graph-attention-hierarchical", "to": "scene-graph", "type": "supports", "evidence": "Scene graph with task-driven GNN attention proven best for HRON vs images and 2D maps", "date": "2026-05-01"}
