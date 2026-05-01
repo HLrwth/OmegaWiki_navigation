@@ -1,0 +1,2 @@
+{"from": "mc-gpt-empowering-vision-language-navigation", "to": "topological-map", "type": "extends", "evidence": "MC-GPT builds a topological map with viewpoints, objects and spatial relationships as persistent navigation memory", "date": "2026-05-01"}
+{"from": "mc-gpt-empowering-vision-language-navigation", "to": "topological-memory-improves-llm-vln", "type": "supports", "evidence": "MC-GPT demonstrates improved SR on REVERIE and R2R using structured topological memory vs free-text history", "date": "2026-05-01"}

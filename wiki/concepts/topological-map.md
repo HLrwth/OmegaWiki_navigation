@@ -3,7 +3,8 @@ title: "Topological Map"
 aliases: ["waypoint graph", "navigation graph"]
 tags: [navigation, map, embodied-ai, graph]
 maturity: stable
-key_papers: []
+key_papers:
+  - mc-gpt-empowering-vision-language-navigation
 first_introduced: ""
 date_updated: 2026-04-25
 related_concepts:

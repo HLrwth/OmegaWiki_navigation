@@ -38,6 +38,10 @@ Modern approaches span three paradigms: (1) supervised encoder-decoder agents tr
 
 See ingested papers for current benchmark numbers on R2R, REVERIE, and object-goal navigation tasks.
 
+### Recent work
+
+- (2024) [[mc-gpt-empowering-vision-language-navigation]] — topological map + NCoT for interpretable LLM-based VLN on REVERIE and R2R
+
 ## Open problems
 
 - Persistent long-term memory for multi-room and multi-step navigation
