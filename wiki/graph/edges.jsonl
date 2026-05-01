@@ -1,0 +1,1 @@
+{"from": "dynavlm-zero-shot-vision-language-navigation", "to": "scene-graph", "type": "extends", "evidence": "DyNaVLM self-refining graph memory stores object relations as topological map for navigation", "date": "2026-05-01"}
