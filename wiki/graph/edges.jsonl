@@ -1,0 +1,1 @@
+{"from": "papers/li-et-al-2025-spacedrive", "to": "claims/3d-positional-encoding-improves-vlm-trajectory-planning", "type": "supports", "evidence": "SpaceDrive SOTA on nuScenes using 3D PE for VLM trajectory planning", "date": "2026-05-01"}
