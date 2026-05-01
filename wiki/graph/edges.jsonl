@@ -1,0 +1,1 @@
+{"from": "unigoal-towards-universal-zero-shot-goal", "to": "scene-graph", "type": "extends", "evidence": "UniGoal uses online scene graph + goal graph for unified cross-task navigation", "date": "2026-05-01"}
