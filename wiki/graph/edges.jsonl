@@ -1,0 +1,2 @@
+{"from": "co-navgpt-multi-robot-cooperative-visual", "to": "navgpt-explicit-reasoning-vision-language-navigation", "type": "extends", "evidence": "Co-NavGPT extends NavGPT-style VLM planning to multi-robot cooperative frontier assignment", "date": "2026-05-01"}
+{"from": "co-navgpt-multi-robot-cooperative-visual", "to": "vlm-global-planner-enables-zero-shot-multi-robot-navigation", "type": "supports", "evidence": "Outperforms multi-robot baselines on HM3D; ablation confirms VLM priors; real quadruped validation", "date": "2026-05-01"}
