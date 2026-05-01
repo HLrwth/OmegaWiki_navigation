@@ -1,0 +1,2 @@
+{"from": "sayplan-grounding-large-language-models-using", "to": "scene-graph", "type": "supports", "evidence": "SayPlan uses 3DSG hierarchy for scalable LLM-based robot task planning", "date": "2026-05-01"}
+{"from": "sayplan-grounding-large-language-models-using", "to": "learning-reason-over-scene-graphs-case", "type": "extends", "evidence": "SayPlan scales up LLM+scene graph planning to multi-floor environments", "date": "2026-05-01"}
