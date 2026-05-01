@@ -1,0 +1,1 @@
+{"from": "grid-scene-graph-based-instruction-driven", "to": "scene-graph", "type": "supports", "evidence": "GRID uses scene graph as structural input for instruction-driven robot task planning", "date": "2026-05-01"}
