@@ -1,0 +1,2 @@
+{"from": "papers/hirose-et-al-2026-asyncvla", "to": "papers/hirose-et-al-2025-omnivla", "type": "extends", "evidence": "AsyncVLA extends OmniVLA with async hierarchical control for edge deployment", "date": "2026-05-01"}
+{"from": "papers/hirose-et-al-2026-asyncvla", "to": "claims/async-hierarchical-vla-overcomes-latency-for-navigation", "type": "supports", "evidence": "40% SR improvement with 6s communication delays in real-world navigation", "date": "2026-05-01"}
