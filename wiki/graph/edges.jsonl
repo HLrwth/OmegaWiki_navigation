@@ -1,0 +1,2 @@
+{"from": "think-global-act-local-dual-scale", "to": "topological-map", "type": "supports", "evidence": "DUET builds online topological maps for VLN global action planning", "date": "2026-05-01"}
+{"from": "think-global-act-local-dual-scale", "to": "dual-scale-graph-encoding-improves-vln", "type": "supports", "evidence": "DUET ablations and benchmark results (REVERIE +14-22% SR) strongly support dual-scale benefit", "date": "2026-05-01"}
