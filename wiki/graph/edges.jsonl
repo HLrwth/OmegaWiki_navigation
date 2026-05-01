@@ -1,0 +1,2 @@
+{"from": "vlm-loc-localization-point-cloud-maps", "to": "scene-graph", "type": "supports", "evidence": "VLM-Loc constructs scene graphs from point clouds as intermediate representation for spatial reasoning", "date": "2026-05-01"}
+{"from": "vlm-loc-localization-point-cloud-maps", "to": "vlm-scene-graph-improves-3d-localization", "type": "supports", "evidence": "VLM-Loc achieves +14.2% Recall@5m over SOTA via VLM+scene graph approach", "date": "2026-05-01"}
