@@ -1,0 +1,2 @@
+{"from": "fsr-vln-fast-slow-reasoning-vision", "to": "scene-graph", "type": "extends", "evidence": "FSR-VLN introduces hierarchical multi-modal scene graph (HMSG) with room/view/object levels", "date": "2026-05-01"}
+{"from": "fsr-vln-fast-slow-reasoning-vision", "to": "hierarchical-scene-graph-enables-fast-slow-vln-reasoning", "type": "supports", "evidence": "SOTA RSR on 4 datasets; 82% latency reduction vs VLM-only methods", "date": "2026-05-01"}
