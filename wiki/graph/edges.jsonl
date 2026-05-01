@@ -1,0 +1,2 @@
+{"from": "llm-planner-few-shot-grounded-planning", "to": "llm-skill-affordance-grounding", "type": "extends", "evidence": "LLM-Planner extends LLM-grounded planning to few-shot embodied task execution with replanning", "date": "2026-05-01"}
+{"from": "llm-planner-few-shot-grounded-planning", "to": "llm-few-shot-planning-competitive-with-full-supervision", "type": "supports", "evidence": "<0.5% training data achieves competitive ALFRED performance vs full-data baselines", "date": "2026-05-01"}
