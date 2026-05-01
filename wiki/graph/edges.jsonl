@@ -1,0 +1,3 @@
+{"from": "dynamic-open-vocabulary-3d-scene-graphs", "to": "scene-graph", "type": "extends", "evidence": "DovSG extends 3D scene graphs with local dynamic update mechanism for changing environments", "date": "2026-05-01"}
+{"from": "dynamic-open-vocabulary-3d-scene-graphs", "to": "open-vocabulary-perception", "type": "extends", "evidence": "DovSG uses VLMs for open-vocabulary instance segmentation to populate scene graph nodes", "date": "2026-05-01"}
+{"from": "dynamic-open-vocabulary-3d-scene-graphs", "to": "local-update-scene-graphs-enable-dynamic-environment-tasks", "type": "supports", "evidence": "Real-world validation in dynamically modified environments with superior performance vs static scene graphs", "date": "2026-05-01"}
