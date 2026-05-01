@@ -1,0 +1,2 @@
+{"from": "navgpt-unleashing-navigational-reasoning-capability-large", "to": "navgpt-explicit-reasoning-vision-language-navigation", "type": "supersedes", "evidence": "NavGPT-2 adds visual alignment and policy network, eliminating performance gap that NavGPT-1 left unresolved", "date": "2026-05-01"}
+{"from": "navgpt-unleashing-navigational-reasoning-capability-large", "to": "visual-alignment-bridges-llm-vln-specialist-gap", "type": "supports", "evidence": "Matches VLN specialist SOTA with data-efficient training and maintained interpretability", "date": "2026-05-01"}
