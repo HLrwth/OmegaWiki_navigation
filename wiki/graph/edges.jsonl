@@ -1,0 +1,1 @@
+{"from": "lm-nav-robotic-navigation-large", "to": "topological-map", "type": "supports", "evidence": "LM-Nav uses topological map for ViNG navigation with CLIP+GPT-3 landmark matching", "date": "2026-05-01"}
