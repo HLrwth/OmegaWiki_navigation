@@ -1,0 +1,1 @@
+{"from": "vlmaps-visual-language-maps-robot", "to": "open-vocabulary-perception", "type": "supports", "evidence": "VLMaps fuses CLIP open-vocabulary features with 3D map for language-indexed navigation", "date": "2026-05-01"}
