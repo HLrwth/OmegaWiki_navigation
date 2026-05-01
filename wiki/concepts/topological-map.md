@@ -3,7 +3,7 @@ title: "Topological Map"
 aliases: ["waypoint graph", "navigation graph"]
 tags: [navigation, map, embodied-ai, graph]
 maturity: stable
-key_papers: []
+key_papers: ["chen-et-al-2024-mapgpt", "chen-et-al-2024-mapgpt"]
 first_introduced: ""
 date_updated: 2026-04-25
 related_concepts:

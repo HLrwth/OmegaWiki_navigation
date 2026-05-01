@@ -1,0 +1,2 @@
+{"from": "papers/chen-et-al-2024-mapgpt", "to": "concepts/topological-map", "type": "supports", "evidence": "MapGPT builds online topological map as structured text for LLM prompting in VLN", "date": "2026-05-01"}
+{"from": "papers/chen-et-al-2024-mapgpt", "to": "claims/global-map-prompting-improves-zero-shot-vln", "type": "supports", "evidence": "10-12% SR improvement on R2R and REVERIE", "date": "2026-05-01"}
