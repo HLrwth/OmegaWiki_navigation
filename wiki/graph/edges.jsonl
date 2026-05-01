@@ -1,0 +1,3 @@
+{"from": "hierarchical-open-vocabulary-3d-scene-graphs", "to": "scene-graph", "type": "extends", "evidence": "HOV-SG extends scene graphs with hierarchical floor-room-object structure and open-vocabulary features", "date": "2026-05-01"}
+{"from": "hierarchical-open-vocabulary-3d-scene-graphs", "to": "open-vocabulary-perception", "type": "supports", "evidence": "HOV-SG uses open-vocabulary vision foundation models to annotate 3DSG nodes", "date": "2026-05-01"}
+{"from": "hierarchical-open-vocabulary-3d-scene-graphs", "to": "topological-map", "type": "extends", "evidence": "HOV-SG uses cross-floor Voronoi graph for multi-story navigation routing", "date": "2026-05-01"}
