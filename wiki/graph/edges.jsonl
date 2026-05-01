@@ -1,0 +1,2 @@
+{"from": "navgpt-explicit-reasoning-vision-language-navigation", "to": "llm-skill-affordance-grounding", "type": "extends", "evidence": "NavGPT extends LLM-grounded navigation to fully zero-shot explicit reasoning for VLN", "date": "2026-05-01"}
+{"from": "navgpt-explicit-reasoning-vision-language-navigation", "to": "explicit-llm-reasoning-enables-interpretable-vln", "type": "supports", "evidence": "Demonstrates sub-goal decomposition, landmark identification, progress tracking, plan adjustment on R2R", "date": "2026-05-01"}
