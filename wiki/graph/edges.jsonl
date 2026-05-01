@@ -1,0 +1,2 @@
+{"from": "describe-anything-anywhere-any-moment", "to": "scene-graph", "type": "extends", "evidence": "DAAAM extends scene graphs to 4D (spatio-temporal) with rich open-vocabulary descriptions", "date": "2026-05-01"}
+{"from": "describe-anything-anywhere-any-moment", "to": "open-vocabulary-perception", "type": "supports", "evidence": "DAAAM uses localized captioning for spatially grounded open-vocabulary scene understanding", "date": "2026-05-01"}
