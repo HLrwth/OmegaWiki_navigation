@@ -1,0 +1,2 @@
+{"from": "object-goal-navigation-using-goal-oriented", "to": "topological-map", "type": "extends", "evidence": "SemExp extends topological/metric maps with semantic category channels for ObjectNav", "date": "2026-05-01"}
+{"from": "object-goal-navigation-using-goal-oriented", "to": "modular-semantic-maps-outperform-end-to-end-objectnav", "type": "supports", "evidence": "Wins CVPR-2020 Habitat ObjectNav challenge; outperforms E2E and non-semantic modular baselines; real-robot transfer", "date": "2026-05-01"}
