@@ -1,0 +1,2 @@
+{"from": "clip-nav-using-clip-zero-shot", "to": "open-vocabulary-perception", "type": "extends", "evidence": "CLIP-Nav applies CLIP zero-shot image-text alignment to VLN navigation scoring", "date": "2026-05-01"}
+{"from": "clip-nav-using-clip-zero-shot", "to": "zero-shot-vlm-generalizes-better-to-unseen-environments", "type": "supports", "evidence": "Surpasses supervised baseline on REVERIE SR/SPL with better RCS (smaller seen-to-unseen drop)", "date": "2026-05-01"}
