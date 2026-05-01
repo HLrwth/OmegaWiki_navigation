@@ -1,0 +1,2 @@
+{"from": "navigation-large-language-models-semantic-guesswork", "to": "llm-skill-affordance-grounding", "type": "extends", "evidence": "LFG uses LLM as heuristic for planning rather than direct controller, complementary to affordance grounding", "date": "2026-05-01"}
+{"from": "navigation-large-language-models-semantic-guesswork", "to": "llm-semantic-heuristics-outperform-direct-llm-plans-for-navigation", "type": "supports", "evidence": "Outperforms uninformed and direct-LLM navigation on Habitat ObjectNav and real-world", "date": "2026-05-01"}
