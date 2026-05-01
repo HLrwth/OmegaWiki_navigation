@@ -1,0 +1,3 @@
+{"from": "say-grounding-language-robotic-affordances", "to": "llm-skill-affordance-grounding", "type": "extends", "evidence": "SayCan introduces the product-of-scores (LLM × affordance) formulation for skill selection", "date": "2026-05-01"}
+{"from": "say-grounding-language-robotic-affordances", "to": "llm-affordance-grounding-enables-long-horizon-planning", "type": "supports", "evidence": "~85% success on 101 kitchen tasks; 2x over non-grounded baseline", "date": "2026-05-01"}
+{"from": "say-grounding-language-robotic-affordances", "to": "llm-performance-scales-robot-task-success", "type": "supports", "evidence": "larger LLMs yield monotonically better task success in SayCan experiments", "date": "2026-05-01"}
