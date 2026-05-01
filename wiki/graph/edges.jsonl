@@ -1,0 +1,2 @@
+{"from": "rag-3dsg-enhancing-3d-scene-graphs", "to": "scene-graph", "type": "extends", "evidence": "RAG-3DSG extends 3D scene graph construction with uncertainty-aware RAG correction", "date": "2026-05-01"}
+{"from": "rag-3dsg-enhancing-3d-scene-graphs", "to": "open-vocabulary-perception", "type": "supports", "evidence": "Uses open-vocabulary VLMs for object label rectification in 3DSG", "date": "2026-05-01"}
