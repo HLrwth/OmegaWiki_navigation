@@ -1,0 +1,1 @@
+{"from": "voronav-voronoi-based-zero-shot-object", "to": "topological-map", "type": "extends", "evidence": "VoroNav uses Reduced Voronoi Graph as topological representation for ZSON planning", "date": "2026-05-01"}
