@@ -1,0 +1,2 @@
+{"from": "hierarchical-representations-explicit-memory-learning-effective", "to": "scene-graph", "type": "extends", "evidence": "Uses 3D scene graph as input to GNN navigation policy with per-node trajectory memory", "date": "2026-05-01"}
+{"from": "hierarchical-representations-explicit-memory-learning-effective", "to": "gnn-scene-graph-policies-outperform-visuomotor-nav", "type": "supports", "evidence": "Outperforms visuomotor baselines on multi-object search with improved long-term memory", "date": "2026-05-01"}
