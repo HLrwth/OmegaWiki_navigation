@@ -1,0 +1,3 @@
+{"from": "conceptgraphs-open-vocabulary-3d-scene-graphs", "to": "scene-graph", "type": "extends", "evidence": "ConceptGraphs extends scene graphs to open-vocabulary by fusing CLIP/LLaVA/SAM outputs to 3D object nodes", "date": "2026-05-01"}
+{"from": "conceptgraphs-open-vocabulary-3d-scene-graphs", "to": "open-vocabulary-perception", "type": "extends", "evidence": "ConceptGraphs applies open-vocabulary perception (CLIP, SAM, LLaVA) to build 3D scene graph nodes", "date": "2026-05-01"}
+{"from": "conceptgraphs-open-vocabulary-3d-scene-graphs", "to": "open-vocabulary-scene-graphs-enable-llm-task-planning", "type": "supports", "evidence": "Real-world multi-task demonstrations on wheeled and legged robots; zero-shot LLM querying of scene graph", "date": "2026-05-01"}

@@ -3,7 +3,8 @@ title: "Scene Graph"
 aliases: ["3D scene graph", "semantic scene graph", "spatial scene graph"]
 tags: [scene-graph, 3D-representation, knowledge-graph, embodied-ai]
 maturity: active
-key_papers: []
+key_papers:
+  - conceptgraphs-open-vocabulary-3d-scene-graphs
 first_introduced: "Armeni et al. 2019 (3D scene graphs for buildings)"
 date_updated: 2026-04-25
 related_concepts:

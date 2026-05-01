@@ -26,7 +26,7 @@ Scene graphs represent environments as graphs where nodes are objects (or region
 ## Seminal works
 
 - Armeni et al. (2019) — 3D scene graph definition for buildings
-- ConceptGraphs (Gu et al., 2023) — open-vocabulary 3D scene graphs from CLIP+SAM
+- [[conceptgraphs-open-vocabulary-3d-scene-graphs]] (Gu et al., 2023) — open-vocabulary 3D scene graphs from CLIP+SAM
 - SayPlan (Iyer et al., 2023) — LLM task planning over 3D scene graphs
 - SG-Nav (Li et al., 2024) — online 3D scene graph prompting for zero-shot object navigation
 - Scene Graph Memory (Kurenkov et al., 2023) — dynamic scene graph as agent memory
