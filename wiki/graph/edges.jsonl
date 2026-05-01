@@ -1,0 +1,2 @@
+{"from": "papers/ying-et-al-2024-rp", "to": "concepts/scene-graph", "type": "supports", "evidence": "Uses 3D scene graphs with GNN for unobserved object localization", "date": "2026-05-01"}
+{"from": "papers/ying-et-al-2024-rp", "to": "claims/scene-graph-relation-prediction-aids-object-localization", "type": "supports", "evidence": "Experimental results show relation prediction aids object search", "date": "2026-05-01"}
