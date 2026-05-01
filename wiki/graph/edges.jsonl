@@ -1,0 +1,2 @@
+{"from": "saynav-grounding-large-language-models-dynamic", "to": "scene-graph", "type": "supports", "evidence": "SayNav incrementally builds 3D scene graph for LLM-grounded dynamic navigation planning", "date": "2026-05-01"}
+{"from": "saynav-grounding-large-language-models-dynamic", "to": "sayplan-grounding-large-language-models-using", "type": "inspired_by", "evidence": "Both use 3DSG+LLM grounding for robot planning; SayNav focuses on navigation, SayPlan on manipulation", "date": "2026-05-01"}
