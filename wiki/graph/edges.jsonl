@@ -1,0 +1,2 @@
+{"from": "cognav-cognitive-process-modeling-object-goal", "to": "topological-map", "type": "extends", "evidence": "CogNav maintains a heterogeneous cognitive map (topological + semantic) updated by LLM", "date": "2026-05-01"}
+{"from": "cognav-cognitive-process-modeling-object-goal", "to": "cognitive-state-machines-improve-objectnav", "type": "supports", "evidence": ">=14% relative SR improvement over SOTA on HM3D/MP3D/RoboTHOR", "date": "2026-05-01"}
