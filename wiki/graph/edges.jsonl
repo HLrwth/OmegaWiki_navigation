@@ -1,0 +1,1 @@
+{"from": "cows-pasture-baselines-benchmarks-language-driven", "to": "open-vocabulary-perception", "type": "supports", "evidence": "CoW uses CLIP open-vocabulary model for language-driven zero-shot object navigation", "date": "2026-05-01"}
