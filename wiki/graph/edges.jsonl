@@ -1,0 +1,2 @@
+{"from": "sg-nav-online-3d-scene-graph", "to": "scene-graph", "type": "extends", "evidence": "SG-Nav uses online hierarchical 3D scene graph for LLM-based zero-shot navigation", "date": "2026-05-01"}
+{"from": "sg-nav-online-3d-scene-graph", "to": "hierarchical-open-vocabulary-3d-scene-graphs", "type": "inspired_by", "evidence": "Both use hierarchical 3DSG for navigation; SG-Nav focuses on LLM prompting approach", "date": "2026-05-01"}

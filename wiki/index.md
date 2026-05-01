@@ -1,7 +1,56 @@
-papers: []
+# Wiki Index
 
-concepts: []
+papers:
+  - slug: sg-nav-online-3d-scene-graph
+    title: "SG-Nav: Online 3D Scene Graph Prompting for LLM-based Zero-shot Object Navigation"
+    tags: [scene-graph, zero-shot-navigation, object-navigation, LLM, chain-of-thought, 3D-scene-graph, embodied-ai]
+    importance: 4
+    domain: Robotics
 
-topics: []
+concepts:
+  - slug: open-vocabulary-perception
+    title: "Open-Vocabulary Perception"
+    tags: [VLM, CLIP, zero-shot, perception, embodied-ai]
+    maturity: active
+  - slug: scene-graph
+    title: "Scene Graph"
+    tags: [scene-graph, 3D-representation, knowledge-graph, embodied-ai]
+    maturity: active
+  - slug: topological-map
+    title: "Topological Map"
+    tags: [navigation, map, embodied-ai, graph]
+    maturity: stable
 
-people: []
+topics:
+  - slug: object-goal-navigation
+    title: "Object-Goal Navigation"
+    tags: [embodied-ai, navigation, object-finding, CV, robotics]
+  - slug: scene-graph-memory
+    title: "Scene Graph Memory for Navigation"
+    tags: [scene-graph, memory, embodied-ai, 3D-representation, robotics]
+  - slug: vision-language-navigation
+    title: "Vision-Language Navigation"
+    tags: [embodied-ai, navigation, NLP, CV, robotics]
+  - slug: zero-shot-navigation
+    title: "Zero-Shot Navigation with Foundation Models"
+    tags: [zero-shot, foundation-models, VLM, LLM, navigation, embodied-ai]
+
+people:
+
+ideas:
+  - slug: scene-graph-long-term-memory-for-vln
+    title: "Scene Graph as Long-Term Memory for Vision-Language Navigation"
+    tags: [scene-graph, memory, vision-language-navigation, embodied-ai]
+    status: proposed
+    domain: CV/Robotics
+    priority: 5
+
+experiments:
+
+claims:
+
+Summary:
+  - slug: vision-language-navigation
+    title: "Vision-Language Navigation"
+
+foundations:
