@@ -1,0 +1,2 @@
+{"from": "vln-game-vision-language-equilibrium-search", "to": "scene-graph", "type": "extends", "evidence": "VLN-Game uses 3D object-centric map with VLM features as a structured environment representation", "date": "2026-05-01"}
+{"from": "vln-game-vision-language-equilibrium-search", "to": "game-theoretic-vlm-outperforms-single-modality-objectnav", "type": "supports", "evidence": "SOTA on HM3D ObjectNav and language-based navigation; real-world deployment", "date": "2026-05-01"}
