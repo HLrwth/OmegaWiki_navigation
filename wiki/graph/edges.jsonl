@@ -1,0 +1,2 @@
+{"from": "history-aware-multimodal-transformer-vision-language", "to": "topological-map", "type": "extends", "evidence": "HAMT encodes full panoramic navigation history (spatial + temporal) as structured episode memory for VLN", "date": "2026-05-02"}
+{"from": "history-aware-multimodal-transformer-vision-language", "to": "hierarchical-history-encoding-improves-vln-long-horizon", "type": "supports", "evidence": "SOTA on 7 VLN benchmarks including long-horizon; stronger for longer trajectories", "date": "2026-05-02"}
