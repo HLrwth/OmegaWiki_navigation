@@ -1,0 +1,382 @@
+\section*{Appendix}
+
+\setcounter{table}{0}  
+\setcounter{figure}{0}
+
+\setcounter{equation}{0}
+\renewcommand{\thetable}{A\arabic{table}}
+\renewcommand{\thefigure}{A\arabic{figure}}
+
+\renewcommand{\theequation}{A\arabic{equation}}
+
+This supplementary material provides additional details and results that complement the main paper. Sec.~\ref{appx.LCVN-dataset} presents multi‑style data samples from the LCVN dataset. Sec.~\ref{sec:appx-method-details} includes pseudo‑code for the LCVN‑WM and LCVN‑AC, as well as prompt and training details for the LCVN‑Uni. Sec.~\ref{sec:appx-exp-details} reports further experimental details and more experiments.
+
+\section{LCVN Dataset Details}
+\label{appx.LCVN-dataset}
+
+To illustrate the diversity and richness of the LCVN dataset, we provide concrete examples of the multi-style instructions for individual trajectories. As in Sec.~3.1, each trajectory is annotated with three complementary styles: (1) a \textbf{Concise} style that emphasizes only essential directional cues, (2) an \textbf{Intricate} style that integrates detailed descriptions of surrounding objects, people, and scene context, and (3) a \textbf{Landmark-grounded} style that explicitly anchors navigation to salient environmental landmarks.~This enables systematic evaluation of how agents generalize across varying levels of abstraction and detail.
+
+Table~\ref{appx.tab:LCVN-dataset-example} presents two representative trajectories, each annotated in all three styles. In these examples, text in \textcolor{purple}{purple} highlights directional guidance, while text in \textcolor{blue}{blue} marks landmark references. The concise instructions provide minimal yet sufficient guidance, the intricate instructions enrich navigation with contextual cues, and the landmark-grounded instructions explicitly tie actions to recognizable features in the environment. Together, these styles demonstrate how LCVN supports comparisons of instruction-following behavior and facilitates analysis of model robustness to different forms of linguistic grounding.
+
+\begin{table*}[!ht]
+ \setlength{\abovecaptionskip}{3pt} 
+ \setlength{\belowcaptionskip}{1pt}
+\centering
+\caption{\small \textbf{Multi-style Instruction Samples from the LCVN Dataset.} Text in \textcolor{purple}{purple} denotes directional guidance, while text in \textcolor{blue}{blue} marks landmark references. Each trajectory in LCVN is paired with three distinct instruction styles (concise, intricate and landmark-grounded), enabling a comprehensive evaluation of model generalization across varying levels of specificity and emphasis~\citep{kolagar2024aligning}.}
+\resizebox{\linewidth}{!}{% 
+\begin{tabular}{|p{1\textwidth}|}
+\hline
+\textbf{Trajectory example 1 (concise style).} 
+
+\textcolor{purple}{Walk straight} ahead and \textcolor{purple}{stop} at the intersection.
+ \\
+\hline
+\textbf{Trajectory example 1 (intricate style). }
+
+You are on a wide sidewalk lined with \textcolor{blue}{trees} on both sides. A \textcolor{blue}{pedestrian} is approaching from the front. \textcolor{purple}{Continue walking} until a \textcolor{blue}{red stall} appears on your right, with \textcolor{blue}{three people} gathered around it, and \textcolor{purple}{stop} in front of the \textcolor{blue}{stall}.
+ \\
+\hline
+\textbf{Trajectory example 1 (landmark-grounded style).} 
+
+\textcolor{purple}{Walk along} the sidewalk until you reach a \textcolor{blue}{red stall} ahead, and \textcolor{purple}{stop} in front of it.
+ \\
+\hline
+
+\textbf{Trajectory example 2 (concise style).} 
+
+\textcolor{purple}{Walk straight} ahead, \textcolor{purple}{turn left} at the first corner, and \textcolor{purple}{stop} along the wall.
+ \\
+\hline
+\textbf{Trajectory example 2 (intricate style). }
+
+\textcolor{purple}{Proceed straight} along the gray corridor, passing a row of \textcolor{blue}{white cabinets} and a \textcolor{blue}{glass-walled office} on your left where people appear to be working. \textcolor{purple}{Continue forward} until you reach a \textcolor{blue}{gray door}, with a \textcolor{blue}{small white trash bin} positioned to its left. Then \textcolor{purple}{turn left} into another gray corridor and \textcolor{purple}{stop} along the wall on your left.
+ \\
+\hline
+\textbf{Trajectory example 2 (landmark-grounded style).} 
+
+\textcolor{purple}{Walk straight} down the corridor, passing a \textcolor{blue}{glass-walled office} on your left. Continue until you reach a \textcolor{blue}{gray door}, then \textcolor{purple}{turn left} and \textcolor{purple}{stop} along the wall on your left.
+ \\
+
+\hline
+\end{tabular}}
+\label{appx.tab:LCVN-dataset-example}
+\vspace{-0.1cm}
+\end{table*}
+
+
+\begin{algorithm}[t]
+\caption{Training Phase 1: LCVN-WM with diffusion forcing}
+\label{alg:LCVN_wm}
+\DontPrintSemicolon
+\KwIn{Trajectory $\text{observations }o_{0:n}$, $\text{actions } a_{0:n-1}$, $\text{instruction } I$, $\text{timeshift } t_s$, VAE encoder Enc, language encoder CLIPTextEnc, MLP layer MLP, world model $F_\theta$, context size $k$}
+\While{not converged}{
+  Sample a trajectory $(o_{0:n}, a_{0:n-1}, I, t_s)$\;
+  \For{$i \leftarrow 0$ \KwTo $n$}{
+    $s_i \leftarrow \text{Enc}(o_i)$ \tcp*{encode images to latents}
+  }
+  $I_{\text{clip}} \leftarrow \text{CLIPTextEnc}(I)$ 
+  $\mathcal{L}_{\text{WM}} \leftarrow 0$\;
+  \For{$t \leftarrow k-1$ \KwTo $n-1$}{ 
+    Build context window $\mathbf{s}_t \leftarrow [s_t, s_{t-1}, \dots, s_{t-k+1}]$\;
+    \tcp{Diffusion Forcing}
+    \For{$m \leftarrow 0$ \KwTo $k-1$}{
+      Sample noise level $\ell_m$ and $\epsilon_m \sim \mathcal{N}(0, I)$\;
+      $\tilde{s}_{t-m} \leftarrow \sqrt{\alpha_{\ell_m}}\, s_{t-m}
+        + \sqrt{1-\alpha_{\ell_m}}\, \epsilon_m$ (Eq.~2)\;
+    }
+    $\tilde{\mathbf{s}}_t \leftarrow [\tilde{s}_t, \tilde{s}_{t-1}, \dots, \tilde{s}_{t-k+1}]$\;
+    $e_a \leftarrow \text{MLP}(a_t)$;
+    $e_{ts} \leftarrow \text{MLP}(t_s)$\; $e_d \leftarrow \text{MLP}(t_{\text{diff}})$\;
+    $e_{\text{cond}} \leftarrow e_a + e_{ts} + e_d$\;
+    $\hat{s}_{t+1} \leftarrow F_\theta(\tilde{\mathbf{s}}_t, I_{\text{clip}}, e_{\text{cond}})$\;
+    $\mathcal{L}_{\text{WM}} \mathrel{+}= 
+      \mathcal{L}_{\text{diff}}(\hat{s}_{t+1}, s_{t+1}, t_{\text{diff}})$\;
+  }
+    Update $\theta$\;
+}
+\end{algorithm}
+
+
+
+
+
+\section{Additional Implementation Details}
+\label{sec:appx-method-details}
+
+\subsection{Pseudo-Code for LCVN-WM \& LCVN-AC}
+
+Fig.~2 in the main text illustrates the overall architecture of both LCVN-WM and LCVN-AC, highlighting three stages of training and inference. To complement this high-level overview, we provide detailed pseudo-code here (Algorithms~\ref{alg:LCVN_wm}, \ref{alg:LCVN_ac} and \ref{alg:LCVN_inference}) that specifies the step-by-step procedures underlying each stage.
+
+\noindent \textbf{Training Phase 1 (LCVN-WM).} Algorithm~\ref{alg:LCVN_wm} outlines the training procedure of the LCVN-WM. LCVN-WM incorporates language conditioning by extending a diffusion transformer with cross-attention to CLIP-encoded instructions, together with action and time-shift conditioning. In addition, it adopts Diffusion Forcing, which applies heterogeneous noise levels across latent context window. This mechanism strengthens temporal modeling and enables the model to predict future latent states conditioned on both navigation actions and instructions.
+
+
+\noindent \textbf{Training Phase 2 (LCVN-AC).} Algorithm~\ref{alg:LCVN_ac} details the actor–critic agent trained entirely in the latent space of LCVN-WM. The learner encoder produces latent plans conditioned on current states and instructions, which are aligned with expert plans via KL divergence. Actor–critic optimization incorporates intrinsic rewards that measure agreement between predicted and expert rollouts, while the critic regresses to $\lambda$-returns. The actor is regularized by both plan consistency and language alignment losses, ensuring semantically grounded navigation behavior.
+
+\noindent \textbf{Inference Stage.} Algorithm~\ref{alg:LCVN_inference} outlines the coupled inference procedure. Given an initial observation and instruction, LCVN-WM imagines future latent states, while LCVN-AC generates corresponding actions conditioned on both the imagined states and instruction embeddings. The agent executes actions until a stop command is issued, thereby integrating language grounding, imagination, and policy learning into a unified navigation loop.
+
+Together, these pseudo-code listings provide a concrete complement to the schematic in Fig.~2, clarifying how LCVN-WM and LCVN-AC interact across training and inference to realize language-conditioned visual navigation.
+
+
+
+\begin{algorithm}[t]
+\caption{Training Phase 2: LCVN-AC with Intrinsic Rewards}
+\label{alg:LCVN_ac}
+\DontPrintSemicolon
+\KwIn{Frozen LCVN-WM $F_\theta$, latent observations $s^E_{0:n}$, actions $a_{0:n-1}$, instruction $I$, timeshift $t_s$, context size $k$, horizon $H$}
+\KwIn{Expert encoder $q_{\text{expert}}$, learner encoder $q_{\text{learner}}$, actor $\pi_\theta$, critic $v_\psi$}
+\While{not converged}{
+  Sample a trajectory $(s^E_{0:n}, a_{0:n-1}, I)$\;
+  $I_{\text{clip}} \leftarrow \text{CLIPTextEnc}(I)$\;
+  Initialize losses: $\mathcal{L}_{\text{critic}} \leftarrow 0,\ \mathcal{L}_{\text{actor}} \leftarrow 0$\;
+  \For{$t \leftarrow 0$ \KwTo $n-1$}{
+    Expert plan: $z_{\text{expert}} \sim q_{\text{expert}}(z \mid s^E_{t:n}, I_{\text{clip}})$\;
+    Learner plan: $z_{\text{plan}} \sim q_{\text{learner}}(z \mid s^E_t, I_{\text{clip}})$\;
+    Compute KL divergence (Eq.~3): 
+    $\mathcal{L}_{\text{KL}}^t \leftarrow D_{\text{KL}}(q_{\text{expert}} \,\|\, q_{\text{learner}})$\;
+    Build latent history $\mathbf{s}_t \leftarrow [s^E_t, s^E_{t-1}, \dots, s^E_{t-k}]$ (pad if $t < k$)\;
+    \For{$k \leftarrow t$ \KwTo $\min(t+H-1, n-1)$}{
+      Sample action: $\hat{a}_k \sim \pi_\theta(s^E_k, I_{\text{clip}}, z_{\text{plan}})$\;
+     Predict next latent with WM (Eq.~4):\; \Indp $\hat{s}^\pi_{k+1} \sim F_\theta(\hat{s}^\pi_{k+1} \mid \mathbf{s}_k, \hat{a}_k, I_{\text{clip}}, t_s)$\; \Indm
+      Compute intrinsic reward $r^{\text{int}}_k$ (Eq.~5)\;
+      Append $r^{\text{int}}_k$, $\hat{s}^\pi_{k+1}$; update context $\mathbf{s}_{k+1}$\;
+    }
+    Compute discounted returns (Eq.~6)\;
+    \For{each rollout step $k$}{
+      Compute critic loss $\mathcal{L}_{\text{critic}}$ (Eq.~7)\;
+      Compute actor loss $\mathcal{L}_{\text{actor}}$ (Eq.~8)\;
+    }
+  }
+  Update parameters $\psi$, $\theta$, $q_{\text{learner}}$\;
+}
+\end{algorithm}
+
+
+\begin{algorithm}[t]
+\caption{Inference with coupling LCVN-WM and LCVN-AC}
+\label{alg:LCVN_inference}
+\DontPrintSemicolon
+\KwIn{VAE encoder Enc, LCVN-WM $F_\theta$, learner encoder $q_{\mathrm{learner}}$, actor $\pi_\phi$}
+\KwIn{Instruction $I$, initial observation $o_s$, context size $k$, max steps $T_{\max}$}
+Encode instruction: $I_{\mathrm{clip}} \leftarrow \mathrm{CLIPTextEnc}(I)$\;
+Encode initial observation: $s_0 \leftarrow \mathrm{Enc}(o_s)$\;
+Initialize context $\mathbf{s}$ (length $k$) with $s_0$ \;
+Initialize previous action $a_{\mathrm{prev}} \leftarrow \mathbf{0}$\;
+\For{$t \leftarrow 0$ \KwTo $T_{\max}-1$}{
+  \If{$t > 0$}{
+    \tcp{imagine the next visual latent state}
+    $\hat{s}_t \sim F_\theta(\hat{s}_t \mid \mathbf{s}, a_{\mathrm{prev}}, I_{\mathrm{clip}}, t_s)$\;
+    Update $\mathbf{s}$ by appending $\hat{s}_t$ and removing the oldest latent\;
+  }
+  Sample plan: $z_{\mathrm{plan}} \sim q_{\mathrm{learner}}(z \mid s_t, I_{\mathrm{clip}})$\;
+  \tcp{predict the next action}
+  $\hat{a}_t \sim \pi_\phi(\cdot \mid s_t, I_{\mathrm{clip}}, z_{\mathrm{plan}})$\;
+  \If{$\hat{a}_t = \mathbf{0}$}{
+    \textbf{break} \tcp*{stop action to terminate the process}
+  }
+  $a_{\mathrm{prev}} \leftarrow \hat{a}_t$\;
+}
+\Return Executed trajectory $\{\hat{a}_0, \dots, \hat{a}_T\}$\;
+\end{algorithm}
+
+
+\subsection{Prompt Design for LCVN-Uni}
+\label{appx. prompt}
+
+We examine the detailed prompt formulation and response behaviors of coupling navigation planning and visualization in Fig.~\ref{fig:app_nv}. This example illustrates how multimodal inputs including navigation instructions and egocentric observations jointly guide both planner and the world model in the LCVN task.
+
+\begin{figure*}[!t]
+\newtcolorbox{fullpromptbox}[3]{
+  enhanced,
+  colback=#1!5,
+  colframe=#1!50,
+  fonttitle=\bfseries,
+  title=#2,
+  sharp corners,
+  boxrule=0.8pt,
+  width=\linewidth,
+  lower separated=false,
+  bottomtitle=0mm
+}
+\begin{fullpromptbox}{teal}{LCVN-Uni Prompt}
+\textbf{\tcbox[colback=gray!20, colframe=gray!20, boxrule=0.1pt,top=0mm, bottom=0mm]{\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad \textbf{Input}\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad}}
+
+\textbf{Task:} Joint Navigation Single Step Planning and Visualization
+
+\textbf{Description:} Based on a given navigation instruction, the current first-person observation, and starting point observation, predict the next action to take. Also, predict the next first-person view observation after the agent executes this navigation action.
+
+\textbf{Inputs:} Current Action: Move by dx: -0.16, dy: 0.2, dyaw: -0.02
+
+Navigation Instruction: Move across the grass toward the white house on the front‑left, and stop in front of it.
+
+% Start Observation:~~\includegraphics[height=1.7cm]{images/0.jpg}
+
+% Current Observation:~~~~\includegraphics[height=1.7cm,width=2.265cm]{images/step_4_observation.png}
+
+\begin{tabular}{cc}
+\centering
+~ ~~~~ ~ ~~~Start Observation:~~~~~~ ~ ~ ~  & ~ ~ ~~~~Current Observation:~~~ ~ ~ ~ \\
+\includegraphics[height=1.7cm,width=2.265cm]{images/0.jpg} &
+\includegraphics[height=1.7cm,width=2.265cm]{images/step_4_observation.png}
+\end{tabular}
+
+
+\textbf{Action Format:}~The action can be the language command 'Stop', indicating the end of the trajectory. Alternatively, the action can be shifts composed of three components: - dx: displacement along the agent's facing direction), - dy: displacement perpendicular to the facing direction), - dyaw: change in heading angle (i.e., how much the agent rotates). All components are discretized into bin tokens: for example, - `dx pos bin 02`: dx = +0.02 meters, - `dy neg bin 23`: dy = -0.23 meters, - `dyaw pos bin 26`: counterclockwise rotation of +0.26 radians.
+
+\textbf{Spatial Interpretation:} The magnitude of [dx, dy] reflects how far the agent moves in this step — larger values indicate greater positional shift, leading to larger visual changes. - dyaw controls the agent's rotation. A positive dyaw indicates a left turn (counter-clockwise), while a negative dyaw indicates a right turn (clockwise).
+
+\textbf{Goal:}~Predict the most likely next action and next first-person observation, considering how the movement and rotation implied by `dx`, `dy`, and `dyaw` would affect what the agent sees next. 
+
+
+\textbf{\tcbox[colback=gray!20, colframe=gray!20, boxrule=0.1pt,top=0mm, bottom=0mm]{\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad \textbf{Response} \quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad}}
+\textbf{Predicted action:} Move by dx:~$<$dx\_neg\_bin\_26$>$, dy:~$<$dy\_pos\_bin\_14$>$, dyaw:~$<$dyaw\_pos\_bin\_05$>$
+
+\textbf{Predicted observation:}~~~\includegraphics[height=1.7cm, width=2.265cm]{images/step_5_observation.png}
+
+\end{fullpromptbox}
+\vspace{-0.4cm}
+\caption{\small Prompt design example of LCVN-Uni (context size = 1).}
+\label{fig:app_nv}
+
+\end{figure*}
+
+
+
+\subsection{Training Loss Details for LCVN-Uni}
+
+LCVN-Uni optimizes a unified objective that jointly learns navigation planning and world modeling through a combined loss function. At each training step, the model outputs logits for both action bins and visual tokens, enabling end-to-end optimization:
+\begin{equation}
+\setlength\abovedisplayskip{3pt}
+\setlength\belowdisplayskip{3pt}
+\mathcal{L}_{\text{joint}} = \mathcal{L}_{\text{plan}} + \lambda \mathcal{L}_{\text{imagine}},
+\end{equation}
+where $\mathcal{L}_{\text{plan}}$ is the discretized bin-token loss~\citep{dong2025unified} for action prediction, and $\mathcal{L}_{\text{imagine}}$~\citep{dong2025unified, li2025imagine} enforces fidelity in predicted future observations. The hyperparameter $\lambda$ balances the relative importance between planning and imagination.
+
+Following the bin tokenization scheme, each navigation action $a_t \in \mathbb{R}^3$ is represented as $(x_t, y_t, \phi_t)$ and discretized into tokens drawn from disjoint sets $\mathcal{B}_x$, $\mathcal{B}_y$, and $\mathcal{B}_\phi$. Let $P(s_j)$ denote the predicted probability distribution over vocabulary tokens at position $j$. The action loss is defined as:
+\begin{equation}
+\!\!\!\!\mathcal{L}_{\text{plan}}\!\!=\!\!\frac{1}{3} \!\sum\nolimits_{d \in \{x,y,\phi\}}\!\! 
+\Big(\!\!\!-\!\!\log P(b_d^*\!\mid\!s_j\!\in\!\mathcal{B}_d) \Big)\!\! +\! \mathcal{L}_{\text{text}},\!\!
+\end{equation}
+where $b_d^*$ is the ground-truth bin token for dimension $d$, and $\mathcal{L}_{\text{text}}$ is the cross-entropy loss for text tokens. For visual prediction, given ground-truth embedding $\mathbf{u}_j$ at token position $j$ (out of $m$ tokens in the predicted observation $\hat{o}_{t+1}$) and a codebook $\mathcal{C}=\{\mathbf{c}_1, \dots, \mathbf{c}_K\}$ of size $K$, the imagination loss is:
+\begin{equation}
+\!\!\mathcal{L}_{\text{imagine}} \!=\! \frac{1}{m}\!\sum\nolimits_{j=1}^{m}\! 
+\sum\nolimits_{k=1}^{K} \!\|\mathbf{u}_j - \mathbf{c}_k\|^2\! \cdot\! P(s_j \!= \!\mathbf{c}_k),\!\!
+\end{equation}
+where $\|\mathbf{u}_j - \mathbf{c}_k\|^2$ is the squared distance between $\mathbf{u}_j$ and codebook entry $\mathbf{c}_k$, and $P(s_j = \mathbf{c}_k)$ is the predicted probability of assigning token $j$ to codebook entry $k$. This joint optimization allows LCVN-Uni to learn shared multimodal representations that simultaneously support accurate navigation planning and visual imagination.
+
+
+
+
+
+\section{Additional Experiments \& Results}
+\label{sec:appx-exp-details}
+
+\subsection{Evaluation Metric Details}
+\label{appx.eval_metrics}
+
+We evaluate overall system performance using two complementary categories of metrics in this work:
+
+\noindent \textbf{Navigation Quality.} For the LCVN task, we report \textbf{Success Rate (SR)}~\citep{li2024human, dong2025ha}, which counts a trajectory as successful if its final distance $d$ to the target is smaller than the agent’s average step size $\bar{s}$. Formally, for $N$ trajectories with terminal estimate $\hat{p}^{(i)}_{T}$ and goal position $p^{(i)}_{g}$, SR is defined as:
+\begin{equation}
+\text{SR}=\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}\!\left[d\!\left(\hat{p}^{(i)}_{T},\,p^{(i)}_{g}\right)<\bar{s}\right].
+\end{equation}
+We further report \textbf{Absolute Trajectory Error (ATE)}, which measures global accuracy by computing the Euclidean distance between aligned predicted and reference poses, and \textbf{Relative Pose Error (RPE)}, which captures local consistency by quantifying deviations in relative motion between consecutive estimated and ground-truth poses~\citep{sturm2012evaluating}.
+
+\noindent \textbf{Imagination Quality.} To evaluate predicted visual rollouts, we employ both structural and perceptual measures: \textbf{SSIM}~\citep{wang2004ssim}, \textbf{PSNR}~\citep{hore2010image}, \textbf{LPIPS}~\citep{zhang2018unreasonable}, and \textbf{DreamSim}~\citep{fu2023dreamsim}. The latter two are deep perceptual metrics designed to better approximate human judgments. To capture long-horizon stability, we extend these metrics to rollout evaluation, reporting \textbf{SSIM$@n$}, \textbf{PSNR$@n$}, \textbf{LPIPS$@n$}, and \textbf{DreamSim$@n$}. One-step metrics compare the ground-truth next frame $o_{t+1}$ with the one-step prediction $\hat{o}^{(1)}_{t+1}$ obtained from $(o_t,a_{t+1})$. For horizon $n$, we perform open-loop rollouts by recursively feeding predicted frames back into the model while conditioning on the ground-truth action sequence $a_{t+1:t+n+1}$. For example, $\mathrm{SSIM}@n$ is calculated as:
+\begin{equation}
+\mathrm{SSIM}@n=\mathrm{SSIM}(o_{t+n},\,\hat{o}^{(n)}_{t+n}),
+\end{equation}
+with analogous definitions for PSNR$@n$, LPIPS$@n$, and DreamSim$@n$. In our experiments, we set $n$ as 8. We also provide details for LPIPS and DreamSim.
+
+\noindent \textbf{LPIPS.} The Learned Perceptual Image Patch Similarity evaluates perceptual similarity by computing weighted distances between deep features extracted from pretrained vision backbones (e.g., AlexNet, VGG). Operating in a learned feature space allows LPIPS to capture perceptually meaningful differences beyond pixel-level measures.
+
+\noindent \textbf{DreamSim.} DreamSim extends perceptual evaluation to multimodal alignment by measuring semantic consistency between generated images and a textual description. Given images \( \{I_i\}_{i=1}^{N} \) and a prompt \( T \), it is defined as
+\begin{equation}
+\!\!\!\!\!\!\operatorname{DreamSim}(I_{1:N}, \!T)\!\!=\!\!\frac{1}{N}\!\sum_{i=1}^{N}\!\!\frac{\langle f_{\text{img}}(I_i),\! f_{\text{text}}(T) \rangle}{\|f_{\text{img}}(I_i)\|\!\!\cdot\!\!\|f_{\text{text}}(T)\|}\,\!\!.\!\!
+\end{equation}
+DreamSim leverages fused or fine-tuned visual–textual representations (e.g., CLIP, OpenCLIP, DINO) trained on synthetic human similarity judgments, thereby improving sensitivity to subtle perceptual and semantic correspondences. By jointly considering LPIPS and DreamSim, our evaluation captures both low-level visual fidelity and high-level semantic coherence, providing a balanced and human-aligned assessment of imagination quality.
+
+
+\subsection{Implementation Details}
+
+\noindent \textbf{Diamond}~\citep{alonso2024diffusion} We select Diamond as one of the world‑model baselines for comparison, as it represents a typical UNet‑based diffusion world model. We adopt DIAMOND in its best configuration following the official implementation~\citep{alonso2024diffusion}. The diffusion model is trained to autoregressively predict future states at a resolution of 56×56, with an additional upsampler to generate outputs at 224×224. Continuous actions are incorporated through a linear embedding layer for conditioning. We pair Diamond with LCVN‑AC to jointly support action prediction and imagination, training LCVN‑AC from scratch on LCVN dataset train split, with Diamond replacing LCVN‑WM as world model.
+
+\noindent \textbf{NWM}~\citep{bar2025navigation}
+We select NWM as another baseline world model for comparison, as it represents a typical DiT‑based diffusion architecture. For training, we adopt NWM’s best reported configuration: context length = 4, goal state = 4, and a CDiT‑XL backbone with 1B parameters, training NWM from scratch on the LCVN dataset train split. For inference, we follow the settings in their paper and use 250 diffusion denoising steps to achieve optimal performance. To jointly support action prediction and imagination, we pair NWM with LCVN‑AC, training LCVN‑AC from scratch on LCVN dataset train split, with NWM replacing LCVN‑WM as world model.
+
+
+\noindent \textbf{LCVN-WM}
+For LCVN‑WM, we first train an ImageVAE~\citep{kingma2013auto} from scratch to compress input images into 32×32 latent representations. Then we build the model upon a DiT‑XL backbone with approximately 1B parameters and a hidden size of 1152. Training leverages diffusion forcing~\citep{chen2024diffusion}, ensuring that each frame retains independent noise levels. We employ the AdamW optimizer~\citep{loshchilov2017decoupled} with linear warmup and a constant learning rate of 1e-4. For sampling and inference, we adopt the deterministic DDIM sampler~\citep{song2020denoising} with 50 steps following~\citep{song2025history}.
+
+
+\noindent \textbf{LCVN-Uni}
+LCVN-Uni is fine-tuned on GAIR Anole-7B~\citep{chern2024anole} with a 4096-token context, while keeping the bin, text and image tokenizers frozen. Input images are resized to $448 \times 448$ (height $\times$ width) and discretized into 784 visual tokens when the context size is 1 or 2, and into 625 tokens when the context size is 4. During training, only the LoRA~\citep{hu2022lora} adapters (rank = 16) in the Transformer’s \textit{qkv} projections are updated~\citep{liu2023llava}. Optimization is performed with AdamW for 20 epochs using a learning rate of $2 \times 10^{-4}$. Training is conducted on 4$\times$NVIDIA A100 GPUs (80GB each) with a global batch size of 8 (per-GPU batch size = 1, gradient accumulation = 2).
+
+
+\subsection{More Experiments}
+
+\noindent \textbf{Inference Speed.}~Table~\ref{tab:LCVN_variants} reports the average inference time per step, including both action prediction and imagination, evaluated on the LCVN val seen split. 
+Inference efficiency is a critical factor for real-world deployment, as embodied agents must operate under strict latency constraints. 
+Compared with NWM~\citep{bar2025navigation} and LCVN-Uni, LCVN-WM achieves substantially lower inference time while maintaining competitive performance. 
+Further acceleration is possible through reducing the diffusion denoising steps from 50 to 6 through model distillation~\citep{wang2024phased}. 
+Quantization to 4-bit, which we have not yet explored, is expected to provide additional speedup without significant performance degradation~\citep{frantar2022gptq}. 
+These results highlight LCVN-WM as a practical and efficient alternative for navigation tasks requiring both accuracy and real-time responsiveness.
+
+
+\begin{table}[htbp]
+\centering
+\caption{\small \textbf{Inference time (seconds)} per step, averaged on the LCVN dataset val seen split, including both action prediction and imagination. 
+For NWM and LCVN-WM, the reported times also include the latency of LCVN-AC’s action prediction.}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{ccccc}
+\toprule
+\textbf{NWM} & 
+\textbf{LCVN-Uni} & 
+\textbf{LCVN-WM} & 
+\textbf{LCVN-WM (+Distillation.)} & 
+\textbf{LCVN-WM (+Quant. 4-bit)} \\
+\hline
+ \rowcolor{w_1!7} 11.2 & 20.5 & 6.4 & 0.6 & 0.1 (est.~\citep{frantar2022gptq})\\
+\bottomrule
+\end{tabular}}
+
+\label{tab:LCVN_variants}
+\end{table}
+
+
+
+\noindent \textbf{Interleave \emph{vs.} Predict Both.}~Table~\ref{tab:predict_both_comparison} compares two step strategies for LCVN-Uni: Interleave, where action and observation are predicted in alternating substeps, and Predict Both, where both are jointly predicted in a single forward pass. Predict Both achieves comparable navigation and imagination accuracy while offering markedly higher computational efficiency (1.3$\times$), which empirically supports our design choice to adopt joint prediction of actions and observations in the LCVN-Uni agent. 
+
+ \begin{table}[htbp] 
+  \tabcolsep=0.18cm
+ \setlength{\abovecaptionskip}{3pt} 
+ \setlength{\belowcaptionskip}{1pt} 
+     \centering 
+        \caption{\small \textbf{Interleave~vs.~Predict Both} on navigation and imagination performance of LCVN-Uni ($k$=2) on LCVN val seen split.} 
+ 
+     \resizebox{\linewidth}{!}{% 
+     \begin{tabular}{p{3cm}p{0.9cm}p{0.8cm}<{\centering}p{0.7cm}<{\centering}p{0.7cm}<{\centering}p{0.7cm}<{\centering}p{1.6cm}<{\centering}p{1.2cm}<{\centering}p{2.1cm}<{\centering}} 
+     \hline 
+     & \multicolumn{4}{c}{\textbf{Navigation}} & \multicolumn{4}{c}{\textbf{Imagination}} \\ 
+     \cmidrule(lr){2-5} \cmidrule(lr){6-9} 
+     \textbf{Method} 
+     & \textbf{Speed} & \textbf{ATE$\downarrow$} & \textbf{RPE$\downarrow$} & \textbf{SR$\uparrow$} 
+     & \textbf{SSIM$\uparrow$} & \textbf{DreamSIM$\downarrow$} 
+     & \textbf{SSIM$@8$$\uparrow$} & \textbf{DreamSIM$@8$$\downarrow$} \\ 
+     \hline 
+     LCVN-Uni (Inter.)& 1$\times$ 
+     & \textbf{0.34} & 0.12 & \textbf{0.44} 
+     & \textbf{0.438} & 0.074 
+     & 0.201 & \textbf{0.115} \\ 
+     \rowcolor{w_1!21} \textbf{LCVN-Uni}  & \textbf{1.3$\times$} 
+     & 0.36 & \textbf{0.11} & 0.42 
+     & 0.423 & \textbf{0.072} 
+     & \textbf{0.218} & 0.119\\ 
+     \hline 
+     \end{tabular}} 
+
+     \label{tab:predict_both_comparison} 
+        
+ \end{table} 
+
+
+\noindent \textbf{Generalization in Unseen Environments.}~Table~1~highlights~that LCVN-Uni demonstrates stronger navigation performance in unseen environments, consistently outperforming LCVN-WM + LCVN-AC in SR while maintaining competitive ATE and RPE. This advantage arises from its unified architecture, which jointly models navigation planning and world modeling, enabling shared representations that transfer more effectively to novel scenarios.~In contrast, Table~2 shows that LCVN-WM achieves superior imagination performance, indicating that while the imagination ability indeed influences navigation outcomes (Sec.~5.2), coupling of perceptual alignment with planning is even more critical for sustaining semantic consistency under distributional shifts.~These findings underscore the importance of both imagination capacity and representation sharing as key drivers of generalization for world models in LCVN.

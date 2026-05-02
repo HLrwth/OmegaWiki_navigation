@@ -1,0 +1,39 @@
+\section{Introduction}
+\label{sec:intro}
+
+\begin{figure*}[!t]
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{2pt}
+    \centering
+    \includegraphics[width=0.85\linewidth]{images/hl.pdf}
+    \caption{\textbf{Language-Conditioned Visual Navigation (\emph{\textsf{LCVN}}).} Given only an initial egocentric observation and a language instruction, the agent generates the entire future trajectory \textbf{without} environmental feedback, imagining intermediate states (\textcolor{violet}{\ding{192}}–\textcolor{violet}{\ding{195}}) along the described route. \textbf{\emph{\textsf{LCVN-WM}}} performs language- and action-conditioned latent rollouts, \textbf{\emph{\textsf{LCVN-AC}}} selects latent actions via intrinsic rewards, and \textbf{\emph{\textsf{LCVN-Uni}}} autoregressively predicts both the next action and observation.
+    }
+    \label{fig:task}
+\end{figure*}
+
+Humans navigate by combining what they see with what they are told. A brief instruction -- \emph{``walk past the desk and turn toward the window''} -- often suffices to guide action even in unfamiliar places. 
+
+
+Embodied agents face a similar challenge~\citep{mirowski2016learning, chaplot2020learning, fu2022coupling, sridhar2024nomad}: they must \textbf{``perceive''} their surroundings, \textbf{``anticipate''} how the scene may evolve, and \textbf{``act''} properly over time \citep{google2024genie2,google2025genie3,survey_3d_4d_world_models,robosense_challenge_2025}. In everyday settings, such guidance is naturally communicated through language~\citep{zhang2022language, wu2025govig}, which humans seamlessly integrate with visual perception. Building agents that can reliably ground language in what they see and do remains a core goal of embodied AI.
+
+
+Despite steady progress, existing visual navigation systems still struggle to unify perception, prediction, and control. In goal-conditioned navigation, an agent is asked to reach a location specified by an image or waypoint, requiring long-horizon planning under uncertainty and anticipation of future observations~\citep{sridhar2024nomad, shahvint, mirowski2016learning, chaplot2020learning, fu2022coupling, frey2023fast, pathak2018zero}. Early approaches combined neural SLAM with analytical planning~\citep{chaplot2020learning}, while later methods learned direct mappings from egocentric observations to actions with reinforcement learning~\citep{chenlearning}. More recent systems~\citep{sridhar2024nomad, shahvint} generate trajectories toward goal images or explore unseen regions, yet they typically rely on visual goals and underutilize the richer, intent-revealing guidance that language can provide~\citep{zhang2022language, wu2025govig}. This gap motivates \textbf{language-conditioned navigation}: instead of a goal image, the agent receives instructions that convey intent and contextual cues, and must generate the entire future trajectory from a single starting observation, without environmental feedback.
+
+
+A central difficulty is tightly coupling perception, prediction, and decision-making \citep{worldlens,liang2026lidarcrafter,xu2025U4D,bian2025dynamiccity}. World models are a promising route, as they can effectively imagine future observations and enable planning over extended horizons~\citep{ha2018world, yao2025navmorph, worldlens, hu2024drivingworld}. However, many existing designs~\citep{koh2021pathdreamer, bar2025navigation, xiao2025worldmem, ding2024understanding} focus on visual prediction while remaining largely decoupled from policy learning, limiting how agents can adjust their actions in response to linguistic guidance. Recent multimodal approaches~\citep{dong2025unified} move toward unified autoregressive formulations, but their interleaved training and inference can be inefficient and challenging to scale. These limitations call for methods that can better align language grounding, world modeling, and policy learning.
+
+
+To study this problem, we introduce the \textbf{language-conditioned visual navigation (\emph{\textsf{LCVN}})} task (Fig.~\ref{fig:task}), where an agent receives a natural language instruction and a single egocentric starting observation, and must generate the entire future trajectory without any intermediate environmental feedback. We formalize this as \textbf{open-loop planning} with language conditioning, where the agent must rely on its world model to imagine future states. To support rigorous and systematic evaluation, we further construct the \textbf{\textbf{\emph{\textsf{LCVN}}} Dataset}, a large-scale corpus of language-annotated trajectories spanning diverse environments and instruction styles, providing a shared foundation for analyzing how language guides egocentric navigation.
+
+
+Building on this foundation, we propose LCVN frameworks that explore two complementary paradigms for language-conditioned world modeling. One family (Fig.~\ref{fig:example}) combines a diffusion-based world model (\textbf{\emph{\textsf{LCVN-WM}}}), which imagines future visual states conditioned on actions and language, with a latent-space actor--critic agent (\textbf{\emph{\textsf{LCVN-AC}}}) that learns policies from intrinsic rollout rewards, yielding a model-based approach shaped by imagined futures. The other family (Fig.~\ref{fig:uni}), \textbf{\emph{\textsf{LCVN-Uni}}}, adopts an autoregressive multimodal backbone that predicts actions and observations in a single forward pass, offering an alternative where planning and prediction share a common representation. Together, these families enable a controlled comparison of diffusion-based imagination and autoregressive prediction under a shared task formulation and provide a unified lens on how language, vision, and action interact in embodied behavior.
+
+
+Extensive experiments show that LCVN agents consistently outperform strong baselines on both navigation and imagination benchmarks. The results further reveal complementary strengths: diffusion-based world models produce more temporally coherent rollouts that benefit short-horizon control, while autoregressive agents are more robust in unfamiliar environments. These findings, together with targeted ablations, clarify how language grounding and predictive fidelity influence downstream decisions. In summary, our contributions are:
+\begin{enumerate}
+    \item We propose the \textbf{language-conditioned visual navigation} task, where an agent must reach a goal solely from a single egocentric observation and a natural language instruction via open-loop planning. We also introduce the \textbf{\emph{\textsf{LCVN}} Dataset}, a large-scale collection of language-annotated trajectories spanning diverse environments and instruction styles.
+
+    \item We present the \textbf{\emph{\textsf{LCVN}}} frameworks that explore two complementary paradigms for language-conditioned world modeling: (i) the diffusion-based world model \textbf{\emph{\textsf{LCVN-WM}}} paired with the latent actor--critic agent \textbf{\emph{\textsf{LCVN-AC}}}, and (ii) the autoregressive MLLM agent \textbf{\emph{\textsf{LCVN-Uni}}}.
+
+    \item We provide experiments and ablations that characterize the behavior and generalization of these agent families on the LCVN Dataset, positioning LCVN as a shared testbed for studying how language, imagination, and decision making shape embodied behavior.
+\end{enumerate}

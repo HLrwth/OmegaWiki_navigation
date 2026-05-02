@@ -1,0 +1,53 @@
+% 基础数学
+\usepackage{amsmath, amssymb, bm, bbm, mathrsfs}
+\usepackage{siunitx}
+
+% 字体 & 微调
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+
+% 颜色 & 高亮
+\usepackage[dvipsnames]{xcolor}
+\usepackage{soul}
+\setul{0.5ex}{0.3ex}
+\newcommand{\ulcolor}[2][Red]{\setulcolor{#1}\ul{#2}}
+\newcommand{\red}[1]{{\color{red}#1}}
+\newcommand{\rewrite}[1]{{\textcolor{red}{#1}}}
+
+% 表格相关（只各写一次）
+\usepackage{booktabs, tabularx, threeparttable, multirow, array, colortbl, makecell}
+\usepackage{tabularray}
+\UseTblrLibrary{booktabs}
+
+% 列表紧凑
+\usepackage{enumitem}
+\setlist[enumerate]{noitemsep, topsep=0pt}
+\setlist[itemize]{noitemsep, topsep=0pt}
+
+% 图、子图
+\usepackage{caption}
+\usepackage{subcaption}
+
+% 算法（选一套）
+\usepackage[ruled,vlined]{algorithm2e}
+% 或者：
+% \usepackage{algorithm}
+% \usepackage{algpseudocode}
+
+% 其他杂项
+\usepackage{url}
+\usepackage{pifont}
+\usepackage{setspace}
+\usepackage{wrapfig}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage[most]{tcolorbox}
+\usepackage{wasysym}
+
+\makeatletter
+\newcommand{\thickhline}{%
+    \noalign {\ifnum 0=`}\fi \hrule height 1pt
+    \futurelet \reserved@a \@xhline
+}
+\makeatother

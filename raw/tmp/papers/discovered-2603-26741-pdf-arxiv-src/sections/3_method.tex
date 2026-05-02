@@ -1,0 +1,200 @@
+\section{\textbf{\emph{\textsf{LCVN}}}: Language-Conditioned Visual Navigation}
+\label{sec:task}
+
+In this section, we introduce the task of \textbf{language-conditioned visual navigation},~a variant of goal-conditioned visual navigation task, and formalize it as follows. An embodied agent begins navigation with an egocentric RGB observation $o_s$ and receives a natural language instruction $I = \langle w_{1}, w_{2}, \ldots, w_{n} \rangle$, consisting of a sequence of words. The agent’s goal is to generate a sequence of navigation actions $A_T = \{ \hat{a}_1, \hat{a}_2, \dots, \hat{a}_T \}$ that successfully guides it to the destination described by the instruction. Each action $\hat{a}_t$ can take the form of a continuous control command $(\mathbf{u}_t, \phi_t)$. In detail, the planar displacement $\mathbf{u}_t \in \mathbb{R}^2$ represents forward, backward, and lateral motion, together with a yaw rotation $\phi_t \in \mathbb{R}$. The agent executes these actions sequentially and terminates when a null action indicates a successful arrival at the goal location. This process follows an \textbf{open-loop trajectory generation} formulation: the agent produces the entire action sequence from the initial observation and instruction \textbf{without} receiving intermediate environmental feedback. The instruction $I$ serves as a persistent contextual condition that modulates the agent’s policy throughout the episode. 
+
+
+
+\begin{figure*}[t]
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{2pt}
+\centering
+\includegraphics[width=0.999\linewidth]{images/overall.pdf}
+\caption{
+\textbf{Language-conditioned world model (\emph{\textsf{LCVN-WM}}) and associated agent (\emph{\textsf{LCVN-AC}}).} 
+\textbf{Training Phase~1:} LCVN-WM is trained with Diffusion Forcing~\citep{chen2024diffusion, song2025history} to predict future latent observations $\hat{s}_{t+1}$ (Eq.~\ref{eq:LCVN-wm}) from noisy context latents at independent noise levels (Eq.~\ref{eq:df}), conditioned on actions $\hat{a}_t$, instruction $I$, time shift $t_s$, and diffusion timestep. 
+\textbf{Training Phase~2:} LCVN-AC is trained in LCVN-WM's latent space, aligning expert and learner plans via KL divergence (Eq.~\ref{eq:kl}). Actor--critic optimization uses intrinsic rewards measuring agreement between predicted and expert latent rollouts (Eqs.~\ref{eq:ac_reward_wm}--\ref{eq:ac-actor}). 
+\textbf{Inference Stage:} Given latent states $\hat{\mathbf{s}}_t$ and instruction $I$, LCVN-WM predicts $\hat{s}_{t+1}$ (Eq.~\ref{eq:LCVN-wm}) and LCVN-AC generates $\hat{a}_{t+1}$ conditioned on predicted latent and instruction embedding (Eq.~\ref{eq:LCVN-ac}).
+}
+\label{fig:example}
+\end{figure*}
+
+
+
+
+\subsection{\emph{\textsf{LCVN}} Dataset}
+\label{sec:LCVN-dataset}
+To support research in language-conditioned visual navigation, we construct a new large-scale, multi-style instruction dataset, which we name \textbf{\emph{\textsf{LCVN}}} dataset. The construction process begins with sourcing trajectory data from five diverse robotics datasets following \citep{bar2025navigation, dong2025unified}. For training and in-domain evaluation, we use \textbf{Go Stanford}~\citep{hirose2018gonet}, \textbf{ReCon}~\citep{shah2021rapid}, \textbf{SCAND}~\citep{karnan2022socially}, and \textbf{HuRoN}~\citep{hirose2023sacson}. We select these datasets as they cover complementary aspects of real-world navigation. For instance, ReCon targets open-world settings, whereas SCAND emphasizes socially compliant navigation. We reserve \textbf{TartanDrive}~\citep{triest2022tartandrive} exclusively as an unseen split for zero-shot evaluation. From these datasets, we first apply a series of preprocessing steps to standardize trajectories. To unify action magnitudes across different embodiments, we normalize per-frame displacement by average step size for each dataset.~We then filter out backward movements and trajectories shorter than three steps~\citep{bar2025navigation, sridhar2024nomad}. Subsequently, we segment each trajectory’s visual stream into semantically coherent sub-scenes using Qwen-VL-2.5~\citep{bai2025qwen2}.
+
+We then augment these preprocessed trajectories with high-quality, multi-style navigation instructions through a carefully designed coarse-to-fine annotation pipeline. In the coarse stage, we employ Qwen-VL-2.5 for automatic instruction generation.~The model receives complete visual observation sequence for each trajectory, supplemented with metadata including turning information and pre-extracted landmarks.~Crucially, we generate three distinct instruction styles for every trajectory to comprehensively evaluate the model's generalization capabilities across varying levels of detail and focus~\citep{kolagar2024aligning}: (1) a \textbf{Concise} style containing only essential directional cues; (2) an \textbf{Intricate} style incorporating rich descriptions of visual elements such as objects and people; and (3) a \textbf{Landmark-based} style that explicitly anchors the navigation path to salient environmental landmarks. In subsequent fine stage, our expert annotation team verifies and refines all machine-generated instructions~\citep{cheng2024shield} by cross-referencing them with corresponding video sequences, ensuring correctness, clarity, and naturalness. The final \textbf{\emph{\textsf{LCVN}}} dataset comprises 39,016 trajectories, yielding 117,048 high-quality instructions in total (kindly refer to \textbf{Appendix} for data examples).~We partition the dataset as follows: a training set containing 28,813 trajectories (86,439 instructions), a seen-environment validation set (val seen) with 3,602 trajectories, an unseen-environment validation set (val unseen) with 1,500 trajectories exclusively sourced from TartanDrive, and a test set comprising 5,101 trajectories from both TartanDrive and other sources to support future leaderboard evaluations. Beyond its primary application in language-conditioned visual navigation, LCVN dataset represents a valuable standalone contribution that can serve as a benchmark for related language-and-vision tasks, including style-aware instruction generation~\citep{kong2024controllable, wu2025govig} and multimodal understanding~\citep{tong2025metamorph, zhang2025unified}.
+\vspace{-0.1in}
+
+\section{The \emph{\textsf{LCVN}} Frameworks}
+\label{sec:LCVN-model}
+To solve the language-conditioned visual navigation task, we present Language-Conditioned Visual Navigation (\textbf{\emph{\textsf{LCVN}}}) frameworks that explore two complementary paradigms for learning navigation from language instructions.~The first combines \textbf{LCVN-World Model (\textbf{\emph{\textsf{LCVN-WM}}})} (Sec. \ref{sec:LCVN-wm}, Fig.\ref{fig:example}), a language-conditioned diffusion world model that predicts future observations based on navigation instructions and actions, with \textbf{LCVN-Actor–Critic (\textbf{\emph{\textsf{LCVN-AC}}})} agent (Sec.\ref{sec:LCVN-ac}, Fig.\ref{fig:example}), which learns language-conditioned policies and value functions entirely within the latent space of LCVN-WM using intrinsic rollout rewards. The second component, \textbf{\textbf{\emph{\textsf{LCVN-Uni}}}} (Sec.\ref{sec:LCVN-uni}, Fig.\ref{fig:uni}), is a unified model that integrates planning and world modeling into a single multimodal autoregressive backbone, enabling joint prediction of both future actions and observations in one forward pass.
+
+% % an actor–critic agent whose language-conditioned policy guides imagined latent trajectories to match expert demonstrations
+
+\subsection{\emph{\textsf{LCVN-WM}}}
+\label{sec:LCVN-wm}
+Specifically, \textbf{\emph{\textsf{LCVN-WM}}} extends the Diffusion Transformer (DiT)~\citep{peebles2023scalable} with language conditioning (termed LDiT) and employs diffusion forcing (DF)~\citep{chen2024diffusion, song2025history} to enable flexible noising patterns, illustrated in Fig.~\ref{fig:example}.
+
+Given current observations encoded as VAE latents, LCVN-WM $F_{\theta}$ conditions on navigation action $\hat{a}_t$ where $t$ denotes timestep, instruction $I$, and time shift $t_s$ to predict the next state $\hat{s}_{t+1}$:
+\begin{equation} 
+    \setlength\abovedisplayskip{2pt}
+    \setlength\belowdisplayskip{2pt}
+    s_i\!=\!\text{Enc}_{\theta}(o_{i})~~~
+    \hat{s}_{t+1}
+    \!\sim\! F_{\theta}\big(\hat{s}_{t+1} \mid \hat{\mathbf{s}}_t,\, \hat{a}_{t}, I, t_s\big), 
+\label{eq:LCVN-wm} 
+\end{equation} 
+where $o_i$ denotes image observation and is encoded by a learned VAE encoder to form $s_i$, $\hat{\mathbf{s}}_t = [\hat{s}_t,\hat{s}_{t-1},..., \hat{s}_{t-k}]$ represents the previous estimate of the state, and $k$ is the context size.
+
+\noindent\textbf{Language Conditioning.}~To enable language conditioning, we encode the instruction $I$ into $I_{clip}$ using a frozen CLIP text encoder~\citep{radford2021learning}. 
+The LDiT architecture integrates a multi-head cross-attention layer within each DiT block, positioned between the self-attention and feed-forward layers, as shown on the right side of Fig.~\ref{fig:example}. This design enables flexible interaction between visual latents and the instruction embeddings $I_{clip}$, which are directly fed into the cross-attention mechanism, thereby promoting semantic consistency between states and goals.
+
+Meanwhile, we also include action and time conditioning within the conditioning mechanism following the settings in~\citep{bar2025navigation}. The navigation action $\hat{a}_t$ is encoded by first applying sine–cosine positional encoding to each scalar, followed by a MLP, and then concatenating results into a single vector. A similar procedure is applied to encode relative timeshift $t_s$ and diffusion timestep. The final vector is obtained by summing all three embeddings, which is then used in an AdaLN layer to generate scale and shift parameters that modulate outputs of Layer Normalization and intermediate activations in each attention block.  
+
+\noindent\textbf{Diffusion Forcing.}~LCVN-WM adopts the DF paradigm to strengthen temporal modeling in long-horizon navigation. Unlike standard diffusion training, DF applies independent noise levels $\ell_m$ to each latent state $\hat{s}_{t-m}$ within the context sequence $\hat{\mathbf{s}}_t = [\hat{s}_t, \hat{s}_{t-1}, \ldots, \hat{s}_{t-k}]$:  
+\begin{equation}
+    \setlength\abovedisplayskip{2pt}
+    \setlength\belowdisplayskip{2pt}
+\hat{s}_{t-m}^{(\ell_m)} = \sqrt{\alpha_{\ell_m}} \,\hat{s}_{t-m} + \sqrt{1 - \alpha_{\ell_m}} \,\epsilon_m,
+\label{eq:df}
+\end{equation}
+where $\epsilon_m \sim \mathcal{N}(0, I)$ and $\alpha_{\ell_m}$ follow the standard noise schedule. Unlike uniform noise application, DF introduces heterogeneous corruption across the context window, thereby encouraging stronger temporal modeling~\citep{chen2024diffusion, song2025history}.
+
+\subsection{\emph{\textsf{LCVN-AC}} Agent}
+\label{sec:LCVN-ac}
+We employ a \textbf{\emph{\textsf{LCVN-AC}}} navigation agent to acquire language-conditioned behavior entirely in the latent space of the world model \textbf{\emph{\textsf{LCVN-WM}}} (Fig.~\ref{fig:example}). The agent learns a language-conditioned policy $\pi_{\theta}(\hat{a}_{t+1} \mid {s}_t, I_{clip})$ and a value function $v_\psi({s}_t, I_{clip})$ from LCVN dataset, where $\pi_{\theta}$ denotes actor, $v_\psi$ is critic and $I_{clip}$ represents CLIP-encoded instruction embedding.  
+
+\noindent \textbf{Trajectory Encoding and Language Conditioning.}~Following \citep{mees2022matters, nematollahi25icra}, we replace high-dimensional RGB images with compact world-model latents. In addition to encoding first-person observations, we represent a latent trajectory segment from the current state to the goal, consisting of continuous navigation actions $a \in \mathbb{R}^3$ across timesteps, and compress each trajectory into a latent plan $z_{\text{plan}}$ using a seq2seq CVAE~\citep{lynch2020learning, xie2025latent}. During training, an expert encoder $q_{\text{expert}}$ consumes the full trajectory to produce expert plan $z_{\text{expert}}$, while a learner encoder $q_{\text{learner}}$ maps $({s}_t, I_{clip})$ at test time to predict $z_{\text{plan}}$. We align these encoders by minimizing the KL divergence:
+% \begin{equation}
+%     \setlength\abovedisplayskip{0pt}
+%     \setlength\belowdisplayskip{1pt}
+% \!\!\!\mathcal{L}_{\text{KL}}\!\!=\!\!D_{\text{KL}}\!\!\left( q_{\text{expert}}(\!z_{\text{expert}} \!\mid \! \!s_{t:n},\!I_{clip})\! \,\|\,\! q_{\text{learner}}(\!z_{\text{plan}}\! \mid\! \! s_t,\!I_{clip})\! \right)\!,\!\!\!
+% \label{eq:kl}
+% \end{equation}
+{
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\begin{multline}
+\mathcal{L}_{\text{KL}} = D_{\text{KL}}\Big( 
+  q_{\text{expert}}(z_{\text{expert}} \mid s_{t:n}, I_{clip}) \\
+  \,\|\, q_{\text{learner}}(z_{\text{plan}} \mid s_t, I_{clip}) \Big),
+\label{eq:kl}
+\end{multline}
+}
+where $n$ denotes total trajectory length. Aligning expert and learner encoders with instruction embeddings improves efficiency and enforces semantic consistency between states and goals, ensuring latent plans remain grounded in the intended destination. For language conditioning, we maximize cosine similarity between LCVN-WM latents and corresponding instruction embeddings while minimizing it for mismatched pairs~\citep{radford2021learning, nematollahi25icra}, resulting in loss $\mathcal{L}_{\text{ins}}$.
+
+
+\noindent \textbf{Actor–Critic with Intrinsic Reward.}~At each step, we sample a latent plan $z_{\text{plan}} \sim q_{\text{learner}}(\cdot \mid {s}_t, I_{clip})$, then use actor $\pi_\theta$ to generate action $\hat{a}_t \sim \pi_\theta(\cdot \mid {s}_t, I_{clip}, z_{\text{plan}})$. The next latent state is predicted by frozen LCVN-WM $F_{\theta}$:
+\begin{equation}
+    \setlength\abovedisplayskip{0pt}
+    \setlength\belowdisplayskip{1pt}
+\hat{s}^\pi_{t+1} \sim F_{\theta}(\hat{s}^\pi_{t+1} \mid {\mathbf{s}}_t, \hat{a}_t, I_{clip}, t_s),
+\label{eq:ac_reward_wm}
+\end{equation}
+where ${\mathbf{s}}_t = [{s}_t,{s}_{t-1},..., {s}_{t-k}]$ denotes the sequence of previous latent states and $k$ is the context size. 
+For the initial step ($t=0$), when past states ${s}_{t-1}, \ldots, {s}_{t-k}$ are unavailable, we pad the history by repeating the initial latent ${s}_s$.
+
+To mitigate covariate shift, we compute an intrinsic reward~\citep{demoss2023ditto} that measures the alignment between predicted and expert trajectories in latent space:
+\begin{equation}
+    \setlength\abovedisplayskip{1pt}
+    \setlength\belowdisplayskip{0pt}
+r^{\text{int}}_{t}({s}^E_{t+1}, \hat{s}^\pi_{t+1})
+= \frac{{s}^E_{t+1} \cdot \hat{s}^\pi_{t+1}}{\max(\lVert {s}^E_{t+1}\rVert, \lVert \hat{s}^\pi_{t+1}\rVert)^2}~,
+\label{eq:ac-reward}
+\end{equation}
+where ${s}^E_{t+1}$ is expert latent state at step $t+1$. Based on this, the critic $v_\psi$ estimates the expected discounted return by:
+\begin{equation}
+    \setlength\abovedisplayskip{0pt}
+    \setlength\belowdisplayskip{0pt}
+    v_\psi({s}_t, I_{clip}, z_{\text{plan}}) \approx
+    \mathbb{E}_{\pi_\theta, p_\phi} \!\left[ \sum_{k=t}^{t+H-1} \gamma^{k - t} r^{\text{int}}_k \right],
+\label{eq:ac-return}
+\end{equation}
+where $\gamma \in [0,1]$ is the discount factor and $H$ is the rollout horizon. This formulation allows the critic to estimate the cumulative intrinsic reward under the current policy $\pi_\theta$ and latent plan $z_{\text{plan}}$. We repeat this rollout over the entire trajectory horizon to produce $\{\hat{s}^\pi_k\}_{k=t+1}^{n}$, and compute intrinsic rewards and discounted returns for critic supervision.   
+
+During training, the critic regresses to $\lambda$-return~\citep{hafner2020mastering}:
+\begin{equation}
+    \setlength\abovedisplayskip{0pt}
+    \setlength\belowdisplayskip{0pt}
+\!\!\!\!\mathcal{L}(\psi)\! =\!
+\mathbb{E}_{\pi_\theta, p_\phi}\! \!\left[
+\sum_{k=t}^{t+H-1} \!\!\!\tfrac{1}{2} \big(\!v_\psi(\hat{s}_k,\! I_{clip}, \!z_{\text{plan}}\!) \!-\! \operatorname{sg}(V^\lambda_k)\big)\!^2 \!
+\right]\!\!~,\!\!\!
+\label{eq:ac-crtic}
+\end{equation}  
+where $\operatorname{sg}(\cdot)$ is the stop-gradient operator, $p_\phi$ denotes transition dynamics of LCVN-WM, and $V^\lambda_k$ represents $\lambda$
+-return computed with a slowly updated target critic $v_\psi$. On the other hand, the actor maximizes expected return while regularizing plan consistency and language alignment:
+\begin{equation}
+    \setlength\abovedisplayskip{2pt}
+    \setlength\belowdisplayskip{0pt}
+\mathcal{L}(\theta)\! =\!
+\mathbb{E}_{\pi_\theta, p_\phi} \!\left[
+\sum_{k=t}^{t+H-1} \!\!\big(\!-\! V^\lambda_k
+\!+\! \alpha_1 \mathcal{L}_{\text{KL}}^k
+\!+\! \alpha_2 \mathcal{L}_{\text{ins}}^k
+\big)
+\!\right]\!.\!\!\!
+\label{eq:ac-actor}
+\end{equation}
+
+At inference time, agent plans next action based on current latent state $\hat{s}_{t+1}$ predicted by LCVN-WM, together with instruction embedding $I_{clip}$ and $z_{\text{plan}}$:
+\begin{equation} 
+    \setlength\abovedisplayskip{1pt}
+    \setlength\belowdisplayskip{0pt}
+\hat{a}_{t+1} \sim \pi_\theta(\hat{a}_{t+1} \mid {s}_{t+1}, I_{clip}, z_{\text{plan}})~.
+\label{eq:LCVN-ac} 
+\end{equation}
+\begin{figure}[!t]
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{0pt}
+    \centering
+    \includegraphics[width=0.999\linewidth]{images/uni.pdf}
+    \caption{\textbf{\emph{\textsf{LCVN-Uni}} architecture.}~LCVN-Uni unifies navigation planning and world modeling within an autoregressive MLLM backbone.~Actions $\hat{a}_t$, instructions $I$, and observations $o_s, \hat{o}_t$ are tokenized by bin, BPE, and VQ tokenizers, respectively, then fused into a unified sequence for joint modeling. In a single forward pass, the agent predicts both next action and observation, trained under a combined objective balancing planning and imagination. During inference, $\hat{o}_t$ is the observation predicted by the model at the previous step, not from the environment.}
+    \label{fig:uni}
+\end{figure}
+
+
+\subsection{\emph{\textsf{LCVN-Uni}} Agent}
+\label{sec:LCVN-uni}
+Building upon UniWM~\citep{dong2025unified} and Chameleon~\citep{team2024chameleon} architectures, we introduce \textbf{\emph{\textsf{LCVN-Uni}}} Agent $G_{\theta}$ illustrated in Fig.~\ref{fig:uni}, which leverages autoregressive MLLMs to simplify the former paradigm by jointly predicting next actions and observations in a single forward pass.
+\begin{equation} 
+    \setlength\abovedisplayskip{1pt}
+    \setlength\belowdisplayskip{1pt}
+(\hat{a}_{t+1},\, \hat{o}_{t+1}) 
+\;=\; 
+G_{\theta}\big(\hat{o}_t,\, \hat{a}_t,\, I ,\,o_s \big), 
+\label{eq:LCVN-uni} 
+\end{equation} 
+Unlike UniWM's interleaved training strategy, LCVN-Uni introduces a unified approach that simultaneously optimizes both planning and world modeling.
+
+\begin{figure*}[t]
+ \setlength{\abovecaptionskip}{3pt} 
+ \setlength{\belowcaptionskip}{2pt} 
+    \centering    
+   \includegraphics[width=0.999\linewidth]{images/visual.pdf}
+    \caption{\textbf{Qualitative Comparisons} on LCVN val seen split across NWM + LCVN-AC and LCVN agents. LCVN agents exhibit stronger sensitivity to directional changes and are less prone to losing key landmarks during world modeling.}
+    \label{fig:qualitative-comp}
+\end{figure*}
+
+
+\noindent \textbf{Data Preprocessing.}~Each navigation trajectory yields a single unified sample type that combines both planning and world modeling objectives.~Each training sample consists of $(o_t, a_t, o_s, I)$ with dual targets: the next action $\hat{a}_{t+1}$ and the next observation $\hat{o}_{t+1}$ (refer to \textbf{Appendix} for prompt design and examples). This unified preprocessing eliminates the need for separate sample types and streamlines the training pipeline.
+
+
+
+\noindent \textbf{Multimodal Tokenization.}~We employ three tokenizers~\citep{dong2025unified} to couple multimodal inputs: a vector-quantized (VQ) image tokenizer~\citep{gafni2022make} for visual observations $o_t$ and $o_s$, a byte-pair encoding (BPE) tokenizer~\citep{team2024chameleon} for instructions $I$ and text prompts, and a bin tokenizer~\citep{dong2025unified} for actions $a_t$. The resulting unified token sequences are fed to a causal Transformer for joint multimodal modeling of both action prediction and observation imagination.
+
+\noindent \textbf{Joint Training Objective.}~LCVN-Uni optimizes a unified objective that simultaneously learns navigation planning and world modeling through a combined loss function. At each training step, model produces logits for both action bins and visual tokens, enabling end-to-end optimization:
+\begin{equation}
+\setlength\abovedisplayskip{3pt}
+\setlength\belowdisplayskip{3pt}
+\mathcal{L}_{\text{joint}} = \mathcal{L}_{\text{plan}} + \lambda \mathcal{L}_{\text{imagine}},
+\end{equation}
+where $\mathcal{L}_{\text{plan}}$ is discretized bin token loss~\citep{dong2025unified} for action prediction, and reconstruction loss $\mathcal{L}_{\text{imagine}}$~\citep{dong2025unified, li2025imagine} enforces fidelity in predicted future observations. Hyperparameter $\lambda$ balances the relative importance between action prediction and imagination. This joint optimization enables LCVN-Uni to learn shared multimodal representations that benefit both navigation planning and visual prediction capabilities.
+
+
+\noindent \textbf{Unified Inference.}~During inference, LCVN-Uni generates both the next action and observation in a single forward pass, eliminating the alternating substeps required by~\citep{dong2025unified}. 
+

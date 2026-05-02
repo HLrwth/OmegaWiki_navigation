@@ -1,0 +1,372 @@
+\section{Experiments}
+\label{sec: experiments}
+
+
+
+\subsection{Experimental Settings}
+
+
+
+\noindent \textbf{Baselines.}~We adopt three navigation baselines that leverage SOTA world models: 1)~Diamond~\citep{alonso2024diffusion}, a diffusion-based world model using UNet. 2)~NWM~\citep{bar2025navigation}, which utilizes world modeling through Conditional Diffusion Transformer (CDiT). 3)~NWM (lang), our modified version of NWM, where language instructions are encoded using CLIP and integrated with the action, timeshift, and diffusion timestep embeddings before being processed by the AdaLN block in CDiT~\citep{bar2025navigation}. All three models are trained from scratch on the LCVN dataset training split and paired with our LCVN-AC for navigation planning, with LCVN-AC trained specifically for each respective world model. 
+To further examine the role of language guidance, we introduce two ablated baselines: 
+4)~LCVN-Uni (w/o ins), trained with alternating action and observation prediction substeps as in~\citep{dong2025unified}, but without providing instructions to observation prediction substep (action prediction substep still receives instructions); 
+5)~LCVN-WM (w/o ins), trained without language conditioning, predicting next observation solely conditioned on action and timeshift.
+
+
+\begin{table*}[!t]
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{1pt}
+    \centering 
+        \caption{\small \textbf{Comparison with SOTA Methods} upon Language-Conditioned Visual Navigation on val seen, val unseen and test splits of LCVN dataset with SR, ATE, and RPE. We equip two LCVN agents with context sizes $k$ set to 1, 2, 4.}
+    \resizebox{1\linewidth}{!}{%
+    \renewcommand\arraystretch{1}
+        \small
+    \begin{tabular}{lp{2.2cm}<{\centering}p{1cm}<{\centering}p{1cm}<{\centering}p{1cm}<{\centering}p{1cm}<{\centering}p{1cm}<{\centering}p{1cm}<{\centering}p{1cm}<{\centering}p{1cm}<{\centering}p{1cm}<{\centering}} 
+    \hline\thickhline
+        \multirow{2}{*}{\textbf{Methods}} & \multirow{2}{*}{\textbf{Context Size}} & \multicolumn{3}{c}{\textbf{Validation Seen}} & \multicolumn{3}{c}{\textbf{Validation Unseen}} & \multicolumn{3}{c}{\textbf{Test}} \\
+        \cmidrule(lr){3-5} \cmidrule(lr){6-8} \cmidrule(lr){9-11}
+        & & \textbf{ATE$\downarrow$} & \textbf{RPE$\downarrow$} & \textbf{SR$\uparrow$} & \textbf{ATE$\downarrow$} & \textbf{RPE$\downarrow$} & \textbf{SR$\uparrow$} & \textbf{ATE$\downarrow$} & \textbf{RPE$\downarrow$} & \textbf{SR$\uparrow$} \\
+    \hline 
+        Diamond~\citep{alonso2024diffusion} + LCVN-AC & 4 
+        & 1.35 & 0.42 & 0.18  
+        & 2.84 & 0.95 & 0.09  
+        & 2.05 & 0.58 & 0.14 \\
+        NWM~\citep{bar2025navigation} + LCVN-AC & 4 
+        & 0.75 & 0.24 & 0.28  
+        & 2.17 & 0.73 & 0.12  
+        & 1.33 & 0.42 & 0.21 \\
+        NWM~\citep{bar2025navigation} (lang) + LCVN-AC & 4 
+        & 0.72 & 0.26 & 0.29  
+        & 2.21 & 0.70 & 0.13  
+        & 1.31 & 0.44 & 0.22 \\
+    \hline 
+        \rowcolor{w_1!3} LCVN-Uni & 1 
+        & 0.43 & 0.13 & 0.37  
+        & 1.36 & 0.52 & 0.21 
+        & 0.74 & 0.25 & 0.32 \\
+        \rowcolor{w_1!7} LCVN-Uni (w/o ins) & 2 
+        & 0.47 & 0.15 & 0.34  
+        & 1.49 & 0.58 & 0.19  
+        & 0.81 & 0.28 & 0.29 \\
+        \rowcolor{w_1!15} \textbf{LCVN-Uni} & \textbf{2} 
+        & 0.36 & \textbf{0.11} & 0.42  
+        & \textbf{1.21} & 0.47 & \textbf{0.27}  
+        & \textbf{0.65} & 0.22 & \textbf{0.36} \\
+        \rowcolor{w_1!21} LCVN-Uni & 4 
+        & 0.37 & 0.12 & 0.41  
+        & 1.24 & \textbf{0.43} & 0.25  
+        & \textbf{0.65} & \textbf{0.21} & 0.35 \\
+    \hline
+        \rowcolor{w_1!3} LCVN-WM + LCVN-AC & 1 & 0.39 & 0.15 & 0.39 & 1.62 & 0.61 & 0.18 & 0.81 & 0.29 & 0.31 \\
+        \rowcolor{w_1!7} LCVN-WM + LCVN-AC & 2 & 0.36 & 0.13 & 0.42 & 1.55 & 0.59 & 0.19 & 0.78 & 0.27 & 0.33 \\
+        \rowcolor{w_1!15} LCVN-WM (w/o ins) + LCVN-AC & 4  & 0.46 & 0.16 & 0.35  
+        & 1.82 & 0.67 & 0.15  
+        & 0.89 & 0.31 & 0.29  \\
+        \rowcolor{w_1!21} \textbf{LCVN-WM + LCVN-AC} & \textbf{4} & \textbf{0.34} & 0.12 & \textbf{0.43} & 1.51 & 0.56 & 0.19 & 0.76 & 0.26 & 0.34 \\
+
+   \hline\thickhline 
+    \end{tabular}}  
+
+    \label{tab:planning_sota} 
+\end{table*}
+
+
+
+
+
+
+\noindent \textbf{Evaluation Metrics.}~We evaluate performance using two suites of metrics.~\textbf{(1) Navigation quality.}~We report Absolute Trajectory Error (ATE), Relative Pose Error (RPE)~\citep{sturm2012evaluating}, and Success Rate (SR). A trajectory is considered successful if the final distance to goal is smaller than agent’s average step size (in meters).~\textbf{(2) Imagination quality.} To assess fidelity of navigation visualizations, we adopt structural and perceptual metrics including SSIM~\citep{wang2004ssim}, PSNR~\citep{hore2010image}, LPIPS~\citep{zhang2018unreasonable}, and DreamSim~\citep{fu2023dreamsim}. To further evaluate long-horizon stability under rollout, we report SSIM@n, PSNR@n, LPIPS@n, and DreamSim@n. Due to space limits, kindly refer to \textbf{Appendix} for additional details.
+
+
+
+
+
+\noindent \textbf{Datasets \& Implementation Details.}~Experiments are conducted on our proposed LCVN dataset (Sec.~\ref{sec:LCVN-dataset}) using the val seen, val unseen, and test splits. For LCVN-WM and LCVN-AC, we train an ImageVAE~\citep{kingma2013auto} from scratch to compress images into $32 \times 32$ latents. LCVN-Uni is fine-tuned on GAIR Anole-7B~\citep{chern2024anole} (4096-token context), while keeping the text and image tokenizers as well as the bin-token encoder frozen. Input images are resized to $448 \times 448$ (height $\times$ width) and discretized into 784 visual tokens when context size is 1 or 2, and into 625 tokens when context size is 4. All models are trained on 4$\times$NVIDIA A100 GPUs (80GB each). Due to space limits, kindly refer to \textbf{Appendix} for additional implementation details.
+
+
+
+\subsection{Comparisons to SOTA Methods}
+\label{sec:sota-comp}
+
+\noindent \textbf{Navigation performance.}~Table~\ref{tab:planning_sota} showcases that two LCVN agents exhibit complementary navigation strengths compared to SOTA methods, driven by their distinct approaches to language conditioning, while Fig.~\ref{fig:qualitative-comp} provides qualitative comparison results.~LCVN-WM~+~LCVN-AC achieves superior results in known environments (val seen), benefiting from its LDiT design and intrinsic reward within latent space.~In contrast, the LCVN-Uni agent performs better in unknown environments (val unseen), highlighting the stronger generalization of its unified architecture and shared representation.~Referencing with Table~\ref{tab:frame_generation}, we observe that navigation in known environments correlates with imagination ability: stronger reconstruction (single-frame~+~long-horizon) of future observations leads to better planning performance.
+
+
+\noindent \textbf{Imagination performance.}~Table~\ref{tab:frame_generation} compares the imagination abilities of LCVN-Uni and LCVN-WM against SOTA baselines. Both LCVN agents achieve competitive results across single-frame and long-horizon evaluations. On one-step predictions, LCVN-WM ($k=4$) attains the highest structural fidelity (PSNR = 20.316), while LCVN-Uni ($k=2$) achieves the best perceptual alignment (DreamSIM = 0.072). Under open-loop rollouts, both agents maintain stability and mitigate compounding errors over longer horizons. 
+
+
+
+\begin{table*}[!t]
+ \setlength{\abovecaptionskip}{3pt} 
+ \setlength{\belowcaptionskip}{1pt} 
+    \centering
+        \caption{\small \textbf{Comparison with SOTA methods} on imagination performance (single -frame / long-horizon) on val seen split of LCVN dataset. We equip two LCVN agents with context sizes $k$ set to 1, 2, 4. Best results are highlighted in bold.}
+    \renewcommand\arraystretch{1.1}
+    \resizebox{1\linewidth}{!}{%
+    \begin{tabular}{lp{2.3cm}<{\centering}p{1.8cm}<{\centering}p{1.8cm}<{\centering}p{1.8cm}<{\centering}p{1.8cm}<{\centering}p{1.8cm}<{\centering}p{1.8cm}<{\centering}p{1.8cm}<{\centering}p{2.4cm}<{\centering}}
+    \hline\thickhline
+        \multirow{2}{*}{\textbf{Methods}} & \multirow{2}{*}{\textbf{Context Size}} & \multicolumn{4}{c}{\textbf{Single-frame Generation}} & \multicolumn{4}{c}{\textbf{Long-horizon Generation @8}} \\
+        \cmidrule(lr){3-6} \cmidrule(lr){7-10}
+        & & \textbf{SSIM $\uparrow$} & \textbf{PSNR $\uparrow$} & \textbf{LPIPS $\downarrow$} & \textbf{DreamSIM $\downarrow$} 
+          & \textbf{SSIM$@8$ $\uparrow$} & \textbf{PSNR$@8$ $\uparrow$} & \textbf{LPIPS$@8$ $\downarrow$} & \textbf{DreamSIM$@8$ $\downarrow$} \\
+    \hline
+        Diamond~\citep{alonso2024diffusion} & 4 
+        & 0.315 & 9.850 & 0.427 & 0.135 
+        & 0.114 & 4.526  & 0.679 & 0.283 \\
+        NWM~\citep{bar2025navigation} & 4 
+        &0.370  &11.425  &0.314  & 0.096 
+        &0.181  &6.057  & 0.629 & 0.196 \\
+        NWM~\citep{bar2025navigation} (lang) & 4 
+        & 0.382 & 11.612 & 0.309 & 0.094 
+        & 0.176 & 6.041 & 0.605 & 0.191 \\
+    \hline
+        \rowcolor{w_1!3} LCVN-Uni & 1 
+        &0.398 &12.881 &0.306 & 0.076
+        &0.201 &7.057 &0.466 & 0.128\\
+        \rowcolor{w_1!7} LCVN-Uni (w/o ins) & 2 
+        &0.387 &12.642 &0.319 & 0.082
+        &0.192 &6.874 &0.508 & 0.135\\
+        \rowcolor{w_1!15} \textbf{LCVN-Uni} & \textbf{2} 
+        &0.423 &13.325 &0.298 & \textbf{0.072}
+        &0.218 &7.412 &0.451 & \textbf{0.119}\\
+        \rowcolor{w_1!21} LCVN-Uni & 4 
+        &0.421 &13.301 &0.293 & 0.073
+        &0.216 &7.395 &0.445 & 0.121\\
+    \hline
+        \rowcolor{w_1!3} LCVN-WM & 1 
+        &0.419 &18.895 &0.210 & 0.087
+        &0.267 &10.530 &0.336 & 0.134\\
+        \rowcolor{w_1!7} LCVN-WM & 2 
+        &0.427 &19.742 &0.198 & 0.081
+        &0.281 &11.084 &0.322 & 0.131\\
+        \rowcolor{w_1!15} LCVN-WM (w/o ins) & 4 
+        & 0.395 &17.247 & 0.236 & 0.118 
+        & 0.241 &9.580 & 0.371 & 0.161 \\
+        \rowcolor{w_1!21} \textbf{LCVN-WM} & \textbf{4} 
+        &\textbf{0.435} &\textbf{20.316} &\textbf{0.189} & 0.078
+        &\textbf{0.293} &\textbf{11.527} &\textbf{0.315} & 0.127\\
+    \hline\thickhline
+    \end{tabular}}
+
+    \label{tab:frame_generation}
+\end{table*}
+
+
+
+\subsection{Ablation Studies}
+
+\noindent \textbf{1)~Language Guidance.}~We ablate the role of language guidance by comparing LCVN agents trained with and without instructions in Tables.~\ref{tab:planning_sota}, \ref{tab:frame_generation}, and Fig.~\ref{fig:visual_result}. Removing language consistently weakens both navigation and imagination: LCVN agents without instruction inputs exhibit lower success rates and less stable rollouts. In this task, language instructions serve as the goal specification, providing semantic alignment between states and destinations and thereby guiding effective navigation.
+
+\noindent \textbf{2)~Context Size.}~Tables~\ref{tab:planning_sota} and~\ref{tab:frame_generation} showcase that larger contexts generally improve performance by providing richer temporal coverage, benefiting both LCVN methods. Notably, LCVN-Uni achieves its best navigation results at $k$~=~2, slightly surpassing $k$~=~4. This is due to Anole-7B’s fixed 4096-token window: increasing frames reduces tokens per frame, trading spatial resolution for temporal coverage. Images use 784 tokens at $k$~=~1,2 but only 625 at $k$~=~4, and the lower resolution offsets the longer horizon. We therefore adopt $k$~=~2 for LCVN-Uni, while selecting $k$~=~4 for LCVN-WM~+~LCVN-AC.  
+
+\noindent \textbf{3)~Language, Action and Time Conditioning.}~We train the LCVN-WM with joint conditioning on language, action, and time, and ablate each input in Table~\ref{tab:ablation_components}. Results show that all inputs help, but their impact differs: action $>$ language $>$ time. Removing action causes the largest drop, as explicit control signals are essential for grounding latent dynamics. Language provides semantic alignment between states and goals, but it alone cannot resolve fine-grained transitions. Their combination yields the most robust performance.
+
+
+\begin{figure*}[!t]
+ \setlength{\abovecaptionskip}{-3pt} 
+ \setlength{\belowcaptionskip}{1pt} 
+    \centering    
+   \includegraphics[width=1\linewidth]{images/visual_compare.pdf}
+    \caption{Qualitative comparisons of language guidance showcase both LCVN-Uni and LCVN-WM better preserve semantic consistency across states with language guidance.}
+    \label{fig:visual_result}
+\end{figure*}
+
+
+
+
+
+
+\noindent \textbf{4)~Instruction Style.}~Table~\ref{tab:instruction_style} shows that landmark-grounded instructions consistently yield the best performance for both LCVN-Uni and LCVN-WM, while concise instructions remain slightly better than intricate ones. This highlights that explicit landmark and directional cues are most effective for guiding navigation and imagination. In contrast, intricate descriptions, which emphasize detailed scene elements and may include information not strictly necessary for navigation, can make the task more challenging.
+
+
+
+\begin{table}[!t] 
+\tabcolsep=0.18cm
+\renewcommand\arraystretch{1.1}
+ \setlength{\abovecaptionskip}{1pt} 
+ \setlength{\belowcaptionskip}{1pt} 
+     \centering 
+          \caption{\small Ablations of \textbf{language, action and time conditioning} on navigation and imagination performance of LCVN-WM ($k$=4) on LCVN val seen split. \textcolor[rgb]{0,0,1}{\ding{51}} denotes with and \textcolor[rgb]{1,0,0}{\texttimes} denotes without. Best results are highlighted in bold.} 
+     \resizebox{\linewidth}{!}{% 
+     \begin{tabular}{p{1.2cm}<{\centering}p{0.7cm}<{\centering}p{0.7cm}<{\centering}p{0.7cm}<{\centering}p{0.7cm}<{\centering}p{0.7cm}<{\centering}p{1.0cm}<{\centering}p{1.4cm}<{\centering}p{1.4cm}<{\centering}p{2cm}<{\centering}} 
+     \hline 
+     &&&\multicolumn{3}{c}{\textbf{Navigation}}&\multicolumn{4}{c}{\textbf{Imagination}} \\ 
+     \cmidrule(lr){4-6} \cmidrule(lr){7-10}       \textbf{Language}&\textbf{Action}&\textbf{Time}&\textbf{ATE}$\downarrow$&\textbf{RPE}$\downarrow$&\textbf{SR}$\uparrow$&\textbf{SSIM$\uparrow$} & \textbf{DreamSIM$\downarrow$} & \textbf{SSIM$@8$$\uparrow$} & \textbf{DreamSIM$@8$$\downarrow$}  \\\hline 
+         \textcolor[rgb]{1,0,0}{\texttimes} & \textcolor[rgb]{1,0,0}{\texttimes} & \textcolor[rgb]{0,0,1}{\ding{51}} 
+         & 1.82 & 0.63 & 0.12 
+         & 0.251 & 0.627 
+         & 0.095 & 0.798 \\ 
+         
+         \textcolor[rgb]{0,0,1}{\ding{51}} & \textcolor[rgb]{1,0,0}{\texttimes} & \textcolor[rgb]{1,0,0}{\texttimes} 
+         & 1.12 & 0.35 & 0.19 
+         & 0.341 & 0.137 
+         & 0.187 & 0.226 \\ 
+         
+         \textcolor[rgb]{1,0,0}{\texttimes} & \textcolor[rgb]{0,0,1}{\ding{51}} & \textcolor[rgb]{1,0,0}{\texttimes} 
+         & 0.54 & 0.22 & 0.31 
+         & 0.388 & 0.112 
+         & 0.229 & 0.169 \\ 
+ 
+ 
+         \textcolor[rgb]{0,0,1}{\ding{51}} & \textcolor[rgb]{1,0,0}{\texttimes} & \textcolor[rgb]{0,0,1}{\ding{51}} 
+         & 0.89 & 0.31 & 0.22 
+         & 0.352 & 0.142 
+         & 0.201 & 0.214 \\ 
+
+
+          \textcolor[rgb]{0,0,1}{\ding{51}} & \textcolor[rgb]{0,0,1}{\ding{51}} & \textcolor[rgb]{1,0,0}{\texttimes} 
+         & 0.37 & 0.14 & 0.41 
+         & 0.422 & 0.081 
+         & 0.275 & 0.138 \\ 
+         
+         \textcolor[rgb]{1,0,0}{\texttimes} & \textcolor[rgb]{0,0,1}{\ding{51}} & \textcolor[rgb]{0,0,1}{\ding{51}} 
+         & 0.46 & 0.16 & 0.35 
+         & 0.395 & 0.118 
+         & 0.241 & 0.161 \\ 
+ 
+ 
+
+         
+        \rowcolor{w_1!21} \textcolor[rgb]{0,0,1}{\ding{51}} & \textcolor[rgb]{0,0,1}{\ding{51}} & \textcolor[rgb]{0,0,1}{\ding{51}} 
+         & \textbf{0.34} & \textbf{0.12} & \textbf{0.43} 
+         &\textbf{0.435} & \textbf{0.078} 
+         &\textbf{0.293} & \textbf{0.127}\\ 
+         \hline 
+     \end{tabular}} 
+
+     \label{tab:ablation_components} 
+ \end{table}
+
+ 
+\begin{table}[!t] 
+\tabcolsep=0.18cm
+\renewcommand\arraystretch{1.1}
+ \setlength{\abovecaptionskip}{3pt} 
+ \setlength{\belowcaptionskip}{1pt} 
+     \centering 
+          \caption{\small Ablations of \textbf{instruction style} on performance of LCVN-Uni ($k$=2) and LCVN-WM ($k$=4) on LCVN val seen. Best results are highlighted in bold.} 
+     \resizebox{\linewidth}{!}{% 
+     \begin{tabular}{p{1.7cm}p{1.7cm}<{\centering}p{0.8cm}<{\centering}p{0.8cm}<{\centering}p{0.8cm}<{\centering}p{1.1cm}<{\centering}p{1.5cm}<{\centering}p{1.5cm}<{\centering}p{2cm}<{\centering}} 
+     \hline 
+     & & \multicolumn{3}{c}{\textbf{Navigation}} & \multicolumn{4}{c}{\textbf{Imagination}} \\ 
+     \cmidrule(lr){3-5} \cmidrule(lr){6-9} 
+     \textbf{Method} & \textbf{Ins. Style} 
+     & \textbf{ATE$\downarrow$} & \textbf{RPE$\downarrow$} & \textbf{SR$\uparrow$} 
+     & \textbf{SSIM$\uparrow$} & \textbf{DreamSIM$\downarrow$} 
+     & \textbf{SSIM$@8$$\uparrow$} & \textbf{DreamSIM$@8$$\downarrow$} \\ 
+     \hline 
+     \multirow{3}{*}{\textbf{LCVN-Uni}} & Concise   & 0.37 & 0.13 & 0.41 & 0.421 & 0.076 & 0.218 & 0.121 \\ 
+     & Intricate & 0.39 & 0.11 & 0.38 & 0.415 & 0.074 & 0.211 & 0.123 \\ 
+     \rowcolor{w_1!21} \cellcolor{white!13}& \textbf{Landmark.} 
+       & \textbf{0.32} & \textbf{0.10} & \textbf{0.47} 
+       & \textbf{0.433} & \textbf{0.069} & \textbf{0.225} & \textbf{0.116} \\ 
+     \hline 
+     & Concise   & 0.35 & 0.12 & 0.42 & 0.435 & 0.078 & 0.293 & 0.127 \\ 
+     & Intricate & 0.36 & 0.14 & 0.40 & 0.429 & 0.081 & 0.285 & 0.128 \\ 
+     \rowcolor{w_1!21} \cellcolor{white!13}\multirow{-3}{*}{\textbf{LCVN-WM}} & \textbf{Landmark.} 
+       & \textbf{0.31} & \textbf{0.11} & \textbf{0.47} 
+       & \textbf{0.442} & \textbf{0.076} & \textbf{0.302} & \textbf{0.125} \\ 
+     \hline 
+     \end{tabular}} 
+
+     \label{tab:instruction_style} 
+ \end{table}
+ \begin{table}[!t] 
+ \renewcommand\arraystretch{1.05}
+ \tabcolsep=0.18cm
+ \setlength{\abovecaptionskip}{1pt} 
+ \setlength{\belowcaptionskip}{1pt} 
+     \centering 
+          \caption{\small \textbf{Pixel vs. Latent space} on navigation and imagination performance of LCVN-WM ($k$=4) on LCVN val seen split. Best results are highlighted in bold.}
+ 
+     \resizebox{\linewidth}{!}{% 
+     \begin{tabular}{p{2.4cm}p{0.9cm}<{\centering}p{0.9cm}<{\centering}p{0.9cm}<{\centering}p{0.9cm}<{\centering}p{1.6cm}<{\centering}p{1.6cm}<{\centering}p{2.cm}<{\centering}} 
+     \hline 
+      & \multicolumn{3}{c}{\textbf{Navigation}} & \multicolumn{4}{c}{\textbf{Imagination}} \\ 
+     \cmidrule(lr){2-4} \cmidrule(lr){5-8} 
+     \textbf{Encoding Space} 
+     & \textbf{ATE$\downarrow$} & \textbf{RPE$\downarrow$} & \textbf{SR$\uparrow$} 
+     & \textbf{SSIM$\uparrow$} & \textbf{DreamSIM$\downarrow$} 
+     & \textbf{SSIM$@8$$\uparrow$} & \textbf{DreamSIM$@8$$\downarrow$} \\ 
+     \hline 
+     Pixel 
+     & 0.42 & 0.16 & 0.36 
+     & 0.381 & 0.095 
+     & 0.257 & 0.150 \\ 
+     \rowcolor{w_1!21} \textbf{Latent} 
+     & \textbf{0.34} & \textbf{0.12} & \textbf{0.43} 
+     & \textbf{0.435} & \textbf{0.078} 
+     & \textbf{0.293} & \textbf{0.127}\\ 
+     \hline 
+     \end{tabular}} 
+ 
+     \label{tab:encoding_comparison} 
+ \end{table}
+
+ \begin{table}[!t] 
+ \renewcommand\arraystretch{1}
+ \setlength{\abovecaptionskip}{3pt} 
+ \setlength{\belowcaptionskip}{1pt} 
+     \centering 
+        \caption{\small \textbf{Ablations of model size} on imagination performance of LCVN-WM ($k$=4) on the LCVN val seen split. Best results are highlighted in bold.} 
+ 
+     \resizebox{\linewidth}{!}{% 
+     \begin{tabular}{p{1.8cm}<{\centering}p{1.8cm}<{\centering}p{1.8cm}<{\centering}p{1.8cm}<{\centering}p{1.8cm}<{\centering}p{2.cm}<{\centering}} 
+     \hline 
+         \textbf{Model Size} & \textbf{Hidden Dim} 
+         & \textbf{SSIM$\uparrow$} & \textbf{DreamSIM$\downarrow$} 
+         & \textbf{SSIM$@8$$\uparrow$} & \textbf{DreamSIM$@8$$\downarrow$} \\ 
+     \hline 
+         S  & 384   
+             & 0.318 & 0.105 
+             & 0.210 & 0.169 \\ 
+         B  & 768   
+             & 0.352 & 0.093 
+             & 0.241 & 0.147 \\ 
+         L  & 1024  
+             & 0.423 & 0.083 
+             & 0.284 & 0.131 \\ 
+         \rowcolor{w_1!21} \textbf{XL} & \textbf{1152}  
+         &\textbf{0.435} & \textbf{0.078} 
+         &\textbf{0.293} & \textbf{0.127}\\ 
+     \hline 
+     \end{tabular}} 
+
+     \label{tab:parameter_size_comparison} 
+ \end{table}
+
+\noindent \textbf{5)~Latent \emph{vs.} Pixel Space.}~Table~\ref{tab:encoding_comparison} compares LCVN-WM trained in pixel versus latent space. In the pixel setting, observations are encoded with PatchEmbed~\citep{dosovitskiy2020image} and trained following~\citep{song2025history}, yet both metrics are consistently weaker. This indicates that for language-conditioned visual navigation with first-person actions and instructions, latent encoding is more effective. Moreover, latent space integrates naturally with LCVN-AC, whose policy and value functions are trained entirely in latent space.
+  
+
+
+\noindent \textbf{6)~Model Size.}~Table~\ref{tab:parameter_size_comparison} demonstrates that larger models consistently improve imagination quality as the XL variant delivers the best overall results. As imagination performance directly impacts the agent’s navigation ability (Sec.~\ref{sec:sota-comp}), we adopt the XL configuration as the default LCVN-WM model size to maximize downstream navigation performance.  
+
+\noindent \textbf{7)~External Data Scaling.}~We train both NWM and LCVN-WM with additional Ego4D~\citep{grauman2022ego4d} data following the original NWM protocol and evaluate on the val unseen split. As shown in Table~\ref{tab:external_data}, incorporating Ego4D improves both methods, confirming that external data benefits generalization. Importantly, LCVN-WM maintains a consistent advantage over NWM under both settings, indicating that its gains are attributable to architectural design rather than data scale.
+
+\begin{table}[!t]
+\renewcommand\arraystretch{1.1}
+\tabcolsep=0.18cm
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{1pt}
+    \centering
+        \caption{\small \textbf{External data scaling} on imagination performance of NWM and LCVN-WM ($k$=4) on LCVN val unseen. \textcolor[rgb]{0,0,1}{\ding{51}} denotes training with additional Ego4D data.}
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{p{2.5cm}p{2.5cm}<{\centering}p{1.6cm}<{\centering}p{1.6cm}<{\centering}p{1.6cm}<{\centering}p{2.cm}<{\centering}}
+    \hline
+    \textbf{Method} & \textbf{External Data} 
+    & \textbf{SSIM$\uparrow$} & \textbf{DreamSIM$\downarrow$} 
+    & \textbf{SSIM$@8$$\uparrow$} & \textbf{DreamSIM$@8$$\downarrow$} \\
+    \hline
+        NWM & \textcolor[rgb]{1,0,0}{\texttimes} 
+        & 0.180 & 0.325 & 0.102 & 0.543 \\
+        NWM & \textcolor[rgb]{0,0,1}{\ding{51}} (Ego4D) 
+        & 0.197 & 0.318 & 0.115 & 0.528 \\
+    \hline
+        LCVN-WM & \textcolor[rgb]{1,0,0}{\texttimes} 
+        & 0.302 & 0.239 & 0.167 & 0.376 \\
+        \rowcolor{w_1!21} \textbf{LCVN-WM} & \textcolor[rgb]{0,0,1}{\ding{51}} \textbf{(Ego4D)} 
+        & \textbf{0.313} & \textbf{0.226} & \textbf{0.184} & \textbf{0.357} \\
+    \hline
+    \end{tabular}}
+
+    \label{tab:external_data}
+\end{table}

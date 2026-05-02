@@ -1,0 +1,160 @@
+\documentclass[twocolumn,pagebackref,breaklinks,colorlinks,allcolors=iccvblue]{fairmeta}
+
+\input{preamble}
+
+\usepackage{url}
+\usepackage{makecell}
+
+\usepackage{epsfig}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{fontawesome5}
+
+\usepackage{multirow, booktabs, graphicx, xcolor, colortbl, arydshln, tikz}
+\usetikzlibrary{tikzmark}
+\usepackage{siunitx} % for 'S' column type
+\usepackage{mdframed}
+\usepackage{tablefootnote} 
+
+\newcolumntype{g}{>{\columncolor{gray!30}}c}
+
+\usepackage{tcolorbox}
+\tcbuselibrary{most}
+
+\definecolor{citecolor}{HTML}{0071bc}
+\hypersetup{
+    colorlinks=true,
+    citecolor=citecolor,
+    filecolor=citecolor,
+    linkcolor=citecolor,
+    urlcolor=citecolor
+}
+
+\tcbuselibrary{skins}
+
+\definecolor{userbg}{RGB}{245, 245, 245}
+\definecolor{userborder}{RGB}{210, 229, 255}
+\definecolor{userfont}{RGB}{0, 0, 0}
+
+
+\tcbset{
+  enhanced,
+  boxrule=1pt,
+  colback=userbg,
+  colframe=userborder,
+  fonttitle=\bfseries,
+  coltitle=userfont,
+  boxsep=5pt,
+  arc=5pt,
+  outer arc=5pt,
+  left=10pt,
+  right=10pt,
+  top=2pt,
+  bottom=2pt,
+  attach boxed title to top left={yshift=-0.25\baselineskip-1mm,xshift=2mm},
+  boxed title style={
+    colback=userborder,
+    sharp corners,
+    rounded corners=northeast,
+    arc=3pt,
+    outer arc=3pt,
+    boxrule=0pt,
+    boxsep=2pt,
+  },
+}
+\usepackage{pgf}
+\usepackage{adjustbox}
+\usepackage{enumitem}
+\usepackage{array}
+\definecolor{listcolor}{RGB}{50,120,230}
+
+\definecolor{w_1}{RGB}{66,138,244}
+\definecolor{w_2}{RGB}{73,144,245}
+\definecolor{w_3}{RGB}{79,148,246}
+
+\usepackage{caption}
+
+\newcounter{researchquestion}
+
+\newcommand{\researchquestion}[2][]{
+  \vspace{0.8em}
+  \refstepcounter{researchquestion}
+  \begin{tcolorbox}[
+    enhanced,
+    colback=blue!5,
+    colframe=blue!70!black,
+    fonttitle={\fontsize{10.5pt}{12.8pt}\selectfont\bfseries\color{blue!20!black}},
+    title=Question \theresearchquestion,
+    toprule=1.5pt,
+    bottomrule=0.8pt,
+    leftrule=0.8pt,
+    rightrule=0.8pt,
+    left=6pt,
+    right=6pt,
+    top=6pt,
+    bottom=6pt,
+    boxsep=3pt
+  ]
+  \normalsize #2
+  \end{tcolorbox}
+  \ifx\\#1\\\else\label{rq:#1}\fi
+  \vspace{0.5em}
+}
+
+\title{Language-Conditioned World Modeling}
+
+\author[1,*]{Yifei~Dong}
+\author[1,*]{Fengyi~Wu}
+\author[1,*]{Yilong~Dai}
+\author[2]{Lingdong~Kong}
+\author[1]{Guangyu~Chen}
+\author[1]{Xu~Zhu}
+\author[1]{Qiyu~Hu}
+\author[1]{Tianyu~Wang}
+\author[1]{Johnalbert~Garnica}
+\author[3]{Feng~Liu}
+\author[4]{Siyu~Huang}
+\author[5]{Qi~Dai}
+\author[1,\dagger]{Zhi-Qi~Cheng}
+
+\affiliation[1]{University~of~Washington}
+\affiliation[2]{National~University~of~Singapore}
+\affiliation[3]{Clemson~University}
+\affiliation[4]{Drexel~University} 
+\affiliation[5]{Microsoft~Research}
+\contribution[*]{Equal Contributions}
+\contribution[\dagger]{Corresponding author.}
+
+\abstract{We study \textbf{language-conditioned visual navigation (\emph{\textsf{LCVN}})}, in which an embodied agent is asked to follow a natural language instruction based only on an initial egocentric observation. Without access to goal images, the agent must rely on language to shape its perception and continuous control, making the grounding problem particularly challenging. We formulate this problem as open-loop trajectory prediction conditioned on linguistic instructions and introduce the \textbf{\emph{\textsf{LCVN}} Dataset}, a benchmark of 39{,}016 trajectories and 117{,}048 human-verified instructions that supports reproducible research across a range of environments and instruction styles. Using this dataset, we develop LCVN frameworks that link language grounding, future-state prediction, and action generation through two complementary model families. The first family combines \textbf{\emph{\textsf{LCVN-WM}}}, a diffusion-based world model, with \textbf{\emph{\textsf{LCVN-AC}}}, an actor-critic agent trained in the latent space of the world model. The second family, \textbf{\emph{\textsf{LCVN-Uni}}}, adopts an autoregressive multimodal architecture that predicts both actions and future observations. Experiments show that these families offer different advantages: the former provides more temporally coherent rollouts, whereas the latter generalizes better to unseen environments. Taken together, these observations point to the value of jointly studying language grounding, imagination, and policy learning in a unified task setting, and LCVN provides a concrete basis for further investigation of language-conditioned world models. The code is available at \url{https://github.com/F1y1113/LCVN}.
+
+}
+
+\date{March 16, 2026}
+
+\project{\href{https://github.com/F1y1113/LCVN}{\sffamily \fontsize{8.8pt}{11pt}\selectfont \texttt{https://github.com/F1y1113/LCVN}}}
+
+
+\begin{document}
+\maketitle
+
+\input{sections/1_intro}
+\input{sections/2_related_work}
+\input{sections/3_method}
+\input{sections/4_experiments}
+\input{sections/5_conclusion}
+
+\section*{Acknowledgments}
+
+This work was supported in part by the University of Washington Faculty Startup Fund, the Carwein--Andrews Endowment, the UW Graduate School Top Scholar Award, and the PacTrans University Transportation Center (UTC) seed funding program.
+
+
+\appendix
+\input{sections/X_appendix}
+
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main}
+}
+
+\end{document}

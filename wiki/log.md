@@ -21,3 +21,4 @@
 ## [2026-05-02] ingest | fsunav-fast-safe-universal-navigation
 ## [2026-05-02] ingest | sceneteract-agentic-affordances
 ## [2026-05-02] ingest | drive-nav-directional-reasoning
+## [2026-05-02] ingest | language-conditioned-world-modeling
