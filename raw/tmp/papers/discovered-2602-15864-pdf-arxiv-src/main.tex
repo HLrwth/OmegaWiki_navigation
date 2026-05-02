@@ -1,0 +1,95 @@
+% CVPR 2026 Paper Template
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE  - PLEASE UPDATE FOR FINAL VERSION
+% \usepackage{cvpr}              % To produce the CAMERA-READY version
+% \usepackage[review]{cvpr}      % To produce the REVIEW version
+\usepackage[pagenumbers]{cvpr} % To force page numbers, e.g. for an arXiv version
+
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{math_commands.tex}
+
+% It is strongly recommended to use hyperref, especially for the review version.
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\usepackage{url}
+\usepackage{subcaption}
+\newcommand{\anbang}[1]{{\color[rgb]{1, 0, 0}{[AB:#1]}}}
+\newcommand{\yuzhuo}[1]{{\color[rgb]{0, 0, 1}{[YZ:#1]}}}
+\newcommand{\ck}[1]{{\color[rgb]{0, 1, 1}{[CK:~#1]}}}
+\usepackage{booktabs}   % For \toprule, \midrule, \bottomrule
+\usepackage{multirow}   % For \multirow
+\usepackage{makecell}   % For \makecell and multi-line content in cells
+\usepackage{graphicx}   % For \resizebox
+\usepackage{amsmath}    % For \checkmark
+\usepackage{comment}
+\usepackage{xcolor}      % For defining colors
+\usepackage{tcolorbox}   % For creating the styled box
+\tcbuselibrary{skins}   % Optional, for more advanced box features
+\tcbuselibrary{breakable}
+\newtcolorbox{promptbox}{
+    colback=black!5!white, % Light gray background color (5% black)
+    colframe=black,        % Black frame color
+    fontupper=\ttfamily,     % Sets the font inside the box to teletype 
+    boxrule=0.5pt,         % Thickness of the frame/border
+    arc=2mm,               % Radius of the rounded corners
+    boxsep=5pt,            % Padding between the text and the box border
+    left=6pt,              % Adjust left padding
+    right=6pt,             % Adjust right padding
+    breakable,
+}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+
+%%%%%%%%% PAPER ID  - PLEASE UPDATE
+%\def\paperID{*} % *** Enter the Paper ID here
+%\def\confName{CVPR}
+%\def\confYear{2026}
+
+%%%%%%%%% TITLE - PLEASE UPDATE
+\title{ReasonNavi: Global Map Reasoning}
+
+%%%%%%%%% AUTHORS - PLEASE UPDATE
+\author{Yuzhuo Ao\thanks{Equal contribution} \textsuperscript{1} \quad Anbang Wang\footnotemark[1] \textsuperscript{1} \quad Yu-Wing Tai\textsuperscript{2} \quad Chi-Keung Tang\textsuperscript{1}\\
+\textsuperscript{1}The Hong Kong University of Science and Technology \quad \textsuperscript{2}Dartmouth College
+}
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+    Embodied agents often struggle with efficient navigation because they rely primarily on partial egocentric observations, which restrict global foresight and lead to inefficient exploration. In contrast, humans plan using maps: we reason globally first, then act locally. We introduce \textbf{ReasonNavi}, a human-inspired framework that operationalizes this reason-then-act paradigm by coupling Multimodal Large Language Models (MLLMs) with deterministic planners. ReasonNavi converts a top-down map into a discrete reasoning space by room segmentation and candidate target nodes sampling. An MLLM is then queried in a multi-stage process to identify the candidate most consistent with the instruction (object, image, or text goal), effectively leveraging the model’s semantic reasoning ability while sidestepping its weakness in continuous coordinate prediction. The selected waypoint is grounded into executable trajectories using a deterministic action planner over an online-built occupancy map, while pretrained object detectors and segmenters ensure robust recognition at the goal. This yields a \textbf{unified zero-shot navigation framework} that requires no MLLM fine-tuning, circumvents the brittleness of RL-based policies and scales naturally with foundation model improvements. Across three navigation tasks, ReasonNavi consistently outperforms prior methods that demand extensive training or heavy scene modeling, offering a scalable, interpretable, and globally grounded solution to embodied navigation. Project page: \url{https://reasonnavi.github.io/}
+\end{abstract}
+
+%\begin{abstract}
+%Embodied AI agents often exhibit inefficient navigation due to their limited global foresight, stemming from reliance on partial, egocentric observations. Although Multimodal Large Language Models (MLLMs) excel in semantic reasoning, they inherently lack the direct 2D/3D spatial control crucial for effective embodied navigation. Inspired by human map-based planning, we introduce ReasonNavi, a novel framework that synergizes MLLM-based global spatial reasoning with deterministic local path execution. ReasonNavi pioneers a ``reason-then-act" paradigm, leveraging a top-down global map for high-level planning. This approach not only provides interpretable navigation but also establishes a truly unified, zero-shot framework capable of handling diverse goal-oriented tasks, including object, image, and text navigation, without MLLM fine-tuning. Our deterministic local navigation further enhances reliability and generalization, robustly operating without detailed local semantic understanding and effectively circumventing pitfalls of reinforcement learning. Extensive experimentation demonstrates ReasonNavi's superior performance against prior methods requiring extensive fine-tuning or complex scene modeling.
+%\end{abstract}
+
+\input{Introduction_new}
+\input{related_new}
+%\input{Section_1_Introduction}
+%\input{Section_2_Related_Work}
+\input{Section_3_Method}
+\input{Section_4_Experiments}
+\input{Section_5_Conclusion}
+
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{iclr2026_conference}
+}
+
+
+% put this in supplemental material, not main paper 
+\newpage
+\onecolumn
+\appendix
+\section*{Appendix}
+\input{appendix}
+
+
+\end{document}

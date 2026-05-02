@@ -1,0 +1,149 @@
+\section{Experiments}
+
+We validate our framework through extensive experiments, comparing it with state-of-the-art methods across multiple benchmarks. Ablation studies confirm the effectiveness of our core components, and qualitative results demonstrate its generalization to complex scenarios like multi-floor and multi-agent navigation.
+
+\subsection{Experiment Setup}
+%\input{Section_4_Experiments_main_table}
+\label{section_4_1}
+\textbf{Benchmarks}. We evaluate our ReasonNavi framework on object-goal, image-goal and text-goal navigation. For object-goal, we conduct experiments on the widely used Habitat-Matterport 3D (HM3D) 2022 challenge benchmark. For image-goal and text-goal navigation, we compare with other methods on HM3D 2023 ImageNav challenge and TextNav following \citet{sun2025prioritized}.
+
+\textbf{Implementation Details}. Our evaluation was conducted in Habitat-sim. We set the maximum time steps $T=500$, with a linear step size of $0.25$m and an angular rotation of $30$ degrees per action. We also set the success threshold $d=1$m. In our PDS sampling process, we use a sampling radius of $0.5$m. We used Seed-1.6-thinking and Gemini-2.5 pro as global reasoning model, while utilizing GPT-5 as discriminator. Detailed prompts we are using are provided in Appendix.
+
+\textbf{Evaluation Metrics}. 
+We use two standard metrics: Success Rate (SR), the percentage of successful episodes, and Success weighted by Path Length (SPL), which measures path efficiency. If an episode is successful, SPL = $\frac{\text{Optimal Path Length}}{\text{Path Length}}$ , otherwise SPL = 0.
+
+\subsection{Comparison with State-of-the-art} 
+We compare ReasonNavi with the state-of-the-art goal-oriented
+navigation methods of different settings across three tasks in Table~\ref{tab:navigation_results_final_image_matched}.
+\begin{table*}[t]
+    \centering
+    \caption{Results of Obj-goal, Image-goal and Text-goal navigation on HM3D challenge benchmarks. We compare the SR and SPL of state-of-the-art methods in different settings.}
+    \vspace{-0.1in}
+    \label{tab:navigation_results_final_image_matched}
+    % We use a p-column for Training-Free to control its width
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l >{\centering}p{1.2cm} cc cc cc} % Added 'cc' for TextNav
+        \toprule
+        % Changed \multirow from 4 to 3 for Method and Training-Free
+        \multirow{3}{*}{\textbf{Method}} & \multirow{3}{*}{\shortstack[c]{\textbf{Training}\\\textbf{-Free}}} & \multicolumn{2}{c}{\textbf{ObjNav}} & \multicolumn{2}{c}{\textbf{ImgNav}} & \multicolumn{2}{c}{\textbf{TextNav}} \\
+        \cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8} % This cmidrule now directly follows the main task names
+
+        % Removed the two empty rows that were previously here
+        % This is the final row for metrics (SR and SPL), now directly below the cmidrule
+        & & \textbf{SR} & \textbf{SPL} & \textbf{SR} & \textbf{SPL} & \textbf{SR} & \textbf{SPL} \\
+        \midrule
+        OVRL-v2 \citep{yadav2023ovrlv2simplestateofartbaseline} & $\times$ & 64.7 & 28.1 & -- & -- & -- & -- \\
+        OVRL-v2-IIN \citep{yadav2023ovrlv2simplestateofartbaseline} & $\times$ & -- & -- & 24.8 & 11.8 & -- & -- \\
+        IEVE \citep{lei2024instance} & $\times$ & -- & -- & 70.2 & 25.2 & -- & -- \\
+        PSL \citep{sun2025prioritized} & $\times$ & 42.4 & 19.2 & 23.0 & 11.4 & 16.5 & 7.5 \\
+        GOAT \citep{chang2023goatthing} & $\times$ & 50.6 & 24.1 & 37.4 & 16.1 & 17.0 & 8.8 \\
+        \midrule
+        ESC \citep{zhou2023escexplorationsoftcommonsense} & $\checkmark$ & 39.2 & 22.3 & -- & -- & -- & -- \\
+        OpenFMNav \citep{kuang2024openfmnav} & $\checkmark$ & 54.9 & 24.4 & -- & -- & -- & -- \\
+        Mod-IIN \citep{krantz2023navigating} & $\checkmark$ & -- & -- & {56.1} & 23.3 & -- & -- \\
+        SG-Nav \citep{yin2024sgnavonline3dscene} & $\checkmark$ & 54.0 & 24.9 & -- & -- & -- & -- \\
+        VLFM \citep{yokoyama2023vlfmvisionlanguagefrontiermaps} & $\checkmark$ & 52.5 & {30.4} & -- & -- & -- & -- \\
+        Trihelper \citep{zhang2024trihelperzeroshotobjectnavigation} & $\checkmark$ & {56.5} & 25.3 & -- & -- & -- & --  \\
+        UniGoal \citep{yin2025unigoaluniversalzeroshotgoaloriented} & $\checkmark$ & {54.5} & 25.1 & \textbf{60.2} & {23.7} & 20.2 & 11.4 \\
+        \textbf{ReasonNavi (ours)}& $\checkmark$ & \textbf{57.9} & \textbf{31.4} & 47.8 & \textbf{30.4} & \textbf{38.8} & \textbf{24.3} \\
+        
+
+        \bottomrule
+    \end{tabular*}
+    \vspace{-0.15in}
+\end{table*}
+
+\textbf{Object-goal Navigation}. ReasonNavi achieves the highest SPL among all methods, including trained ones, underscoring its superior path efficiency. Our significantly higher SR and SPL highlights our ability to find more direct paths to the goal. 
+
+\textbf{Image-goal Navigation}. ReasonNavi adopts a unified framework for all navigation tasks, which means it relies on object detectors for final target verification in ImgNav, rather than specialized similarity matching techniques. This design choice, while ensuring broad applicability, leads to an SR (47.8\%) that is slightly lower than some highly specialized methods. However, ReasonNavi still achieves the highest SPL (30.4\%) in this category. This high SPL stems directly from our global reasoning, which pinpoints a precise waypoint and eliminates the need for the extensive local exploration and matching required by other methods.
+
+\textbf{Text-goal Navigation}. The inherent strength of ReasonNavi's MLLM-powered global reasoning is particularly evident in TextNav. Here, our framework demonstrates clear dominance, achieving the best performance across all metrics with an SR of 38.8\% and an SPL of 24.3\%. This significantly surpasses other methods like GOAT \citep{chang2023goatthing} and UniGoal \citep{yin2025unigoaluniversalzeroshotgoaloriented}, highlighting ReasonNavi's superior ability to interpret complex textual instructions and translate them into precise navigation goals in a zero-shot manner.
+
+In summary, ReasonNavi's strength lies in its human-like global reasoning, which translates diverse goals into precise map coordinates. This training-free, unified approach consistently yields high SPL by enabling direct, efficient paths to the target, setting a new benchmark for zero-shot navigation, especially in text-goal tasks where its semantic understanding excels.
+
+\begin{table*}[t]
+    \centering
+    \caption{Ablation study on the selection module. We compare our proposed multi-stage selection against direct coordinate prediction, and a single-stage baseline on the HM3D ObjNav challenge dataset. We are using Seed-1.6-Thinking as reasoning model in this experiment. }
+    \vspace{-0.1in}
+    \label{tab:ablation_selection_module_template}
+    % Column definition remains 'l cc' for three columns
+    \begin{tabular*}{0.5\textwidth}{@{\extracolsep{\fill}}l cc}
+        \toprule
+        \textbf{Selection Method} & \textbf{SR} & \textbf{SPL} \\ % Merged header into a single row
+        \midrule
+        Direct coordinate prediction & 12.3 & 6.13 \\
+        Single-stage selection & 44.5 & 23.1 \\
+        Multi-stage selection & \textbf{55.1} & \textbf{29.6} \\
+        \bottomrule
+    \end{tabular*}
+    \vspace{-0.15in}
+\end{table*}
+
+\subsection{Ablation Study}
+\begin{figure*}[h]
+    \centering
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/multi-floor-final.png}
+        \caption{Figure 4a: Our framework can tackle the multi-floor task by decomposing it to single-floor tasks.}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/multi-agent-final.png}
+        \caption{Figure 4b: Our framework inherently allows multiple agents running in the same workspace.}
+        \label{fig:sub2}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/vggt-room.png}
+        \caption{Figure 4c: A top-down map generated by VGGT from 33 RGB images.}
+        \label{fig:sub3}
+    \end{subfigure}
+    \vspace{-0.15in}
+    \label{fig:combined}
+\end{figure*}
+In our ablation study, we validate the effectiveness of our proposed multi-stage selection module and conduct experiments to compare the performance of different reasoning LLMs. 
+
+\textbf{Ablation on our multi-stage selection}. Our ablation study, presented in Table~\ref{tab:ablation_selection_module_template}, clearly demonstrates the efficacy of our multi-stage selection strategy. Directly predicting continuous 3D coordinates yielded extremely low performance (SR 12.3\%, SPL 6.13\%), indicating the MLLM's difficulty in regressing precise spatial coordinates and underscoring the necessity of selecting discrete, navigable nodes. While single-stage selection, which involves the MLLM choosing from the entire global topological graph, showed improved results (SR 44.5\%, SPL 23.5\%). However, it still shows asking the MLLM to select the optimal node from a vast global graph in a single step remains a challenging task. In contrast, our proposed multi-stage selection method achieved the best performance (SR 55.1\%, SPL 29.6\%), significantly outperforming single-stage selection (SR by 10.6\%, SPL by 6.1\%). This ablation study thus clearly confirms the superiority of ReasonNavi's multi-stage node selection strategy, demonstrating that its hierarchical decision-making, which breaks down the complex target selection task into more manageable steps, enables the MLLM to reason and select targets with greater precision and robustness.
+
+\textbf{Ablation on different reasoning MLLMs.}
+To evaluate the impact of the reasoning engine on our framework, we benchmarked several MLLMs, including the open-source Qwen2.5-7B-VL, and the advanced proprietary models Seed-1.6-Thinking and Gemini-2.5-Pro. The results, detailed in Table~\ref{tab:ablation_LLMs}, show a clear correlation between the model's reasoning capabilities and navigation performance.
+The advanced reasoning models, Seed-1.6-Thinking and Gemini-2.5-Pro, achieves significantly better performance compared with the smaller model across all the tasks, highlighting the importance of advanced reasoning for complex spatial understanding for our framework. Gemini-2.5-pro and Seed-1.6-Thinking generally derive similar results in object-goal navigation and image-goal navigation. However, possibly due to stronger capability in text understanding and reasoning, Gemini-2.5-pro outperforms Seed-1.6-Thinking with a large margin on TextNav.
+To maximize performance, we implement the model ensemble strategy in our method. This approach yielded the best results across all tasks. This demonstrates that ensembling leverages the diverse strengths of each model, mitigating individual weaknesses and leading to more robust and accurate navigation decisions. 
+
+This analysis confirms that advanced MLLMs are critical for performance. Our model ensemble strategy, by leveraging the complementary strengths of different models, consistently achieves the best results and pushes our framework to state-of-the-art performance.
+
+
+\begin{table*}[t]
+    \centering
+    \caption{Ablation study on different reasoning MLLMs. We report the performance of our framework when equipped with different large language models on the HM3D ObjNav, ImgNav, and TextNav datasets.}
+    \vspace{-0.1in}
+    \label{tab:ablation_LLMs}
+    % Changed column definition to accommodate ObjNav, ImgINav, and TextNav
+    \begin{tabular*}{0.9\textwidth}{@{\extracolsep{\fill}}l cc cc cc}
+        \toprule
+        % Header structure for ObjNav, ImgINav, and TextNav
+        \multirow{3}{*}{\textbf{Reasoning MLLM}} & \multicolumn{2}{c}{\textbf{ObjNav}} & \multicolumn{2}{c}{\textbf{ImgNav}} & \multicolumn{2}{c}{\textbf{TextNav}} \\
+        % Adjusted cmidrule to cover all three navigation tasks (columns 2-3, 4-5, 6-7)
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+        & SR & SPL & SR & SPL & SR & SPL \\ % SR and SPL for each task
+        \midrule
+        Qwen2.5-7B-VL & 41.3 & 21.2 & 22.8 & 14.3 & 17.0 & 10.1 \\ 
+        Seed-1.6-Thinking & 55.1 & 29.6 & 40.2 & 25.2 & 30.1 & 19.0 \\
+        Gemini-2.5-Pro & 55.8 & 29.1 & 40.7 & 25.6 & 37.2 & 22.8 \\ % 
+        Model Ensemble & \textbf{57.9} & \textbf{31.4} & \textbf{47.8} & \textbf{30.4} & \textbf{38.8} & \textbf{24.3} \\ 
+        \bottomrule
+    \end{tabular*}
+    \vspace{-0.2in}
+\end{table*}
+\subsection{Qualitative Analysis}
+\subsubsection{Navigation in Multi-Floor scenarios}
+
+Despite the inherent challenges of precisely controlling an agent to traverse between different floors via stairs in a zero-shot scenario, our proposed method exhibits powerful inter-floor reasoning abilities. As indicated in Figure~\ref{fig:sub1}, when a target object is localized on a distinct floor, we utilize Chain-of-Thought (CoT) to decompose the complex multi-floor path into a series of single-floor navigation tasks, specifically, moving from the current position to the stairs, and then from the stairs to the target. This represents a crucial step beyond traditional single-floor navigation paradigms, enabling agents to tackle more realistic and complex spatial reasoning tasks. 
+
+
+
+
+\subsubsection{Navigation with Multiple Agents}
+In real-world scenarios, the presence of dynamic obstacles (e.g., moving objects) poses significant challenges to dense scene modeling approaches reliant on point cloud representations. This complexity leads to critical issues in multi-agent collaborative navigation, where concurrent operations within shared environments induce catastrophic interference in existing frameworks. Prior construction-based methods often rely on static or one-shot semantic information. The dynamic presence of additional agents can substantially interfere with their semantic understanding, leading to compromised navigation performance. As shown in Figure~\ref{fig:sub2}, our approach, on the other hand, fundamentally differs by relying solely on depth data for local obstacle avoidance during navigation. This design choice inherently minimizes inter-agent conflicts, thereby demonstrating superior scalability and robustness in multi-agent environments.

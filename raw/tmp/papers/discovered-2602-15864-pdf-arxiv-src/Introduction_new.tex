@@ -1,0 +1,27 @@
+\section{Introduction}
+
+Embodied AI agents often face challenges in efficient navigation due to reliance on partial, egocentric observations, which  limit global foresight  leading to suboptimal, meandering trajectories. While  existing methods incorporate global map information, these approaches are typically task-specific, require extensive training, or struggle to generalize across diverse goal types \citep{wen2024zerosho, lin2025survey}. In contrast, humans navigate by reasoning globally over maps before acting locally, enabling strategic planning even with coarse 2D floor plans and minimal real-time exploration. This contrast motivates a central question: \emph{Can we endow embodied agents with human-inspired global map reasoning to enable zero-shot, goal-directed navigation across diverse tasks?}
+
+Multimodal Large Language Models (MLLMs) appear promising for this challenge. When presented with a floor plan and an instruction such as ``Bring the mug from the kitchen to the bedroom,’’ current MLLMs  can generate plausible high-level plans in a zero-shot manner. However, when tasked with embodied navigation, these models struggle. The reason lies in a fundamental mismatch: MLLMs are optimized for semantic reasoning, not for producing precise spatial coordinates or continuous control signals. They are excellent global reasoners but poor spatial controllers.
+
+ \begin{figure*}[t]
+    \centering
+    \includegraphics[width=\linewidth]{assets/illustration.png}\\
+    \vspace{-0.1in}
+    \caption{ Main difference between our ReasonNavi and previous exploration-based methods: in ReasonNavi, after reasoning and obtaining the location of the desired target, the controlled agent will directly walk towards the object, whereas exploration-based methods heavily rely on extensive local semantic recognition or matching.
+    }
+    \label{fig:pipeline}
+    \vspace{-0.2in}
+\end{figure*}
+
+Our key insight is to embrace this mismatch by decomposing navigation into two complementary components. Instead of asking an MLLM to directly output coordinates, we transform navigation into a discrete reasoning problem. A set of well-distributed candidates is first generated using Poisson Disk Sampling over a top-down map. The MLLM then reasons in a multi-stage querying process to select the candidate that best aligns with the instruction, effectively leveraging its semantic reasoning capabilities while sidestepping its weakness in continuous spatial prediction. This global reasoning process is further strengthened by incorporating a model ensemble strategy to enhance robustness and accuracy. Once a target coordinate is selected, we ground this global plan into an executable trajectory using deterministic algorithms. Specifically, a hybrid A* + VFH* planner, operating on an online, wall-aware occupancy map, %with wall extraction, 
+ensures reliable local path execution and collision avoidance. Robust recognition at the goal is achieved with pretrained detection and segmentation models.
+
+This design yields several distinct advantages over prior work. By explicitly separating high-level reasoning from low-level control, ReasonNavi implements a human-inspired \emph{reason-then-act} paradigm that produces interpretable plans and avoids the inefficiency of reactive, exploration-heavy strategies, as shown in Figure~\ref{fig:pipeline}. Because the framework relies purely on zero-shot reasoning without task-specific fine-tuning, ReasonNavi unifies object-goal, image-goal, and text-goal navigation in a single framework, in contrast to fragmented approaches requiring separate models or training pipelines. Deterministic planners provide robustness and generalization, eliminating the instability, sample inefficiency, and sim-to-real challenges commonly faced by reinforcement learning methods. Finally, ReasonNavi naturally benefits from ongoing improvements in foundation models: as MLLMs become stronger, their global reasoning quality directly enhances navigation performance, making the framework inherently scalable and future-proof. 
+
+In summary, our contributions are as follows:
+\begin{itemize}[noitemsep, topsep=0pt]
+    \item We propose \textbf{ReasonNavi}, a novel framework that integrates MLLM-based global reasoning with deterministic local planning, enabling a human-inspired \emph{reason-then-act} paradigm for embodied navigation.
+    \item ReasonNavi provides a unified, zero-shot solution to diverse navigation tasks, including object-goal, image-goal, and text-goal navigation, without requiring task-specific fine-tuning or reinforcement learning.
+    \item By reframing navigation as discrete global reasoning followed by robust grounding with A* + VFH*, ReasonNavi achieves superior efficiency, reliability, and interpretability compared to prior approaches that rely on reactive exploration or complex scene modeling.
+\end{itemize}

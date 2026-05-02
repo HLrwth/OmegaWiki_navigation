@@ -26,3 +26,4 @@
 ## [2026-05-02] ingest | agentvln-agentic-vln
 ## [2026-05-02] ingest | asgardbench-interactive-planning
 ## [2026-05-02] ingest | sysnav-multi-level-cooperation
+## [2026-05-02] ingest | reasonnavi-global-map-reasoning

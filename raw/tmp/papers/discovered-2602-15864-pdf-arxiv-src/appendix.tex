@@ -1,0 +1,324 @@
+
+In this appendix, we present:
+\begin{itemize}
+    \item Prompts used in ReasonNavi.
+    \item Details of our method.
+    \item Generalization to Diverse Map Modalities.
+    \item Additional comparison with concurrent work.
+    \item Limitations and future work.
+    \item The use of large language models (LLMs)
+\end{itemize}
+\section{Prompts used in ReasonNavi}
+\label{prompts}
+We provide our detailed prompts used in ReasonNavi:\\
+\textbf{Room-Level Localization:}
+
+\begin{promptbox}
+You are an AI assistant for a robot's navigation system. Your task is to identify a certain room.
+
+\textbf{CONTEXT:}
+You will be provided with a top-down floor plan showing furniture and layout with room segmentation. (The floor plan is segmented to at least one room/region with numbered room annotations. The boundaries of different rooms are noted in white.)
+
+{GOAL:}
+Identify the room number that contains the \{goal\_object\}.
+
+\textbf{INSTRUCTIONS:}
+
+1.  If you can find the object directly from map, describe the object's location using text.
+
+
+2.  \textbf{Analyze the Goal Object:} Determine the room number where the \{goal\_object\} can be found.
+ If you cannot find \{goal\_object\} on the top-down view, then please consider the most-possible room that the 
+\{goal\_object\} may locate at. (e.g., a "bed" is in a bedroom)
+
+
+3.  \textbf{Verify the Room:} Scan the top-down view to make sure that the \\
+\{goal\_object\} indeed locates in the chosen room.  If \{goal\_object\} cannot be found, make sure the chosen room is the most appropriate room to search. Note that you should consider the precise semantics of \{goal\_object\} during verification. (e.g., "sofa chair" is different from "sofa")
+
+
+Note that you should choose the room that contains the \{goal\_object\} instead of the room that is the closest to the \{goal\_object\}! 
+
+Repeat the instruction until the verification (3.) is passed.
+
+Provide your answer in the last line in the form of: "Room X" where X is your chosen number. (e.g. Room 1)
+
+\textbf{Goal Object:} \{goal\_object\}
+\end{promptbox}
+where \{goal\_object\} will be replaced by the goal $g$.
+\newpage
+\textbf{Intra-Room Node Selection:}
+\begin{promptbox}
+\textbf{CONTEXT:}
+You are given two images:
+
+1.  \textbf{Map Image:} A top-down schematic of the room's layout.
+
+2.  \textbf{Node Image:} The same map with numbered navigation nodes.
+
+\textbf{GOAL:}
+\{goal\_object\}
+
+\textbf{INSTRUCTIONS:}
+
+1.  \textbf{Analyze the Goal:} Consider the common placement of a \{goal\_object\}. For example, a "TV" is opposite to sofa in the living room; a "book" is on a shelf or table. Note the \textbf{precise semantics} of \{goal\_object\} and do not misunderstand the target. (e.g., \textbf{sofa chair} is different from \textbf{sofa}).
+
+2.  \textbf{Locate on Map:} Scan the Map Image to find the \{goal\_object\} or the most logical place it would be (e.g., find the dining table if the goal is a "plate").
+
+3.  \textbf{Select Best Node:} Based on your location analysis, choose the single best node from the Node Image. The best node is determined by this priority:
+
+    *   \textbf{Priority 1:} A node located directly on the object.
+    
+    *   \textbf{Priority 2:} If no node is on the object, the node closest to the object.
+    
+    *   \textbf{Priority 3:} If the object cannot be found on the topdown-view, the node that provides the best vantage point to search the inferred area.
+
+    4.  \textbf{Verify The Node:} Make sure the selected node satisfy the above requirements.
+
+Repeat the instructions until the verification (4.) is passed.
+
+\textbf{Goal Object:} \{goal\_object\}
+Provide your answer in the last line in the form of: "node X" where X is your chosen number.
+(e.g. node 100)
+
+\end{promptbox}
+where \{goal\_object\} will be replaced by the goal $g$.\\
+\newpage 
+\textbf{Discriminator:}
+\begin{promptbox}
+You are an expert navigation system evaluator. I need you to analyze a controversial episode where two different AI models disagreed on the success of an object navigation task.
+
+\textbf{Target Object:} \{goal\_object\}
+
+\textbf{Images Provided:}
+You will see two separate images:
+
+1. \textbf{First Image (Model 1)}: Shows an area around Model 1's target selection with a \textbf{BLUE} circle marking the chosen target location.
+
+2. \textbf{Second Image (Model 2)}: Shows a area around Model 2's target selection with a \textbf{RED} circle marking the chosen target location.
+
+
+\textbf{Your Task:}
+Please analyze these navigation scenarios and determine which model made the better decision. Consider:
+
+1. \textbf{Target Identification}: Which model identified a more plausible target location for "\{goal\_object\}"? Look at the environment around each colored circle, find the corresponding node that is closer to the \{goal\_object\}.
+
+2. \textbf{Accessibility}: If two nodes are both at a plausible position of the \{goal\_object\}, which target location appears more accessible and reachable in a real navigation scenario? (i.e. more close to the navigable/walkable area and more close to the open space. (e.g. Two chairs. The one that is closer to the open area is more suitable than the one that is closer to the wall.))\\
+\textbf{Please respond with:}\\
+1. Your analysis of both models' target selections based on the environmental context\\
+2. Which model you believe made the better decision (Model 1 or Model 2)\\
+3. Key reasoning points for your decision
+
+\textbf{Output Format:}
+Decision: [Model 1 or Model 2]
+\end{promptbox}
+where \{goal\_object\} will be replaced by the goal $g$.
+\section{Details of our method}
+\label{method_details}
+\subsection{Room Segmentation}
+Our room segmentation pipeline is designed to robustly partition a top-down floor plan into distinct room areas. The process leverages a combination of morphological operations, EDT, and the Watershed algorithm, followed by a post-processing step to merge small, erroneous room fragments. 
+
+The process begins with a binary wall mask, where non-walkable areas (walls) are distinguished from walkable spaces. A morphological closing operation is first applied to fill minor gaps and holes in the detected walls, ensuring that rooms are well-enclosed entities.
+
+Subsequently, the EDT is computed on the walkable areas. The EDT assigns each pixel a value corresponding to its distance to the nearest wall. This transform is crucial as it allows us to identify the central, core regions of rooms—pixels with high distance values are far from any walls and are thus strong candidates for being region seeds.
+
+The determination of these seeds is critical. For greater adaptability, we employ Otsu's method on the normalized and blurred distance map. This automatically finds an optimal threshold to separate the map into two classes: room cores (sure foreground) and areas closer to walls (ambiguous regions). This dynamic approach makes the segmentation robust to varying room sizes and layouts.
+
+With the seeds (sure foreground) and walls (sure background) identified, the Watershed algorithm is applied. This algorithm treats the distance map as a topographical surface, ``flooding" it from the seed locations until the ``waters" from different seeds meet. These meeting lines form the boundaries that segment the space into initial room candidates.
+
+Finally, a merging procedure is executed to handle over-segmentation, where small, insignificant regions might be incorrectly labeled as separate rooms. This iterative process identifies rooms smaller than a minimum area threshold and merges them into the most suitable adjacent larger room. The suitability is determined by a merge score that considers the length of the shared boundary and the proximity of the room centroids, ensuring that merges are geometrically logical. The process is outlined in Algorithm ~\ref{alg:room_segmentation}.
+
+\begin{algorithm}
+\caption{Room Segmentation via EDT and Watershed}
+\label{alg:room_segmentation}
+\begin{algorithmic}[H]
+\Require Binary Wall Mask $M_{\text{binary}}$
+\Ensure Labeled Marker Matrix $M_{\text{rooms}}$
+
+\State $M_{\text{closed}} \leftarrow \text{MorphologicalClose}(M_{\text{binary}})$
+\State $M_{\text{dist}} \leftarrow \text{EuclideanDistanceTransform}(M_{\text{closed}})$
+
+\State $M_{\text{norm}} \leftarrow \text{Normalize}(M_{\text{dist}}, \text{range}=[0, 255])$
+\State $M_{\text{blur}} \leftarrow \text{GaussianBlur}(M_{\text{norm}})$
+\State $T_{\text{Otsu}}, M_{\text{seeds}} \leftarrow \text{OtsuThreshold}(M_{\text{blur}})$ 
+
+\State $M_{\text{bg}} \leftarrow \text{Dilate}(M_{\text{closed}}, K)$ 
+\State $M_{\text{unknown}} \leftarrow M_{\text{bg}} - M_{\text{seeds}}$
+\State $M_{\text{markers}} \leftarrow \text{ConnectedComponents}(M_{\text{seeds}})$
+\State $M_{\text{markers}} \leftarrow M_{\text{markers}} + 1$
+\State $M_{\text{markers}}[M_{\text{unknown}} = \text{true}] \leftarrow 0$
+
+\State $M_{\text{rooms}} \leftarrow \text{Watershed}(M_{\text{closed}}, M_{\text{markers}})$
+
+\State $M_{\text{rooms}} \leftarrow \text{MergeSmallRooms}(M_{\text{rooms}})$
+
+\State \Return $M_{\text{rooms}}$
+
+\end{algorithmic}
+\end{algorithm}
+
+\newpage
+
+\subsection{Nodes Generation}
+Our implementation begins with the binary walkable mask and applies a configurable wall padding. This is achieved through morphological erosion, which shrinks the walkable area by a specified distance. This crucial preprocessing step ensures that all generated navigation nodes maintain a safe distance from walls and obstacles, preventing the planner from creating paths that are too close to collisions.
+
+Then we use an enhanced PDS algorithm to handle environments with multiple disconnected regions. First, a connected components analysis is performed on the padded walkable mask to identify all distinct, navigable areas. Then, the PDS algorithm is executed independently within each of these regions. This ensures that every separate walkable space is populated with navigation nodes, guaranteeing comprehensive coverage of the entire environment. The algorithm iteratively adds points by selecting a random point from an ``active list," generating new candidate points in an annulus around it, and validating that the new point respects the minimum distance constraint relative to all existing points. The process is outlined in Algorithm~\ref{alg:node_generation}.
+
+\begin{algorithm}[t]
+\caption{Node Generation via Multi-Region Poisson Disk Sampling}
+\label{alg:node_generation}
+\begin{algorithmic}[H]
+\Require Binary Walkable Mask $M_{\text{walkable}}$, Wall Padding Distance $D_{\text{padding}}$, PDS Radius $R_{\text{pds}}$
+\Ensure Set of Navigation Nodes $N_{\text{all}}$
+
+\State $M_{\text{padded}} \leftarrow \text{Erode}(M_{\text{walkable}}, D_{\text{padding}})$
+\State $C_{\text{list}} \leftarrow \text{FindConnectedComponents}(M_{\text{padded}})$
+\State $N_{\text{all}} \leftarrow \emptyset$
+
+\For{each component $C$ in $C_{\text{list}}$}
+    \State $N_{\text{active}} \leftarrow \emptyset$
+    \State $N_{\text{component}} \leftarrow \emptyset$
+    \State $G_{\text{grid}} \leftarrow \text{InitializeGrid}(C, R_{\text{pds}})$
+
+    \State $p_{\text{initial}} \leftarrow \text{SelectRandomPointIn}(C)$
+    \State Add $p_{\text{initial}}$ to $N_{\text{active}}$, $N_{\text{component}}$, and $G_{\text{grid}}$
+    
+    \While{$N_{\text{active}}$ is not empty}
+        \State $p_{\text{current}} \leftarrow \text{SelectRandomPointFrom}(N_{\text{active}})$
+        \State $p_{\text{found}} \leftarrow \text{false}$
+        
+        \For{$i \leftarrow 1$ to $k_{\text{attempts}}$}
+            \State $p_{\text{new}} \leftarrow \text{GeneratePointInAnnulus}(p_{\text{current}}, R_{\text{pds}}, 2R_{\text{pds}})$
+            \If{$\text{IsValid}(p_{\text{new}}, C, G_{\text{grid}}, R_{\text{pds}})$}
+                \State Add $p_{\text{new}}$ to $N_{\text{active}}$, $N_{\text{component}}$, and $G_{\text{grid}}$
+                \State $p_{\text{found}} \leftarrow \text{true}$
+                \State \textbf{break}
+            \EndIf
+        \EndFor
+        
+        \If{not $p_{\text{found}}$}
+            \State Remove $p_{\text{current}}$ from $N_{\text{active}}$
+        \EndIf
+    \EndWhile
+    
+    \State $N_{\text{all}} \leftarrow N_{\text{all}} \cup N_{\text{component}}$
+\EndFor
+
+\State \Return $N_{\text{all}}$
+\end{algorithmic}
+\end{algorithm}
+
+
+
+\subsection{Local Navigation}
+The entire process is outlined in Algorithm~\ref{alg:local_nav}.
+\begin{algorithm}[H]
+\caption{Local Navigation and Target Verification}
+\label{alg:local_nav}
+\begin{algorithmic}
+\Require Global goal $p_{\text{global}}$, Proximity thresholds $d_{\text{prox1}}, d_{\text{prox2}}$
+\Ensure Navigation Stop
+\State $M_{\text{occ}} \gets \text{InitializeMap}()$
+\While{$\text{distance}(\text{GetAgentPose}(), p_{\text{global}}) > d_{\text{prox1}}$}
+    \State $o_{\text{t}} \gets \text{GetCurrentObservation}()$
+    \State $M_{\text{occ}} \gets \text{UpdateMap}(M_{\text{occ}}, o_{\text{t}})$
+    \State $P \gets \text{A\_star\_Search}(M_{\text{occ}}, \text{GetAgentPose}(), p_{\text{global}})$
+    \State $w_{\text{t}} \gets \text{GetLocalWaypoint}(P)$
+    \State $w_{\text{t}} \gets \text{SafetyCheck}(w_{\text{t}}, M_{\text{occ}})$
+    \State $action \gets \text{VFH\_star\_Controller}(w_{\text{t}}, M_{\text{occ}})$
+    \State $\text{Execute}(action)$
+\EndWhile
+
+\While{$\text{distance}(\text{GetAgentPose}(), p_{\text{global}}) > d_{\text{prox2}}$}
+\State $found, p_{\text{obj}} \gets \text{Scan360AndDetect}()$
+\If{$found$}
+\State \textbf{break}
+\EndIf
+\State $\text{ApproachCloser}(p_{\text{global}})$
+\EndWhile
+\If{not $found$}
+    \State $found, p_{\text{obj}} \gets \text{Scan360AndDetect}()$
+\EndIf
+
+\If{$found$}
+    \State $p_{\text{final}} \gets \text{LocalizeObject3D}(p_{\text{obj}})$
+    \State $\text{NavigateToFinalPosition}(p_{\text{final}})$
+\EndIf
+\State $\text{Navigation Stop}$
+\end{algorithmic}
+\end{algorithm}
+
+%\subsection{Multi-Candidates Reasoning Strategy}
+
+%The global goal generated by the MLLM is inherently a probabilistic hypothesis. A single prediction may fail if the target object is in an atypical location or if the MLLM's interpretation is imprecise. To enhance robustness and search efficiency, we refine our one-off global reasoning with a proactive, multi-candidate reasoning strategy. This approach generates a ranked list of potential target locations at the outset of an episode, enabling a structured and prioritized search. Though it is more computational and time consuming, this multi-point strategy provides the agent with a robust, built-in fallback plan, increasing the performance.
+
+%\paragraph{Generation of Candidate Nodes}
+%Instead of selecting multiple candidates from a single room in one pass, our framework generates a set of $k$ diverse candidate points through an iterative process that spans the entire environment. The process begins by invoking our  global reasoning module to determine the first candidate point, $p_{k_1}$. To generate the second candidate, we update the global map by placing a distinct visual marker at the location of $p_{k_1}$. This annotated map, which serves as a graphical memory of explored hypotheses, is then fed back into the global reasoning module. The MLLM is re-prompted to select a new target location, explicitly considering the previously marked point as a less desirable option. This forces the model to reason about alternative locations, potentially in different rooms, thus avoiding redundancy. This loop is repeated $k$ times, with the map being augmented with a new marker after each iteration. This results in a set of $k$ distinct candidate points $\{p_{k_1}, p_{k_2}, \dots, p_{k_k}\}$. Finally, all $k$ candidates are visualized together on a clean map, and the MLLM is prompted one last time to rank them based on its confidence. This produces a final, prioritized search plan $\{p_{global,1}, p_{global,2}, \dots, p_{global,k}\}$. 
+
+%\paragraph{Sequential Navigation}
+%With the prioritized search plan established, the agent begins the execution phase. It engages the local navigation module to travel to the highest-confidence candidate, $p_{global,1}$. Upon reaching the vicinity of this point, the agent performs the target verification procedure. If the verification is successful, the task is completed, and the agent stops. However, if the 360-degree scan fails to find the target object, the current hypothesis is deemed incorrect. The agent then proceeds to the next candidate in the ordered list, $p_{global,2}$, and repeats the navigate-and-verify cycle.
+%This iterative search loop continues sequentially through the ranked candidate list $\{p_{global,1}, \dots, p_{global,k}\}$. The entire episode terminates under one of three conditions: (1) the target object is successfully verified at one of the candidate locations; (2) all $k$ candidate points have been explored without success; or (3) the maximum allowed time step $T$ is reached.  It is notable that the MLLM is only involved in this initial global reasoning phase and does not access local observations during the subsequent navigation and verification loop.
+
+\section{Generalization to Diverse Map Modalities}
+\label{sec:generalization}
+While the primary experiments in this work utilize top-down maps derived from detailed 3D reconstructions, the fundamental approach of ReasonNavi is not constrained to this specific map modality. The strength of leveraging an MLLM for global reasoning is its ability to interpret a wide variety of visual schematic representations. This allows our method to generalize seamlessly to other common and more accessible forms of spatial data, such as architectural CAD drawings or even noisy top-down maps generated from scans using standard mobile devices. As illustrated in Figure~\ref{fig:diverse_maps}, the agent can successfully generate a navigation plan from a starting point (green dot) to a goal object's inferred location (blue dot) on both a clean CAD floor plan and a reconstructed point-cloud map. This adaptability significantly broadens the potential real-world applicability of our framework, reducing the dependency on specialized 3D scanning hardware.
+
+\begin{figure}[h!]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/output-1.png}
+        \caption{Path planning on a CAD floor plan.}
+        \label{fig:cad_map}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/output-2.png}
+        \caption{Path planning on a top-down map from a mobile device reconstruction.}
+        \label{fig:mobile_map}
+    \end{subfigure}
+    \caption{Demonstration of ReasonNavi's generalization to diverse map modalities. The agent successfully plans a path from the start point (green) to the goal (blue) on both a clean CAD drawing and a reconstructed map.}
+    \label{fig:diverse_maps}
+\end{figure}
+
+
+
+
+
+
+
+\section{Additional comparison with concurrent work}
+
+During our research, we noted the concurrent development of WMNav \citep{nie2025wmnavintegratingvisionlanguagemodels}, another framework that leverages Vision-Language Models (VLMs) for zero-shot object navigation. Both ReasonNavi and WMNav achieve state-of-the-art performance on the HM3D ObjectNav benchmark, demonstrating remarkably similar top-line metrics (ReasonNavi: 57.9\% SR, 31.4\% SPL; WMNav: 58.1\% SR, 31.2\% SPL). Despite these comparable results, the two methods are founded on fundamentally different philosophies regarding the role of the MLLM in navigation.
+
+The core distinction lies in the source of visual understanding and the frequency of MLLM inference. ReasonNavi operates on a \textit{global-view}, \textit{one-off} reasoning paradigm. It leverages the MLLM's powerful spatial and semantic understanding capabilities a single time at the beginning of an episode. By processing a complete top-down map, ReasonNavi formulates a comprehensive global plan, identifying a precise target coordinate (\(p_{\text{global}}\)) before the agent begins to move. This ``reason-then-act" approach cleanly separates high-level strategic planning from low-level, deterministic execution, minimizing computational overhead and avoiding the risk of cumulative errors from repeated model inferences.
+
+In stark contrast, WMNav relies entirely on \textit{local observations} and employs a \textit{step-by-step} reasoning process. Its visual understanding is derived from panoramic images captured at the agent's current position at each timestep. This approach necessitates a heavy, iterative reliance on the VLM throughout the exploration phase to interpret the immediate surroundings, predict the potential presence of the target in different directions, and update a ``Curiosity Value Map". While this allows the agent to react to newly observed information, it involves a substantial number of VLM calls, making the process computationally intensive and potentially susceptible to model hallucinations over long horizons.
+
+In summary, while both frameworks successfully utilize the power of modern foundation models, ReasonNavi's approach of using the MLLM for a single, decisive act of global reasoning based on a complete map proves to be a more efficient and robust strategy. Our significantly higher SPL, despite a marginal difference in SR, suggests that our global, one-off planning leads to more direct and efficient paths. This architectural choice not only enhances computational efficiency but also aligns more closely with human-like navigation, where a global plan (e.g., looking at a map) precedes local action.
+
+\section{Limitations and future work}
+\subsection{Limitations}
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=\linewidth]{assets/limitation.png}
+    \caption{The ambiguity of the global map may influence the outcome. For example, MLLM sometimes struggles to  pin-point the clothes (at the right-bottom corner) on the left map or the tv monitor (at the left-bottom corner) on the right map. (denoted with blue bounding box)}
+    \label{fig:limitation}
+\end{figure*}
+Though effective, our work still has the following limitations:
+
+\textbf{Reliance on a high-quality global view:} The current framework fundamentally depends on the availability of a clean, top-down 2D map of the environment. This assumes such prior information is accessible, which may not be the case in many real-world applications.
+
+\textbf{Disregarding semantic information from local observations:} ReasonNavi performs its MLLM-based reasoning as a one-off step before navigation begins. It does not incorporate semantic information from its egocentric view while in transit to correct or refine its global plan. For example, if the initial plan is incorrect, the agent cannot use local visual cues (e.g., seeing kitchen appliances) to recognize its mistake and re-evaluate its path. Also, it cannot use local observations to refine the reasoning process.
+
+\textbf{Inability to reason about objects with ambiguous top-down projections:} The MLLM's ability to locate a target is limited by the quality of the 2D map. Objects that are not clearly or have an indistinct shape from a top-down perspective can be difficult for the MLLM to identify (even though our multi-stage global reasoning consists of ``zoom-in" strategy), potentially leading to inaccurate goal localization. For example, as shown in Figure~\ref{fig:limitation}, the recognition of the clothes or the tv sometimes is challenging for MLLMs.
+
+\subsection{Future Work}
+We left the following as promising future work:
+
+\textbf{Incorporating diverse global map modalities:} To reduce the reliance on perfect pre-built maps, future work could explore using other forms of global information, such as architectural CAD drawings, hand-drawn sketches, etc.
+
+\textbf{Integrating global reasoning with local semantic feedback:} A promising direction is to create a tighter loop between global planning and local perception. The MLLM could be invoked not just at the start but also when the agent encounters local semantic cues. This would allow the agent to re-reason and adapt its strategy mid-journey. Furthermore, this would develop interactive reasoning mechanisms where the agent can perform exploratory actions to resolve uncertainty about a potential target's location, combining the strengths of both global foresight and local observation.
+\label{limitations_future_work}
+

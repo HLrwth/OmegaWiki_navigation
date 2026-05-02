@@ -1,0 +1,90 @@
+
+\section{Method}
+\label{section_method}
+In this section, we present the architecture of our framework, as illustrated in Figure~\ref{fig:framework}. We first define our versatile navigation tasks, then describe our hierarchical global reasoning module that identifies a target coordinate on a 2D map. We subsequently explain the local navigation policy for reaching this target and conclude with a model ensemble strategy for improved robustness.
+
+\subsection{Versatile Goal Navigation}
+\textbf{Task Definition}. We formulate our goal-oriented navigation task as follows: An embodied agent is deployed in an indoor environment $E$. The agent's objective is to navigate to a goal $g$, which in turn defines a target object instance $O$ or multiple possible instances within object category $c$ in the environment. The goal $g$ can be specified in one of three ways, defining three distinct sub-tasks: {Object-goal Navigation, ON~\citep{chaplot2020objectgoalnavigationusing}}, where $g$ is an object category, Instance-Image-goal Navigation, IIN~\citep{krantz2022instancespecificimagegoalnavigation}, where $g$ is an image containing object that can be
+found in the scene and Text-goal Navigation, TN \citep{sun2025prioritized}, where $g$ is a description about a certain object).
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=\linewidth]{assets/global_reasoning.png}\\
+    \vspace{-0.1in}
+    \caption{For global reasoning, instead of querying the MLLM for a direct coordinate, we devise a hierarchical, two-stage framework, which effectively leverages MLLM's vision priors.}
+    \vspace{-0.15in}
+    \label{fig:global_reasoning}
+\end{figure*}
+
+
+The agent is initialized at an arbitrary starting pose $p_0 \in E$. At each timestep $t$, the agent receives an egocentric RGB-D observation $o_t$. It also has access to a global 2D map $M$ and its own pose $p_t$ localized within this map. Based on these inputs, the agent must select an action $a_t$ from a discrete action space $\mathcal{A} = \{\texttt{move\_forward, turn\_left, turn\_right, stop}\}$. The task is successfully done if
+the agent stops within $d$ meters of $O$ in less than $T$ time steps.
+
+
+
+\textbf{Task Specification}. Unlike traditional goal-oriented navigation, which requires extensive exploration in the unseen environments, we consider zero-shot object navigation with global information: the task necessitates  reasoning on the global view, the goal $g$ can be freely specified with text (category or description) or image and the navigation system works in a training-free manner.
+
+
+
+
+\subsection{Global Reasoning}
+The global reasoning module aims to translate the goal description into a specific, long-term navigational goal on the 2D map, denoted as a coordinate $p_{\text{global}}$. To achieve this, we leverage the inherent commonsense and spatial reasoning capabilities of a Multi-modal Large Language Model (MLLM). Instead of directly regressing coordinates, which is often imprecise for MLLMs, we propose a hierarchical, coarse-to-fine framework. As illustrated in Figure~\ref{fig:global_reasoning}, this two-stage approach first localizes the target to a specific room and then pinpoints a location within it, efficiently pruning the search space and simplifying the reasoning task.
+
+\textbf{Room-Level Localization}. The first stage narrows the search down to a single room or a distinct region. We begin by processing the global 2D map to create a structured representation suitable for the MLLM. First, a binary wall mask $M_0$ is extracted using thresholding. For room segmentation, we apply Euclidean Distance Transform on $M_0$ and derive a number of isolated region seeds by thresholding Euclidean Distance Field (EDF). Then we apply the Watershed algorithm on these region seeds to obtain 2D region masks.
+This process partitions the entire floor plan into a set of unlabeled, segmented regions. To avoid that the rooms are incorrectly over-segmented, we then merge the tiny regions and derive the final region set $R = \{r_1, r_2, \dots, r_k\}$:
+$$R=\text{Merge}\left(\text{Watershed}(\text{EDT}(M_0,d_{th}),M_0)\right)$$
+where $d_{th}$ is the distance threshold to achieve the region seeds on the EDF. Please see~\ref{method_details} for details. 
+
+We then generate an annotated map $M(R)$ labeling each region. The MLLM is prompted with this map and a query $P_1(g)$ to select the most probable room $r^*$. For ON and TN, the prompt is purely text. For IIN, the prompt also contains a goal image of $O$.
+The MLLM analyzes the spatial layout to identify the target room:
+$$r^{*} =\text{MLLM}(M(R),P_1(g)) = \arg\max_{r_j \in R} P(g \text{ in } r_j \mid M)$$
+where $P(g \text{ in } r_j \mid M)$ represents the likelihood of finding the target object $g$ in room $r_j$, given the map $M$. The output of this stage is the selected room $r^*$. 
+
+\textbf{Intra-Room Node Selection}.  To avoid the difficulty of regressing continuous coordinates, we discretize the entire navigable area of the global map into a set of candidate points. Leveraging the wall mask $M_0$ obtained from map preprocessing, we employ Poisson Disk Sampling (PDS) with a sampling radius of $d_s$ on all navigable areas (i.e., regions not covered by $M_0$). PDS ensures that the sampled nodes are uniformly distributed and maintain a minimum distance from each other, providing good coverage and density across the entire map. This process generates a global set of candidate nodes, $N_{\text{global}}$. 
+
+Upon selecting a target room $r^*$, we then filter $N_{global}$ to obtain a subset of candidate nodes $N = \{n_1, n_2, \dots, n_m\}$ that are located strictly within $r^*$. We then generate an annotated map, showing the cropped view of room $r^*$ with these nodes marked with unique numbers. The MLLM is then prompted with the original cropped map $M_{r^*}$ of room $r^*$, the node-annotated room map $M_{r^*}(N)$, along with the designed prompt $P_2(g)$ to the goal $g$, selecting the most plausible node $n^* \in N$:
+\begin{equation}
+\begin{split}
+n^{*} &= \text{MLLM}(M_{r^*}(N),M_{r^*},P_2(g)) \nonumber \\
+&= \arg\max_{n_j \in N} P(g \text{ at } n_j \mid M_{r^*})
+\end{split}
+\end{equation}
+where $M_{r^*}$ is the map of the selected room. The 2D coordinates of this chosen node $n^*$ become the final global goal, $p_{\text{global}}$, which is then passed to the local navigation method.
+
+
+
+
+\subsection{Local Navigation and Target Verification}
+\textbf{Local Navigation}. The local navigation module guides the agent safely and efficiently to the global target $p_{\text{global}}$. Unlike conventional navigation, $p_{\text{global}}$ often lies in unexplored regions, meaning a complete, direct path may not exist in the agent's current map. Our approach employs a hierarchical control strategy to dynamically plan collision-free and optimal paths.
+
+Central to the navigator is an online occupancy map, acting as the agent's long-term memory. This map categorizes areas into explored, unexplored, and occupied. Initially, occupied areas are defined by the wall mask $M_0$, with continuous updates from RGB-D observations during navigation.
+
+To navigate towards $p_{\text{global}}$, A* search is executed every $T$ timesteps on the latest occupancy map to find an optimal path. A short-term waypoint $w_t$, $d_0$ meters ahead along this path, then serves as the immediate goal for the low-level controller. EDF, derived from EDT, acts as an additional costmap during A* search to ensure waypoints avoid walls and obstacles.
+
+For reactive, collision-free movement towards $w_t$, the Vector Field Histogram* (VFH*) algorithm \citep{846405}  computes steering commands by analyzing local obstacles in the occupancy map. A safety check ensures robustness: if online map updates reveal $w_t$ or $p_{\text{global}}$ is within an occupied area, the point is immediately relocated to the nearest valid, non-occupied location, preventing the agent from getting stuck. The agent iteratively follows these waypoints. Local navigation terminates and transitions to the target verification phase when the agent reaches a predefined proximity to $p_{\text{global}}$. 
+
+\textbf{Target Verification}. Upon reaching this first proximity threshold, the agent transitions into a verification mode to confirm the presence of the target object $O$. At every time step, the agent attempts to detect the target object within its current field of view using an object detector.
+
+If no confident detection for the target category $c$ is made in this initial view, the agent performs a final short approach to a second, closer proximity threshold, using VFH* with the original $p_{\text{global}}$ as its waypoint.  If still no detection at this second threshold, the agent then performs a 360-degree in-place scan. At each rotational step, the egocentric RGB image is processed by the object detector.
+
+If a confident detection for the target category $c$ is made at any stage of the verification process, we proceed to precise 3D localization. The 2D bounding box is fed to MobileSAM for precise segmentation mask generation. This mask isolates corresponding depth image points, which are then back-projected using camera intrinsics to form a 3D point cloud of the target. Its centroid in the occupancy map is computed to determine the object's exact position. The agent then navigates to this precise position using VFH* with the detected object's centroid as its waypoint, and executes a `stop' action, completing the task. If the agent completes the 360-degree scan without any confident detections, the `stop' action is called as well.
+
+\subsection{Model Ensemble}
+To further enhance performance in global reasoning, we  design an additional plug-and-play component that integrates the strengths of different models.
+For our global reasoning task  ``locating objects from a top-down map'', it typically lacks large-scale datasets for MLLM training. We recognize that different MLLMs exhibit varying capabilities and limitations across different scenarios. This implies that simply switching to another model might not always significantly enhance performance. Therefore, we propose a model ensemble approach, introducing an additional discriminator to select the more plausible $p_{\text{global}}$ from those provided by Model A and Model B. This aims to strengthen the performance of our global reasoning component.
+
+Specifically, we employ two independent Global Reasoning (GR) units, denoted as $\text{GR}_A$ and $\text{GR}_B$ . These two units are based on different MLLM A and B. Each reasoning unit independently receives the global 2D map $M$ and the goal $g$, and performs room-level localization and intra-room node selection to generate a candidate global target point:
+\begin{equation*}
+    p_{\text{global}}^{A} = \text{GR}_A(M, g)
+\end{equation*}
+\begin{equation*}
+    p_{\text{global}}^{B} = \text{GR}_B(M, g)
+\end{equation*}
+To enable the discriminator to compare these two candidate points, we visualize them on the map. We generate two cropped annotated maps: $M_{A}$ and $M_{B}$, where $p_{\text{global}}^{A}$ and  $p_{\text{global}}^{B}$ are marked on two cropped map $M_a$ and $M_b$ from $M$  respectively.
+
+Subsequently, these two annotated maps, along with the original goal $g$, are fed into an additional discriminator MLLM. The task of this discriminator MLLM is to evaluate which candidate point better aligns with the semantics of goal $g$, based on its understanding of the map layout and the goal description. The discriminator is guided by a carefully designed prompt $P_{\text{dis}}$ that encourages the MLLM to perform ``self-verification,'' comparing the plausibility of the two proposals,
+\begin{equation*}
+    p_{\text{global}}^{\text{final}} = \text{Discriminator}(M_{A}, M_{\text{B}}, P_{\text{dis}}(g))
+\end{equation*}
+
+The discriminator MLLM then outputs the global target point $p_{\text{global}}^{\text{final}}$ that it deems most plausible. This finally selected $p_{\text{global}}^{\text{final}}$ is then passed to the local navigation module, serving as the ultimate target for the agent's navigation. This ensemble approach leverages the complementary strengths of multiple MLLMs and enhances the robustness and accuracy of global reasoning through the discriminator's verification mechanism.
