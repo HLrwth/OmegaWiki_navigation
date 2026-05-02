@@ -1,0 +1,2 @@
+{"from": "embodied-navigation-foundation-model", "to": "vint-foundation-model-visual-navigation", "type": "extends", "evidence": "NavFoM extends ViNT's navigation foundation model concept to cross-embodiment (quadruped, drone, wheeled, vehicle) at 8M sample scale", "date": "2026-05-02"}
+{"from": "embodied-navigation-foundation-model", "to": "cross-embodiment-navigation-foundation-model-feasible", "type": "supports", "evidence": "NavFoM achieves SOTA or competitive on 7 benchmarks without task-specific fine-tuning across 4 embodiment types", "date": "2026-05-02"}
