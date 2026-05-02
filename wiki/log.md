@@ -28,3 +28,4 @@
 ## [2026-05-02] ingest | sysnav-multi-level-cooperation
 ## [2026-05-02] ingest | reasonnavi-global-map-reasoning
 ## [2026-05-02] ingest | simworld-robotics
+## [2026-05-02] ingest | urbannav
