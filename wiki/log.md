@@ -32,3 +32,4 @@
 ## [2026-05-02] ingest | msgnav-3d-scene-graphs
 ## [2026-05-02] ingest | div-nav-spatial-relationships
 ## [2026-05-02] ingest | singer-onboard-vln-drones
+## [2026-05-02] ingest | film-nav-efficient-vlm-adaptation

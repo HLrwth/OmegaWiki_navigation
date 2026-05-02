@@ -1,0 +1,146 @@
+
+
+\newcommand{\todo}[1]{\textcolor{red}{TODO: #1}}
+\newcommand{\sehoon}[1]{\textcolor{blue}{{[Sehoon: #1]}}}
+
+
+\makeatletter
+\DeclareRobustCommand\onedot{\futurelet\@let@token\@onedot}
+\def\@onedot{\ifx\@let@token.\else.\null\fi\xspace}
+
+\def\eg{\emph{e.g}\onedot} \def\Eg{\emph{E.g}\onedot}
+\def\ie{\emph{i.e}\onedot} \def\Ie{\emph{I.e}\onedot}
+\def\st{s.t\onedot} \def\St{\emph{S.t}\onedot}
+\def\cf{\emph{c.f}\onedot} \def\Cf{\emph{C.f}\onedot}
+\def\etc{\emph{etc}\onedot} \def\vs{\emph{vs}\onedot}
+\def\wrt{w.r.t\onedot} \def\dof{d.o.f\onedot}
+\def\etal{\emph{et al}\onedot}
+\makeatother
+
+\newcounter{myenum}
+\newenvironment{flushenumerate}{%
+	\begin{list}{\arabic{myenum}.}%
+		{\setlength{\leftmargin}{15pt}}%
+		\setlength{\labelwidth}{20pt}
+		\setlength{\itemindent}{0pt}
+		\setlength{\labelsep}{0.5em}
+		\setlength{\itemsep}{1pt}
+		\setlength{\parskip}{0pt}
+		\setlength{\parsep}{0pt}
+		\usecounter{myenum}}%
+	{\end{list}}
+
+\newenvironment{flushitemize}{%
+	\begin{list}{$\bullet$}
+		{\setlength{\leftmargin}{15pt}}%
+		\setlength{\labelwidth}{20pt}
+		\setlength{\itemindent}{0pt}
+		\setlength{\labelsep}{0.5em}
+		\setlength{\itemsep}{1pt}
+		\setlength{\parskip}{0pt}
+		\setlength{\parsep}{0pt}}
+	{\end{list}}
+	
+
+
+
+	
+
+
+\newenvironment{compitemize} {
+\begin{itemize}[noitemsep,topsep=0pt,parsep=0pt,partopsep=0pt,leftmargin=*] \renewcommand\labelitemi{$\bullet$}
+}   {\end{itemize}}
+
+
+\newenvironment{compenumerate} {\begin{enumerate}[noitemsep,topsep=0pt,parsep=0pt,partopsep=0pt,leftmargin=*]}   {\end{enumerate}}
+
+\newcommand{\confint}[1]{\scriptsize $\pm$ #1 }
+
+\newcommand{\STAB}[1]{\begin{tabular}{@{}c@{}}#1\end{tabular}}
+
+\usepackage{booktabs}       %
+\usepackage{amsfonts}       %
+\usepackage{nicefrac}       %
+\usepackage{microtype}      %
+\usepackage{colortbl}
+\usepackage{placeins}
+
+\usepackage{float}
+\usepackage{fontawesome}
+\usepackage{adjustbox}
+\newcolumntype{R}[2]{%
+    >{\adjustbox{angle=#1,lap=\width-(#2)}\bgroup}%
+    l%
+    <{\egroup}%
+}
+\newcommand*\rot{\multicolumn{1}{R{30}{1em}}}
+\newcommand{\tableTitle}[1]{\normalsize{#1}}%
+
+\newlength{\figwidth}%
+\usepackage{rotating}
+\usepackage{wrapfig}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{tabularx}
+\usepackage{xfrac}
+
+\newcommand{\xhdr}[1]{\vspace{2pt}\noindent\textbf{#1}}
+\newcommand{\reffig}[1]{Figure~\ref{#1}}
+\newcommand{\refalg}[1]{Algorithm ~\ref{#1}}
+\newcommand{\refsec}[1]{Section~\ref{#1}}
+\newcommand{\reftab}[1]{Table ~\ref{#1}}
+\newcommand{\refapx}[1]{Appendix~\ref{#1}}
+
+\usepackage{breqn}  %
+\newcommand{\til}{\raisebox{0.5ex}{\texttildelow}}
+\newcommand{\task}{mobile pick-and-place\xspace}
+\newcommand{\Task}{Mobile pick-and-place\xspace}
+\newcommand{\dtheta}[2]{\Theta({#1},{#2})}
+\newcommand{\brho}{\boldsymbol{\rho}}
+\newcommand{\objectAngle}{\dtheta{\brho_{grip}^t}{\brho_{obj}^t}}
+\newcommand{\dxy}[2]{d({#1},{#2})}
+\newcommand{\dist}{\Delta_t}
+\newcommand{\distlast}{\Delta_{t-1}}
+\newcommand{\p}{\boldsymbol{p}}
+\newcommand{\yawdiff}{\dtheta{\theta_{base}^t}{\theta_{goal}}}
+\newcommand{\xyzobj}{\p_{obj}}
+\newcommand{\xyzgrip}{\p_{grip}^t}
+\newcommand{\eeToObjDist}{\dxy{\xyzgrip}{\xyzobj}}
+\newcommand{\distToGoal}{|\eeToObjDist - 0.4| + \objectAngle}
+\newcommand{\xyztgt}{\p_{tgt}}
+\newcommand{\eeToTgtDist}{\dxy{\xyzgrip}{\xyztgt}}
+\newcommand{\downangle}{\dtheta{\brho_{grip}^t}{-\vec{z}}}
+\newcommand{\coordpolicy}{\pi^{coord}}
+\newcommand{\coordaction}{a_{coord}}
+
+\newcommand{\approachname}{VLFM}
+\newcommand{\fullapproachname}{Vision-Language Frontier Maps}
+\newcommand{\moveforward}{\textsc{move\_forward}\xspace}
+\newcommand{\movebackward}{\textsc{move\_backward}\xspace}
+\newcommand{\turnac}{\textsc{turn}\xspace}
+\newcommand{\turnleft}{\textsc{turn\_left}\xspace}
+\newcommand{\turnright}{\textsc{turn\_right}\xspace}
+\newcommand{\stopac}{\textsc{stop}\xspace}
+\newcommand{\lookup}{\textsc{look\_up}\xspace}
+\newcommand{\lookdown}{\textsc{look\_down}\xspace}
+\newcommand{\projecturl}{\href{http://naoki.io/vlfm}{\redtext{naoki.io/vlfm}}}
+
+\newcommand{\targetprompt}{Seems like there is a <target\_object> ahead.}
+\newcommand{\explorationprompt}{There is a lot of area to explore ahead.}
+
+
+\newcommand{\beelineDistance}{3.5\xspace}
+
+
+\newcommand{\numovontrainscenes}{145\xspace}
+\newcommand{\numovonvalscenes}{36\xspace}
+\newcommand{\numovontotalscenes}{181\xspace}  %
+
+\newcommand{\vseen}{\textsc{Val Seen}\xspace}
+\newcommand{\vue}{\textsc{Val Seen Synonyms}\xspace}
+\newcommand{\vuh}{\textsc{Val Unseen}\xspace}
+
+\newcommand{\llmtrainepochs}{3\xspace}
+\newcommand{\llmapproachfull}{\textbf{Fi}ne-tuned \textbf{L}anguage \textbf{M}odel for \textbf{N}avigation\xspace}
+\newcommand{\llmapproach}{FiLM-Nav\xspace}
