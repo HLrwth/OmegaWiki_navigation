@@ -3,8 +3,7 @@ title: "Topological Map"
 aliases: ["waypoint graph", "navigation graph"]
 tags: [navigation, map, embodied-ai, graph]
 maturity: stable
-key_papers:
-  - mc-gpt-empowering-vision-language-navigation
+key_papers: ["chen-et-al-2024-mapgpt", "chen-et-al-2024-mapgpt"]
 first_introduced: ""
 date_updated: 2026-04-25
 related_concepts:
@@ -39,5 +38,3 @@ The agent does not need to know exact metric positions to navigate — it needs 
 - Merging topological maps across navigation sessions
 
 ## Key papers
-
-- [[think-global-act-local-dual-scale]] — DUET builds online topological maps for global action planning in VLN; coarse-scale graph encoding over all map nodes
