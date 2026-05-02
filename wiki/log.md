@@ -10,3 +10,4 @@
 ## [2026-05-02] ingest | walk-me-long-horizon-social-navigation
 ## [2026-05-02] ingest | where-did-go-wrong-failure-attribution
 ## [2026-05-02] ingest | freqcache-accelerating-embodied-vln
+## [2026-05-02] ingest | asyncshield-edge-adapter-vla
