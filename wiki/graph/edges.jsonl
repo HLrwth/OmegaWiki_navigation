@@ -1,0 +1,1 @@
+{"from": "vlfm-vision-language-frontier-maps-zero", "to": "poni-potential-functions-objectgoal-navigation-interaction", "type": "extends", "evidence": "VLFM uses a language-grounded value map on frontiers, extending PONI's potential function approach with zero-shot VLM scoring", "date": "2026-05-02"}
