@@ -1,0 +1,38 @@
+\usepackage{amssymb}
+\usepackage{multirow}
+\usepackage{tcolorbox}
+\usepackage{soul}
+\usepackage{makecell}
+\usepackage{mathtools}
+\usepackage[ruled, linesnumbered]{algorithm2e}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+
+\newcommand{\todoc}[2]{{\textcolor{#1}{\textbf{#2}}}}
+\newcommand{\todored}[1]{\todoc{red}{\textbf{[[#1]]}}}
+\newcommand{\todogreen}[1]{\todoc{green}{\textbf{[[#1]]}}}
+\newcommand{\todoblue}[1]{\todoc{blue}{\textbf{[[#1]]}}}
+\newcommand{\todogray}[1]{\todoc{Gray}{\textbf{[[#1]]}}}
+\newcommand{\todoorange}[1]{\todoc{orange}{\textbf{[[#1]]}}}
+\newcommand{\todobrown}[1]{\todoc{brown}{\textbf{[[#1]]}}}
+\newcommand{\todopurple}[1]{\todoc{purple}{\textbf{[[#1]]}}}
+\newcommand{\revpurple}[1]{\todoc{purple}{#1}}
+
+% \newcommand{\addblue}[1]{\todoc{blue}{#1}}
+\newcommand{\addblue}[1]{\textcolor{blue}{#1}}
+
+\newcommand{\tool}{CanTest}
+\newcommand{\website}{https://github.com/JMChen121/CanTest/}
+% \pagestyle{plain}
+
+\newcommand{\todo}[1]{\todopurple{TODO: #1}}
+\newcommand{\jie}[1]{\todoorange{junjie: #1}}
+\newcommand{\yawen}[1]{\todoblue{yawen: #1}}
+\newcommand{\fei}[1]{\todobrown{xiaofei: #1}}
+\newcommand{\cjm}[1]{\todored{cjm: #1}}
+
+\newcommand{\add}[1]{\addblue{#1}}
+\newcommand{\rev}[1]{\todopurple{\st{#1}}}
+
+\newcommand{\rtag}[1]{\fcolorbox{black}{lightgray}{#1}}

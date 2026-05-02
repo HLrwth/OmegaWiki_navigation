@@ -1,0 +1,50 @@
+\section{Related Work}
+\label{sec:related}
+
+% \yawen{comment}
+% 5.2不是很好，5.1可以是Testing or benchmarking embodied agent，或者干脆分成两个
+% \subsection{Benchmarking VLN Agent}
+% Early datasets, such as Room-to-Room (R2R) \cite{r2r} and its extension Room-for-Room (R4R) \cite{r4r}, focused on step-by-step navigation through predefined discrete paths, featuring fine-grained instructions based on static images.
+% Subsequent datasets like VLN-CE \cite{vlnce} shifted towards continuous navigation in dynamic spaces, necessitating more flexible decision-making.
+
+% The benchmarks in CVDN \cite{cvdn}, REVERIE \cite{Reverie}, and SOON \cite{Soon} further expanded the task scope for embodied agents by integrating dialogue history, object localization, and complex instruction understanding, thereby promoting agents' comprehension of high-level natural language instructions and the ability to locate specific targets.
+% Additionally, OVMM \cite{OVMM} and Behavior-1K \cite{Behavior1k} increased complexity by introducing layers of navigation, manipulation, and object interaction, simulating extended real-world tasks involving multiple subtasks.
+% LHPR-VLN \cite{MGDM} is a long-term visual-language navigation benchmark that encompasses the depth and diversity required to evaluate long-term visual-language navigation. It includes various subtask structures and navigation complexities, and it introduces metrics that are more suitable for assessing these subtasks.
+
+% These datasets provide meticulously pre-defined environments, navigation trajectories, and natural language instructions that are critical for both the training and evaluation of embodied agents \cite{bench1}. However, despite their extensive use within the field, benchmark datasets often fall short in effectively capturing edge cases or offering a sufficiently diverse array of scenarios \cite{bench2}. This limitation is significant, as it highlights the need for more comprehensive and varied test cases.
+% By broadening the scope of testing scenarios, we can better understand the resilience and flexibility of these agents, ultimately leading to improvements in their design and functionality.
+
+
+
+\subsection{Testing VLN Agent}
+% Traditionally, the quality assessment of embodied agents relies on task-specific metrics that quantify performance in controlled environments \cite{VLAevaluating}.
+% For example, navigation and path planning are often evaluated using metrics such as path length, execution time, and energy consumption \cite{vln1, vln2}.
+% Although these metrics are useful, they become insufficient when applied to complex multi-modal systems that integrate perception, language understanding, and action execution.
+
+Traditionally, the quality assessment of embodied agents has relied heavily on task-specific metrics designed to quantify performance in controlled environments \cite{VLAevaluating}. For instance, in the realm of navigation and path planning, evaluations are often conducted using various metrics, including path length, execution time, and energy consumption \cite{vln1, vln2}.
+% While these metrics provide valuable insights into the efficiency and effectiveness of these agents in simpler scenarios, they tend to fall short when applied to more complex, multi-modal systems. Such systems require the integration of multiple processes, including perception, language understanding, and action execution. 
+% In these cases, relying solely on traditional metrics can be inadequate, as they may not capture the intricacies and challenges of real-world interactions, which demand a more holistic approach to quality assessment.
+
+% \yawen{comment}
+% 下面这句有很多test也没引用，不懂，是属于下一段的吗？
+In addition, many of these tests \cite{Palm-e, RT2, VLATest,LADEV} are primarily designed for simulation-based robots, providing various scenarios for a diverse range of tasks, such as manipulation and navigation. 
+They often focus on scene setup and task completion without capturing the full range of capabilities required by the agents, such as reasoning quality and task performance quality.
+For instance, in the benchmarks used to evaluate PaLM-E \cite{Palm-e} and RT-2 \cite{RT2}, the authors emphasize the final task performance of specific agents in complex environments.
+VLATest \cite{VLATest} is a fuzzy framework designed to generate robotic operational scenarios for testing agents, which also uses a simple oracle to evaluate the correctness of task completion.
+% In LADEV \cite{LADEV}, a testing environment platform is automatically constructed from the natural language descriptions and enhanced through a disambiguation mechanism to produce variations of task instructions as test cases.
+
+% In contrast to traditional assessment methods for embodied agents, our approach provides a more detailed evaluation of embodied agents' performance, not only concentrating on task completion but also attributing failures to specific capability deficiencies.
+
+
+
+
+\subsection{Technology of Test Case Generation}
+% As the complexity of software systems continues to increase, automated test case generation technologies have become increasingly important in software development and quality assurance \cite{generation1}.
+% This is particularly crucial in fields such as embedded agents, where test case generation is vital, as these systems often operate in dynamic and unpredictable environments, requiring tests to cover as many scenarios and functionalities as possible \cite{generation2,generation3}.
+
+Existing approaches primarily employ the following technologies to implement automatic test case generation: 
+Evolutionary Algorithms \cite{EA1,EA2}, which are inspired by biological evolution principles to optimize test case generation. For example, AVUnit \cite{EA2} supports various fuzz testing algorithms that use robustness and coverage as fitness metrics to automatically search for test cases that violate these assertions.
+Model-Based Search \cite{modelsearch1,modelsearch2,modelsearch3}, where algorithms utilize models of the system under test to guide the search for valid test cases. For instance, SAMOTA \cite{modelsearch2} extends existing multi-objective search algorithms for test case generation, enabling efficient use of alternative models with lower running costs.
+Fuzzing Methods \cite{fuzz,MoDitector,BehAVExplor}, which involve sending random or semi-random inputs to uncover vulnerabilities. For example, MoDitector \cite{MoDitector} can effectively generate conflict or failure scenarios and can also establish relationships between module errors and system failures.
+% Unlike existing methods, {\tool} not only provides capability-oriented oracles but also attributes test case failures to specific errors of capability. We aim to generate more interpretable and instructive capability-oriented test cases for the maintainers of embodied agents.
+

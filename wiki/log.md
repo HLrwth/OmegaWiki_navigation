@@ -8,3 +8,4 @@
 ## [2026-05-02] ingest | world2minecraft-occupancy-driven-scene-construction
 ## [2026-05-02] ingest | three-step-nav-hierarchical-global-local
 ## [2026-05-02] ingest | walk-me-long-horizon-social-navigation
+## [2026-05-02] ingest | where-did-go-wrong-failure-attribution

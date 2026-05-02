@@ -1,0 +1,143 @@
+\section{Introduction}
+\label{sec-intro}
+
+% In recent years, Vision-Language Navigation (VLN) systems, as a core technology enabling agents to interact with environments, have garnered increasing attention. These systems aim to equip machines with the ability to perform navigation tasks by integrating natural language instructions (e.g., "walk to the meeting room door") with visual perception (e.g., images of the current area), thereby facilitating autonomous mobility of intelligent agents, such as navigation assistants for the visually impaired \cite{vp1,vp2,vp3} and home service robots \cite{robot1,robot2,robot3,robot4} in complex environments.
+
+% VLN systems are highly safety-critical. For instance, when assisting visually impaired users, errors in visual feature extraction caused by obstructions may lead users astray from safe routes or even expose them to risks such as falling \cite{vp4}. In home service scenarios, memory confusion could cause the system to forget tasks like turning off household appliances \cite{robot2}. Therefore, comprehensive testing of VLN systems is essential to ensure the reliable application of embodied intelligent agents in public services, daily life, and other domains.
+
+% One distinctive characteristic of VLN tasks is their demand for multifaceted capabilities, including perception, memory, planning, and decision-making \cite{vln1}. Agents typically need to accurately perceive objects and landmarks, retain memory of traversed paths, formulate long-term plans to achieve goals, and make specific action decisions at each step. Deficiencies in any of these capabilities can lead to task failure. Moreover, VLN tasks often involve long sequences, where shortcomings in individual capabilities may propagate across time steps \cite{vln2}. While existing automated test case generation techniques for Artificial Intelligence (AI) systems have proven effective in uncovering system-level failures, they are insufficient for VLN agents. These methods typically treat the agent as a whole, identifying occurring failures but failing to attribute root causes to specific defective capabilities. This lack of granularity makes it difficult for developers to precisely locate and address the exact weaknesses of VLN agents. There is an urgent need for a testing approach that generates capability-specific test cases, enabling precise failure localization and a more comprehensive evaluation of each capability.
+
+Recently, embodied agents have garnered increasing attention for their potential to interact with various environments in applications such as navigation assistance for the visually impaired \cite{vp1,vp2,vp3} and home service robots \cite{robot1,robot2,robot3,robot4}.
+These agents are designed to perform tasks that demand safety and efficiency, making their reliability essential in daily life.
+Any errors in their operations can lead to severe consequences, such as visually impaired users being misdirected from safe routes \cite{vp4}, or home service robots neglecting to turn off appliances, which could result in safety hazards \cite{robot2}.
+Therefore, comprehensive testing to ensure these agents work reliably under diverse conditions is crucial.
+
+
+% \yawen{comment}
+% 这里是不是先不说归因挑战，先说明embodied agent的错误是各种能力交错的，然后以VLN agent为例说明错误是怎么交错的，而不是仅仅说VLN的各项能力
+% 这段说明这类agent的特点，然后错误呈现出来的特点
+Embodied agents integrate and rely on a combination of capabilities to perform complex tasks \cite{vln1}, including perception, memory, planning, and decision, with each capability serving as a component within the agent.
+However, due to the close interdependence of these capabilities, deficiencies in one often cascade to others, leading to compounded errors.
+This interplay of errors can be particularly pronounced in tasks that involve lengthy sequences, as mistakes can propagate and compound over time.
+A prominent illustration of this phenomenon can be found in Vision-Language Navigation (VLN) agents, which are a representative type of embodied agent designed to follow natural language instructions and navigate through environments \cite{vln2}.
+% In VLN tasks, errors often manifest not as isolated failures but as intertwined issues stemming from the interaction of multiple capabilities.
+% \yawen{comment}
+% 上面这句是不是有点跟前面的重复，前面已经说了VLN是典型的例子了，这里直接In VLN tasks之后接for example这句？
+In VLN tasks, failing to associate a visual landmark with the corresponding instruction (a perception error) could lead to incorrect memory updates, flawed planning, and ultimately poor decision-making during navigation \cite{vln_Perception,vln_memory,vln_plan1}.
+
+
+% % \cjm{
+% Despite the effectiveness of existing automated test case generation techniques for AI systems in identifying system-level failures, they fall short for embodied agents due to the interplay and propagation of their capabilities, as mentioned above. 
+% % \yawen{due to xxx features mentioned above}. 
+% Specifically, traditional methods evaluate the agent as a unified entity, detecting task failures without uncovering which capability caused the error or how the failure emerged.
+% This lack of capability-oriented failure attribution limits developers' ability to precisely locate and resolve weaknesses, making it harder to improve system performance in a targeted and actionable manner.
+% Thus, there is an urgent need for a capability-oriented testing approach tailored to embodied agents. This approach should focus on generating test cases that enable precise failure localization, targeting individual capabilities.
+% By isolating issues within specific capabilities, this method would facilitate offering greater interpretability and actionable insights for improvement to developers.
+
+Although existing test case generation techniques are effective in identifying system-level failures, they fall short for embodied agents due to the interplay and error propagation among capabilities \cite{fuzz,MoDitector,BehAVExplor}.
+Traditional methods treat agent as a monolithic entity, detecting task failures without revealing which capability caused the error or how it emerged \cite{attack}.
+The absence of capability-oriented failure attribution restricts developers from precisely locating and resolving weaknesses, hindering targeted improvements.
+Therefore, there is an urgent need for a capability-oriented testing approach tailored to embodied agents—one that generates test cases enabling precise failure localization at capability level. By isolating issues within specific capabilities, it would offer greater interpretability and more actionable insights for developers.
+
+% }
+% \yawen{comment}
+% 这里是不是还是以embodied agent作为主体？
+% 正因为上一段说的能力错误的特点，现有方法关注系统级无法有效归因，导致提升性能操作性差。因此需要一种xx方法，能够xx，从而xx（这里不应该是通用说法提升鲁棒性之类的，应该是能够归因、定位、更有解释性，操作性之类的）
+
+% 前三段先以Embodied agents说明应用广泛，安全攸关，需要测试。
+% 再说明这些系统由不同能力构成，导致错误无法归因，使得测试可解释性可操作性差。以VLN为例，它是embodied agent典型/基础应用，说明有什么能力，怎么起作用，现有测试方法为什么不足，因此需要xx
+% 可以再斟酌下从那个地方开始引入VLN作为本文的研究目标比较好
+
+% This introduces several key challenges.
+% First, it is non-trivial to decouple these deeply intertwined capabilities to establish a capability-oriented test oracle for the correctness of each one. A test oracle determines whether a system under test has executed correctly. Designing oracles that can independently and accurately assess each capability is a complex task.
+% \cjm{Second, how to accurately perform failure attribution along the long sequence, where each time step consists of a perception-planning-decision chain, and these time steps form an even longer chain. Errors may propagate and compound over time, making it challenging to trace back to the initial source of failure.
+% }
+% Finally, an automated test case generation strategy is required, guided by the VLN task's failures and capability deficiencies, to efficiently discover failure cases.
+% \yawen{comment}
+% 这段说想要获得能够归因的测试用例，需要解决什么事，1 capability-oriented oracle 2 归因的方法
+% fine-grained我觉得没啥特点，不如capability-oriented这种明确的好
+% 长链是会造成错误不好追踪，但是我们这个是主要解决不同能力交织导致不好追踪吧，跟长链有关系吗。或者你的意思是：每个时间步可能是一个感知-规划-决策的链条，然后时间步构成更长的链条？需要更明确说明。是的话abstract我改的可以再加这点
+% \cjm{
+To enable capability-oriented testing of embodied agents, two key challenges must be addressed.
+\textbf{First}, it is necessary to construct capability-oriented test oracles that assess whether capability outputs are correct.
+Automatically building such oracles is difficult, as it requires anticipating diverse scenarios and designing distinct evaluation metrics for different capabilities.
+\textbf{Second}, effective failure attribution over long task trajectories is challenging.
+Each time step in a sequence involves a chain with multiple capabilities interacting, and these steps collectively form an even longer chain of task execution.
+Errors introduced by one capability often propagate and compound over time, making it difficult to trace back to the initial source of failure. 
+Developing a mechanism to identify the initial error along this chain is essential.
+
+
+% \yawen{comment}
+% decisive error好还是initial error好？如果选用decisive，前一句是不是铺垫一下要不这里突然出来decisive error会不会觉得突兀
+% Finally, an automated test case generation strategy is needed to efficiently uncover failure cases in VLN tasks. Such a strategy must be guided by both the failure characteristics of VLN tasks and the deficiencies in specific capabilities, ensuring that the generated test cases are effectively targeted and provide meaningful insights into the agent's weaknesses.
+% }
+
+% To address these challenges, we propose a novel \textbf{\textit{T}}esting approach, {\tool}, for evaluating the \textbf{\textit{C}}apabilities of \textbf{\textit{V}}LN agents. Our approach includes: (1) a methodology to decouple core VLN capabilities (i.e., perception, memory, planning, and decision) and construct dedicated, capability-oriented test oracles for each. These oracles allow for the independent and quantifiable assessment of each capability's correctness.
+% % Furthermore, (2) we leverage these capability oracles to attribute failures in executed test cases to specific deficiencies.
+% % Finally, (3) we design a feedback score that incorporates considerations for task failure and capability deficiencies. This feedback score then guides the automated test case generation process, optimizing it to actively explore the test case space for scenarios that reveal failures across all capabilities.
+% \cjm{Furthermore, (2) We design a feedback-driven test case generation framework that leverages these capability-oriented oracles to produce failure cases with clear capability attribution. This framework uses a feedback score that incorporates considerations for task failure and capability deficiencies, guiding the automated generation process to actively explore the test case space and uncover failures across all capabilities.}
+% \yawen{comment}
+% （2）有必要单独拿出来吗？感觉直接就是3，一个带xx引导的测试生成框架，同时利用oracle能够产生可归因的失效用例？
+% \yawen{comment}
+% TCV这个名字再确定下，下面大写字母也没标出来
+% 我们提的测试方法不是evaluating the capabilities of embodied agents，应该是产生能够归因到能力的测试用例，or能够归因到能力的测试方法？
+% 混用了很多 error deficiency，failure，要不要提前到这里加footnote
+% \cjm{
+In this paper, we propose a novel \textbf{\textit{Ca}}pability-orie\textbf{\textit{n}}ted \textbf{\textit{Test}}ing approach, {\tool}, for revealing and attributing failures to specific capabilities.
+Our approach includes: (1) a process for automatic generation of test cases, with the adaptive selection and mutation of case seeds, to generate test cases that are likely to expose capability-oriented failures.
+% \yawen{comment}
+% 别用in addition，用more importantly这种更能强调的词，我这个也有点不好，最好是能强调重要还能强调创新的词
+More notably, to address the first challenge, we introduce (2) the construction of capability oracles, which extract expected outputs and define independent evaluation metrics for each capability to determine whether errors occur.
+To address the second challenge, we design (3) a feedback mechanism that leverages the oracles to identify the capability responsible for a failure and computes a feedback score that considers both the failure and its source capability error.
+% a feedback mechanism that identifies the decisive errors corresponding to capabilities through failure attribution based on counterfactual reasoning.
+% \yawen{comment}
+% 逻辑不太对啊，反馈机制不是用来识别decisive error的吧，应该是归因机制识别decisive error，然后结合oracle比对构建feedback，而且还是跟failure结合的feedback，一个（3）能说清楚这么多吗？
+By integrating failure-oriented and capability-oriented measurements, {\tool} computes feedback scores that guide the generation of test cases designed to expose both capability deficiencies and task-level failures.
+% \yawen{comment}
+% calculations不好，socres？metrics？feedbacks？也要看怎么跟后面的feedback scores避免重复
+% }
+
+
+%%%%% 实验结果
+% To evaluate the effectiveness of {\tool}, we conduct experiments on test case generation targeting three advanced VLN models.
+% To evaluate the effectiveness of {\tool}, we take the VLN task as an example and conduct experiments targeting three advanced VLN models.
+% The results indicate that {\tool} is capable of discovering the largest number of failure cases. Specifically, it outperforms three baselines, which are either commonly used or state-of-the-art (SOTA).
+To evaluate the effectiveness of {\tool}, we take the VLN task as the subject of our study, and conduct experiments targeting three advanced VLN models, with results indicating that {\tool} is capable of discovering the largest number of failure cases and outperforms three baselines, which are either commonly used or state-of-the-art (SOTA).
+% \yawen{comment}
+% 上面两句合并
+The improvement in the number of discovered failure cases relative to the best-performing baseline ranges from 23.34\% to 33.70\%.
+% In addition, we conduct an experiment that incorporates the capability oracles and attribution mechanisms constructed by {\tool} as a plug-in to the baseline, analyzing the capabilities responsible for the task failures. {\tool} can discover the most failure cases targeting each capability.
+% \yawen{comment}
+% plugs xx into the baseline
+% 此外，xx可以作为插件增强（扩展）baseline，使它们同样具备归因能力。但实验表明tool能发现更多xx
+Moreover, we conduct an experiment that plugs the capability oracles and attribution mechanisms constructed by {\tool} into the baseline, expanding their ability to provide failure attribution. However, the results indicate that {\tool} is still capable of discovering the largest number of failure cases targeting each capability.
+% \yawen{comment}
+% 可以用一个表示插件的动词代替utilize xx in这种简单的表述
+Next, we repair the failure case using our capability oracles, achieving repair rates ranging from 81.30\% to 96.69\%, thereby demonstrating the high fidelity of the oracles.
+% \yawen{comment}
+% reliability不好，correctness？看看跟high fidelity的含义重不重复？
+Finally, through ablation experiments, we validate the significance of the feedback scores we design, showing that both failure-oriented and capability-oriented feedback contribute to discovering more failure cases.
+% \yawen{comment}
+% 印象里带-的两个词可以这么写，确定下
+% 最后还是得查漏补缺，还是有不少小错误
+The main contributions of this work are as follows:
+
+\begin{itemize}[noitemsep]
+
+    \item To the best of our knowledge, this is the first work to propose automated test case generation specifically targeted at the individual capabilities of embodied agents.
+    
+    \item We automatically construct a novel set of capability-oriented test oracles designed to independently evaluate each capability of embodied agents, e.g., the perception, memory, planning, and decision-making capabilities within VLN agents.
+    % \yawen{comment}
+    % 这里还是别说VLN agent吧，除非举例，例如evaluate each capability of embodied agents, e.g., the perception, memory, planning, and decision-making capabilities within VLN agents.
+    
+    \item We designed a feedback mechanism that attributes task failures to the specific capability error and thus provides the feedback scores that comprehensively account for both failure and capability error.
+    % We design a feedback mechanism that simultaneously considers task failures and responsible capability deficiencies, ensuring the exploration of failures caused by deficiencies in any of the capabilities.
+    % \yawen{comment}
+    % ensuring后面感觉跟前半句意思相近，而且没有体现出那个归因机制
+    
+    \item 
+    Experimental evaluations on the effectiveness of {\tool} outperform all baselines, with promising performance in terms of the number of failure cases, which can all be attributed to specific capability errors\footnote{\url{\website}}. 
+    % \yawen{comment}
+    % 这里不提targeting 3 个VLN model了，直接实验结果表明比基线好吧，然后报告那个capability的错误数量吧，包括摘要和intro里都报告这个。最后放个代码开源的链接
+    
+\end{itemize}

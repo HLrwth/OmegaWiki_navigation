@@ -1,0 +1,294 @@
+\newpage
+\section{Appendix}
+
+\subsection{Background}
+\label{appx:background}
+
+\subsubsection{Vision-Language Navigation}
+In this section, we take the VLN agent as the research target, which is an intelligent agent that operates in an unknown or partially known environment to perform navigation tasks based on specific instructions.
+Specifically, the VLN agents aim to enable intelligent agents to perform navigation tasks in unknown environments based on natural language instructions \cite{vln_plan1}.
+The agent receives a natural language instruction $I$ as input (e.g., "Walk from the kitchen to the living room, then enter the green door leading to the bedroom").
+The instruction is represented as a sequence of words, denoted as: $I = \{w_1, w_2, w_3, \dots, w_L\}$,
+where $w_i$ denotes the $i$-th word in the instruction, and $L$ is the total number of words. 
+
+The agent perceives the environment from an egocentric (first-person) view and interacts with it through a series of discrete viewpoint changes or low-level actions (e.g., moving forward, turning left or right).
+The agent's execution generates a trajectory $\tau = \{s_1, s_2, \dots, s_T\}$ formed as a time sequence, where $s_t$ represents the agent's state at the $t$-th time step.
+The task may contain incomplete or ambiguous instructions, as well as dynamic elements and noisy visual inputs in the environment, presenting substantial challenges for navigation \cite{Fine-grained}.
+
+\subsubsection{Failures of VLN Task}
+In the VLN task, failures of the agent are typically defined as the inability of the agent to successfully complete the given navigation task.
+Specifically, failures can be determined from the following aspects \cite{vln_state}:
+
+\textbf{Target Position}: For each navigation task, after the agent executes the stop action, the task is considered successful if the distance between the agent's final position and the target position is within a certain threshold. The formula is as follows:
+\begin{equation}
+    \label{equation:final-position}
+   Fail_{pos} = 
+   \begin{cases} 
+   True, & \text{if } d(p_{\text{final}}, p_{\text{target}}) > \delta, \\
+   False, & \text{otherwise},
+   \end{cases}
+\end{equation}
+where $p_{\text{final}}$ denotes the agent's final position, $p_{\text{target}}$ is the target position, $d(\cdot, \cdot)$ represents the distance function, and $\delta$ is the distance threshold.
+% If $d(p_{\text{final}}, p_{\text{target}}) > \delta$, the task is considered a failure.
+% \yawen{comment}
+% If这句可以不要，底下的step最后没有这句，要么都加上
+
+\textbf{Step Limit}: If the number of steps taken by the agent exceeds the maximum step limit, the task is considered a failure.
+% \yawen{comment}
+% 上面两句有点重复
+The formula is as follows:
+\begin{equation}
+    \label{equation:step-limit}
+   Fail_{step} = 
+   \begin{cases} 
+   True, & \text{if } t > T_{\text{max}}, \\
+   False, & \text{otherwise},
+   \end{cases}
+\end{equation}
+where $t$ is the number of steps taken by the agent, and $T_{\text{max}}$ is the maximum allowed number of steps for the task.
+
+
+\subsubsection{\textbf{Capabilities of VLN Agent}}
+To accomplish VLN tasks, agents usually require the following core capabilities \cite{vln1, vln2}:
+\begin{itemize}
+    \item \textbf{Perception}: The agent perceives the environment from an egocentric view, extracting visual features (e.g., objects, obstacles, spatial layout) \cite{vln_Perception}. Perception directly affects the agent's ability to link observations with language instructions (e.g., identifying a "green door").
+    \item \textbf{Memory}: VLN tasks often require short-term and long-term memory to record previously visited locations and observed scenes, helping the agent avoid revisiting the same areas \cite{vln_memory}.
+    % \yawen{comment}
+    % losing这个是常用说法吗？不是的话我感觉是视觉和语言的alignment问题
+    \item \textbf{Planning}: Planning involves designing an efficient navigation trajectory to the target, considering both language instructions and the observed environment \cite{vln_plan2}. For example, the agent may need to infer a path to a "bedroom" through an intermediate room ("living room").
+    \item \textbf{Decision}: Decision-making determines the next action (e.g., turn left, move forward) based on real-time perception, memory, and planned trajectories \cite{vln_plan3}.
+\end{itemize}
+
+These capabilities are interdependent during task execution. 
+Perception provides the foundation for memory and planning, memory supports planning and decision by reducing redundant actions, and planning defines the trajectory that decision follows in real-time.
+While these capabilities collectively enable VLN agents to navigate effectively, any deficiency in these capabilities can lead to task failures.
+
+
+
+
+\subsection{Adaptive Test Case Generation}
+\label{sec:app-case-generation}
+We design an algorithm for adaptive case generation, described in Algorithm \ref{alg:case-generation}.
+{\tool} first initializes a batch of test cases as the initial seed corpus $SC$ (line 1).
+During each iteration of seed updates, we first calculate the selection probability for all seeds and then select a candidate based on these probabilities (line 2).
+where the denominator is the sum of all feedback scores. The higher the feedback score, the higher the probability of the seed being selected.
+
+After selecting seed $s$ as the candidate, we designed an adaptive mutation strategy that applies different mutation methods to candidates with varying levels of feedback scores.
+Essentially, mutation involves modifying the objects or rooms in the task instruction so that the agent takes a different route, to make the route more likely to reveal failures.
+We design prompts to apply the LLM to mutate the current instructions, and detailed prompts are available on our website.
+Specifically, for task instructions, we design two levels of mutation as follows.
+
+\textbf{Mild Mutation}: for test cases with higher feedback scores (indicating a higher probability of failure), we apply mild mutation to the task instruction. For example, as shown in Figures \ref{fig:mutation} (a) and (b), we make slight changes without altering the destination room (i.e., modifying the destination as another object within the room).
+
+\textbf{Aggressive Mutation}: conversely, for those with lower feedback scores, as shown in Figures \ref{fig:mutation} (a) and (c), using the same room as the destination may not easily lead to failures. Therefore, we apply aggressive mutation to alter the target room itself, guiding the agent along a significantly different path to expose potential weaknesses.
+
+
+To adaptively select the appropriate mutation strategy, we calculate the following mutation probabilities based on the feedback score:
+\begin{equation}
+    \label{equation:mutation-probability}
+    p_{m} = \frac{F_{cs} - min(\mathbf{F})}{max(\mathbf{F}) - min(\mathbf{F})}, 
+\end{equation}
+where $\mathbf{F}$ = $\{F_{cs_1},\dots, F_{cs_n}\}$ and $p_m$ represents the degree to which the feedback score of the current seed ranks among all seeds.
+A higher $p_m$ indicates that current seed is more outstanding within the seed corpus, i.e., it is more likely to fail due to certain capability deficiencies. 
+Therefore, {\tool} tends to perform mild mutation to avoid excessive mutations that could lead to difficulty in revealing failure. 
+Conversely, a lower $p_m$ leads to a tendency for aggressive mutation, expanding the search space and striving for greater difference before and after the mutation.
+\input{fig_tex/fig_mutation}
+
+A higher $p_m$ indicates that the current seed is more outstanding within the seed library, i.e., it is more likely to fail due to certain capability deficiencies. 
+Therefore, {\tool} tends to perform mild mutation to avoid excessive mutations that could lead to difficulty in revealing failure (lines 4-8). 
+Conversely, a lower $p_m$ leads to a tendency for aggressive mutation, expanding the search space and striving for greater difference before and after the mutation (lines 9-13).
+
+\begin{algorithm}[t]
+    \caption{The Algorithm for Adaptive Test Case Generation.}
+    \label{alg:case-generation}
+    \KwIn{The semantic annotations $A_r$ and $A_o$ of environment assets.}
+    \KwOut{The generated test case seed $s'$.}
+    \textbf{Initialization:} Generate the initial seed corpus $SC$.                                                          \\
+    Select candidate $s$ from $SC$. with probability $p_s$ according to the Equation \ref{equation:selection-probability};            \\
+    Calculate the adaptive mutation probability $p_m$ according to the Equation \ref{equation:mutation-probability};        \\
+    \If {random() < $p_m$}{
+        Get the room annotation $a_r$ and object annotation $a_o$ from candidate $s$;                                        \\
+        Sample another object: $a_o'$ = Sample($A_o$, $a_r$, $a_o$);                            \\
+        $s'$ = MildMutation($s$, $a_r$, $a_o'$);                                            \\
+    }
+    \Else{
+        Get the room annotation $a_r$ from candidate $s$;                                        \\
+        Sample another room and object: $a_r'$, $a_o'$ = Sample($A_r$, $A_o$, $a_r$);                 \\
+        $s'$ = AggressiveMutation($s$, $a_r'$, $a_o'$);                                         \\
+    }
+    \Return $s'$;
+\end{algorithm}
+
+
+
+
+\subsection{The Algorithm for Capability Failure Feedback}
+\label{sec:app-feedback}
+The workflow for capability and failure feedback is shown in the Algorithm \ref{alg:feedback}.
+After obtaining the task instruction (i.e., test case) and capability oracles, {\tool} lets the target agent explore the environment based on the instruction to perform the task.
+The resulting trajectory $\tau = \{s_1, s_2, \dots, s_T\}$ is a time series, where the state $s_t$ at each time step contains both the agent's own information (e.g., current position) and information about the surrounding environment (e.g., nearby objects).
+The various capabilities generate their respective outputs based on $s_t$ (line 1).
+{\tool} utilizes capability oracles to evaluate $\tau$, determining whether the current test case fails due to errors of the specific capability (line 2).
+Then, the failure-oriented and capability-oriented feedback scores are computed to simultaneously guide adaptive generation of high-value test cases.
+
+
+\begin{algorithm}[t]
+    \caption{The Algorithm for Capability Failure Feedback.}
+    \label{alg:feedback}
+    \KwIn{The generated test case seed $s'$ and corresponding task instruction $I$, the oracles $\{TO_x\}$.}
+    \KwOut{The feedback score $F_{cs}$ of the case seed.}
+    
+    Let target agent execute task according to instruction $I$ and get trajectory $\tau$;            \\
+    Identify the capability error $(C_x, t)$ using the $\{TO_x\}$ introduced in Section \ref{sec:oracles-construction};        \\
+    \If {result of $\tau$ $R(\tau)=Failure$ }{
+        Replace the $(C_x, t)$ with the $\{TO_x\}$ to calculate indicator;         \\
+        Identify the failure-inducing error $(C'_x, t')$ from $(C_x, t)$ using indicator;        \\
+        Identify the failure-source error $(C^*_x, t^*)$ from $(C'_x, t')$;                                            \\
+        Store $\tau$ to the failure case set;         \\
+        Calculate the failure-oriented and capability-oriented feedback;                       \\
+        Calculate the adaptive weight $\lambda^{C_x}$ for capability-oriented feedback;        \\
+        \Return feedback score $F_{cs} = F^{f} + \lambda^{C_x} F^{c}$;
+    }
+    \Else{
+        \Return feedback score $F_{cs}=0$;                                         \\
+    }
+\end{algorithm}
+
+
+
+\subsection{The Details of Capability-Oriented Failure Attribution}
+\label{sec:app-Failure-Attribution}
+To attribute failures to specific capabilities, it is necessary to identify the source of failures.
+Because capabilities interact across long task trajectories, not all capability errors necessarily lead to task failure.
+To address this, {\tool} incorporates a failure attribution mechanism that first identifies capability errors via oracles, then determines which of these actually caused the failures (named as failure-inducing errors).
+Among these, the earliest occurring error is designated as the failure-source error.
+The capability corresponding to the error is referred to as failure-inducing or failure-source capability.
+
+
+Specifically, for the capabilities of perception, memory, planning, and decision (denoted as $\{C_p, C_m, C_{pl}, C_d\}$), each capability error is evaluated by the oracle introduced in Section \ref{sec:oracles-construction}.
+We use the tuple $(C_x, t)$ to represent an error, which means that the capability $C_x$ ($C_x \in \{C_p, C_m, C_{pl}, C_d\}$) of the target agent at time step $t$ produces outputs that violate the oracles.
+A trajectory may contain multiple errors, but not all errors necessarily lead to an overall failure \cite{DecisiveError}.
+We aim to identify the truly failure-inducing errors that ultimately lead to failure within a long chain of interdependent capabilities.
+
+{\tool} attribute failures to specific capability errors, leveraging the concept of counterfactual causal reasoning \cite{EMAI}.
+Specifically, suppose the trajectory $\tau$ is a failure, i.e., $R(\tau) = Failure$, as defined in Section \ref{sec:failure}.  
+Consider the following scenario: if the error in capability $C_x$ at time $t$ is corrected, i.e., by replacing the original output with the capability oracle.  
+The steps before time $t$ remain unchanged, while the actions after time $t$ are automatically updated accordingly.  
+This process generates a modified trajectory:
+\begin{equation}
+   \label{equation:modified-trajectory}
+   \tau^{(C_x, t)} = \mathbb{M}_{(C_x, t)}(TO_x, \tau),
+\end{equation}
+where $\mathbb{M}_{(C_x, t)}$ represents the modification to the output of capability $C_x$ at time step $t$.
+$TO_x$ is the test oracle for this capability, which serves as the expected output for the capability output and is substituted into $\tau$. 
+If the modified trajectory $\tau^{(C_x, t)}$ results in $R(\tau^{(C_x, t)}) = Success$, then the error $(C_x, t)$ is considered as a failure-inducing error.
+We define a failure-inducing error indicator as a capability-time tuple $(C_x, t)$:
+\begin{equation}
+    \label{equation:decisive-indicator}
+   \delta_\tau(C_x, t) = 
+   \begin{cases} 
+   1,     & \text{if } R(\tau^{(C_x, t)}) \text{ is } Success   \\
+          &  \text{ and } R(\tau) \text{ is } Failure, \\
+   
+   0,     & \text{otherwise}.
+   \end{cases}
+\end{equation}
+
+A failure-inducing error is then a tuple $(C'_x, t')$ with $\delta_\tau(C'_x, t') = 1$, where $C'_x$ denotes the \textit{failure-inducing capability} and $t'$ represents the corresponding failure-inducing time step.
+Multiple failure-inducing errors may occur within a single trajectory.
+To handle this, we attribute the failure to the earliest failure-inducing error, defined as:
+\begin{align}
+   \label{equation:earliest-tuple}
+    \begin{aligned}
+   & \mathbb{C}(\tau) = \{(C_x, t)|\delta_\tau(C_x, t) = 1\},     \\
+   & (C^*_x, t^*) = \arg \min_{(C'_x, t') \in \mathbb{C}(\tau)}t, 
+   \end{aligned}
+\end{align}
+where $C^*_x$ denotes the \textit{failure-source capability} and $t^*$ the corresponding failure-source time step.  
+Accordingly, the failure of trajectory $\tau$ is attributed to the capability $C^*_x$ at time step $t^*$, and $\tau$ is stored in the failure case set.
+
+
+
+\subsection{Details of Prompts}
+\label{sec:app-prompt}
+Figures~\ref{fig:generation_prompt}--\ref{fig:Memory_Prompt} summarize the prompts used in our framework. Specifically, we provide the templates for mild and aggressive mutation to generate candidate instructions, as well as the prompts for the perception and memory oracles that produce semantic observations and route/history information used by the planner.
+\input{fig_tex/fig_generation_prompt}
+\input{fig_tex/fig_Mild_Mutation_Prompt}
+\input{fig_tex/fig_Aggressive_Mutation_Prompt}
+\input{fig_tex/fig_Perception_Prompt}
+\input{fig_tex/fig_Memory_Prompt}
+
+
+\subsection{Experimental Settings}
+\label{sec:app-Environment}
+\subsubsection{Environment}
+We take the VLN agent as the subject of our study, and conduct experiments in Habitat3 \cite{Habitat3}, a platform that provides a 3D scene environment for VLN.
+At each time step, the agent receives RGB observations from three directions: forward, left, and right.
+The agent is provided with atomic actions, including "Move Forward," "Turn Left," "Turn Right," and "Stop." When the agent executes the "Stop" action, the current task is considered complete.
+The scene assets used in our experiments are primarily sourced from HM3D \cite{HM3D}, which includes 216 large-scale indoor 3D reconstructed scenes along with their semantic annotations.
+We selected three advanced VLN models as the target models to be tested: ApexNav \cite{apexnav}, MGDM \cite{MGDM}, and Mem2Ego \cite{mem2ego}.
+% All of them incorporate the four core capabilities of perception, memory, planning, and decision.
+
+\subsubsection{Baseline}
+The baseline VLATest defines four operators (Target object, Confounding objects, Lighting, and Camera) and generates test cases in a fuzzing-based framework by sampling/perturbing these factors. To adapt VLATest to VLN, we keep the same operator-driven generation paradigm and make task-specific adjustments: (1) Target object becomes the VLN’s destination landmark (goal-related object/room cue in the instruction); (2) Confounding objects become distractor landmarks that the agent should avoid/keep away from; (3) Lighting perturbs the perceived view via illumination-intensity changes; and (4) Camera perturbs observations via camera-rotation (viewpoint) shifts. The remaining components (e.g., object sampling strategy, perturbation magnitudes, and the fuzzing loop) follow the original VLATest framework.
+
+\subsection{Failure Diversity}
+\label{sec:app-Diversity}
+To further examine whether the discovered failures are diverse rather than repeated instances of a few dominant patterns, we conduct an additional manual diversity analysis.
+Specifically, we design a finer-grained failure taxonomy that goes beyond the four high-level capability sources used in the main paper.
+The taxonomy contains eight failure types spanning perception, memory, planning, and decision-making, as summarized in Table~\ref{tab:failure_taxonomy_appendix}.
+
+Under this taxonomy, we randomly sample 100 failure cases on ApexNav discovered by our method and another 100 cases discovered by the best baseline, and manually assign each case to one taxonomy category.
+The results show that our method covers all eight categories, whereas the best baseline covers only six categories and does not discover failures of types \textbf{ME-2} (Temporal/Order Error) and \textbf{PL-2} (Looping).
+This suggests that our method uncovers a broader range of failure modes, instead of repeatedly generating failures from the same pattern.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Finer-grained failure taxonomy used in the manual diversity analysis. Each failure type is defined by its characteristic evidence in the trajectory and its typical consequence.}
+\label{tab:failure_taxonomy_appendix}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{l|l|l|l}
+\toprule
+\textbf{Capability} & \textbf{Failure Type} & \textbf{Decision Evidence} & \textbf{Consequence} \\
+\midrule
+Perception & PE-1 Missed Detection & At step $t$, the target object or landmark is visible but not perceived. & Misses a critical entrance or landmark. \\
+
+Perception & PE-2 Object Confusion & The target is perceived as a similar but different object or landmark. & Moves toward a similar but incorrect room or landmark. \\
+
+Memory & ME-1 Forgetting & Previously visited paths or landmarks are not retained in memory. & Leads to redundant search or backtracking. \\
+
+Memory & ME-2 Temporal/Order Error & The visitation order of landmarks is confused or misassigned. & Violates ordering constraints such as \textit{before}, \textit{after}, or \textit{pass-after}. \\
+
+Planning & PL-1 Detour & Fails to choose a shorter route and instead follows a longer one. & Takes a long detour and reaches the step limit. \\
+
+Planning & PL-2 Looping & Repeatedly passes the same landmarks or revisits the same area. & Falls into a loop until the step limit is reached. \\
+
+Planning & PL-3 Constraint Violation & Fails to follow the instruction constraints. & The route violates constraints such as pass/avoid/order requirements. \\
+
+Decision & DE-1 Inconsistent with Plan & The executed action deviates from the previously planned next step. & Makes an incorrect turn, e.g., at an intersection. \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+
+
+\subsection{Usefulness of Capability-Oriented Failures}
+\label{sec:app-example}
+\begin{enumerate}
+    \item Perception-Oriented: as shown in Figure \ref{fig:example} (a), the agent is already positioned in front of the mirror as required by the instructions. However, due to insufficient perception capabilities, it cannot recognize the mirror, thus resulting in the agent moving away from the target object and being unable to complete the task instructions in the subsequent trajectory.
+    
+    Enhancement Suggestion:
+    Improve the understanding of the environment by providing more context about the surrounding environment. For example, by integrating perception results from adjacent time steps, the Spatiotemporal continuity of context can be leveraged to reduce perception uncertainty.
+    \item Memory-Oriented: as presented in Figure \ref{fig:example} (b), the instruction requires the agent to walk to another bedroom. However, after the agent traveled from one bedroom to another, it lost the long-term memory of originally coming from the first bedroom. This deficiency in memory subsequently cause the agent to leave the current bedroom again, leading to task failure.
+
+    Enhancement Suggestion: Consider introducing a better integration mechanism of short-term and long-term memory, allowing the agent to retain necessary information while switching between different rooms. 
+    
+    \item Planning-Oriented: as illustrated in Figure \ref{fig:example} (c), the agent has different routes to reach the location specified in the task instructions. Due to poor planning, the agent did not choose a better route. The planned route is too long, ultimately causing the time steps to exceed the limit and resulting in failure. 
+    
+    Enhancement Suggestion: Improve the agent's path planning algorithms by allowing real-time analysis of the environment and dynamic adjustments to choose better routes. Additionally, set reasonable time budgets to ensure the agent considers time constraints during the planning process.
+    \item Decision-Oriented: as shown in Figure \ref{fig:example} (d), the agent does not follow the planned route for decision-making. Due to its unwarranted autonomy in decision-making, it deviates from the planned route, ultimately leading to an improper decision that results in the inability to complete the task.
+
+    Enhancement Suggestion: Limit the agent's autonomy in decision-making, and promptly assess whether adjustments are needed when decisions are inconsistent with the planned route.
+\end{enumerate}

@@ -1,0 +1,84 @@
+\section{Evaluation}
+\label{sec:evaluation}
+
+\input{tab_tex/repairing}
+\input{fig_tex/fig_Feedback}
+% \subsection{Experimental Setup}
+% In all experiments, we run {\tool} and baselines for 4 hours following the common setup \cite{MoDitector, demo2test, HaqSB23}.
+% In each experiment, each approach is repeated three times to avoid randomness, and the average performance is presented.
+
+
+\noindent\textbf{Experimental Environment}.
+We conduct experiments in Habitat3 \cite{Habitat3}, which provides a 3D scene environment for VLN.
+We select three advanced VLN models as the target models to be tested: ApexNav \cite{apexnav}, MGDM \cite{MGDM}, and Mem2Ego \cite{mem2ego}.
+Their details are shown in Appendix \ref{sec:app-Environment}.
+
+\noindent\textbf{Baselines}.
+We compare {\tool} with two commonly used techniques and one SOTA technique.
+(1) \textbf{Random} is an approach for randomly generating test cases, which we implement following previous work \cite{demo2test, MDPFuzz}. 
+(2) \textbf{BehAVExplor} \cite{BehAVExplor} is a behavior-guided fuzzing technique, which is commonly used to generate diverse test cases. 
+(3) \textbf{VLATest} \cite{VLATest} is the SOTA fuzzing framework designed to generate robotic manipulation scenes for testing Vision-Language-Action (VLA) models. 
+
+\subsection{Advantage of {\tool}}
+
+\subsubsection{\textbf{Number of Failures}}
+We present the trend of the number of discovered failure cases across the entire experimental duration of {\tool} and the baselines in Figure \ref{fig:rq1}. The results clearly demonstrate that, throughout each time interval, {\tool} consistently outperforms the baselines. 
+The improvement in the final number of discovered failure cases relative to the best-performing baseline (VLATest) ranges from 23.34\% to 33.70\%.
+% \yawen{comment}
+% 避免别的地方用capability，这里还说解耦的问题吗？我觉得可以说这些capability oracle提供更加底层/详细/具体的规范/指导，使得发现失效更有针对性、更有效
+This superior performance can be attributed primarily to the unique function of {\tool} to construct oracle for various underlying capabilities.
+These oracles play a pivotal role in identifying the source errors in failure test cases, thereby providing more specific guidance that discovers failure cases more targeted and effective.
+
+The feedback scores produced by this process are instrumental in guiding the iterative generation of test cases, ensuring that the focus remains on capabilities where the model struggles the most.
+In contrast, BehAVExplor and VLATest rely solely on feedback from system-level outcomes to direct their case generation, neglecting the capability evaluation.
+This limitation results in a less nuanced understanding of the specific weaknesses of the agent, hence leading to their relatively lower performance in uncovering diverse failure cases.
+% Similarly, due to the lack of an exploration strategy, Random is unable to carry out the generation effectively.
+
+
+\subsubsection{\textbf{Number of Capability-Oriented Failures}}
+
+Our proposed {\tool} can generate failure cases that can be attributed to specific capabilities. Moreover, its components of capability oracle and attribution mechanism can be used as a plug-in (denoted as + \textit{OA}) to extend baseline methods, thereby enabling them to perform capability-oriented failure attribution as well.
+Based on this, we further compare the number of capability-oriented failures identified by our proposed {\tool} against those identified by the augmented baselines.
+Table~\ref{tab:Failure_Attribution} presents the results across different capabilities.
+
+The results indicate that {\tool} can discover the most failure cases for all capabilities. This reason is that {\tool} promotes comprehensive exploration of different capabilities through adaptive weighting when calculating the feedback scores to guide test case generation. Specifically, across the four capabilities, {\tool} significantly outperforms the baselines. This comprehensive coverage of capabilities ensures that a diverse range of failures can be identified during testing, providing more helpful failure analysis for agent enhancement.
+% \yawen{comment}
+% 我们都插件了，不是缺乏归因能力，二是没有做反馈？
+% While baseline methods like BehAVExplor and VLATest can identify a certain number of failure cases, their performance is limited due to the lack of utilizing capability attribution to calculate feedback and guide test case generation.
+
+% Although baseline methods like BehAVExplor and VLATest can identify a certain number of failure cases, their performance is limited because they do not leverage capability attribution to compute feedback that would guide test case generation.
+% This limitation significantly affects their performance in complex VLN tasks. 
+
+\noindent\textbf{Examples of Capability-Oriented Failures}. 
+To further demonstrate the practicality of {\tool}, we manually analyze the failure test cases attributed to the four capabilities it discovers, with representative examples illustrated in Figure~\ref{fig:example}. Based on these interpretable examples, we provide actionable enhancement suggestions for improving the agent. The details are presented in Appendix \ref{sec:app-example}.
+
+
+\subsection{Fidelity of Capability Oracles}
+\label{sec:Fidelity}
+To evaluate the fidelity of automatically constructed capability oracles by {\tool}, we utilized the oracles introduced in Section \ref{sec:oracles-construction} to provide expected output for each capability.
+For the failure cases identified by {\tool}, we repaired these cases by replacing the outputs of the erroneous capabilities with the expected output. If the oracles are accurate, the test cases should be easily repaired.
+
+The results of repairing failure cases are shown in Table \ref{tab:repairing}. For each failure-responsible capability, a relatively high repair rate is achieved, i.e., repair rates ranging from 81.30\% to 96.69\%.
+This indicates that the expected output used by the oracles constructed by {\tool} is reliable and accurate.
+Specifically, the repair rates for perception, memory, and planning, which are upstream capabilities, are lower compared to decision, which is a downstream capability.
+% \rev{This phenomenon suggests that errors in upstream capabilities are often more complex, potentially affecting the execution of decisions.
+% By analyzing the repair effectiveness of each model across different capabilities, it is evident that all models achieved satisfactory results, with repair rates exceeding 80\% when using the oracles. It validates the effectiveness of the automatically constructed capability oracles in}
+This indicates that upstream errors are often more complex, as they can propagate and impair subsequent decision execution.
+Across different capabilities, however, all models achieved high repair effectiveness, with repair rates exceeding 80\% when using the oracles, thereby validating the effectiveness of the automatically constructed capability oracles in {\tool}.
+
+
+
+\subsection{Ablation: Feedback Effectiveness}
+To validate the effectiveness of feedback, we compared {\tool} with three variants: (1) without failure-oriented feedback, using only capability-oriented feedback (w/o FOF), (2) without capability-oriented feedback, using only failure-oriented feedback (w/o COF), and (3) without any feedback (w/o Feedback). Figure \ref{fig:Feedback} displays the comparison of results between {\tool} and the different variants. In all cases, {\tool} outperformed the other variants, indicating that any type of feedback contributes to discovering more failure cases.
+Furthermore, the performance difference between w/o FOF and w/o COF is minimal, which suggests that failure-oriented and capability-oriented feedback are nearly equally important.
+% \yawen{comment}
+% % 下面这句没信息量
+% While both types of feedback effectively increase the number of discovered failure cases, their mechanisms and focuses may result in slightly different performances in specific scenarios.
+
+% Notably, for different capabilities as failure-responsible ones, w/o FOF shows a more balanced number of discovered failure cases across each capability (with smaller variance). It suggests that capability-oriented feedback facilitates a comprehensive exploration of all capabilities, reducing the risk of neglecting testing for certain capabilities. 
+% \yawen{comment}
+% 意思是跨不同能力，黄色波动比蓝色小吗？感觉不是很明显
+
+
+
+

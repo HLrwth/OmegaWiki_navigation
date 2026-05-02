@@ -1,0 +1,25 @@
+\begin{table*}[tbp]
+\centering
+\caption{Comparison of the number of failure cases toward each capability.
++\textit{\textbf{OA}} represents the integration of the capability \textbf{\textit{O}}racle and \textbf{\textit{A}}ttribution mechanism from our proposed {\tool}, as a baseline plug-in.
+% 在表注加一句话说明可以吗？
+% \jie{comment}
+%这里OA我觉得它可能不太知道是啥，能写成TCV_OA或者OA of TCV之类的吗，标识是我们的一个模块。我们要起一个稍微有点意义的驼峰命名吗
+}
+\label{tab:Failure_Attribution}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{c|ccc|ccc|ccc|ccc}
+\toprule
+\multirow{2}{*}{\textbf{\makecell{Approach}}}  & \multicolumn{3}{c|}{\textbf{Perception}}    & \multicolumn{3}{c|}{\textbf{Memory}}   & \multicolumn{3}{c|}{\textbf{Planning}}    & \multicolumn{3}{c}{\textbf{Decision}}                                            \\
+\cmidrule(r){2-13}
+                                & \textbf{ApexNav}    & \textbf{MGDM}     & \textbf{Mem2Ego}            & \textbf{ApexNav}        & \textbf{MGDM}   & \textbf{Mem2Ego}                & \textbf{ApexNav}        & \textbf{MGDM}   & \textbf{Mem2Ego}            & \textbf{ApexNav}        & \textbf{MGDM}   & \textbf{Mem2Ego} \\
+\midrule
+{\textbf{Random + \textit{OA}}}               & 20.4	& 22.8	& 21.1	& 16.4	& 15.7	& 11.1	& 19.2	& 18.1	& 16.9	& 24.8	& 20.1	& 21.7                           \\
+{\textbf{BehAVExplor + \textit{OA}}}          & 40.9	& 43.1	& 37.1	& 46.4	& 44.2	& 20.5	& 35.6	& 37.4	& 33.1	& 43.2	& 42.1	& 38.4                          \\
+{\textbf{VLATest + \textit{OA}}}              & 51.8	& 56.4	& 50.1	& 54.1	& 50.4	& 26.9	& 45.1	& 41.1	& 39.7	& 52.1	& 50.4	& 58.1                         \\
+\rowcolor{gray!20}
+{\textbf{{\tool} (Ours)}}                 & \textbf{72.2}	& \textbf{74.7}	& \textbf{61.4}	& \textbf{66.3}	& \textbf{56.1}	& \textbf{42.8}	& \textbf{52.5}	& \textbf{49.3}	& \textbf{66.1}	& \textbf{59.5}	& \textbf{64.7}& \textbf{63.4}                           \\ 
+\bottomrule
+\end{tabular}
+}
+\end{table*}

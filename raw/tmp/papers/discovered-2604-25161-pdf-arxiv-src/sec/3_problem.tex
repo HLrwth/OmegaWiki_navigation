@@ -1,0 +1,105 @@
+\input{fig_tex/fig_overview}
+\section{Problem Statement}
+\label{sec:background}
+
+\subsection{Vision-Language Navigation}
+The VLN agents aim to enable intelligent agents to perform navigation tasks in unknown environments based on natural language instructions \cite{vln_plan1}.
+The agent receives a natural language instruction $I$ as input (e.g., "Walk from the kitchen to the living room, then enter the green door leading to the bedroom").
+The instruction is represented as a word sequence: $I = \{w_1, w_2, w_3, \dots, w_L\}$,
+where $w_i$ denotes the $i$-th word in the instruction, and $L$ is the total number of words. 
+
+The agent perceives the environment from an egocentric view and acts through viewpoint changes or low-level actions (e.g., move forward, turn left/right), producing a trajectory $\tau={s_1,\dots,s_T}$ where $s_t$ denotes state. VLN remains challenging due to ambiguous instructions and environmental uncertainty, e.g., dynamics and noisy visual inputs \cite{Fine-grained}.
+
+
+\subsection{\textbf{Failures of VLN Task}}
+\label{sec:failure}
+In the VLN task, failures of the agent are typically defined as the inability of the agent to successfully complete the given navigation task.
+Specifically, failures can be determined from the aspects of \textbf{target position} and \textbf{step limit}\cite{vln_state}, as shown in Appendix \ref{appx:background}.
+% \yawen{comment}
+% failure被认定，define也还行，identify和measure不是很好
+
+
+% \yawen{comment}/
+% them指的啥？我感觉上面两种失败，那就别用deficiency了吧。如果是能力就把them换了
+% Existing testing methods primarily focus on system-level performance, making it challenging to analyze whether specific capabilities exhibit defects and how to attribute these defects precisely.
+% \yawen{comment}
+% 这里用的defects
+% 逻辑不对。现有方法关注系统级性能，不是让分析能力错误变的挑战的原因
+% The failures in any of them can impact the overall success rate of the navigation task to varying degrees.
+% Based on above failure definition, combined with Equation~\ref{equation:final-position} and Equation~\ref{equation:step-limit}, we use $R(\tau)$ to represent the result of the trajectory $\tau$ as follows:
+% \begin{equation}
+%     \label{equation:traj-result}
+%    R(\tau) = 
+%    \begin{cases} 
+%    Failure,     & \text{if } Fail_{pos} \text{ or } Fail_{step}, \\
+%    Success,     & \text{otherwise}.
+%    \end{cases}
+% \end{equation}
+
+Regardless of whether the endpoint is too far from the target position or whether it has consumed additional time steps outside the limit, such situations will be deemed as task failures. In this paper, we use "\textit{error}" to refer to the deviation between the capability output and the expected output, while "\textit{failure}" signifies that the task has not been completed. Furthermore, it is worth noting that not all capability errors will lead to task failures.
+
+
+
+% Furthermore, VLN tasks have a long-sequence nature, where errors may propagate and compound across multiple steps, significantly increasing the complexity of problem localization. 
+% For instance, an error in perception (e.g., misidentifying a landmark) can lead to incorrect planning, resulting in further compounded errors in decision-making and navigation.
+
+
+% Therefore, our goal is to propose an approach that can decouple the core capabilities of the agent and evaluate them independently in a fine-grained manner, while also generating test cases tailored to capability-specific testing to enable root cause analysis of navigation failures.
+% \yawen{comment}
+% 上面两段应该是没改过，我的疑问是这两段在重复intro里面的事情有必要吗，前面主要说了failure，是不是再简单提一下capability deficiency就可以了，顶多一段？关于方法怎么怎么样不用重复了？
+
+\subsection{Problem Statement}
+\label{sec:problem}
+
+
+% Existing evaluation methods for VLN agents primarily focus on system-level performance metrics, such as success rates or trajectory lengths, which lack the granularity to identify specific capability deficiencies \cite{BehAVExplor,MoDitector}. To address this gap, we propose a fine-grained testing approach.
+% testing approach that decouples the agent's core capabilities and establishes independent test oracles for their evaluation.
+% The approach should enable failure attribution along the task trajectory and support automated test case generation to maximize coverage, exposing potential weaknesses in perception, memory, planning, and decision.
+% \cjm{
+We aim to develop a capability-oriented testing approach for embodied agents.
+An automated test case generation mechanism is required to produce the test case set $TC = \{tc_1, tc_2, \dots, tc_n\}$ that explores the case space comprehensively.
+Let a target agent $A = \{C_p, C_m, C_{pl}, C_d\}$ integrating multiple capabilities, where $C_p$, $C_m$, $C_{pl}$, and $C_d$ denote the capability of perception, memory, planning, and decision, respectively.
+The approach should enable the construction of test oracles $\{TO_p, TO_m, TO_{pl}, TO_d\}$ for each capability $C_x \in A$ to evaluate their quality and leverage these oracles to diagnose capability-oriented errors in the trajectory $\tau$. 
+% }
+% \yawen{comment}
+% 上面这段估计也没调整过
+
+% \yawen{comment}
+% 我觉得问题定义第一段不用说现有方法怎么样了，直接说我们目标是xxx，然后形式化定义，上面这段缺少一个有了TO之后，我们希望找到什么样的测试用例的形式化定义。底下这段有点像方法了，也不需要了。这里只说明我们要干什么事的形式化定义就可以了
+% \cjm{
+Finally, 
+% \yawen{comment}
+% and 后面不用要，就说一个生成测试用例的机制，后面对每个失效的用例，我们能够归因到具体的能力失效
+for the test case $tc_i$, if it is a failure case, we can attribute the failure to a specific capability:
+\begin{equation}
+    \label{equation:problem}
+    \begin{aligned}
+    & (\forall \tau_i = A(tc_i), tc_i\ is \ failure)        \\
+    & \land  ( C^{errors}=\{C_x|TO_x(C_x)=False\} )         \\
+    & \Rightarrow \exists !C^*_x \in C^{errors}, C^*_x = Attr(\tau_i),
+    \end{aligned}
+\end{equation}
+where $\tau_i$ is produced when target agent $A$ executes $tc_i$. $C^{errors}$ denotes the set of capabilities that are erroneous (i.e., cannot be verified by the oracle).
+% \yawen{comment}
+% 用deficiency相关的词来说明能力出错
+% 应该是任意一个出错了的tau吧？对于任意出错的tau，先获得出错的能力集合，然后能够通过归因函数Attr（）归因到唯一的一个能力Cx*，我觉得这段公式的逻辑表达的有些别扭，起码那个存在应该表达出有且只有一个？
+% decisive error一直用的error，这对吗
+$Attr()$ represents the function, which attributes the decisive error in the $\tau_i$ to the sole capability $C^*_x$.
+% }
+
+% To achieve this goal, we need to decouple the core capabilities.
+% Specifically, it is necessary to disentangle the effect of each capability $C_x$ from the overall task performance and establish capability-specific test oracles $TO_x$. 
+% For the actual output $O_x$ of each capability, we construct a ground truth $G_x$. The oracle determines whether the capability exhibits deficiencies by comparing the output with the ground truth.
+
+% \begin{equation}
+%     \label{equation:TO}
+%     TO_x = \begin{cases}
+%         1, &if \quad O_x \approx G_x, \\
+%         0, &otherwise.
+%     \end{cases}
+% \end{equation}
+
+% A significant difference between actual output and ground truth indicates a potential deficiency in capability $C_x$.
+% In addition, due to the long-horizon nature of VLN tasks, errors originating from one capability may propagate across multiple steps, leading to cascading failures. The testing approach needs to trace the root cause of task failures.
+
+

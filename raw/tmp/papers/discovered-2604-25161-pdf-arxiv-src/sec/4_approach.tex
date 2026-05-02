@@ -1,0 +1,170 @@
+\section{Approach}
+\label{sec:approach}
+
+Our proposed {\tool} contains three modules, whose overview is shown in Figure \ref{fig:overview}.
+First, we design a module of \textit{Adaptive Test Case Generation}, which utilizes an adaptive generation mechanism to create challenging task instructions, as test cases for Vision-and-Language Navigation (VLN) tasks.
+The second module is \textit{Capability Oracles Construction}. 
+It automatically constructs oracles to determine if there are errors in the capabilities, by obtaining the expected output through prior knowledge and the execution state of the target agent and defining metrics to measure the deviation between the actual and expected output.
+Finally, in the \textit{Capability-Oriented and Failure-Oriented Feedback} module, we introduce a feedback mechanism. 
+It aims to attribute failures to specific capabilities based on oracles, thereby calculating capability-oriented feedback, which is then combined with failure-oriented feedback to guide the iterative generation of test cases.
+
+
+\subsection{Adaptive Test Case Generation}
+\label{sec:case-generation}
+
+Following the classical search-based fuzzing methodology \cite{fuzz,MoDitector}, {\tool} maintains a seed corpus where each seed corresponds to a test case, with a feedback score. A higher feedback score indicates a higher likelihood of uncovering capability-oriented failures.
+The feedback score will be further elaborated in Section \ref{sec:feedback}.
+In each iteration, adaptive generation first selects seeds and then applies mutation to the selected seeds to generate new test cases. 
+
+
+
+Our scene assets are sourced from the HM3D dataset \cite{HM3D}, which provides a rich collection of 3D panoramic scenes, including semantic annotations of rooms and objects (denoted as $A_r$ and $A_o$, respectively), forming the foundation for test case creation. Using these assets as the initial resource pool, custom-designed prompts are fed into a large language model (LLM), which combines room and object annotation to generate the task instruction: $I = \mathbb{L}(a_r, a_o)$, where $a_r \in A_r$ and $a_o \in A_o$. We treat task instructions as test cases for target agents. The prompt is shown in Appendix \ref{sec:app-prompt}.
+
+% We design an algorithm for adaptive case generation, described in Algorithm \ref{alg:case-generation}.
+{\tool} first initializes a batch of test cases as the initial seed corpus $SC$.
+During each iteration of seed updates, we first calculate the selection probability for all seeds and then select a candidate based on these probabilities.
+The selection probability for each case seed $p_{cs_i}$ is:
+\begin{equation}
+    \label{equation:selection-probability}
+    p_{cs_i} = \frac{max(F_{cs_i}, 0)}{\sum^N_{i=1}F_{cs_i}},
+\end{equation}
+% \yawen{comment}
+% $cs_i$
+where the denominator is the sum of all feedback scores. The higher the feedback score, the higher the probability of the seed being selected.
+
+After selecting a seed $s$, {\tool} aims to balance \emph{failure preservation} and \emph{search-space exploration} during mutation. 
+To this end, we design two instruction mutation operators with different intensities: \emph{mild mutation}, which makes small semantic changes to preserve failure-relevant part, and \emph{aggressive mutation}, which introduces larger changes to diversify trajectories and expose additional weaknesses. 
+Moreover, {\tool} adopts an adaptive strategy to select a mutation operator based on feedback score. 
+Detailed mutation operator, selection strategy, and algorithm are provided in Appendix~\ref{sec:app-case-generation} and \ref{sec:app-prompt}.
+
+
+% The algorithm for test case generation is shown in the Appendix \ref{sec:app-case-generation}.
+
+
+
+
+\subsection{Capability Oracles Construction}
+\label{sec:oracles-construction}
+
+Achieving capability-oriented testing requires constructing capability oracles. To address it, we propose an automated oracle-construction mechanism that derives the expected output of each capability, and then compares it with the agent’s actual outputs to calculate metrics for identifying deficiencies.
+
+We leverage expert models provided in the simulation environment to obtain the true task execution traces and related information.
+Specifically, the navigation expert has access to the global map and uses greedy pathfinding to produce a (near-)optimal route \cite{Habitat3, Habitat}. For perception, we use the RAM image annotation model \cite{RAM} to provide expected detections and semantic annotations (e.g., object labels and bounding boxes) for the current view. When such privileged information is unavailable, similar supervision can be obtained via shortest path algorithms and manually annotated data.
+
+
+\noindent{\textbf{Perception Oracle}}.
+We use the weighted Intersection over Union (IoU) \cite{iou} to measure the error in perception, as it is a widely recognized metric.
+% We compare the visual annotations (e.g., the object in a bounding box is a table) provided by the expert model with the visual perception of the target agent.
+The error is measured by:
+\begin{equation}
+    \label{equation:perception-oracle}
+    \epsilon^p_t=\frac{1}{N} (\sum^N_{n=1} || VA_{t,n} - VA^{gt}_{t,n} ||_{\mathbb{L}} - \frac{|P_{t,n}\cap P^{gt}_{t,n}|}{|P_{t,n}\cup P^{gt}_{t,n}|}),
+\end{equation}
+where $t$ represents the $t$-th time step in the trajectory, $N$ represents the number of objects detected in the current view. $VA_{t,n}$ and $VA^{gt}_{t,n}$ denote the visual annotations of the target agent and the expected output, respectively.
+The first term in the parentheses represents the similarity of visual annotations, and the second term corresponds to the IoU metric.
+The term $|| VA_{t,n} - VA^{gt}_{t,n} ||_{\mathbb{L}}$ is provided by the LLM, where the prompt we use is shown in Appendix \ref{sec:app-prompt}. 
+$P_{t,n}$ and $P^{gt}_{t,n}$ correspond to the detected bounding boxes obtained by the target agent's perception and the expected output of perception from expert model, respectively.
+% A higher value of $\epsilon^p_t$ indicates greater detection error in perception.
+
+
+
+\noindent{\textbf{Memory Oracle}}.
+We define a memory oracle that measures the accuracy of the ability to recall past information.
+% At the current time step, the agent's memory should align with the information from the historical route.
+{\tool} first records the visual annotations information in the historical route and organizes them in terms of the time step, which is treated as the expected output of the memory content.
+Then {\tool} calculates time step-oriented semantic similarity between current memory content of agent and visual annotations in the expected output to quantify errors of the memory.
+\begin{equation}
+    \label{equation:memory-oracle}
+    \epsilon^m_t = 1-||M_t-VA^{gt}_{1,\dots,t-1}||_{\mathbb{L}},
+\end{equation}
+where $M_t$ represents the memory description from the target agent at time step $t$. 
+$VA^{gt}_{1,\dots,t-1}$ denotes the sequence of visual annotations in the historical route before time step $t$, and their similarity is evaluated by the LLM (restricted between 0 and 1). The designed prompt is shown in Appendix \ref{sec:app-prompt}. 
+% A higher value of $\epsilon^m_t$ indicates lower similarity, i.e., that memory may have significant deviations.
+
+\input{fig_tex/fig_RQ1}
+\input{tab_tex/Failure_Attribution}
+
+\noindent{\textbf{Planning Oracle}}.
+The error of planning capability can be measured by evaluating the similarity between the trajectory generated by target agent's planned route and ground truth trajectory provided by the expert model.
+Since the planning process involves spatial and temporal reasoning, we adopt the normalized Dynamic Time Warping (nDTW) \cite{ndtw} to assess the alignment between the two trajectories.
+nDTW is widely used for path similarity evaluation, as it accounts for both spatial proximity and temporal alignment.
+The error of the planning capability is measured by:
+\begin{equation}
+    \label{equation:planning-oracle}
+    \epsilon^{pl}_t = 1 - \text{nDTW}(\tau^{pl}_t, \tau^{gt}_{t,\dots,n}),
+\end{equation}
+where $\tau^{pl}_t$ represents route planned by target agent at time step $t$. $\tau^{gt}_{t,\dots,n}$ denotes the ground truth trajectory sequence from time step $t$ onwards.
+% A higher value of $\epsilon^{pl}_t$ indicates lower similarity, suggesting that the planned route may have significant deviations.
+
+
+\noindent{\textbf{Decision Oracle}}.
+The decision commands are directly applied to the target agent and should follow the planned action provided by the upstream planning.
+Since the set of available actions is finite and fixed, we directly compare the differences between the actual decision actions and the planned actions in the trajectory: 
+\begin{equation}
+    \label{equation:decision-oracle}
+    \epsilon^{d}_t = 1 - ||D_t - D^{pl}_t||,
+\end{equation}
+where $D_t$ represents the action chosen by the target agent at time step $t$.
+$D^{pl}_t$ is the planned action from the previous planned trajectory $\tau^{pl}_{t-1}$, which serves as the expected output for the decision.
+% A higher value of $\epsilon^{d}_t$ indicates a significant deviation between the actual decision and the plan, suggesting potential issues with decision-making capability (i.e., inaccurate execution of the planned trajectory).
+
+
+
+
+\subsection{Capability-Oriented and Failure-Oriented Feedback}
+\label{sec:feedback}
+After obtaining the task instruction (i.e., test case) and capability oracles, {\tool} lets the target agent perform the task.
+The resulting trajectory $\tau = \{s_1, s_2, \dots, s_T\}$ is a time series, where the state $s_t$ at each time step contains both the agent's own information (e.g., current position) and information about the surrounding environment (e.g., nearby objects).
+% The various capabilities generate their respective outputs based on $s_t$.
+{\tool} utilizes capability oracles to determine whether the current test case fails due to errors of the specific capability.
+Then, the failure-oriented and capability-oriented feedback scores are computed to simultaneously guide adaptive generation of high-value test cases.
+The algorithm of feedback calculation is shown in the Appendix \ref{sec:app-feedback}.
+
+
+\subsubsection{\textbf{Capability-Oriented Failure Attribution}}
+To attribute a task failure to specific capabilities, {\tool} identifies which capability errors are truly responsible for the failure along a long trajectory. 
+First, {\tool} detects \emph{capability errors} using the capability oracles (Sec.~\ref{sec:oracles-construction}) for $\{C_p, C_m, C_{pl}, C_d\}$. 
+Because not every detected error necessarily causes the final failure \cite{DecisiveError}, we further determine \emph{failure-inducing errors} via counterfactual reasoning \cite{EMAI}: for each detected error at time $t$ in capability $C_x$, we intervene by replacing the agent output with the oracle output and roll out the remainder of the trajectory under this correction. 
+If this intervention turns the original failed trajectory into a success, the error is deemed failure-inducing. 
+When multiple failure-inducing errors exist, we attribute the failure to the earliest one as the \emph{failure-source error}, and refer to its corresponding capability as the \emph{failure-source capability}. 
+Details of the intervention operator, indicator function, and the earliest-error rule are provided in Appendix~\ref{sec:app-Failure-Attribution}.
+
+
+
+
+\input{fig_tex/fig_example}
+
+\subsubsection{\textbf{Feedback of Test Case}}
+For the test case seed, the feedback score consists of two components: (1) \textit{Failure-Oriented Feedback} and (2) \textit{Capability-Oriented Feedback}.
+Failure-oriented feedback aims to guide the generation of the case seed that is more likely to result in failures.
+Capability-oriented feedback aims to guide the generation of the case seed that is more likely to result in capability-oriented failures.
+
+\textbf{(1) Failure-Oriented Feedback}.
+Based on whether the task is successful, failure-oriented feedback $F^{f}$ is defined as $0$ (failure) or $1$ (success).
+
+% \yawen{comment}
+% 这块的 $(C^*_x, t^*)$ 以及failure-responsible
+% 我觉得需要加一句，这个capabilities feedback是计算failure-source的oracle计算的，然后nomalize，最后加权
+\textbf{(2) Capability-Oriented Feedback}.
+We identify the failure-source capability and the failure-source time step, i.e., $(C^*_x, t^*)$, as described above.
+For capability $C^*_x$, the corresponding error value $\epsilon^x_{t^*}$ is calculated by the capability oracles.
+The error values for each capability are normalized to the range $[0,1]$ and are used as the capability-oriented feedback, denoted as $F^{c} = Norm(\epsilon^x_{t^*})$.
+% \yawen{comment}
+% 这个出来是一个值还是四个值？还是说由于先确定了failure resiponsible capability，相当于只能有一个，所以这里算的就是那一个失败能力的值？那norm就是按照那些相似度的最大最小范围进行norm的吗？
+% \cjm{comment}
+% 一个值，按照最大最小范围归一化
+
+The final feedback score $F_{cs}$ of the case seed integrates both failure-oriented and capability-oriented aspects: $F_{cs} = F^{f} + \lambda^{C_x} F^{c}$.
+% \begin{equation}
+%    \label{equation:feedback}
+%    F_{cs} = F^{f} + \lambda^{C_x} F^{c},
+% \end{equation}
+$\lambda^{C_x}$ is an adaptive parameter used to control the weight of capability-oriented feedback.
+For failure-source capability $C^*_x$, if the number of failure cases caused by $C_x$ in the already identified capability-oriented failure case set is relatively high, a lower $\lambda^{C_x}$ is used to reduce the search focus on this capability. 
+It helps ensure comprehensive testing across all capabilities. $\lambda^{C_x}$ is defined as:
+\begin{equation}
+   \label{equation:lambdac}
+   % \lambda^{C_x} = \frac{\sum_{C_y \in \{C_p, C_m, C_{pl}, C_d\}\}} N^{C_y}}{4N^{C_x}},\quad
+   \lambda^{C_x} = {\overline{N^{C_y}}} /{N^{C_x}},\ C_y \in \{C_p, C_m, C_{pl}, C_d\},
+\end{equation}
+where $\overline{N^{C_y}}$ denotes the average of capability-oriented failure cases in the failure case set. This score is used to guide adaptive test case generation.

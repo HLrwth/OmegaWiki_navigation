@@ -1,0 +1,22 @@
+\begin{table*}[tbp]
+\centering
+\caption{The results of repairing failure cases using oracles.
+\#Fail represents the number of discovered failure test cases. \#Repa and \%Repa respectively represent the number and proportion of test cases successfully repaired.
+% \jie{comment}
+%这个Repa 是repair的是吧，我觉得要不在这个表格下面，要不在正文里面要说一下，要不感觉不太容易理解
+}
+\label{tab:repairing}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{c|ccc|ccc|ccc|ccc}
+\toprule
+\multirow{2}{*}{\textbf{\makecell{Model}}}  & \multicolumn{3}{c|}{\textbf{Perception}}    & \multicolumn{3}{c|}{\textbf{Memory}}   & \multicolumn{3}{c|}{\textbf{Planning}}    & \multicolumn{3}{c}{\textbf{Decision}}                                            \\
+\cmidrule(r){2-13}
+                                & \textbf{\#Fail}    & \textbf{\#Repa}     & \textbf{\%Repa}       & \textbf{\#Fail}    & \textbf{\#Repa}     & \textbf{\%Repa}    & \textbf{\#Fail}    & \textbf{\#Repa}     & \textbf{\%Repa}    & \textbf{\#Fail}    & \textbf{\#Repa}     & \textbf{\%Repa}\\
+\midrule
+{\textbf{ApexNav}}               & 72.2	& 60.9	& 84.35\%	& 66.3	& 53.9	& 81.30\%	& 52.5	& 45.7	& 87.05\%	& 59.5	& 56.6	& 95.13\%                           \\
+{\textbf{MGDM}}          & 74.7	& 62.4	& 83.53\%	& 56.1	& 46.2	& 82.35\%	& 49.3	& 42.6	& 86.41\%	& 64.7	& 61.4	& 94.90\%                          \\
+{\textbf{Mem2Ego}}              & 61.4	& 52.7	& 85.83\%	& 42.8	& 35.8	& 83.64\%	& 66.1	& 59.3	& 89.71\%	& 63.4	& 61.3	& 96.69\%                         \\ 
+\bottomrule
+\end{tabular}
+}
+\end{table*}

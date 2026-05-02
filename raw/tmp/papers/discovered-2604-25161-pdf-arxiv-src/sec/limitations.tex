@@ -1,0 +1,11 @@
+\section*{Limitations}
+
+Despite its effectiveness, {\tool} has several limitations that remain to be addressed in future work.
+
+\noindent\textbf{Expert Model}. 
+A key assumption in {\tool} is the availability of an ``expert'' model to construct capability-specific oracles, e.g., (i) an optimal or near-optimal route for navigation/planning, and (ii) semantic grounding for perception (e.g., room/object labels). 
+In settings where such an expert is not directly provided, obtaining reliable supervision may require additional prior knowledge or effort. For instance, in structured maps or partially known layouts, shortest-path planning (e.g., over a reconstructed graph) can serve as a proxy expert for near-optimal routes. Similarly, perception supervision can be approximated through extra annotation effort, such as human-labeled semantic descriptions of scenes or objects.
+
+\noindent\textbf{Simulation Environment}. 
+Our current evaluation is conducted in simulation, and directly transferring our oracle design to the physical world is non-trivial.
+We view {\tool} as a diagnostic framework whose core idea—capability-oriented failure attribution via oracle interventions—remains applicable, but whose oracle implementations must be adapted for sim2real. In future work, we will explore (i) leveraging human-in-the-loop supervision for sparse but high-value annotations (e.g., validating key perception entities or waypoint-level plans) to calibrate oracle thresholds; and (ii) training learned surrogate oracles from real logs, where ``expert'' signals can be distilled from demonstrations, corrective feedback, or safety monitors. We expect that combining weak experts with uncertainty-aware oracle thresholds and selective human verification can enable {\tool} to provide useful, capability-level failure attribution under a realistic environment.

@@ -1,0 +1,730 @@
+
+% Journals
+
+% First the Full Name is given, then the abbreviation used in the AMS Math
+% Reviews, with an indication if it could not be found there.
+% Note the 2nd overwrites the 1st, so swap them if you want the full name.
+
+ %{AMS}
+ @String{AMSTrans = "American Mathematical Society Translations" }
+ @String{AMSTrans = "Amer. Math. Soc. Transl." }
+ @String{BullAMS = "Bulletin of the American Mathematical Society" }
+ @String{BullAMS = "Bull. Amer. Math. Soc." }
+ @String{ProcAMS = "Proceedings of the American Mathematical Society" }
+ @String{ProcAMS = "Proc. Amer. Math. Soc." }
+ @String{TransAMS = "Transactions of the American Mathematical Society" }
+ @String{TransAMS = "Trans. Amer. Math. Soc." }
+
+ %ACM
+ @String{CACM = "Communications of the {ACM}" }
+ @String{CACM = "Commun. {ACM}" }
+ @String{CompServ = "Comput. Surveys" }
+ @String{JACM = "J. ACM" }
+ @String{ACMMathSoft = "{ACM} Transactions on Mathematical Software" }
+ @String{ACMMathSoft = "{ACM} Trans. Math. Software" }
+ @String{SIGNUM = "{ACM} {SIGNUM} Newsletter" }
+ @String{SIGNUM = "{ACM} {SIGNUM} Newslett." }
+
+ @String{AmerSocio = "American Journal of Sociology" }
+ @String{AmerStatAssoc = "Journal of the American Statistical Association" }
+ @String{AmerStatAssoc = "J. Amer. Statist. Assoc." }
+ @String{ApplMathComp = "Applied Mathematics and Computation" }
+ @String{ApplMathComp = "Appl. Math. Comput." }
+ @String{AmerMathMonthly = "American Mathematical Monthly" }
+ @String{AmerMathMonthly = "Amer. Math. Monthly" }
+ @String{BIT = "{BIT}" }
+ @String{BritStatPsych = "British Journal of Mathematical and Statistical
+          Psychology" }
+ @String{BritStatPsych = "Brit. J. Math. Statist. Psych." }
+ @String{CanMathBull = "Canadian Mathematical Bulletin" }
+ @String{CanMathBull = "Canad. Math. Bull." }
+ @String{CompApplMath = "Journal of Computational and Applied Mathematics" }
+ @String{CompApplMath = "J. Comput. Appl. Math." }
+ @String{CompPhys = "Journal of Computational Physics" }
+ @String{CompPhys = "J. Comput. Phys." }
+ @String{CompStruct = "Computers and Structures" }
+ @String{CompStruct = "Comput. \& Structures" }
+ @String{CompJour = "The Computer Journal" }
+ @String{CompJour = "Comput. J." }
+ @String{CompSysSci = "Journal of Computer and System Sciences" }
+ @String{CompSysSci = "J. Comput. System Sci." }
+ @String{Computing = "Computing" }
+ @String{ContempMath = "Contemporary Mathematics" }
+ @String{ContempMath = "Contemp. Math." }
+ @String{Crelle = "Crelle's Journal" }
+ @String{GiornaleMath = "Giornale di Mathematiche" }
+ @String{GiornaleMath = "Giorn. Mat." } % didn't find in AMS MR., ibid.
+
+ %IEEE
+ @String{Computer = "{IEEE} Computer" }
+ @String{IEEETransComp = "{IEEE} Transactions on Computers" }
+ @String{IEEETransComp = "{IEEE} Trans. Comput." }
+ @String{IEEETransAC = "{IEEE} Transactions on Automatic Control" }
+ @String{IEEETransAC = "{IEEE} Trans. Automat. Control" }
+ @String{IEEESpec = "{IEEE} Spectrum" } % didn't find in AMS MR
+ @String{ProcIEEE = "Proceedings of the {IEEE}" }
+ @String{ProcIEEE = "Proc. {IEEE}" } % didn't find in AMS MR
+ @String{IEEETransAeroElec = "{IEEE} Transactions on Aerospace and Electronic
+     Systems" }
+ @String{IEEETransAeroElec = "{IEEE} Trans. Aerospace Electron. Systems" }
+
+ @String{IMANumerAna = "{IMA} Journal of Numerical Analysis" }
+ @String{IMANumerAna = "{IMA} J. Numer. Anal." }
+ @String{InfProcLet = "Information Processing Letters" }
+ @String{InfProcLet = "Inform. Process. Lett." }
+ @String{InstMathApp = "Journal of the Institute of Mathematics and
+     its Applications" }
+ @String{InstMathApp = "J. Inst. Math. Appl." }
+ @String{IntControl = "International Journal of Control" }
+ @String{IntControl = "Internat. J. Control" }
+ @String{IntNumerEng = "International Journal for Numerical Methods in
+     Engineering" }
+ @String{IntNumerEng = "Internat. J. Numer. Methods Engrg." }
+ @String{IntSuper = "International Journal of Supercomputing Applications" }
+ @String{IntSuper = "Internat. J. Supercomputing Applic." } % didn't find
+%% in AMS MR
+ @String{Kibernetika = "Kibernetika" }
+ @String{JResNatBurStand = "Journal of Research of the National Bureau
+     of Standards" }
+ @String{JResNatBurStand = "J. Res. Nat. Bur. Standards" }
+ @String{LinAlgApp = "Linear Algebra and its Applications" }
+ @String{LinAlgApp = "Linear Algebra Appl." }
+ @String{MathAnaAppl = "Journal of Mathematical Analysis and Applications" }
+ @String{MathAnaAppl = "J. Math. Anal. Appl." }
+ @String{MathAnnalen = "Mathematische Annalen" }
+ @String{MathAnnalen = "Math. Ann." }
+ @String{MathPhys = "Journal of Mathematical Physics" }
+ @String{MathPhys = "J. Math. Phys." }
+ @String{MathComp = "Mathematics of Computation" }
+ @String{MathComp = "Math. Comp." }
+ @String{MathScand = "Mathematica Scandinavica" }
+ @String{MathScand = "Math. Scand." }
+ @String{TablesAidsComp = "Mathematical Tables and Other Aids to Computation" }
+ @String{TablesAidsComp = "Math. Tables Aids Comput." }
+ @String{NumerMath = "Numerische Mathematik" }
+ @String{NumerMath = "Numer. Math." }
+ @String{PacificMath = "Pacific Journal of Mathematics" }
+ @String{PacificMath = "Pacific J. Math." }
+ @String{ParDistComp = "Journal of Parallel and Distributed Computing" }
+ @String{ParDistComp = "J. Parallel and Distrib. Comput." } % didn't find
+%% in AMS MR
+ @String{ParComputing = "Parallel Computing" }
+ @String{ParComputing = "Parallel Comput." }
+ @String{PhilMag = "Philosophical Magazine" }
+ @String{PhilMag = "Philos. Mag." }
+ @String{ProcNAS = "Proceedings of the National Academy of Sciences
+                    of the USA" }
+ @String{ProcNAS = "Proc. Nat. Acad. Sci. U. S. A." }
+ @String{Psychometrika = "Psychometrika" }
+ @String{QuartMath = "Quarterly Journal of Mathematics, Oxford, Series (2)" }
+ @String{QuartMath = "Quart. J. Math. Oxford Ser. (2)" }
+ @String{QuartApplMath = "Quarterly of Applied Mathematics" }
+ @String{QuartApplMath = "Quart. Appl. Math." }
+ @String{RevueInstStat = "Review of the International Statisical Institute" }
+ @String{RevueInstStat = "Rev. Inst. Internat. Statist." }
+
+ %SIAM
+ @String{JSIAM = "Journal of the Society for Industrial and Applied
+     Mathematics" }
+ @String{JSIAM = "J. Soc. Indust. Appl. Math." }
+ @String{JSIAMB = "Journal of the Society for Industrial and Applied
+     Mathematics, Series B, Numerical Analysis" }
+ @String{JSIAMB = "J. Soc. Indust. Appl. Math. Ser. B Numer. Anal." }
+ @String{SIAMAlgMeth = "{SIAM} Journal on Algebraic and Discrete Methods" }
+ @String{SIAMAlgMeth = "{SIAM} J. Algebraic Discrete Methods" }
+ @String{SIAMAppMath = "{SIAM} Journal on Applied Mathematics" }
+ @String{SIAMAppMath = "{SIAM} J. Appl. Math." }
+ @String{SIAMComp = "{SIAM} Journal on Computing" }
+ @String{SIAMComp = "{SIAM} J. Comput." }
+ @String{SIAMMatrix = "{SIAM} Journal on Matrix Analysis and Applications" }
+ @String{SIAMMatrix = "{SIAM} J. Matrix Anal. Appl." }
+ @String{SIAMNumAnal = "{SIAM} Journal on Numerical Analysis" }
+ @String{SIAMNumAnal = "{SIAM} J. Numer. Anal." }
+ @String{SIAMReview = "{SIAM} Review" }
+ @String{SIAMReview = "{SIAM} Rev." }
+ @String{SIAMSciStat = "{SIAM} Journal on Scientific and Statistical
+     Computing" }
+ @String{SIAMSciStat = "{SIAM} J. Sci. Statist. Comput." }
+
+ @String{SoftPracExp = "Software Practice and Experience" }
+ @String{SoftPracExp = "Software Prac. Experience" } % didn't find in AMS MR
+ @String{StatScience = "Statistical Science" }
+ @String{StatScience = "Statist. Sci." }
+ @String{Techno = "Technometrics" }
+ @String{USSRCompMathPhys = "{USSR} Computational Mathematics and Mathematical
+     Physics" }
+ @String{USSRCompMathPhys = "{U. S. S. R.} Comput. Math. and Math. Phys." }
+ @String{VLSICompSys = "Journal of {VLSI} and Computer Systems" }
+ @String{VLSICompSys = "J. {VLSI} Comput. Syst." }
+ @String{ZAngewMathMech = "Zeitschrift fur Angewandte Mathematik und
+     Mechanik" }
+ @String{ZAngewMathMech = "Z. Angew. Math. Mech." }
+ @String{ZAngewMathPhys = "Zeitschrift fur Angewandte Mathematik und Physik" }
+ @String{ZAngewMathPhys = "Z. Angew. Math. Phys." }
+
+% Publishers % ================================================= |
+
+ @String{Academic = "Academic Press" }
+ @String{ACMPress = "{ACM} Press" }
+ @String{AdamHilger = "Adam Hilger" }
+ @String{AddisonWesley = "Addison-Wesley" }
+ @String{AllynBacon = "Allyn and Bacon" }
+ @String{AMS = "American Mathematical Society" }
+ @String{Birkhauser = "Birkh{\"a}user" }
+ @String{CambridgePress = "Cambridge University Press" }
+ @String{Chelsea = "Chelsea" }
+ @String{ClaredonPress = "Claredon Press" }
+ @String{DoverPub = "Dover Publications" }
+ @String{Eyolles = "Eyolles" }
+ @String{HoltRinehartWinston = "Holt, Rinehart and Winston" }
+ @String{Interscience = "Interscience" }
+ @String{JohnsHopkinsPress = "The Johns Hopkins University Press" }
+ @String{JohnWileySons = "John Wiley and Sons" }
+ @String{Macmillan = "Macmillan" }
+ @String{MathWorks = "The Math Works Inc." }
+ @String{McGrawHill = "McGraw-Hill" }
+ @String{NatBurStd = "National Bureau of Standards" }
+ @String{NorthHolland = "North-Holland" }
+ @String{OxfordPress = "Oxford University Press" }  %address Oxford or London?
+ @String{PergamonPress = "Pergamon Press" }
+ @String{PlenumPress = "Plenum Press" }
+ @String{PrenticeHall = "Prentice-Hall" }
+ @String{SIAMPub = "{SIAM} Publications" }
+ @String{Springer = "Springer-Verlag" }
+ @String{TexasPress = "University of Texas Press" }
+ @String{VanNostrand = "Van Nostrand" }
+ @String{WHFreeman = "W. H. Freeman and Co." }
+
+%Entries
+
+@ARTICLE{vp1,
+  author={Liu, Shuijing and Hasan, Aamir and Hong, Kaiwen and Wang, Runxuan and Chang, Peixin and Mizrachi, Zachary and Lin, Justin and McPherson, D. Livingston and Rogers, Wendy A. and Driggs-Campbell, Katherine},
+  journal={IEEE Robotics and Automation Letters}, 
+  title={DRAGON: A Dialogue-Based Robot for Assistive Navigation With Visual Language Grounding}, 
+  year={2024},
+  volume={9},
+  number={4},
+  pages={3712-3719},
+}
+
+@INPROCEEDINGS{vp2,
+  author={Yang, Zongming and Yang, Liang and Kong, Liren and Wei, Ailin and Leaman, Jesse and Brooks, Johnell and Li, Bing},
+  booktitle={2022 IEEE International Conference on Systems, Man, and Cybernetics (SMC)}, 
+  title={SeeWay: Vision-Language Assistive Navigation for the Visually Impaired}, 
+  year={2022},
+  pages={52-58},
+}
+
+@misc{vp3,
+  title={WalkVLM:Aid Visually Impaired People Walking by Vision Language Model}, 
+  author={Zhiqiang Yuan and Ting Zhang and Ying Deng and Jiapei Zhang and Yeshuang Zhu and Zexi Jia and Jie Zhou and Jinchao Zhang},
+  year={2025},
+  eprint={2412.20903},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+}
+
+@ARTICLE{vp4,
+  author={Duh, Ping-Jung and Sung, Yu-Cheng and Chiang, Liang-Yu Fan and Chang, Yung-Ju and Chen, Kuan-Wen},
+  journal={IEEE Transactions on Multimedia}, 
+  title={V-Eye: A Vision-Based Navigation System for the Visually Impaired}, 
+  year={2021},
+  volume={23},
+  number={},
+  pages={1567-1580},
+}
+
+
+
+@InProceedings{robot1,
+  title = 	 {LM-Nav: Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action},
+  author =       {Shah, Dhruv and Osi\'nski, B\l{a}\.zej and ichter, brian and Levine, Sergey},
+  booktitle = 	 {Proceedings of The 6th Conference on Robot Learning},
+  pages = 	 {492--504},
+  year = 	 {2023},
+  editor = 	 {Liu, Karen and Kulic, Dana and Ichnowski, Jeff},
+  volume = 	 {205},
+  series = 	 {Proceedings of Machine Learning Research},
+  month = 	 {14--18 Dec},
+}
+
+@misc{robot2,
+  title={OLiVia-Nav: An Online Lifelong Vision Language Approach for Mobile Robot Social Navigation}, 
+  author={Siddarth Narasimhan and Aaron Hao Tan and Daniel Choi and Goldie Nejat},
+  year={2025},
+  eprint={2409.13675},
+  archivePrefix={arXiv},
+}
+
+@misc{robot3,
+      title={Vi-LAD: Vision-Language Attention Distillation for Socially-Aware Robot Navigation in Dynamic Environments}, 
+      author={Mohamed Elnoor and Kasun Weerakoon and Gershom Seneviratne and Jing Liang and Vignesh Rajagopal and Dinesh Manocha},
+      year={2025},
+      eprint={2503.09820},
+      archivePrefix={arXiv},
+}
+
+@article{robot4,
+  title={The Navigation of Home Service Robot Based on Deep Learning and Machine Learning},
+  author={Yan, Yupei and Ma, Weimin and Wong, Sengfat and Yin, Xuemei and Pan, Qiang and Liao, Zhiwen and Lin, Xiaoxin},
+  journal={Journal of Robotics},
+  volume={2024},
+  number={1},
+  pages={5928227},
+  year={2024},
+}
+
+@inproceedings{vln1,
+    title = "Vision-and-Language Navigation: A Survey of Tasks, Methods, and Future Directions",
+    author = "Gu, Jing  and
+      Stefani, Eliana  and
+      Wu, Qi  and
+      Thomason, Jesse  and
+      Wang, Xin",
+    booktitle = "Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)",
+    month = may,
+    year = "2022",
+    publisher = "Association for Computational Linguistics",
+    pages = "7606--7623",
+}
+
+@article{vln2,
+  title={Vision-language navigation: a survey and taxonomy},
+  author={Wu, Wansen and Chang, Tao and Li, Xinmeng and Yin, Quanjun and Hu, Yue},
+  journal={Neural Computing and Applications},
+  volume={36},
+  number={7},
+  pages={3291--3316},
+  year={2024},
+}
+
+
+@ARTICLE{vln_Perception,
+  author={Wang, Ting and Wu, Zongkai and Wang, Donglin},
+  journal={IEEE Transactions on Neural Networks and Learning Systems}, 
+  title={Visual Perception Generalization for Vision-and-Language Navigation via Meta-Learning}, 
+  year={2023},
+  volume={34},
+  number={8},
+  pages={5193-5199},
+}
+
+
+@InProceedings{vln_memory,
+    author    = {Wang, Hanqing and Wang, Wenguan and Liang, Wei and Xiong, Caiming and Shen, Jianbing},
+    title     = {Structured Scene Memory for Vision-Language Navigation},
+    booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+    month     = {June},
+    year      = {2021},
+    pages     = {8455-8464}
+}
+
+@InProceedings{vln_plan1,
+author = {Zhu, Fengda and Zhu, Yi and Chang, Xiaojun and Liang, Xiaodan},
+title = {Vision-Language Navigation With Self-Supervised Auxiliary Reasoning Tasks},
+booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+month = {June},
+year = {2020}
+}
+
+@InProceedings{vln_plan2,
+    author    = {Wang, Hanqing and Liang, Wei and Van Gool, Luc and Wang, Wenguan},
+    title     = {DREAMWALKER: Mental Planning for Continuous Vision-Language Navigation},
+    booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)},
+    month     = {October},
+    year      = {2023},
+    pages     = {10873-10883}
+}
+
+@InProceedings{vln_plan3,
+    author    = {Gao, Chen and Peng, Xingyu and Yan, Mi and Wang, He and Yang, Lirong and Ren, Haibing and Li, Hongsheng and Liu, Si},
+    title     = {Adaptive Zone-Aware Hierarchical Planner for Vision-Language Navigation},
+    booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+    month     = {June},
+    year      = {2023},
+    pages     = {14911-14920}
+}
+
+@InProceedings{vln_state,
+    author    = {Chen, Jinyu and Gao, Chen and Meng, Erli and Zhang, Qiong and Liu, Si},
+    title     = {Reinforced Structured State-Evolution for Vision-Language Navigation},
+    booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+    month     = {June},
+    year      = {2022},
+    pages     = {15450-15459}
+}
+
+@misc{Fine-grained,
+      title={Navigating the Nuances: A Fine-grained Evaluation of Vision-Language Navigation}, 
+      author={Zehao Wang and Minye Wu and Yixin Cao and Yubo Ma and Meiqi Chen and Tinne Tuytelaars},
+      year={2024},
+      eprint={2409.17313},
+      archivePrefix={arXiv},
+}
+
+@inproceedings{Habitat3,
+  title={Cognitive mapping and planning for visual navigation},
+  author={Gupta, Saurabh and Davidson, James and Levine, Sergey and Sukthankar, Rahul and Malik, Jitendra},
+  booktitle={Proceedings of the IEEE conference on computer vision and pattern recognition},
+  pages={2616--2625},
+  year={2017}
+}
+
+@inproceedings{HM3D,
+  title={Habitat-matterport 3d semantics dataset},
+  author={Yadav, Karmesh and Ramrakhya, Ram and Ramakrishnan, Santhosh Kumar and Gervet, Theo and Turner, John and Gokaslan, Aaron and Maestre, Noah and Chang, Angel Xuan and Batra, Dhruv and Savva, Manolis and others},
+  booktitle={Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages={4927--4936},
+  year={2023}
+}
+
+
+@inproceedings{BehAVExplor,
+    author = {Cheng, Mingfei and Zhou, Yuan and Xie, Xiaofei},
+    title = {BehAVExplor: Behavior Diversity Guided Testing for Autonomous Driving Systems},
+    year = {2023},
+    booktitle = {Proceedings of the 32nd ACM SIGSOFT International Symposium on Software Testing and Analysis},
+    pages = {488–500},
+    numpages = {13},
+    series = {ISSTA 2023}
+}
+
+@article{demo2test,
+author = {Chen, Jianming and Wang, Yawen and Wang, Junjie and Xie, Xiaofei and Wang, Dandan and Wang, Qing and Xu, Fanjiang},
+title = {Demo2Test: Transfer Testing of Agent in Competitive Environment with Failure Demonstrations},
+year = {2025},
+address = {New York, NY, USA},
+volume = {34},
+number = {2},
+journal = {ACM Trans. Softw. Eng. Methodol.},
+}
+
+@article{VLATest,
+author = {Wang, Zhijie and Zhou, Zhehua and Song, Jiayang and Huang, Yuheng and Shu, Zhan and Ma, Lei},
+title = {VLATest: Testing and Evaluating Vision-Language-Action Models for Robotic Manipulation},
+year = {2025},
+address = {New York, NY, USA},
+volume = {2},
+number = {FSE},
+journal = {Proc. ACM Softw. Eng.},
+}
+
+
+@inproceedings{HaqSB23,
+  author       = {Fitash Ul Haq and
+                  Donghwan Shin and
+                  Lionel C. Briand},
+  title        = {Many-Objective Reinforcement Learning for Online Testing of DNN-Enabled
+                  Systems},
+  booktitle    = {45th {IEEE/ACM} International Conference on Software Engineering,
+                  {ICSE} 2023, Melbourne, Australia, May 14-20, 2023},
+  pages        = {1814--1826},
+  publisher    = {{IEEE}},
+  year         = {2023}
+}
+
+@inproceedings{MDPFuzz,
+author = {Pang, Qi and Yuan, Yuanyuan and Wang, Shuai},
+title = {MDPFuzz: testing models solving Markov decision processes},
+year = {2022},
+publisher = {Association for Computing Machinery},
+pages = {378–390},
+numpages = {13},
+booktitle = {Proceedings of the 31st ACM SIGSOFT International Symposium on Software Testing and Analysis},
+}
+
+@inproceedings{fuzz,
+author = {Wei, Anjiang and Deng, Yinlin and Yang, Chenyuan and Zhang, Lingming},
+title = {Free lunch for testing: fuzzing deep-learning libraries from open source},
+year = {2022},
+booktitle = {Proceedings of the 44th International Conference on Software Engineering},
+pages = {995–1007},
+numpages = {13},
+}
+
+@article{MoDitector,
+author = {Wang, Renzhi and Cheng, Mingfei and Xie, Xiaofei and Zhou, Yuan and Ma, Lei},
+title = {MoDitector: Module-Directed Testing for Autonomous Driving Systems},
+year = {2025},
+volume = {2},
+number = {ISSTA},
+journal = {Proc. ACM Softw. Eng.},
+month = jun,
+numpages = {22},
+}
+
+
+@inproceedings{Habitat,
+ author = {Kumar, Ashish and Gupta, Saurabh and Fouhey, David and Levine, Sergey and Malik, Jitendra},
+ booktitle = {Advances in Neural Information Processing Systems},
+ title = {Visual Memory for Robust Path Following},
+ volume = {31},
+ year = {2018}
+}
+
+
+@inproceedings{iou,
+  title={Generalized intersection over union: A metric and a loss for bounding box regression},
+  author={Rezatofighi, Hamid and Tsoi, Nathan and Gwak, JunYoung and Sadeghian, Amir and Reid, Ian and Savarese, Silvio},
+  booktitle={Proceedings of the IEEE/CVF conference on computer vision and pattern recognition},
+  pages={658--666},
+  year={2019}
+}
+
+@inproceedings{RAM,
+  title={Recognize anything: A strong image tagging model},
+  author={Zhang, Youcai and Huang, Xinyu and Ma, Jinyu and Li, Zhaoyang and Luo, Zhaochuan and Xie, Yanchun and Qin, Yuzhuo and Luo, Tong and Li, Yaqian and Liu, Shilong and others},
+  booktitle={Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages={1724--1732},
+  year={2024}
+}
+
+@inproceedings{ndtw,
+  title={General evaluation for instruction conditioned navigation using dynamic time warping},
+  author={Magalhaes, Gabriel Ilharco and Jain, Vihan and Ku, Alexander and Ie, Eugene and Baldridge, Jason},
+  booktitle={NeurIPS Visually Grounded Interaction and Language (ViGIL) Workshop},
+  volume={1},
+  year={2019}
+}
+
+@article{EMAI,
+    title={Understanding Individual Agent Importance in Multi-Agent System via Counterfactual Reasoning},
+    volume={39}, 
+    number={15},
+    journal={Proceedings of the AAAI Conference on Artificial Intelligence},
+    author={Chen, Jianming and Wang, Yawen and Wang, Junjie and Xie, Xiaofei and Hu, Jun and Wang, Qing and Xu, Fanjiang},
+    year={2025},
+    pages={15785-15794}
+}
+
+@inproceedings{DecisiveError,
+    title={Which Agent Causes Task Failures and When? On Automated Failure Attribution of {LLM} Multi-Agent Systems},
+    author={Shaokun Zhang and Ming Yin and Jieyu Zhang and Jiale Liu and Zhiguang Han and Jingyang Zhang and Beibin Li and Chi Wang and Huazheng Wang and Yiran Chen and Qingyun Wu},
+    booktitle={Forty-second International Conference on Machine Learning},
+    year={2025},
+}
+
+@inproceedings{mem2ego,
+    title={Mem2Ego: Empowering Vision-Language Models with Global-to-Ego Memory for Long-Horizon Embodied Navigation},
+    author={Lingfeng Zhang and Yuecheng Liu and Zhanguang Zhang and Matin Aghaei and Yaochen Hu and Hongjian Gu and Mohammad Ali Alomrani and David Gamaliel Arcos Bravo and Raika Karimi and Atia Hamidizadeh and Haoping Xu and Guowei Huang and zhanpeng zhang and Tongtong Cao and Weichao Qiu and Xingyue Quan and Jianye HAO and Yuzheng Zhuang and Yingxue Zhang},
+    booktitle={Workshop on Foundation Models Meet Embodied Agents at CVPR 2025},
+    year={2025},
+}
+
+@article{apexnav,
+  title={ApexNav: An Adaptive Exploration Strategy for Zero-Shot Object Navigation with Target-centric Semantic Fusion},
+  author={Zhang, Mingjie and Du, Yuheng and Wu, Chengkai and Zhou, Jinni and Qi, Zhenchao and Ma, Jun and Zhou, Boyu},
+  journal={arXiv preprint arXiv:2504.14478},
+  year={2025}
+}
+
+@inproceedings{MGDM,
+  title={Towards long-horizon vision-language navigation: Platform, benchmark and method},
+  author={Song, Xinshuai and Chen, Weixing and Liu, Yang and Chen, Weikai and Li, Guanbin and Lin, Liang},
+  booktitle={Proceedings of the Computer Vision and Pattern Recognition Conference},
+  pages={12078--12088},
+  year={2025}
+}
+
+@inproceedings{r2r,
+  title={Vision-and-language navigation: Interpreting visually-grounded navigation instructions in real environments},
+  author={Anderson, Peter and Wu, Qi and Teney, Damien and Bruce, Jake and Johnson, Mark and S{\"u}nderhauf, Niko and Reid, Ian and Gould, Stephen and Van Den Hengel, Anton},
+  booktitle={Proceedings of the IEEE conference on computer vision and pattern recognition},
+  pages={3674--3683},
+  year={2018}
+}
+
+@inproceedings{r4r,
+  title={Stay on the Path: Instruction Fidelity in Vision-and-Language Navigation},
+  author={Jain, Vihan and Magalhaes, Gabriel and Ku, Alexander and Vaswani, Ashish and Ie, Eugene and Baldridge, Jason},
+  booktitle={Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics},
+  pages={1862--1872},
+  year={2019}
+}
+
+@inproceedings{vlnce,
+  title={Beyond the Nav-Graph: Vision-and-Language Navigation in Continuous Environments},
+  author={Krantz, Jacob and Wijmans, Erik and Majumdar, Arjun and Batra, Dhruv and Lee, Stefan},
+  booktitle={European Conference on Computer Vision},
+  pages={104--120},
+  year={2020}
+}
+
+@inproceedings{cvdn,
+  title={Vision-and-dialog navigation},
+  author={Thomason, Jesse and Murray, Michael and Cakmak, Maya and Zettlemoyer, Luke},
+  booktitle={Conference on Robot Learning},
+  pages={394--406},
+  year={2020},
+  organization={PMLR}
+}
+
+@inproceedings{Reverie,
+  title={Reverie: Remote embodied visual referring expression in real indoor environments},
+  author={Qi, Yuankai and Wu, Qi and Anderson, Peter and Wang, Xin and Wang, William Yang and Shen, Chunhua and Hengel, Anton van den},
+  booktitle={Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages={9982--9991},
+  year={2020}
+}
+
+@inproceedings{Soon,
+  title={Soon: Scenario oriented object navigation with graph-based exploration},
+  author={Zhu, Fengda and Liang, Xiwen and Zhu, Yi and Yu, Qizhi and Chang, Xiaojun and Liang, Xiaodan},
+  booktitle={Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages={12689--12699},
+  year={2021}
+}
+
+@inproceedings{OVMM,
+  title={HomeRobot: Open-Vocabulary Mobile Manipulation},
+  author={Yenamandra, Sriram and Ramachandran, Arun and Yadav, Karmesh and Wang, Austin S and Khanna, Mukul and Gervet, Theophile and Yang, Tsung-Yen and Jain, Vidhi and Clegg, Alexander and Turner, John M and others},
+  booktitle={Conference on Robot Learning},
+  pages={1975--2011},
+  year={2023},
+  organization={PMLR}
+}
+
+@article{Behavior1k,
+  title={Behavior-1k: A human-centered, embodied ai benchmark with 1,000 everyday activities and realistic simulation},
+  author={Li, Chengshu and Zhang, Ruohan and Wong, Josiah and Gokmen, Cem and Srivastava, Sanjana and Mart{\'\i}n-Mart{\'\i}n, Roberto and Wang, Chen and Levine, Gabrael and Ai, Wensi and Martinez, Benjamin and others},
+  journal={arXiv preprint arXiv:2403.09227},
+  year={2024}
+}
+
+@article{VLAevaluating,
+  title={Evaluating Uncertainty and Quality of Visual Language Action-enabled Robots},
+  author={Valle, Pablo and Lu, Chengjie and Ali, Shaukat and Arrieta, Aitor},
+  journal={arXiv preprint arXiv:2507.17049},
+  year={2025}
+}
+
+@inproceedings{Palm-e,
+author = {Driess, Danny and Xia, Fei and Sajjadi, Mehdi S. M. and Lynch, Corey and Chowdhery, Aakanksha and Ichter, Brian and Wahid, Ayzaan and Tompson, Jonathan and Vuong, Quan and Yu, Tianhe and Huang, Wenlong and Chebotar, Yevgen and Sermanet, Pierre and Duckworth, Daniel and Levine, Sergey and Vanhoucke, Vincent and Hausman, Karol and Toussaint, Marc and Greff, Klaus and Zeng, Andy and Mordatch, Igor and Florence, Pete},
+title = {PaLM-E: an embodied multimodal language model},
+year = {2023},
+booktitle = {Proceedings of the 40th International Conference on Machine Learning},
+articleno = {340},
+numpages = {20},
+series = {ICML'23}
+}
+
+@inproceedings{RT2,
+  title={Rt-2: Vision-language-action models transfer web knowledge to robotic control},
+  author={Zitkovich, Brianna and Yu, Tianhe and Xu, Sichun and Xu, Peng and Xiao, Ted and Xia, Fei and Wu, Jialin and Wohlhart, Paul and Welker, Stefan and Wahid, Ayzaan and others},
+  booktitle={Conference on Robot Learning},
+  pages={2165--2183},
+  year={2023},
+  organization={PMLR}
+}
+
+@article{LADEV,
+  title={LADEV: A Language-Driven Testing and Evaluation Platform for Vision-Language-Action Models in Robotic Manipulation},
+  author={Wang, Zhijie and Zhou, Zhehua and Song, Jiayang and Huang, Yuheng and Shu, Zhan and Ma, Lei},
+  journal={arXiv preprint arXiv:2410.05191},
+  year={2024}
+}
+
+@inproceedings{EA1,
+  title={Systematic testing of autonomous driving systems using map topology-based scenario classification},
+  author={Tang, Yun and Zhou, Yuan and Zhang, Tianwei and Wu, Fenghua and Liu, Yang and Wang, Gang},
+  booktitle={2021 36th IEEE/ACM International Conference on Automated Software Engineering (ASE)},
+  pages={1342--1346},
+  year={2021},
+  organization={IEEE}
+}
+
+@article{EA2,
+  title={Specification-based autonomous driving system testing},
+  author={Zhou, Yuan and Sun, Yang and Tang, Yun and Chen, Yuqi and Sun, Jun and Poskitt, Christopher M and Liu, Yang and Yang, Zijiang},
+  journal={IEEE Transactions on Software Engineering},
+  volume={49},
+  number={6},
+  pages={3391--3410},
+  year={2023},
+  publisher={IEEE}
+}
+
+@article{modelsearch1,
+  title={Dense reinforcement learning for safety validation of autonomous vehicles},
+  author={Feng, Shuo and Sun, Haowei and Yan, Xintao and Zhu, Haojie and Zou, Zhengxia and Shen, Shengyin and Liu, Henry X},
+  journal={Nature},
+  volume={615},
+  number={7953},
+  pages={620--627},
+  year={2023},
+  publisher={Nature Publishing Group UK London}
+}
+
+@inproceedings{modelsearch2,
+  title={Efficient online testing for DNN-enabled systems using surrogate-assisted and many-objective optimization},
+  author={Haq, Fitash Ul and Shin, Donghwan and Briand, Lionel},
+  booktitle={Proceedings of the 44th international conference on software engineering},
+  pages={811--822},
+  year={2022}
+}
+
+@inproceedings{modelsearch3,
+  title={Many-objective reinforcement learning for online testing of dnn-enabled systems},
+  author={Haq, Fitash Ul and Shin, Donghwan and Briand, Lionel C},
+  booktitle={2023 IEEE/ACM 45th International Conference on Software Engineering (ICSE)},
+  pages={1814--1826},
+  year={2023},
+  organization={IEEE}
+}
+
+@inproceedings{generation1,
+  title={Automatic generation of programming exercises and code explanations using large language models},
+  author={Sarsa, Sami and Denny, Paul and Hellas, Arto and Leinonen, Juho},
+  booktitle={Proceedings of the 2022 ACM conference on international computing education research-volume 1},
+  pages={27--43},
+  year={2022}
+}
+
+@article{generation2,
+  title={Software testing with large language models: Survey, landscape, and vision},
+  author={Wang, Junjie and Huang, Yuchao and Chen, Chunyang and Liu, Zhe and Wang, Song and Wang, Qing},
+  journal={IEEE Transactions on Software Engineering},
+  volume={50},
+  number={4},
+  pages={911--936},
+  year={2024},
+  publisher={IEEE}
+}
+
+@article{generation3,
+  title={A survey on safety-critical driving scenario generation—a methodological perspective},
+  author={Ding, Wenhao and Xu, Chejian and Arief, Mansur and Lin, Haohong and Li, Bo and Zhao, Ding},
+  journal={IEEE Transactions on Intelligent Transportation Systems},
+  volume={24},
+  number={7},
+  pages={6971--6988},
+  year={2023},
+  publisher={IEEE}
+}
+
+@inproceedings{bench1,
+  title={Robustnav: Towards benchmarking robustness in embodied navigation},
+  author={Chattopadhyay, Prithvijit and Hoffman, Judy and Mottaghi, Roozbeh and Kembhavi, Aniruddha},
+  booktitle={Proceedings of the IEEE/CVF International Conference on Computer Vision},
+  pages={15691--15700},
+  year={2021}
+}
+
+@article{bench2,
+  title={Embodied agent interface: Benchmarking llms for embodied decision making},
+  author={Li, Manling and Zhao, Shiyu and Wang, Qineng and Wang, Kangrui and Zhou, Yu and Srivastava, Sanjana and Gokmen, Cem and Lee, Tony and Li, Erran Li and Zhang, Ruohan and others},
+  journal={Advances in Neural Information Processing Systems},
+  volume={37},
+  pages={100428--100534},
+  year={2024}
+}
+
+@article{attack,
+title={Adversarial Attack on Black-Box Multi-Agent by Adaptive Perturbation}, volume={40},
+number={35},
+journal={Proceedings of the AAAI Conference on Artificial Intelligence},
+author={Chen, Jianming and Wang, Yawen and Wang, Junjie and Xie, Xiaofei and Hu, Yuanzhe and Wang, Qing and Xu, Fanjiang},
+year={2026},
+month={Mar.},
+pages={29359-29367}
+}
