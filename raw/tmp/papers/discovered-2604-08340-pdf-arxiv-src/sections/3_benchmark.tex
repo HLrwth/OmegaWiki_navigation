@@ -1,0 +1,144 @@
+\input{figs/pokegym}
+\section{PokeGym Benchmark}
+\label{sec:pokegym}
+
+\subsection{Game Environment}
+PokeGym is a visual-centric, long-horizon evaluation benchmark built upon the 3D open-world game \pokeza. 
+%
+Unlike traditional 2D grid-world benchmarks or sandbox-style 3D environments (\eg, Pokémon Red \cite{pokemonred} or Minecraft \cite{minedojo}), this game provides a richer and more challenging setting for VLM-based agents, mainly due to three distinctive properties:
+\begin{enumerate}[nosep, topsep=0pt]
+    \item \textbf{Freely controllable camera with changing viewpoints.}
+    The game camera can be rotated to view the world from different angles.
+    %
+    This makes the observation space highly viewpoint-dependent: key targets may be outside the screen, partially blocked, or only recognizable from specific angles.
+    %
+    As a result, the agent must actively look for useful information by turning the camera, checking nearby areas, and adjusting its distance to objects rather than passively reacting to a fixed view.
+
+    \item \textbf{Visually complex 3D scenes with dense, diverse elements.}
+    The open world contains cluttered geometry (buildings, vegetation), dynamic actors (NPCs, wild Pokémon), interactive props, UI overlays, and multiple depth layers. 
+    To act correctly, the agent needs to disambiguate similar-looking objects, read small text, and reason over spatial relations under lighting changes and occlusion.
+
+    \item \textbf{Structured progression beyond sandbox-style planning.}
+    In contrast to Minecraft \cite{minedojo, dagan2024plancraft, liu2024odyssey}, where long-term planning is often centered on resource gathering, crafting and construction, \pokeza{} features progression that is tied to quests, encounters, and event triggers.
+    %
+    Agents must coordinate exploration, object interaction, battle, and goal completion under delayed and context-specific consequences, making success depend not only on open-ended planning but also on understanding task structure and scripted progression.
+
+\begin{comment}
+    \item \textbf{Rich gameplay and long-horizon dependencies.}
+    Progress is driven by multi-step quests (\eg, exploring, finding an object, and completing a battle), where actions have delayed consequences (unlocking areas, advancing processes, triggering events). 
+    This requires the agent to continuously integrate spatial movement, contextual interaction, and strategic decision-making in a closed-loop manner.
+\end{comment}
+
+\end{enumerate}
+
+\subsection{Task Definitions and Budgets}
+\label{sec::task_definitions}
+PokeGym contains 30 long-horizon tasks spanning three categories: navigation, interaction, and mixed tasks. 
+%
+These categories broadly cover movement to target locations, interaction with objects, and multi-stage tasks that combine multiple gameplay skills. 
+%Detailed descriptions of each task type and the full task list are provided in the supplementary.
+%\cref{sec:appendix_tasks}.
+%
+Further details are provided in the supplementary material.
+%
+To eliminate ambiguity, every task is formalized with 4 components.
+
+\textbf{Initial State:} 
+%Each task is initialized from a corresponding pre-configured save file to ensure all agents face identical starting conditions.
+Each task is initialized from a corresponding pre-configured save file to 
+equalize % standardize
+starting conditions for all agents.
+
+\textbf{Success Criteria:} %Task completion is verified by checking if the memory variables satisfy a predefined threshold condition.
+Task completion is threshold-verified using memory variables 
+(\eg, a navigation goal is complete when the coordinates fall within a predefined bounding box).
+%
+%a navigation goal requires the agent's coordinates
+%
+%aginst
+%to fall within 
+%a precise numerical bounding box.)
+
+\textbf{Fixed Step Budget:} Each task is assigned a fixed budget of environment steps.
+%
+Based on heuristic human demonstrations, the budgets range from 180 to 360 environment steps. 
+
+\textbf{Termination:} An episode terminates under two conditions: (1) Success criteria met; (2) Step budget exhausted.
+
+The relevant information of the tasks is displayed on \Cref{pokegym}.
+
+\subsection{Instruction Granularity \& Cognitive Probes}
+To diagnose the specific bottlenecks of VLM agents, the 30 tasks are derived from 10 distinct quests. 
+%
+We map these tasks across three levels of instruction granularity, varying the information density to probe distinct cognitive capabilities, as illustrated in \Cref{pokegym}.
+
+\textbf{Visual-Guided:} The prompt provides a multi-stage procedural plan with visual anchors (\eg, \textit{"Approach and enter the door of the house, locate and talk to the hotel owner behind the reception desk"}). 
+This setup evaluates the model's visual grounding capability and the ability to map linguistic descriptions to pixel-level features.
+
+\textbf{Step-Guided:} The prompt retains the procedural sub-goals but removes the visual anchors (\eg, \textit{"Approach and enter the door of the house, locate and talk to the hotel owner"}). 
+Without specific visual features, the agent must rely on semantic understanding and common sense to identify generic objects.
+
+\textbf{Goal-Only:} The prompt provides only the ultimate objective (e.g., \textit{"Locate and talk to the hotel owner"}). 
+The agent must autonomously decompose the goal, explore the space, and deduce the intermediate steps. 
+This setting tests long-horizon planning and autonomous exploration capabilities.
+
+By comparing performance across above tiers, we can systematically probe an agent's specific cognitive strengths and bottlenecks.
+
+% By comparing an agent's performance across these three tiers, researchers can disentangle whether a failure stems from visual recognition errors, lack of semantic knowledge, or deficits in long-horizon planning.
+
+\input{figs/interface}
+\subsection{System Architecture}
+\label{sec::interface}
+The architecture of PokeGym is illustrated in \Cref{interface}.
+At a high level, the framework consists of four parts:
+(\emph{i}) an observation interface that provides visual inputs from the environment,
+(\emph{ii}) a VLM-based decision module, optionally augmented with a self-reflection mechanism,
+(\emph{iii}) an action interface that translates model outputs into executable controls, and
+(\emph{iv}) an evaluation interface for automated progress tracking and success verification.
+The environment is built on the Ryujinx emulator implemented in C\#.
+
+\textbf{Observation Interface.}
+PokeGym models the agent as a pure visual learner.
+At each decision step, the agent receives configurable visual observations, with the current front-view frame serving as the default input across all settings.
+To provide richer spatial and temporal context, the observation space can be extended with:
+\begin{itemize}
+    \item \textbf{Previous frame:} the frame before the last executed action, enabling reflection on action outcomes and temporal feedback;
+    \item \textbf{Left and right (L/R) views:} peripheral images that expand the agent's spatial awareness.
+\end{itemize}
+Rather than relying on OS-level screen capture, these RGB observations are directly extracted from GPU textures.
+This design reduces visual acquisition latency, avoids rendering bottlenecks, and eliminates window occlusion issues.
+To ensure fairness, no internal game state is exposed to the agent.
+
+\textbf{VLM Decision Module.}
+Given the visual observations, the VLM produces action decisions based solely on the provided image context and interaction history.
+To further support long-horizon adaptation, we provide an optional self-reflection module.
+When enabled, every $k$ steps (default $k{=}5$), a summarization routine prompts the VLM to analyze recent response history and evaluate the effectiveness of its current strategy.
+The resulting reflection updates the short-term memory $\mathcal{M}_t$, while distilled actionable insights are written into the persistent experience library $\mathcal{E}_t$ through (\texttt{ADD}, \texttt{DEL}, \texttt{MOD}, \texttt{KEEP}) operations.
+This design keeps the context concise while allowing the model to iteratively revise its strategy online, despite the lack of explicit external feedback.
+
+\textbf{Action Interface.}
+PokeGym has two action execution paradigms:
+\begin{itemize}[nosep, topsep=0pt]
+    \item \textbf{Defined high-level actions:} the agent outputs discrete commands (\eg, \texttt{MoveForward}, \texttt{RotateRight}), which are mapped to fixed execution durations in the environment wrapper (\eg, 500\,ms for moving and 200\,ms for rotating);
+    \item \textbf{Parametric control:} the agent directly specifies the maneuver type, execution duration, and continuous joystick values (\eg, $X, Y \in [-1.0, 1.0]$).
+\end{itemize}
+
+To support different planning granularities, we decouple \textbf{decision steps} from \textbf{environment steps}.
+A decision step corresponds to one model query, whereas an environment step corresponds to one physically executed action in the emulator.
+Accordingly, the VLM may output either a single action (1 environment step) or an ordered sequence of actions (3 environment steps) per query.
+For fair comparison, the total budget of environment steps is kept constant across settings.
+
+\textbf{Evaluation Interface.}
+For automated progress tracking and success verification, the environment performs Array of Bytes (AOB) memory scanning at initialization to locate memory addresses associated with map IDs, character coordinates, and quest flags via signature patterns.
+These values are only used by the evaluator and are never exposed to the agent prompt.
+This mechanism enables scalable and cross-machine automatic evaluation under the same game version, removing the need for manual checking.
+
+\textbf{Auxiliary Design.}
+For combat tasks that require high-frequency reactions, we introduce an adaptive pause mechanism that pauses the environment during the reasoning phase and resumes during action execution.
+This prevents differences in VLM inference latency from introducing confounding bias in time-sensitive scenarios.
+
+\subsection{Compliance and Reproducibility}
+PokeGym does not distribute game ROMs, decryption keys, firmware, or any proprietary assets.
+Researchers must legally acquire and dump their own game copies to use the benchmark. 
+Given a legally obtained ROM and the specified game version, PokeGym can be reproduced by combining an open-sourced emulator framework, pre-configured initial save files for each task, and an automatic evaluator that verifies success through signature patterns.
+These components will be released as non-proprietary resources.

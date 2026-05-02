@@ -1,0 +1,445 @@
+\begin{comment}
+\section{Design Details}
+\section{Task Categories}
+\label{sec:appendix_tasks}
+PokeGym contains 30 long-horizon tasks designed to test diverse VLM capabilities. 
+The specific descriptions are as follows:
+\begin{itemize}
+    \item \textbf{Navigation Tasks:} These tasks require the agent to travel from a starting point to a target destination, such as navigating through intricate alleys, locating a specific object, or traversing indoor corridors via elevators. 
+    They primarily evaluate the VLM's long-term spatial memory, path planning and obstacle avoidance.
+    
+    \item \textbf{Interaction Tasks:} The agent must visually locate and engage with specific entities, such as identifying a unique NPC or aligning with an object. 
+    This tests the model's semantic recognition and the physical intuition required to position the character correctly to trigger interaction events.
+    
+    \item \textbf{Mixed Tasks:} These tasks interweave navigation, object interaction, and combat scenarios. 
+    An agent might need to navigate a complex route, locate a target NPC, and subsequently win a multi-turn Pokémon battle. Mixed tasks require the VLM to handle drastic visual context shifts (e.g., from open-world exploration to battle interfaces) and execute prolonged, multi-stage sequential plans where early errors can cascade into irreversible episode failures.
+\end{itemize}
+
+\section{Cross-Granularity Analysis}
+The performance of Qwen3.5-Plus of Mixed task is consistently weak across all granularities, remaining at 26.67\% in Visual-Guided and Step-Guided and further falling to 20.00\% in Goal-Only. 
+This indicates that it struggles when navigation, interaction and combat must be coordinated within one trajectory. 
+This points to limited cross-step integration and weak task-state tracking, which become critical in Mixed scenarios.
+\end{comment}
+
+\section{Detailed Comparison with Benchmarks}
+\label{app:extended_comparison}
+
+We conduct a detailed comparison with three representative benchmarks in \Cref{tab:detailed_bench_cmp}.
+%
+Specifically, we consider: 
+\begin{enumerate}
+    \item ALFRED \cite{ALFRED}, a classic embodied benchmark in a realistic indoor environment.
+    \item Minecraft-based, a widely adopted game benchmark.
+    \item Cradle-based \cite{cradle}, an agent benchmark in general AAA games.
+\end{enumerate}
+
+%1) A classic embodied benchmark in a realistic indoor environment, ALFRED \cite{alfred}. 2) A widely adopted game-based environment, Minecraft. 3) A general AAA game agent benchmark in Cradle \cite{cradle}. 
+%
+Through these comparisons, we aim to clarify how PokeGym differs from prior environments in terms of environmental realism, observation conditions, task design, and evaluation protocol. 
+
+Overall, these benchmarks together highlight the distinctive position of PokeGym as a scalable and visually grounded testbed for embodied agents.
+
+\input{tables/detailed_bench_cmp}
+
+\section{Quantitative Complexity Analysis}
+\label{app:complexity_analysis}
+
+To mathematically illustrate the challenge PokeGym poses to Vision-Language Models (VLMs), we quantify the environment's complexity across three fundamental dimensions: state space, action space, and decision horizon.
+
+\subsection{State Space Complexity}
+We simplify the analysis by omitting the environmental states (\eg, dynamic NPCs) and focus on the spatial state. 
+%
+This state can be represented as $s = (x, z, \theta)$, where $(x, z)$ denotes the horizontal position and $\theta$ represents the camera yaw angle. 
+%
+We explicitly omit the vertical coordinate $y$ and the camera pitch angle, as they remain nearly constant in our evaluated tasks. 
+
+To estimate the size of the state space $|S|$, we discretize the map with a spatial step size of $\Delta d = 1$ unit and the viewing direction with an angular step size of $\Delta \theta = 1^\circ$. Let $A$ denote the map area.
+The resulting state space size can be approximated as:
+\begin{equation}
+	|S| \approx \left( \frac{A}{\Delta d^2} \right) \times \left( \frac{360^\circ}{\Delta \theta} \right).
+\end{equation}
+
+Since map sizes vary across tasks in PokeGym, we further estimate the state space range using the smallest map with area $A_{\min} = 186.65$ and the largest map with area $A_{\max} = 2418.12$:
+\begin{equation}
+	|S_{\min}| \approx \lceil 186.65 \rceil \times 360 = 187 \times 360 = 67,320,
+\end{equation}
+\begin{equation}
+	|S_{\max}| \approx \lceil 2418.12 \rceil \times 360 = 2419 \times 360 = 870,840.
+\end{equation}
+
+This demonstrates that even under a highly simplified assumption with coarse discretization, the agent still faces a massive state space relying purely on visual observations.
+
+\subsection{Action Space Complexity}
+\label{action_space_complexity}
+We analyze the action space complexity under two control paradigms:
+
+\textbf{1. Defined High-level Actions (Discrete).}
+In this paradigm, the agent selects from a pre-defined set of 7 discrete macro-actions (\eg, MoveForward, RotateLeft). 
+%
+Since three actions are executed per query, the size of the discrete action space per decision step is:
+\begin{equation}
+	|A_{discrete}| = |A_{base}|^k = 7^3 = 343.
+\end{equation}
+
+\textbf{2. Parametric Control (Continuous).}
+This paradigm enables fine-grained manipulations where an individual action consists of an Action Type (Left Stick, Right Stick, or Button A) and corresponding continuous parameters.
+%
+Specifically, joystick actions require $X$ and $Y$ coordinates ($-1.0$ to $1.0$) along with a hold duration $t$, whereas Button A only requires the duration $t$. 
+%
+To quantify this space, we discretize $X$ and $Y$ with a step of $0.1$ (yielding $21$ possible values per axis), and the duration $t \in[0, 2000\text{ms}]$ with a step of $100\text{ms}$ (yielding $21$ possible values). 
+%
+The size of a single parametric action space $|A_{single\_para}|$ is the sum of all joystick and button combinations. 
+%
+Given that the agent outputs a sequence of $3$ actions per query, the total parametric action space per decision step $|A_{parametric}|$ is calculated as follows:
+\begin{align}
+	|A_{single\_para}| &= \underbrace{(2 \times 21 \times 21 \times 21)}_{\text{Left \& Right Sticks}} + \underbrace{21}_{\text{Button A}} = 18,543, \\
+	|A_{parametric}| &= (18,543)^3 \approx 6.38 \times 10^{12}.
+\end{align}
+
+Such an enormous action space requires VLMs to possess an extremely high level of physical intuition and precise multi-step execution capability.
+
+\subsection{Decision Horizon Complexity}
+We evaluate the game tree complexity $\mathcal{O}(b^d)$, where $b$ represents the effective branching factor per environment step and $d$ is the maximum decision depth. 
+%
+According to our task budgets, the maximum effective horizon reaches up to $d = 360$ environment steps. 
+
+For the discrete high-level action paradigm, the effective branching factor is $b_{\text{discrete}} = 7$. For the continuous parametric control paradigm, based on our prior discretization in \Cref{action_space_complexity}, the branching factor expands to $b_{\text{parametric}} = 18,543$. Then the sizes of the decision trees for the two paradigms are calculated as:
+\begin{align}
+	\text{Game Tree Size}_{\text{Discrete}} &\approx \mathcal{O}(7^{360}) \approx 10^{304}, \\
+	\text{Game Tree Size}_{\text{Parametric}} &\approx \mathcal{O}(18,543^{360}) \approx 10^{1536}.
+\end{align}
+
+This explosion highlights that brute-force exploration or short-sighted planning is intractable in PokeGym. To succeed, the VLM must maintain a coherent, long-term semantic plan and robust error-recovery strategies.
+
+\section{Qualitative Complexity Analysis}
+Unlike traditional grid-worlds or simplified voxel-based simulators, PokeGym is built upon a modern game engine and presents a diverse set of realistic physical and visual challenges. 
+As illustrated in \Cref{fig:env_complexity}, agents in PokeGym must handle partial observability, visual ambiguity, lighting variability, topological complexity and element density.
+\Cref{fig:long_horizon_trajectories} showcases qualitative trajectories of our tasks, highlighting the prolonged decision horizon required. 
+
+\section{Details of the Automatic Evaluation Pipeline}
+To enable scalable and reproducible evaluation, PokeGym uses an automatic memory-based verifier instead of manual inspection.
+We explain this process using the player coordinate $y$ as an example in the following sections.
+In \pokeza, the $y$ coordinate corresponds to the vertical direction in the game world: moving upward increases $y$, while moving downward decreases $y$.
+The pipeline includes feature signatures extraction and Array of Bytes (AOB) memory scanning.
+
+\subsection{Feature Signatures Extraction}
+Because raw memory addresses are not stable across restarts, we extract feature signatures, which are stable byte patterns around the target variable, so that the variable can be relocated later.
+This process consists of four steps: (1) initial unknown-value scan, (2) motion-based filtering, (3) binary elimination through value locking, and (4) repeated runs for stable signature discovery.
+
+\textbf{Step 1: Initial unknown-value scan.}
+We attach a memory-editing tool (\eg, Cheat Engine) to the emulator process and perform an initial scan with unknown values under the single-precision float type (the value type of $y$ coordinate).
+This yields a large candidate set of memory addresses.
+
+\textbf{Step 2: Motion-based filtering.}
+We then reduce the candidate set by repeatedly moving the player character and filtering according to how the value should change:
+\begin{itemize}[nosep, topsep=0pt]
+	\item move the character up or down and keep only changed values;
+	\item keep the character stationary and keep only unchanged values;
+	\item move upward and keep only values that increase;
+	\item move downward and keep only values that decrease.
+\end{itemize}
+These filters are applied iteratively until the number of remaining candidates stabilizes and cannot be reduced further by simple motion-based constraints.
+
+\textbf{Step 3: Binary elimination through value locking.}
+The remaining candidates still typically contain many correlated values, including derived variables, cached copies, or unrelated states that happen to co-vary with movement.
+%
+To isolate the memory address that actually controls the player position, we perform a binary elimination procedure.
+
+Specifically, we split the candidate addresses into two halves and use the memory-editing tool to lock one half, preventing those values from changing.
+We then move the character vertically:
+\begin{itemize}[nosep, topsep=0pt]
+	\item if the character becomes stuck or cannot move smoothly in the vertical direction, then the true controlling address is among the locked half;
+	\item if the character can still move freely, then the true address is among the unlocked half.
+\end{itemize}
+We recursively repeat this halving procedure until a single address or a very small set of addresses remains.
+%
+We then record the target address and the bytes in a local neighborhood around it.
+This step distinguishes values that merely reflect position from the variable that can causally control it.
+
+\textbf{Step 4: Repeated runs for stable signature discovery.}
+To derive a relocatable signature, we repeat Step 3 multiple times (typically three to four independent repetitions), each time after restarting or reloading the game state and rediscovering the same target variable.
+%
+For each repetition, we record the memory bytes in the surrounding region.
+
+We then compare these local byte regions across repetitions and search for identical byte subsequences that consistently appear before or after the target variable.
+%
+These repeated, stable byte sequences are used as \textbf{feature signatures}.
+%
+These feature signatures are robust across game restarts and different machines, enabling reliable relocation of the corresponding states.
+
+\begin{algorithm}[htbp]
+	\caption{Feature Signature Extraction}
+	\label{alg:signature_extraction}
+	\begin{algorithmic}[1] % [1] 表示每一行都显示行号
+		\Require Emulator memory space $\mathcal{M}$, Value type $\tau$ (\eg, float), Neighborhood size $\Delta$, Repetitions $N$
+		\Ensure Set of stable feature signatures $\mathcal{S}$
+		
+		\State $\mathbb{B} \leftarrow \emptyset$ \Comment{Stores local byte regions across different restarts}
+		
+		\For{$i = 1$ \textbf{to} $N$}
+		\State $C \leftarrow \Call{InitialScan}{\mathcal{M}, \tau}$ \Comment{\textbf{Step 1:} Unknown-value scan}
+		
+		\Repeat \Comment{\textbf{Step 2:} Motion-based filtering}
+		\State $L \leftarrow |C|$
+		\State $C \leftarrow \{ c \in C \mid \Delta\text{val}(c) \neq 0 \text{ on \textsc{Move}} \}$
+		\State $C \leftarrow \{ c \in C \mid \Delta\text{val}(c) = 0 \text{ on \textsc{Idle}} \}$
+		\State $C \leftarrow \{ c \in C \mid \Delta\text{val}(c) > 0 \text{ on \textsc{MoveUp}} \}$
+		\State $C \leftarrow \{ c \in C \mid \Delta\text{val}(c) < 0 \text{ on \textsc{MoveDown}} \}$
+		\Until{$|C| = L$} \Comment{Iterate until candidate set size stabilizes}
+		
+		\While{$|C| > 1$} \Comment{\textbf{Step 3:} Binary elimination}
+		\State Split $C$ into two disjoint subsets: $C_{\text{lock}}$ and $C_{\text{free}}$
+		\State \Call{LockMemoryValues}{$C_{\text{lock}}$}
+		\State \Call{AttemptVerticalMovement}{}
+		\If{character becomes stuck}
+		\State $C \leftarrow C_{\text{lock}}$ \Comment{Target is locked}
+		\Else
+		\State $C \leftarrow C_{\text{free}}$ \Comment{Target is free}
+		\EndIf
+		\State \Call{UnlockMemoryValues}{$C_{\text{lock}}$}
+		\EndWhile
+		
+		\State $addr^* \leftarrow $ the single remaining element in $C$
+		\State $B_i \leftarrow \Call{ExtractByteRegion}{\mathcal{M}, addr^*, \Delta}$ \Comment{Store bytes}
+		\State $\mathbb{B} \leftarrow \mathbb{B} \cup \{B_i\}$
+		\State \Call{RestartGame}{}
+		\EndFor \Comment{\textbf{Step 4:} Repeated runs for stable discovery}
+		
+		\State $\mathcal{S} \leftarrow \Call{FindCommonSubsequences}{\mathbb{B}}$ \Comment{Extract signatures}
+		\State \Return $\mathcal{S}$
+	\end{algorithmic}
+\end{algorithm}
+
+\subsection{AOB-Based Memory Scanning}
+After discovering stable signatures offline, the evaluator uses AOB scanning at runtime to relocate the corresponding memory addresses at the beginning of each episode.
+
+\textbf{Signature definitions.}
+Wildcard tokens (\texttt{XX}) indicate bytes that may vary across runs and should be ignored during matching, while their actual stored values represent the target game state.
+
+In our implementation, the map signature is defined as a fixed 8-byte header followed by 32 wildcard bytes (the map string):
+\begin{equation}
+	\texttt{mapSignature} = \texttt{header} \; || \; \underbrace{\texttt{XX XX \dots XX}}_{32\ \text{bytes}},
+\end{equation}
+where $||$ denotes concatenation.
+The other signatures are similarly defined as short fixed byte patterns with wildcard gaps.
+
+\input{tables/gpt5.4}
+
+
+\textbf{Memory-region filtering.}
+Rather than scanning every memory page indiscriminately, the scanner filters regions using Windows memory metadata obtained via \texttt{VirtualQuery}.
+Only regions satisfying all of the following conditions are scanned:
+\begin{itemize}[nosep, topsep=0pt]
+	\item \texttt{MEM\_COMMIT}: the memory page is committed;
+	\item \texttt{PAGE\_READWRITE}: the page is readable and writable;
+	\item \texttt{MEM\_MAPPED}: the page is mapped memory.
+\end{itemize}
+This reduces unnecessary scanning and focuses the search on regions where emulator-managed game state is most likely to reside.
+
+\textbf{Wildcard matching.}
+The matcher then performs byte-wise comparison between candidate memory locations and the signature.
+%
+An address is considered a match if every non-wildcard byte agrees with the corresponding memory byte.
+
+\input{tables/leaderboard}
+
+\textbf{Success checking during episode execution.}
+Once all addresses are found, the evaluator stores them and uses them for automatic progress tracking.
+%
+At the end of each executed action sequence, the environment reads the relevant in-memory values and checks whether the success condition is satisfied.
+%
+If the success condition is met, the episode terminates immediately as successful. Otherwise, execution continues until the step budget is exhausted.
+
+
+
+\subsection{Robustness and Practicality}
+The proposed automatic evaluation pipeline has two practical advantages.
+%
+First, it removes the need for manual annotation or human judgment during benchmark evaluation.
+%
+Second, because it relies on byte signatures rather than hard-coded raw addresses, it remains stable across repeated runs and different machines under the same game version.
+%
+At the same time, these memory values are used strictly for evaluation and are never provided to the agent, preserving the visual-only nature of the benchmark.
+
+\input{figs/four_fail}
+
+\section{Extended Experiments and Leaderboard}
+\label{app:extended_eval_leaderboard}
+\subsection{Extended Experiments}
+We further extend our main experiments by evaluating GPT-5.4 \cite{gpt5.4}, GPT-5.4-mini \cite{gpt5.4mininano}, and GPT-5.4-nano \cite{gpt5.4mininano} in \Cref{tab:gpt5.4}.
+
+\textbf{The GPT-5.4 series exhibits a capability-scaling law that correlates with model size.}
+%
+The flagship model, GPT-5.4, demonstrates particularly strong performance, achieving an average Success Rate (SR) of 60.00\% under the Visual-Guided setting and 54.44\% under the Step-Guided setting, outperforming its smaller counterparts.
+%
+Conversely, the lightweight model, GPT-5.4-nano, struggles in complex scenarios, failing completely (0.00\% SR) in the Goal-Only Mixed tasks.
+%
+Overall, these results highlight a pronounced performance gap within the GPT-5.4 family and further confirm the importance of model scale for embodied game-playing agents.
+
+
+
+\subsection{PokeGym Leaderboard}
+We aggregate the results of all 11 evaluated models into the PokeGym leaderboard, together with a random baseline that randomly selects from the available actions and is evaluated with 5 runs per task, as shown in \Cref{tab:leaderboard_full}.
+%
+Its near-zero overall success rate (2.22\%) suggests that the benchmark cannot be solved by chance and requires non-trivial planning and instruction grounding.
+
+The leaderboard shows that proprietary models occupy the top tier, with Gemini-3-Pro (58.70\%), GPT-5.2 (58.70\%), and GPT-5.4 (53.33\%) ranking among the strongest performers.
+%
+In particular, Gemini-3-Pro and GPT-5.2 share first place, reflecting their superior adaptability to complex 3D open-world scenarios, ranging from long-horizon spatial navigation to dynamic interactions based on pure-pixel inputs.
+%
+Meanwhile, the leading open-weight model, Qwen3-VL-30B, achieves a highly competitive 52.04\% Overall SR, securing the 5th place and closely following the top proprietary models. 
+%
+Consequently, this leaderboard offers a comprehensive reference for future research in generalist embodied agents.
+
+\section{Qualitative Analysis of Failures}
+\input{figs/locations}
+\subsection{Case Studies of the Four Failure Types}
+To bridge the gap between the agent's semantic reasoning and its micro-level physical execution, we classify episode failures into four distinct types, with representative case studies shown in \Cref{fig:four_fail}:
+\begin{enumerate}
+    \item \textbf{Unaware Deadlock.} This failure occurs when a physically trapped agent hallucinates progress, completely oblivious to the collision.
+    \item \textbf{Aware Deadlock.} In this scenario, the agent explicitly recognizes the barrier but lacks the spatial intuition to execute a valid escape maneuver. 
+    \item \textbf{Lost.} This category describes aimless wandering where the agent makes physical movement but fails to spot the target. 
+    \item \textbf{Execution Failure.} This failure emerges when the agent successfully spots the target but struggles with precise final-step operations, such as getting snagged by adjacent micro-geometry, failing to trigger the correct interactive prompt or spamming the interaction button from slightly outside the valid trigger range.
+\end{enumerate}
+%The case studies are shown in \Cref{fig:four_fail}.
+
+
+
+\subsection{Obstacles of Unaware Deadlocks}
+We collect the locations where unaware deadlocks occur, count their frequencies, and select the positions with relatively high occurrence rates. 
+Based on the structural characteristics of the obstacle scenes, we group them into three representative categories in \Cref{fig:locations}.
+
+\input{tables/diff_bench}
+\input{figs/Correlation_Heatmap}
+\textbf{Visually permeable barriers} refer to cases where the visible background appears traversable, but the actual physical boundary blocks the agent. In such scenes, the agent tends to infer navigability from distant open space, such as grass, trees, houses, or other visible regions beyond the barrier, while neglecting the rigid collision constraints imposed by pillars, fences, or similar structures. As a result, the agent repeatedly attempts to move toward an apparently open direction and becomes stuck.
+
+\textbf{Irregular micro-geometries} describe situations where the agent can correctly avoid large, salient walls at the macro level, but fails to account for the collision boundaries of small adjacent objects, such as plants or NPCs. Although the global path appears identifiable, these local micro-props create narrow or blocked passages that the agent does not model properly, which causes repeated failed movement attempts and deadlocks.
+
+\textbf{Misleading interactive elements} correspond to scenes containing task-irrelevant interactive objects, such as doors or elevators. In these cases, the agent over-attributes affordance to the interactive object and persistently chooses interaction as the next action, even when the object is irrelevant to task completion or cannot resolve the current navigation state. 
+This leads to cyclical, unproductive behaviors and eventually unaware deadlocks. 
+
+Overall, these examples show that unaware deadlocks are not randomly distributed, but are strongly associated with recurring obstacle patterns that exploit failures in traversability estimation, fine-grained collision reasoning, and relevance judgment.
+This suggests that current VLMs still over-rely on appearance-level semantics and affordance priors, while lacking robust grounded reasoning about local physical constraints.
+
+%\input{figs/behavior}
+%\input{figs/fail}
+
+
+\input{figs/Correlation_Scatter}
+\input{figs/Correlation_LineChart}
+\section{Correlation Analysis with Benchmarks}
+\label{app:correlation_external}
+
+To better understand what aspects of VLM-agent capability are captured by PokeGym, we further analyze how model performance on PokeGym correlates with a diverse set of established external benchmarks.
+We conduct the analysis on the five frontier VLMs (Gemini-3-Pro, GPT-5.2, Qwen3-VL-30B, Qwen3.5-122B, Qwen3.5-35B).
+We include 8 external benchmarks that cover complementary capability regimes:
+\begin{itemize}
+	\item \textbf{General multimodal reasoning:} MMMU-Pro \cite{mmmupro}, VideoMMMU \cite{videommmu}, CharXiv-R \cite{charxivr}.
+	\item \textbf{Scientific / expert knowledge reasoning:} GPQA \cite{gpqa}, Humanity's Last Exam (HLE) \cite{humanlastexam}.
+	\item \textbf{GUI / grounded understanding:} ScreenSpot-Pro \cite{screenspotpro}.
+	\item \textbf{Agentic software task solving:} SWE-Bench Verified \cite{swebench}.
+	\item \textbf{Interactive agent benchmark:} Text-Arena \cite{arena}.
+\end{itemize}
+
+For each model, we compare its PokeGym success rates against its scores on external benchmarks (reported on \Cref{tab:comprehensive_benchmark}), and compute Pearson correlation coefficients across models.
+A preliminary overview of the Pearson correlation matrix (\Cref{fig:corr_heatmap}) reveals that while some PokeGym task categories exhibit strong alignments with specific external benchmarks, others show near-zero or negative correlations. 
+These results suggest that, rather than acting as a monolithic score, PokeGym decomposes VLM-agent ability into multiple strata, some partially reflected by existing evaluations and others largely orthogonal to them.
+This supports our design goal of using instruction granularity and task type not only as difficulty controls, but also as diagnostic probes of different embodied cognitive bottlenecks.
+
+\subsection{Scatter Plots Analysis}
+\label{app:scatter_analysis}
+\Cref{fig:corr_scatter} presents scatter plots between each PokeGym setting (Step-Guided, Goal-Only, Mixed) and the benchmark that shows the strongest or most relevant association.
+
+\textbf{Step-Guided primarily probes structured multi-step instruction following with semantic grounding.} Step-Guided is most strongly associated with Text-Arena (Pearson $r=0.81$).
+This is notable because the two evaluation settings differ substantially: Text-Arena is a text-based interactive benchmark, whereas PokeGym is fully visual and embodied.
+The transfer therefore likely does not come from low-level perception, but from the ability to execute coherent multi-step action sequences under partially specified instructions.
+At the same time, the correlation is not perfect, indicating that Step-Guided in PokeGym still requires additional embodied abilities beyond those captured by a text-based benchmark.
+
+\textbf{Goal-Only draws on a combination of autonomous task decomposition, semantic grounding, and long-horizon embodied control.} Goal-Only is moderately associated with both Text-Arena (Pearson $r=0.66$) and ScreenSpot-Pro (Pearson $r=0.63$).
+Text-Arena focuses on text-based interactive decision-making, ScreenSpot-Pro focuses on visual grounding, whereas Goal-Only in PokeGym requires acting in a fully visual and embodied environment without procedural scaffolding.
+The transfer therefore likely does not come from any single ability in isolation, but from the combination of grounding underspecified goals, decomposing them into executable subgoals, and carrying out interactive actions over long horizons.
+At the same time, the correlations are only moderate, indicating that Goal-Only in PokeGym still requires additional embodied abilities beyond those captured by either a text-based interactive benchmark or a visual grounding benchmark alone.
+
+\textbf{Mixed draws in part on visual grounding, but also depends heavily on additional sequential and embodied skills.} Mixed is moderately associated with ScreenSpot-Pro (Pearson $r=0.45$).
+ScreenSpot-Pro focuses on visual target localization in screen-like observations, whereas Mixed in PokeGym requires acting across interleaved phases of navigation, interaction, and battle transitions under drastically changing visual contexts.
+What transfers across the two benchmarks is therefore more plausibly the ability to recognize task-relevant objects and interface cues, rather than the full set of competencies required by Mixed. To perform well in Mixed, an agent must additionally preserve behavioral consistency through phase changes and sustain effective actions over long horizons.
+Accordingly, the modest correlation suggests that Mixed in PokeGym depends on a broader range of embodied and sequential capabilities not captured by a visual grounding benchmark alone, such as robustness over extended trajectories, adaptation to changing task regimes, and resilience to irreversible compounding errors.
+
+\subsection{Trend Lines Analysis}
+\label{app:line_analysis}
+
+\Cref{fig:corr_profile} summarizes how three representative PokeGym dimensions (Interaction, Navigation, and Visual-Guided) correlate with each external benchmark.
+
+\textbf{Interaction is the dimension most consistently aligned with external benchmarks.}
+Its correlations are uniformly positive and relatively high, including $r=0.69$ with MMMU-Pro, $0.77$ with VideoMMMU, $0.88$ with ScreenSpot-Pro, $0.78$ with GPQA, and $0.78$ with Text-Arena, suggesting that stronger general frontier-model capability usually translates into better interaction performance. This pattern is also intuitive from the task structure: Interaction requires identifying semantically meaningful entities and acting at the correct location, which overlaps with multimodal understanding, visual grounding, and action execution. The especially strong correlation with ScreenSpot-Pro indicates that grounded target localization is central, while the substantial correlations with reasoning-oriented benchmarks further show that successful interaction depends not only on perception but also on semantic interpretation.
+
+\textbf{Navigation is the least covered by existing benchmarks.}
+This is evidenced by its weak or negative correlations with nearly all of these benchmarks, including $r=-0.42$ with MMMU-Pro, $r=-0.41$ with VideoMMMU, $r=-0.80$ with ScreenSpot-Pro, $r=-0.50$ with GPQA, and $r=-0.13$ with Text-Arena.
+This suggests that strong performance on mainstream multimodal, grounding, or knowledge benchmarks does not predict embodied navigation ability. The reason is that Navigation relies on persistent spatial memory, path planning, obstacle avoidance, and stable long-horizon control, which are only weakly captured by mostly static or short-horizon evaluations.
+
+\textbf{Visual-Guided probes a distinct and poorly transferred capability.}
+Its correlations with other benchmarks are mostly negative, ranging from $-0.41$ to nearly $0.00$, and dropping to $-0.66$ with Text-Arena.
+Although this setting provides the most prompt information, that information mainly comes as fine-grained visual anchors, making the task less about abstract reasoning and more about precise language-to-pixel grounding during execution. 
+The strong negative correlation with Text-Arena further shows that textual interactive competence transfers poorly to this visually anchored embodied setting.
+
+\section{Token Consumption and API Cost}
+\Cref{tab:token_and_cost} reports the average token consumption per episode across three prompting settings. 
+%
+For all models, we set the reasoning or thinking effort to the minimum level allowed by each model or API, in order to make token usage and cost comparisons as fair and consistent as possible.
+%
+In the following, we examine the results from two perspectives: comparisons among closed-source models and comparisons among open-source models.
+
+\input{tables/cost}
+
+\subsection{Comparisons Among Closed-Source Models}
+\textbf{The large disparity in token consumption and cost.} 
+Gemini-3-Pro is the most token-intensive and costly model under all three settings, reaching \(388\text{k}\), \(277\text{k}\), and \(341\text{k}\) total tokens per run, with the highest per-run cost of \$1.246 in the Visual-Guided setting.
+%
+At the other extreme, GPT-5.4-nano is by far the cheapest closed-source option, costing only \$0.036, \$0.038, and \$0.043 per run across the three settings, despite using \(85\text{k}\) to \(102\text{k}\) total tokens.
+%
+Among the GPT models, GPT-5.4 is more token-efficient than GPT-5.2, requiring \(64\text{k}\)–\(78\text{k}\) total tokens compared with \(82\text{k}\) for GPT-5.2. 
+%
+However, its cost per run is higher, at \$0.285–\$0.345, compared with \$0.266 for GPT-5.2.
+These results indicate a substantial efficiency gap.
+
+\textbf{The difference in sensitivity to instruction granularity.} 
+GPT-5.2 remains perfectly stable across all three settings, with identical input, output, total token counts, and cost, indicating minimal sensitivity to instruction granularity.
+Claude-Sonnet-4.6 is also relatively stable, varying only slightly from \(191\text{k}\) to \(203\text{k}\) total tokens and from \$0.840 to \$0.888 in cost.
+In contrast, Gemini-3-Pro shows the largest variation, ranging from a minimum of \(277\text{k}\) total tokens in Step-Guided to a maximum of \(388\text{k}\) in Visual-Guided.
+The GPT-5.4 series exhibits moderate variation: GPT-5.4 increases from \(64\text{k}\) to \(78\text{k}\) total tokens from Visual-Guided to Goal-Only, while GPT-5.4-mini and GPT-5.4-nano show similar but smaller upward trends.
+Overall, GPT-5.2 and Claude-Sonnet-4.6 are the most stable across instruction granularities, the GPT-5.4 family shows moderate sensitivity, and Gemini-3-Pro is the most sensitive.
+
+\subsection{Comparisons Among Open-Source Models}
+\textbf{The noticeably higher token overhead of GLM-4.6V.}
+GLM-4.6V consistently produces the highest total token usage among open-source models: \(137\text{k}\) under Visual-Guided and \(132\text{k}\) under both Step-Guided and Goal-Only. 
+%
+This is mainly due to its exceptionally large output token counts (\(68\text{k}\), \(63\text{k}\), and \(59\text{k}\)), which are more than double those of most other open-source models. 
+%
+This suggests that GLM-4.6V tends to generate substantially more verbose responses, making it the least token-efficient option within the open-source set.
+
+\textbf{The relatively stable response to instruction granularity.}
+Most open-source models remain fairly stable across prompting settings.
+For example, Qwen3.5-35B varies only from \(81\text{k}\) to \(84\text{k}\), and Qwen3-VL-30B from \(88\text{k}\) to \(95\text{k}\). Qwen3.5-Plus also remains reasonably stable, with only an \(8\text{k}\) spread across settings.
+Overall, the open-source group demonstrates tighter token control than the more variable closed-source models such as Gemini-3-Pro, while still showing clear differences in efficiency across model families.
+
+
+
+\section{Limitations and Future Work}
+PokeGym currently focuses on pure-pixel RGB observations, which provides a clean testbed for visual grounding and spatial reasoning but omits other important sensory modalities. In both real-world settings and complex interactive environments, auditory perception is a fundamental channel for decision-making, often conveying information that is unavailable or less salient in vision alone. 
+In games, for example, audio cues can signal dialogue, environmental events, nearby threats, and changes in state that are crucial for timely and effective action. 
+A natural future direction is therefore to augment the benchmark with real-time audio input, enabling the evaluation of genuinely multi-modal embodied agents and bringing the setting closer to how humans perceive and act in the world.
+
+PokeGym presently functions primarily as a zero-shot and few-shot evaluation benchmark. 
+While this design is suitable for capability assessment, it does not yet support large-scale agent training. 
+Given that our AOB memory-scanning framework can be adapted to produce dense automated rewards, an important next step is to release PokeGym as an interactive environment for reinforcement learning and imitation learning. 
+This would broaden its utility from evaluation to training, and support the development of generalist agents for long-horizon decision-making in open-world settings.
+
+
+\section{Prompts for PokeGym}
+\label{app:prompts}
+
+The prompts used for agent planning are shown in \Cref{high_level_prompt}, \Cref{parametric_prompt}, and the prompts for self-reflection are shown in \Cref{summary_prompt}, \Cref{refine_prompt}, \Cref{revise_prompt}.
+
+\input{figs/complex}
+\input{figs/long}
+\input{figs/prompt}

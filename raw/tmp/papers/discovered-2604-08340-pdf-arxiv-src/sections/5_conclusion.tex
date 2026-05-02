@@ -1,0 +1,32 @@
+\section{Conclusion}
+
+We present PokeGym, a rigorous benchmark that resolves the fundamental tension between environmental realism and scalable evaluation in embodied game VLM research. By enforcing strict code-level isolation, agents operate solely on raw RGB observations while an independent evaluator verifies success via AOB memory scanning. 
+%
+This design enables the first automated assessment of long-horizon, visually-driven decision-making in complex 3D open-world games. 
+%
+Our analysis across 8 VLMs reveals that physical deadlock recovery, rather than high-level planning, constitutes the primary bottleneck, highlighting the need to integrate explicit spatial intuition into VLM architectures. 
+%
+Furthermore, the identified metacognitive divergence between model tiers, where weaker models suffer from Unaware Deadlocks while stronger models exhibit Aware Deadlocks, suggests that failure mitigation strategies must be capability-specific.
+
+%We presented PokeGym, a rigorous benchmark resolving the tension between environmental complexity and scalable evaluation. 
+%
+%Our analysis across 8 VLMs reveals that physical deadlock recovery, rather than high-level planning, is the primary bottleneck-highlighting the need to integrate explicit spatial intuition into VLM architectures. 
+%
+%The identified metacognitive divergence between model tiers further suggests that failure mitigation strategies must be capability-specific.
+
+%We introduced PokeGym, a visually-driven 3D benchmark evaluating VLMs in long-horizon, open-world tasks using pure-pixel inputs and automated verification.  
+%Across 30 tasks, it provides tools to reveal VLM bottlenecks at both the macro-cognitive and micro-physical levels, key failure causes, and how visual input density, action execution strategies, and self-reflection shape embodied performance. 
+
+% In this work, we introduced PokeGym, a visually-driven benchmark designed to evaluate VLMs in complex, long-horizon open-world environments. 
+% By enforcing strict code-level isolation and utilizing automated memory scanning for progress verification, PokeGym provides a highly authentic, scalable, and reproducible testbed that mandates pure-pixel observations for embodied agents. 
+% Our suite of 30 tasks, structured across three instruction granularities, disentangles the cognitive capabilities of visual grounding, semantic reasoning, and autonomous exploration.
+
+% Through macro-to-micro behavioral analyses and systematic failure diagnoses, we uncover bottlenecks in current VLMs. 
+% We identify unrecoverable physical deadlocks as the barrier to task success, characterized by trapped agents devolving into high-entropy flailing. 
+% Our diagnosis reveal a metacognitive divide: weaker models suffer from Unaware Deadlocks, while advanced models face Aware Deadlocks. 
+% We further demonstrated that physically resolving these traps directly improves outcomes, outperforming purely textual feedback. 
+% Moreover, our targeted ablations revealed that fusing dense spatio-temporal visual inputs triggers information overload, multi-step macro-planning outperforms fine-grained parametric control, and the utility of metacognitive self-reflection is contingent upon the agent's foundational reasoning capacity.
+
+% Ultimately, PokeGym underscores the necessity of shifting evaluation paradigms from static perception to dynamic, closed-loop embodied interactions. 
+% We humbly hope that our benchmark serves as a testbed for vision-language agents, and that the preliminary insights derived from it help inform their future optimization.
+% We will release the non-proprietary components of PokeGym to the community, including the environment, frameworks, pre-configured initial save files, and the automatic evaluator.

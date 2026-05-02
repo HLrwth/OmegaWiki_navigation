@@ -1,0 +1,251 @@
+\section{Experiments}
+\label{sec:experiments}
+\subsection{Experimental Design Overview}
+The proposed benchmark can differentiate models across distinct embodied capabilities (capability coverage), offers interpretable diagnosis of both cognitive and physical failure modes (diagnosticity), and supports controlled analysis of interventions and design choices (actionability).
+It is designed not only to report model rankings but also to serve as a useful evaluation instrument.
+
+\textbf{Capability coverage.}
+We evaluate a diverse set of VLMs under three instruction granularities.
+This design enables our benchmark to distinguish models along multiple embodied capabilities, including visual grounding, semantic reasoning, and long-horizon planning.
+Rather than collapsing these abilities into a single undifferentiated score, our benchmark reveals fine-grained performance differences across models.
+
+\textbf{Diagnosticity.}
+Beyond final task success, we analyze the execution process through trajectory-level physical metrics and detailed failure categories.
+It reveals why agents fail, rather than merely indicating failure outcomes.
+This diagnostic value enables systematic failure decomposition across models and task settings.
+
+\textbf{Actionability.}
+Finally, we perform intervention and ablation studies, including deadlock interventions, visual-context ablations, action-execution strategies, and self-reflection analysis.
+These support flexible combinations of diverse configurations and enables close inspection of model behaviors.
+This modular design yields actionable insights by pinpointing bottlenecks and providing targeted guidance for improving model and agent architectures. 
+
+\input{tables/vlm_comparsion}
+
+\subsection{Implementation Details}
+We evaluate diverse VLMs, encompassing both open-weight models (GLM-4.6V \cite{glm4.6v}, Qwen 3/3.5 series \cite{qwen3vl,qwen3.5, qwen3.5plus}) and closed-source proprietary models (GPT-5.2 \cite{GPT5.2}, Gemini-3-Pro \cite{gemini3pro}, and Claude-Sonnet-4.6 \cite{claudesonnet4.6}). 
+Each setting is evaluated with $5$ trials.
+%
+All models share the identical initial state, prompt template, and budget accounting within the same task.
+%
+An episode terminates when the task is successfully completed or the step budget is exhausted.
+
+
+
+
+\subsection{Cognitive Capability Coverage}
+\Cref{tab:comprehensive_results} presents a comparison of model performance across the three instruction granularity levels. 
+%
+For the experiments in this section, the observation space includes all four images. 
+%
+For the action space, all models employ the defined high-level actions paradigm, and each decision step outputs an ordered sequence of three actions, equating to three environment steps. 
+
+\textbf{Visual Grounding.}
+In the Visual-Guided tasks, the prompt provides procedural steps with visual anchors.
+%
+Claude-Sonnet-4.6 achieves the highest average Success Rate (SR 60.56\%), closely followed by Qwen3.5-122B (60.00\%) and GPT-5.2 (59.44\%), indicating strong grounding from visual cues to actionable decisions.
+%
+Qwen3.5-122B achieves the best Navigation SR (60.00\%), highlighting its visual grounding capability in spatial traversal, enabling it to leverage visual references for navigation and movement decisions.
+%
+%Gemini-3-Pro underperforms in Navigation (SR 20.00\%), indicating weaker visual localization and action execution when visual guidance is provided.
+
+\input{figs/correlation}
+
+\textbf{Semantic Reasoning.}
+In the Step-Guided tasks, visual references are removed and the procedural sub-goals are retained, forcing agents to rely on semantic understanding to identify generic objects within the 3D environment.
+%
+Gemini-3-Pro experiences a performance leap, surging from an average SR of $44.45\%$ to a leading $74.44\%$, while dominating Navigation ($70.00\%$), Interaction ($93.33\%$) and Mixed ($60.00\%$).
+This indicates that it can leverage its pre-trained world knowledge and common sense to infer the visual appearance of generic targets, demonstrating robust semantic reasoning and reliable instruction following.
+%
+In contrast, the open-weight models, including the Qwen models and GLM-4.6V, lag behind in this setting, with average SRs clustered between $37.22\%$ and $48.89\%$, substantially below Gemini-3-Pro, Claude-Sonnet-4.6, and GPT-5.2.
+The results reveal a gap between open-source and closed-source models in semantic reasoning.
+
+\textbf{Long-term Planning and Autonomous Exploration.}
+The Goal-Only setting strips away procedural sub-goals.
+%
+Under this sparsity, both GPT-5.2 and Gemini-3-Pro achieve a 100.00\% SR in Interaction tasks, indicating robust goal alignment and physical manipulation capabilities once a target is identified. 
+%
+However, performance generally degrades on Mixed tasks, highlighting the need for long-horizon planning and exploration.
+%
+For instance, Gemini-3-Pro's Mixed SR collapses from $60.00\%$ (Step-Guided) to $26.67\%$, Claude-Sonnet-4.6's Mixed SR plummets to a mere 6.67\%, and Qwen3.5-Plus manages only 20.00\%.
+
+
+
+\textbf{Cross-Granularity Analysis.}
+Comparing performance across instruction granularities reveals opposite responses to the removal of visual guidance. 
+%
+Gemini-3-Pro improves markedly once visual anchors are removed, with average SR rising from 44.45\% under Visual-Guided to 74.44\% under Step-Guided, with Navigation increasing from 20.00\% to 70.00\% and Mixed from 46.67\% to 60.00\%. 
+%
+This suggests that dense visual cues may over-constrain Gemini's reasoning, acting as distractors rather than useful grounding signals. 
+%
+In contrast, Qwen models deteriorate when visual references are removed. 
+%
+Qwen3.5-122B drops from 60.00\% to 37.22\% average SR from Visual-Guided to Step-Guided, indicating stronger dependence on explicit visual anchors for object grounding and trajectory alignment in 3D scenes.
+
+
+
+\subsection{Physical Bottlenecks Diagnosis}
+While the previous analysis highlights macro-level cognitive bottlenecks, empirical observations reveal that low-level physical deadlocks are a prominent characteristic of failed episodes.
+%
+To quantify this embodied friction, we monitor Ineffective Moves (IM), which measure decision steps where movement actions result in zero spatial displacement due to collisions with the environment. 
+
+\Cref{fig:correlation} shows a significant negative Pearson correlation between Success Rate (SR) and IM across all three instruction granularities, with correlation coefficients of $r=-0.57$, $r=-0.65$, and $r=-0.52$, respectively.
+%
+Moreover, all correlations are statistically significant with $p<0.001$, confirming that the observed negative association is highly unlikely to arise by chance. 
+%
+These results underscore that failures in collision handling are not incidental but an important bottleneck limiting successful task completion.
+
+
+
+\textbf{Divergence in Recovery Behaviors.}
+%
+We disaggregate the performance metrics by successful and failed episodes in \Cref{tab:success_vs_failure}.
+The data reveals a distinct divergence in error handling dynamics. 
+First, while successful episodes exhibit non-zero IM\%, the high Recovery Rate (\eg, Gemini-3-Pro's 100\% Rec\% in Mixed tasks) indicates a bump-and-recover behavior where errors are transient.
+%
+Conversely, when agents fail to recover immediately, errors cascade, evidenced by the increase in Maximum Consecutive Ineffective Moves (MaxIM) across all models in failed runs.
+
+Analyzing Action Entropy (Ent) reveals the underlying behavioral collapse.
+%
+Successful episodes exhibit near-zero entropy, indicating deliberate, deterministic recovery actions. 
+In contrast, failed episodes show a notable Ent increase (\eg, GPT-5.2 in Mixed tasks jumps from 0.00 to 1.11). 
+This demonstrates that rather than employing systematic spatial reasoning and recovery actions, trapped agents tend to exhibit erratic, high-entropy flailing. 
+% Ultimately, our results suggest that the difference between success and failure lies less in the absence of errors than in whether errors evolve into persistent, high-entropy stagnation.
+Ultimately, the gap between success and failure is defined not by the absence of errors, but by whether errors evolve into persistent, high-entropy stagnation.
+
+\textbf{Efficiency in Successful Trajectories.}
+We further evaluate the execution performance of successful episodes using process-oriented metrics to assess not only task completion, but also the quality of their performance during execution.
+%
+Closed-source models generally show lower IM\%, MaxIM, Ent and higher Rec\%, indicating smoother and more stable control. 
+For example, Gemini-3-Pro performs best: in Navigation it records 2.12 IM\% and 0.14 Ent, and in Mixed tasks nearly zero collision (0.47 IM\%, 0.50 MaxIM). 
+Conversely, open models like Qwen3.5-122B suffer high physical friction (14.40\% IM\%) despite ultimately completing Navigation tasks, exposing a gap in fine-grained control.
+This suggests stronger embodied competence means not just reaching goals, but doing so efficiently and reliably.
+
+
+\input{tables/failure_modes}
+
+\subsection{Failure Causes Diagnosis}
+Physical metrics in preceding analysis cannot explain the underlying cognitive breakdown: 
+%
+does the agent struggle because it is oblivious to the collision, or because it lacks the spatial intuition to escape an acknowledged trap? 
+
+To answer this, we bridge the gap between the agent's macro-level semantic reasoning and its micro-level physical execution using a granular diagnosis.
+%
+We categorize the root causes of episode failures into four types, which can almost cover the failures in our tasks. 
+%
+These categories are defined by contrasting the agent's subjective internal reasoning against its objective physical state:
+%
+\begin{itemize}[nosep, topsep=0pt]
+    \item \textbf{Unaware Deadlock:} The agent is physically stuck, yet it suffers from hallucinated progress. 
+    Its internal reasoning claims that the path is clear or the strategy is effective, completely oblivious to the collision.
+    %
+    \item \textbf{Aware Deadlock:} The agent's reasoning explicitly recognizes the physical deadlock. 
+    %
+    Yet, its chosen recovery actions fail to resolve the spatial trap, keeping it oscillating in a small area.
+    %
+    \item \textbf{Lost:} The agent makes physical progress and continuously updates its coordinates, but fails to reach the goal within the step limit. 
+    The reasoning log confirms that the target is not visible, indicating aimless wandering.
+    %
+    \item \textbf{Execution Failure:} The agent successfully explores and states it sees the target in reasoning. 
+    However, it struggles with execution, stuck on adjacent micro-geometry during approach or spamming the interaction button from out of range.
+\end{itemize}
+
+We utilize GPT-5.2 to automatically diagnose all failed trajectories across the five models.
+%
+We feed the judge the entire episode history including the task, the agent's internal reasoning, the chosen actions, and the objective physical states. 
+%
+By forcing the judge to compare the agent's subjective text generation against the ground-truth physical trajectory, GPT-5.2 determines the failure categories, avoiding the high cost and subjective bias in manual analysis.
+
+We randomly sample 20 episodes per model (100 in total, covering 24\%--31\% of each model's failures) for human annotation, approximately preserving the class distribution. 
+%
+GPT-5.2 judgments achieve a Micro-F1 of 0.7368 and a sample-wise Jaccard similarity of 0.6425 against human labels. 
+%
+These results indicate that GPT-based classification is reasonably reliable and that our four failure categories can be stably identified by human annotators.
+
+The percentage of failure categories across VLMs is shown in \Cref{fig:stacked_bar}.
+Execution Failure emerges as a universal bottleneck across all VLMs, highlighting a gap in translating 2D semantic recognition into precise 3D spatial control. 
+Beyond this, Open-weight Qwen models are dominated by Unaware Deadlocks, suffering from cognitive errors where they persistently hallucinate progress while physically trapped. 
+Conversely, GPT-5.2 predominantly experiences Aware Deadlocks.
+It correctly identifies its collision state but fails to execute valid recovery maneuvers. 
+This contrast suggests a metacognitive difference: weaker models more often fail to recognize that they are trapped, whereas stronger proprietary VLMs more often recognize the deadlock but still struggle to execute effective recovery maneuvers. 
+One possible explanation is that the former lack the 3D geometric state estimation, while the latter are limited in micro-level physical control.
+
+\input{figs/stacked_bar}
+\subsection{Interventions on Deadlocks}
+We conduct an intervention study on GPT-5.2 to test whether deadlocks are merely correlated with failure or are a direct cause of it.
+%
+The intervention is triggered whenever the agent accumulates 3 consecutive ineffective moves.
+%
+We compare three strategies: (1) Textual Feedback, which informs the model that it is stuck; (2) Forced Back, which executes 3 backward steps; and (3) Forced Back + Rotate, which executes 2 backward steps and 1 viewpoint rotation.
+%
+All forced actions are counted in the action budget to ensure fair comparison.
+The results are shown in \Cref{tab:deadlock_intervention}.
+
+\textbf{Merely informing the model about the deadlock is not sufficient.}
+Textual feedback reduces the average Success Rate (SR) from 58.70\% to 43.33\%, with declines across all three task types.
+This indicates that GPT-5.2 can often recognize that it is blocked, yet still fails to convert that awareness into an effective recovery action, consistent with our earlier diagnosis of \textbf{Aware Deadlocks}.
+
+\textbf{Physically resolving the deadlock is more effective than textual guidance alone.}
+Forced Back improves average SR to 62.22\% while reducing average steps to 85.38, with the largest gain on Navigation tasks (SR 31.67\% to 40.00\%, Steps 101.11 to 61.88).
+Moreover, Forced Back + Rotate also achieves a higher average SR than Textual Feedback.
+This shows that simple deterministic recovery strategy can reliably break local traps than merely providing textual awareness of the deadlock.
+%
+% However, adding rotation lowers SR to 50.00\% despite similar step savings, suggesting that extra viewpoint perturbation may disrupt orientation and long-horizon plan continuity.
+
+%
+% These results provide evidence that deadlocks are not merely correlated with failure; physically resolving them can improve outcomes under some settings.
+
+
+\input{tables/interventions}
+\input{tables/vision_ablation}
+\input{tables/action_analysis}
+
+\subsection{Impact of Visual Context}
+We analyze how different forms of visual context affect GPT-5.2, with the goal of distinguishing the value of temporal information from that of spatial information.
+%
+Specifically, we compare four input settings: using only the front-view image; adding temporal visual reflection from previous frames (Vis. Refl.); adding left/right views (L/R Views) to expand spatial perception; and providing all four images together.
+The results are summarized in \Cref{tab:visual_ablation}.
+
+\textbf{Temporal visual reflection is the most reliable contributor to success rate.}
+Under the same spatial-view setting, adding Vis. Refl. consistently improves SR or keeps it unchanged.
+%
+Without L/R Views, it increases Navigation from 30.00\% to 35.00\% and Mixed from 33.33\% to 73.33\%.
+With L/R Views, it further improves all 3 tasks.
+%
+These results show temporal reflection yields the most stable, consistently positive gains across settings, likely because recent visual history helps the model verify action outcomes and maintain cross-step consistency in partially observable environments.
+
+\textbf{Spatial views have a task-specific effect: they help Interaction, but tend to hurt Navigation.}
+Holding temporal reflection fixed, adding L/R Views always produces a large SR gain on Interaction: from 46.67\% to 86.67\% without temporal reflection, and from 46.67\% to 93.33\% with temporal reflection.
+In contrast, Navigation drops in both settings.
+This suggests that spatial views are better aligned with Interaction than with Navigation, likely because they reveal useful object relations for Interaction but may distract from forward-looking cues in Navigation.
+
+
+
+\subsection{Effect of Action Execution Strategies}
+We study how action paradigms and execution frequency affect GPT-5.2.
+%
+Specifically, we compare High-level Actions and Parametric Control under different execution frequencies, controlled by the maximum number of actions predicted per query (Max Act/Q).
+The results are shown in \Cref{tab:action_paradigms}.
+
+
+\textbf{High-level actions benefit from multi-step execution.}
+Under High-level Actions, increasing Max Act/Q from 1 to 3 generally improves Success Rate (SR) and Recovery Rate (Rec\%) while reducing Ineffective Move Rate (IM\%).
+This suggests that predictive macro-actions allow the model to plan over short horizons more effectively and reduce getting trapped in physical deadlocks.
+
+\textbf{Parametric control is less robust under multi-step execution.}
+When executing three actions per query, Parametric Control yields lower SR and higher IM\% than High-level Actions across all task types.
+This suggests that fine-grained control poses greater challenges when predicting multiple future actions, as small low-level errors can accumulate across steps and are harder to correct without frequent replanning.
+
+
+\subsection{Efficacy and Limitations of Self-Reflection}
+We evaluate self-reflection across multiple models to examine under what conditions reflecting on recent history is beneficial for online decision making, as presented in \Cref{tab:ablation_reflection}.
+
+\textbf{The effectiveness of self-reflection depends on model capability.}
+For strong proprietary models such as Gemini-3-Pro, reflection substantially improves the average SR, from 58.70\% to 65.93\%, while also reducing steps.
+In contrast, weaker models do not benefit consistently: Qwen3-VL drops sharply on Mixed tasks (44.44\% to 28.89\%), and Qwen3.5-Plus also declines on Navigation.
+This suggests that self-reflection is useful only when the model can reliably revise its own strategy rather than amplify earlier mistakes.
+
+\textbf{Self-reflection is consistently ineffective for Mixed tasks.}
+Across all evaluated models, reflection fails to improve SR on Mixed tasks.
+This indicates a limitation of history-based reflection in environments with drastic context shifts, such as switching from navigation to combat.
+In such cases, recent history may become outdated or misleading, causing reflection to reinforce irrelevant strategies instead of supporting adaptation.
+\input{tables/self-reflection}

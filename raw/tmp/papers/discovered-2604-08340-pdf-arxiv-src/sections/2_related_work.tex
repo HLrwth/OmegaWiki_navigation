@@ -1,0 +1,40 @@
+\section{Related Work}
+\label{sec:related_work}
+
+\subsection{Benchmarks for VLMs}
+The growth of Vision-Language Models (VLMs) has shifted evaluation from static perception to dynamic interaction \cite{intentionvla, activezero, ALFRED}. 
+%
+Early benchmarks typically evaluate VLMs on passive visual understanding tasks, such as Visual Question Answering (VQA) \cite{lvlm_ehub, mvp_bench}, image captioning \cite{vhelm, lu2025benchmarking, cheng2025caparena, zhou2025benchmark}, and visual grounding \cite{chen2023advancing, xu2025mc, satar2025seeing, zhong2025pathvg}. 
+
+While some benchmarks have utilized videos for semantic and spatial reasoning \cite{mvp_bench, vsi_bench}, they treat perception as a passive task, overlooking the interactive dynamics of closed-loop environments, where an agent's actions continuously alter future observations.
+
+To address this, recent efforts have introduced interactive and embodied benchmarks \cite{lu2025toolsandbox, trivedi2024appworld, jia2024langsuit, tan2020multi, gao2023alexa, game_traversal}.
+%
+Frameworks such as VLMbench \cite{vlmbench} focus on tabletop manipulation, whereas VisGym \cite{visgym} and EMemBench \cite{emembench} evaluate multi-step visual interactions and episodic memory. 
+
+Despite these advancements, existing interactive benchmarks rely on constrained state spaces or short episodes, reducing the need for long-range planning. 
+In contrast, PokeGym plunges VLMs into a visually complex, unconstrained 3D open world, demanding sustained visual interaction and long-horizon spatial planning.
+
+\subsection{Game-based Evaluation Environments}
+Games have served as ideal testbeds because they provide rich visual and diverse gameplay \cite{hokoff, rpgbench, orak, omniplay, triangulating}. 
+%
+Traditional game benchmarks such as NetHack \cite{nethack}, DOOM \cite{doom}, and 2D grid-worlds like Pokémon Red \cite{pokemonred}, have been used for reinforcement learning \cite{balrog, coom, smartplay}.
+%
+With the rise of foundational agents, recent works have shifted towards open-ended simulations and RPGs \cite{mcu, robust, larp, shall, wargames, lvlm_playground}. 
+%
+For instance, StarDojo \cite{stardojo} evaluates agents in production-living simulations Stardew Valley, while MineDojo \cite{minedojo} assesses agents across open-ended crafting and exploration tasks in the 3D voxel world of Minecraft.
+% while LVLM-Playground \cite{lvlm_playground} assess VLMs across rule-following and end-to-end playing. 
+%
+More recently, many agents interact with complex 3D worlds through screen pixels, keyboard and mouse actions \cite{raad2024scaling, li2025jarvis}. 
+Some works have demonstrated that VLM agents can complete long missions in AAA games \cite{cradle, lumine}. 
+Additionally, foundation models like NitroGen \cite{nitrogen} have shown impressive cross-game generalization. 
+
+However, evaluating these agents reveals critical flaws: 2D games lack spatial realism, 3D simulators leak game states, and pixel-only AAA games demand unscalable human assessment. 
+PokeGym resolves this by combining a complex 3D world and pure-pixel inputs with an memory-based evaluator, ensuring scalable, automated, and objective success verification.
+The qualitative comparison of VLM benchmarks is summaried in \Cref{tab:benchmark_comparison}.
+
+\begin{comment}
+These works rely on heuristics such as OCR or human verification to label completion, which can be costly, noisy and may fail to catch subtle execution errors.
+We record progress variables for automated evaluation, while maintaining code-level separation so that such internal state is not available to the agents.
+The qualitative comparison of VLM benchmarks is summaried in \cref{tab:benchmark_comparison}.
+\end{comment}

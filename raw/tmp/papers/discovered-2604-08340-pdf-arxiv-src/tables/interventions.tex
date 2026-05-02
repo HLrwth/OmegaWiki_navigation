@@ -1,0 +1,37 @@
+\begin{table}[t]
+\centering
+\caption{Ablation Study on Deadlock Intervention Strategies.
+Baseline indicates no intervention.
+}
+\label{tab:deadlock_intervention}
+
+\resizebox{\linewidth}{!}{
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+
+\begin{tabular}{l | cc | cc | cc | cc}
+    \toprule
+    \multirow{2.5}{*}{\textbf{\shortstack{Intervention \\ Strategy}}} & 
+    \multicolumn{2}{c|}{\textbf{Navigation}} & 
+    \multicolumn{2}{c|}{\textbf{Interaction}} & 
+    \multicolumn{2}{c|}{\textbf{Mixed}} &
+    \multicolumn{2}{c}{\textbf{Average}} \\
+    
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+    
+     & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ 
+     & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ 
+     & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ 
+     & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ \\
+    \midrule
+    
+    Baseline& 31.67 & 101.11 & 93.33 & \textbf{68.74} & \textbf{51.11} & 104.35 & 58.70 & 91.40 \\
+    \midrule
+    Textual Feedback        & 30.00 & 95.00  & 66.67 & 72.20 & 33.33 & 110.00 & 43.33 & 92.40 \\
+    Forced Back   & \textbf{40.00} & 61.88  & \textbf{100.00}& 83.40 & 46.67 & 110.86 & \textbf{62.22} & 85.38 \\
+    Forced Back + Rotate    & 30.00 & \textbf{61.00}  & 86.67 & 89.23 & 33.33 & \textbf{103.40} & 50.00 & \textbf{84.54} \\
+    
+    \bottomrule
+\end{tabular}
+}
+\end{table}

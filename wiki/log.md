@@ -15,3 +15,4 @@
 ## [2026-05-02] ingest | deployable-embodied-vln-system
 ## [2026-05-02] ingest | instruction-state-semantic-understanding
 ## [2026-05-02] ingest | vision-language-navigation-uavs
+## [2026-05-02] ingest | pokegym-long-horizon-benchmark

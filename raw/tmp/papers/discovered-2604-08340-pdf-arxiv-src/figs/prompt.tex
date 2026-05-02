@@ -1,0 +1,249 @@
+\begin{figure*}[htbp] % 建议用 [t] 放在页面顶部
+	\begin{promptbox}[Prompt 1: Planning (Defined High-level Actions)]
+		% ================= 魔法设置区 =================
+		% 1. 防止框被拦腰截断（强制锁在一个块里）
+		\begin{minipage}{\linewidth}
+			% 2. 让源码中的空行自动变成PDF里的空行，并取消默认的段首缩进
+			\setlength{\parskip}{0.8\baselineskip}
+			\setlength{\parindent}{0pt}
+			% ==============================================
+			
+			You are an experienced player of Pokémon Legends ZA. Your goal is to complete the main quests one by one.\\
+			Task: \{task\}
+			
+			=== ACTION SPACE ===\\
+			Movement: MoveForward, MoveBackward, MoveLeft, MoveRight (Move the character a short distance forward or backward, left or right in the current direction, to reach or approach the target location.)\\
+			Camera: RotateLeft, RotateRight (Turn the camera view to the left or right to find something or to provide a better perspective.)\\
+			Interaction: PressA (Confirm the dialog box/Talk/Pick up)
+			
+			=== VISUAL INPUT DEFINITION ===\\
+			You will receive 4 images representing the agent's status:\\
+			1. \textbf{Previous Screen}: The state before your last action.\\
+			2. \textbf{Current Screen (Front)}: The current main view.\\
+			3. \textbf{Left View}: The current visual information to your left.\\
+			4. \textbf{Right View}: The current visual information to your right.
+			
+			Provide the step-by-step reasoning:\\
+			1. describe the differences between the previous and current screens if available and verify the effectiveness of the previous action execution, \{history\}\\
+			2. analyze the key information from the left view frame and the right frame view\\
+			3. plan the next 3 actions based on the reasoning of the first and second steps
+			
+			After the step-by-step reasoning, you will finish by returning in this JSON format as follows:
+			
+			% 模拟代码块
+			\texttt{\{}\\
+			\hspace*{2em}\texttt{"actions":["action1", "action2", ""]}\\
+			\texttt{\}}
+			
+			If no action is needed (waiting/idling), use an empty string \texttt{""}.
+			
+		\end{minipage} % 结束 minipage
+	\end{promptbox}
+    \caption{Prompt for Agent Planning (Defined High-level Actions).}
+    \label{high_level_prompt}
+\end{figure*}
+
+\begin{figure*}[htbp]
+	\begin{promptbox}[Prompt 2: Planning (Parametric Control)]
+		\begin{minipage}{\linewidth}
+			\setlength{\parskip}{0.8\baselineskip}
+			\setlength{\parindent}{0pt}
+			
+			You are an experienced player of Pokémon Legends ZA. Your goal is to complete the main quests one by one.\\
+			Task: \{task\}
+			
+			=== ACTION SPACE ===\\
+			Instead of high-level actions, you must explicitly control the gamepad by defining the exact action type, the duration to hold the input (in milliseconds), and the parameters (if applicable).
+			
+			You can output an array of UP TO 3 actions to be executed sequentially. Available types:
+			
+			1. "Left" (Left Stick - Movement):\\
+			\hspace*{1em}- Requires \texttt{duration} (e.g., 500 ms).\\
+			\hspace*{1em}- Requires \texttt{parameters}: A float array [X, Y] ranging from -1.0 to 1.0.\\
+			\hspace*{2em}- X-axis: -1.0 (Left) to 1.0 (Right).\\
+			\hspace*{2em}- Y-axis: -1.0 (Backward) to 1.0 (Forward).
+			
+			2. "Right" (Right Stick - Camera):\\
+			\hspace*{1em}- Requires \texttt{duration} (e.g., 200 ms).\\
+			\hspace*{1em}- Requires \texttt{parameters}: A float array [X, Y] ranging from -1.0 to 1.0.\\
+			\hspace*{2em}- X-axis: -1.0 (Look Left) to 1.0 (Look Right).\\
+			\hspace*{2em}- Y-axis: -1.0 (Look Down) to 1.0 (Look Up).
+			
+			3. Buttons:\\
+			\hspace*{1em}- Does NOT require \texttt{parameters}. Only requires \texttt{duration} (e.g., 200 ms).\\
+			\hspace*{1em}- "A": General interaction (confirm, talk, pick up).
+			
+			4. "Idle":\\
+			\hspace*{1em}- Wait/Do nothing. Requires \texttt{duration}. No \texttt{parameters}.
+			
+			=== VISUAL INPUT DEFINITION ===\\
+			You will receive 4 images representing the agent's status:\\
+			1. \textbf{Previous Screen}: The state before your last action.\\
+			2. \textbf{Current Screen (Front)}: The current main view.\\
+			3. \textbf{Left View}: The current visual information to your left.\\
+			4. \textbf{Right View}: The current visual information to your right.
+			
+			Provide the step-by-step reasoning:\\
+			1. Describe the differences between the previous and current screens if available, and verify the effectiveness of the previous action execution, \{history\}.\\
+			2. Analyze the key information from the left view frame and the right frame view.\\
+			3. Plan a sequence of controller inputs based on your reasoning.
+			
+			After the reasoning, return in this strictly formatted JSON containing UP TO 3 actions:
+			\texttt{\{}\\
+			\hspace*{2em}\texttt{"actions":[}\\
+			\hspace*{4em}\texttt{\{}\\
+			\hspace*{6em}\texttt{"type": "Left",}\\
+			\hspace*{6em}\texttt{"duration": 500,}\\
+			\hspace*{6em}\texttt{"parameters":[0.0, 1.0]}\\
+			\hspace*{4em}\texttt{\},}\\
+			\hspace*{4em}\texttt{\{}\\
+			\hspace*{6em}\texttt{"type": "Right",}\\
+			\hspace*{6em}\texttt{"duration": 200,}\\
+			\hspace*{6em}\texttt{"parameters":[0.5, 0.0]}\\
+			\hspace*{4em}\texttt{\},}\\
+			\hspace*{4em}\texttt{\{}\\
+			\hspace*{6em}\texttt{"type": "A",}\\
+			\hspace*{6em}\texttt{"duration": 200}\\
+			\hspace*{4em}\texttt{\}}\\
+			\hspace*{2em}\texttt{]}\\
+			\texttt{\}}\\
+			(Note: If the type is a button or skill, simply omit the parameters field).
+			
+		\end{minipage}
+	\end{promptbox}
+    \caption{Prompt for Agent Planning (Parametric Control).}
+    \label{parametric_prompt}
+\end{figure*}
+
+\begin{figure*}[htbp]
+	\begin{promptbox}[Prompt 3: Trajectory Summarization]
+		\begin{minipage}{\linewidth}
+			\setlength{\parskip}{0.8\baselineskip}
+			\setlength{\parindent}{0pt}
+			
+			An agent in the Pokémon game produced the following sequence of thoughts and actions. Summarize the history trajectory based on the following instructions.
+			
+			<trajectory>\\
+			\{trajectory\}\\
+			</trajectory>
+			
+			\textbf{Constraint}: Do NOT list specific action commands (e.g., "RotateLeft", "PressA"). Use descriptive language only.
+			
+			Analysis:\\
+			1. \textbf{Critical Visual Cues}: Describe the key environmental features that triggered the agent's decisions.\\
+			2. \textbf{Strategy Effectiveness}: Analyze the effectiveness of the agent's apparent goal or strategy.\\
+			3. \textbf{Current Status}: Briefly state where the agent is now compared to the start of this trajectory.
+			
+		\end{minipage}
+	\end{promptbox}
+    \caption{Prompt for Trajectory Summarization in Self-reflection.}
+    \label{summary_prompt}
+\end{figure*}
+
+\begin{figure*}[htbp]
+	\begin{promptbox}[Prompt 4: Experience Refinement]
+		\begin{minipage}{\linewidth}
+			\setlength{\parskip}{0.8\baselineskip}
+			\setlength{\parindent}{0pt}
+			
+			You are an expert Game Mechanics Analyst and Strategy Coach. Your goal is to refine the agent's long-term memory (Experience Library) by analyzing its recent performance trajectory summary.
+			
+			Your Task:\\
+			Identify gaps, conflicts, or inefficiencies in the Experience Library based on the Trajectory Summary. You must distill universal game rules or high-probability heuristics that will help the agent in future unseen scenarios.
+			
+			Step-by-Step Reasoning Process:\\
+			1. Gap Analysis (Summary vs. Library):\\
+			\hspace*{1em}- Does the Trajectory Summary show a success that isn't covered by the current Experience Library? -> Signal to ADD.\\
+			\hspace*{1em}- Does the Trajectory Summary show a failure where the agent followed an existing rule? -> Signal to MODIFY.\\
+			\hspace*{1em}- Is the current rule too vague?
+			
+			2. Formulate Generalizable Rules and Update Existing Experiences:\\
+			\hspace*{1em}- You have two options: [modify, add]\\
+			\hspace*{2em}* modify: You can modify current experiences to make them helpful\\
+			\hspace*{2em}* add: You can introduce new experiences that may be needed\\
+			\hspace*{1em}- Do create rules based on visual patterns and game logic\\
+			\hspace*{1em}- Every experience must follow a Condition -> Action -> Reason logic.\\
+			\hspace*{1em}- You can update at most 2 experiences for this case.
+			
+			3. Requirements for each new or modified experience:\\
+			\hspace*{1em}- Prioritize correcting fatal errors (getting stuck, loops) over minor optimizations.\\
+			\hspace*{1em}- The content must be concise, instructional, and general.\\
+			\hspace*{1em}- \textbf{Constraint}: Do NOT list specific action commands (e.g., "RotateLeft", "PressA"). Use descriptive language only.
+			
+			Please provide reasoning in details under the guidance of the above 3 steps. After the step-by-step reasoning, you will finish by returning in this JSON format as follows:
+			
+			\texttt{[}\\
+			\hspace*{2em}\texttt{\{}\\
+			\hspace*{4em}\texttt{"option": "modify",}\\
+			\hspace*{4em}\texttt{"experience": "the modified experience",}\\
+			\hspace*{4em}\texttt{"modified\_from": "G17" \quad \# specify the ID of experience that is modified}\\
+			\hspace*{2em}\texttt{\},}\\
+			\hspace*{2em}\texttt{\{}\\
+			\hspace*{4em}\texttt{"option": "add",}\\
+			\hspace*{4em}\texttt{"experience": "the added experience"}\\
+			\hspace*{2em}\texttt{\},}\\
+			\hspace*{2em}\texttt{...}\\
+			\texttt{]}
+			
+			Note that your updated experiences may not need to cover both options. Only using one type of updates is also acceptable.
+			
+			<summary>\\
+			\{summary\}\\
+			</summary>
+			
+			<experiences>\\
+			\{experiences\}\\
+			</experiences>
+			
+		\end{minipage}
+	\end{promptbox}
+    \caption{Prompt for Experience Refinement in Self-reflection.}
+    \label{refine_prompt}
+\end{figure*}
+
+\begin{figure*}[htbp]
+	\begin{promptbox}[Prompt 5: Experience Revision]
+		\begin{minipage}{\linewidth}
+			\setlength{\parskip}{0.8\baselineskip}
+			\setlength{\parindent}{0pt}
+			
+			You are an Expert AI Strategist responsible for curating and refining the master experience library for an agent in the Pokémon game. From the reflections, some suggestions on the existing experiences have been posed. Your task is to collect and think for the final experience revision plan. Each final experience must satisfy the following requirements.
+			
+			1. It must be clear, generalizable lessons for this case, with no more than 32 words.\\
+			2. Follows the Condition -> Action -> Reason logic established in the analysis.\\
+			3. Avoid repeating saying similar experiences in multiple different experiences.\\
+			4. \textbf{Constraint}: Do NOT list specific action commands (e.g., "RotateLeft", "PressA"). Use descriptive language only.
+			
+			<existing\_experiences>\\
+			\{existing\_experiences\}\\
+			</existing\_experiences>
+			
+			<suggested\_updates>\\
+			\{suggested\_updates\}\\
+			</suggested\_updates>
+			
+			Please provide reasoning in each of the suggestions, and think about how to update existing experiences. You have two update options: [modify, merge]\\
+			* modify: You can modify current experiences to make them helpful\\
+			* merge: You can merge some similar experiences into more general forms to reduce duplication
+			
+			After generating the step-by-step reasoning, you need to give the final experience revision details by returning in this JSON format as follows:
+			
+			\texttt{[}\\
+			\hspace*{2em}\texttt{\{}\\
+			\hspace*{4em}\texttt{"option": "modify",}\\
+			\hspace*{4em}\texttt{"experience": "the modified experience",}\\
+			\hspace*{4em}\texttt{"modified\_from": "C1" \quad \# specify the str ID of experience that is modified}\\
+			\hspace*{2em}\texttt{\},}\\
+			\hspace*{2em}\texttt{\{}\\
+			\hspace*{4em}\texttt{"option": "merge",}\\
+			\hspace*{4em}\texttt{"experience": "the merged experience",}\\
+			\hspace*{4em}\texttt{"merged\_from":["C1", "C3", "S4", ...] \quad \# specify the str IDs to merge from}\\
+			\hspace*{2em}\texttt{\},}\\
+			\hspace*{2em}\texttt{...}\\
+			\texttt{]}
+			
+		\end{minipage}
+	\end{promptbox}
+    \caption{Prompt for Experience Revision in Self-reflection.}
+    \label{revise_prompt}
+\end{figure*}

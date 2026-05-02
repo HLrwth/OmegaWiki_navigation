@@ -1,0 +1,33 @@
+\begin{table}[t]
+\centering
+\caption{Comparison of VLM Benchmarks.  
+Open World reflects whether the environment permits unconstrained, non-linear exploration. 
+Interactivity differentiates closed-loop
+multi-turn embodied dynamics from passive single-turn responses. 
+Long-Horizon indicates the necessity for multi-step sequential planning. 
+% Zoom in to see better.
+}
+\label{tab:benchmark_comparison}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l c c c c c c}
+\toprule
+\textbf{Evaluation} & \textbf{Open} & \textbf{Inter-} & \textbf{Long} & \textbf{Env} & \textbf{Only} & \textbf{Eval} \\ 
+\textbf{Benchmark} & \textbf{World} & \textbf{activity} & \textbf{Horizon} & \textbf{Domain} & \textbf{Vision} & \textbf{Method}\\
+\midrule
+
+MVP-Bench \cite{mvp_bench} & \no & Single & \no & VQA & \yes & QA Acc \\
+LVLM-eHub \cite{lvlm_ehub} & \no & Single & \no & VQA & \yes & QA Acc \\
+VLMbench \cite{vlmbench} & \no & Multi & \no & Robotics & \no & Auto \\
+VisGym \cite{visgym} & \no & Multi & \yes & Mixed & \no & Auto \\
+NetHack \cite{nethack} & \yes & Multi & \yes & 2D RPG & \no & Auto \\
+StarDojo \cite{stardojo} & \yes & Multi & \yes & 2D RPG & \no & Auto \\
+MINEDOJO \cite{minedojo} & \yes & Multi & \yes & 3D RPG & \no & Auto \\
+Cradle \cite{cradle} & \yes & Multi & \yes & 3D RPG & \yes & Human \\
+Lumine \cite{lumine} & \yes & Multi & \yes & 3D RPG & \yes & Human \\
+
+\midrule
+\rowcolor{gray!15} \textbf{PokeGym} & \textbf{\yes} & \textbf{Multi} & \textbf{\yes} & \textbf{3D RPG} & \textbf{\yes} & \textbf{Auto}\\ 
+\bottomrule
+\end{tabular}%
+}
+\end{table}

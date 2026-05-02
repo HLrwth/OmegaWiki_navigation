@@ -1,0 +1,71 @@
+\begin{table}[t]
+\centering
+\caption{Performance comparison across 3 granularity levels. 
+Success Rate (\textbf{SR}, \%) measures the percentage of episodes that successfully complete the task.
+Average Environment Steps (\textbf{Stp}) denote the average number of environment steps in successful episodes. \textbf{Bold} indicates the best performance.}
+\label{tab:comprehensive_results}
+
+% 放宽字体大小，并在外部嵌套 resizebox 
+\resizebox{\linewidth}{!}{
+% 调整列间距
+\setlength{\tabcolsep}{2pt}
+
+% 定义列格式：L + L + 4组(CC) | 共10列
+\begin{tabular}{c | l | cc | cc | cc | cc}
+    \toprule
+    % === 表头行 1 ===
+    \multirow{2.5}{*}{\textbf{ }} & 
+    \multirow{2.5}{*}{\textbf{Model}} & 
+    \multicolumn{2}{c|}{\textbf{Navigation}} & 
+    \multicolumn{2}{c|}{\textbf{Interaction}} & 
+    \multicolumn{2}{c|}{\textbf{Mixed}} & 
+    \multicolumn{2}{c}{\textbf{Average}} \\
+    % cmidrule 调整，整体右移1列
+    \cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8} \cmidrule(lr){9-10}
+    
+    % === 表头行 2 ===
+     & & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ 
+     & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ 
+     & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ 
+     & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ \\
+    \midrule
+    
+    % === Section 1: Visual-Guided ===
+    \multirow{8}{*}{\shortstack{Visual \\ Guided}} 
+    & GLM-4.6V         & 25.00 & 123.20 & 46.67 & 58.14 & \textbf{60.00} & \textbf{74.33} & 43.89 & \textbf{85.22} \\
+    & Qwen3.5-35B      & 45.00 & 124.67 & 80.00 & 61.75 & 26.67 & 84.50 & 50.56 & 90.31 \\
+    & Qwen3.5-122B     & \textbf{60.00} & 124.92 & 66.67 & 67.10 & 53.33 & 101.38 & 60.00 & 97.80 \\
+    & Qwen3.5-Plus     & 55.00 & \textbf{81.73} & 66.67 & 65.30 & 26.67 & 153.00 & 49.45 & 100.01 \\
+    & Qwen3-VL-30B         & 50.00 & 89.10 & 66.67 & 50.20 & 53.33 & 142.25 & 56.67 & 93.85 \\
+    & Claude-Sonnet-4.6& 55.00 & 124.45 & 80.00 & 81.00 & 46.67 & 131.14 & \textbf{60.56} & 112.20 \\
+    & Gemini-3-Pro     & 20.00 & 120.00 & 66.67 & 61.60 & 46.67 & 134.14 & 44.45 & 105.25 \\
+    & GPT-5.2          & 25.00 & 147.00 & \textbf{93.33} & \textbf{41.50} & \textbf{60.00} & 86.22 & 59.44 & 91.57 \\
+    
+    \midrule
+    % === Section 2: Step-Guided ===
+    \multirow{8}{*}{\shortstack{Step \\ Guided}} 
+    & GLM-4.6V         & 25.00 & 136.80 & 53.33 & 42.13 & 46.67 & \textbf{66.29} & 41.67 & 81.74 \\
+    & Qwen3.5-35B      & 45.00 & 85.56 & 60.00 & 77.56 & 33.33 & 89.40 & 46.11 & 84.17 \\
+    & Qwen3.5-122B     & 25.00 & 79.40 & 66.67 & \textbf{37.10} & 20.00 & 162.33 & 37.22 & 92.94 \\
+    & Qwen3.5-Plus     & 50.00 & 75.70 & 53.33 & 42.75 & 26.67 & 125.50 & 43.33 & \textbf{81.32} \\
+    & Qwen3-VL-30B         & 40.00 & \textbf{73.50} & 60.00 & 60.11 & 46.67 & 115.43 & 48.89 & 83.01 \\
+    & Claude-Sonnet-4.6& 55.00 & 81.73 & 60.00 & 91.22 & \textbf{60.00} & 155.33 & 58.33 & 109.43 \\
+    & Gemini-3-Pro     & \textbf{70.00} & 101.86 & \textbf{93.33} & 85.29 & \textbf{60.00} & 104.89 & \textbf{74.44} & 97.34 \\
+    & GPT-5.2          & 30.00 & 96.00 & 86.67 & 74.62 & 53.33 & 94.00 & 56.67 & 88.21 \\
+
+    \midrule
+    % === Section 3: Goal-Only ===
+    \multirow{8}{*}{\shortstack{Goal \\ Only}} 
+    & GLM-4.6V         & 25.00 & 211.40 & 73.33 & 46.73 & 26.67 & 166.00 & 41.67 & 141.38 \\
+    & Qwen3.5-35B      & 45.00 & 111.56 & 80.00 & 77.92 & 13.33 & 125.00 & 46.11 & 104.82 \\
+    & Qwen3.5-122B     & 25.00 & 126.20 & 73.33 & \textbf{39.64} & \textbf{40.00} & 126.17 & 46.11 & 97.33 \\
+    & Qwen3.5-Plus     & 50.00 & \textbf{66.60} & 46.67 & 79.00 & 20.00 & \textbf{100.33} & 38.89 & \textbf{81.98} \\
+    & Qwen3-VL-30B         & 45.00 & 90.78 & 73.33 & 92.45 & 33.33 & 147.80 & 50.55 & 110.34 \\
+    & Claude-Sonnet-4.6& \textbf{55.00} & 99.73 & 60.00 & 59.78 & 6.67 & 125.00 & 40.56 & 94.84 \\
+    & Gemini-3-Pro     & 45.00 & 108.22 & \textbf{100.00} & 79.00 & 26.67 & 115.75 & 57.22 & 100.99 \\
+    & GPT-5.2          & 40.00 & 76.25 & \textbf{100.00} & 89.07 & \textbf{40.00} & 145.33 & \textbf{60.00} & 103.55 \\
+    
+    \bottomrule
+\end{tabular}
+}
+\end{table}

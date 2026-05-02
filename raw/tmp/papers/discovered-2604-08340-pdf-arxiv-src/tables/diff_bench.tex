@@ -1,0 +1,24 @@
+\begin{table*}[t]
+	\centering
+	\caption{Performance comparison between external benchmarks and our proposed PokeGym. 
+		External benchmark scores (\eg, MMMU-Pro, GPQA) and PokeGym results are reported as accuracy or success rates from 0 to 1, except for ``Text Arena'', which uses absolute Elo rating.
+		For compactness, some benchmark names are abbreviated: VidMMMU (VideoMMMU), ScrSpot (ScreenSpot-Pro), CharXiv (CharXiv-R), HLE (Humanity's Last Exam), and SWE-V (SWE-Bench Verified).
+		PokeGym is evaluated under different instruction granularities: Vis-G (Visual-Guided), Stp-G (Step-Guided), and Goal-O (Goal-Only), as well as task categories: Nav (Navigation), Int (Interaction), and Mix (Mixed).}
+	\label{tab:comprehensive_benchmark}
+	\resizebox{\textwidth}{!}{ % 自适应页面宽度
+		\begin{tabular}{l | cccccccc | cccccc}
+			\toprule
+			\multirow{2}{*}{\textbf{Model}} & \multicolumn{8}{c|}{\textbf{External Benchmarks}} & \multicolumn{6}{c}{\textbf{PokeGym (Ours)}} \\
+			\cmidrule{2-9} \cmidrule{10-15}
+			& MMMU-Pro & VidMMMU & ScrSpot & CharXiv & HLE & GPQA & SWE-V & Arena & Vis-G & Stp-G & Goal-O & Nav & Int & Mix \\
+			\midrule
+			Gemini-3-Pro  & 0.81 & 0.88 & 0.73 & 0.81 & 0.46 & 0.92 & 0.76 & 1486 & 0.42 & 0.74 & 0.56 & 0.45 & 0.87 & 0.44 \\
+			GPT-5.2       & 0.80 & 0.86 & 0.86 & 0.82 & 0.35 & 0.92 & 0.80 & 1440 & 0.56 & 0.54 & 0.58 & 0.32 & 0.93 & 0.51 \\
+			Qwen3-VL-30B  & 0.60 & 0.69 & 0.61 & 0.49 & 0.10 & 0.70 & 0.12 & 1383 & 0.56 & 0.48 & 0.50 & 0.45 & 0.67 & 0.44 \\
+			Qwen3.5-122B  & 0.77 & 0.82 & 0.70 & 0.77 & 0.48 & 0.87 & 0.72 & 1416 & 0.60 & 0.36 & 0.44 & 0.37 & 0.69 & 0.38 \\
+			Qwen3.5-35B   & 0.75 & 0.80 & 0.69 & 0.78 & 0.47 & 0.84 & 0.69 & 1400 & 0.50 & 0.46 & 0.46 & 0.45 & 0.73 & 0.24 \\
+			\bottomrule
+		\end{tabular}
+	}
+    \vspace{2mm}
+\end{table*}

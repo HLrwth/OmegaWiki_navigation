@@ -1,0 +1,54 @@
+\vspace{-3mm}
+\section{Introduction}
+\label{sec:intro}
+Recent Vision-Language Models (VLMs) have achieved impressive progress in static visual understanding and instruction following \cite{instructblip, parrot, visual, gpt4image}.
+Yet it remains unclear to what extent these capabilities translate into autonomous behavior in visually rich 3D environments \cite{embodied, adam, das}, where agents must perceive from pixels, act under partial observability, and pursue long-horizon goals through continuous interaction \cite{agentgym, jarvis, yang2025lohovla, lin2025embrace}.
+%
+A central obstacle is the lack of benchmarks that can evaluate it faithfully and at scale.
+
+An effective benchmark for embodied VLM agents should jointly enable at least four properties: long-horizon interaction, realistic 3D visual reasoning, decision-making from pure visual observations, and scalable automated evaluation.
+However, existing protocols typically trade away one or more of these properties:
+\begin{enumerate}[nosep, topsep=0pt]
+    \item
+    Static image benchmarks and single-turn tasks, such as visual question answering (VQA) or image captioning \cite{open, benchmarking, lvlm_ehub, vqa, encyclopedic}, reduce evaluation to momentary recognition and bypass the challenges of persistent planning and control \cite{spatialab, longhorizonvision}.
+
+    \item 
+    Interactive benchmarks in 2D games or grid worlds \cite{pokemonred, lmgamebench} introduce sequential decision-making, but their simplified visuals do not match the complexity of real-world scenes, failing to capture depth perception and 3D spatial reasoning.
+
+    \item 
+    More realistic 3D environments often expose privileged internal states, such as coordinates or symbolic world representations \cite{minedojo, dagan2024plancraft, liu2024odyssey, zhu2023ghost, madge2024large}, allowing agents to bypass the perceptual burden that real-world visual agents must solve.
+    %
+    % In the physical world, humans rely primarily on visual observations to infer the state of the world and make decisions, without access to its underlying state.
+
+    \item
+    Conversely, game benchmarks that restrict agents to pure visual inputs frequently rely on human evaluation \cite{cradle, lumine, sima, sima2}, limiting scalability, reproducibility, and objectivity.
+\end{enumerate}
+As a result, strong performance on existing benchmarks may not reflect robust embodied competence.
+
+To bridge this gap, as illustrated in \Cref{motivations}, we introduce PokeGym, a visually-driven, long-horizon benchmark instantiated in a 3D open-world Role-Playing Game (RPG), \pokeza. 
+%
+This game serves as an ideal testbed because its mechanics mirror the core challenges of real-world embodiment: partial observability forces agents to build spatial memory, navigation and diverse object interactions test fine-grained visual-action grounding, while intricate quest structures and extended temporal dependencies demand robust long-horizon planning and error recovery.
+
+PokeGym resolves the tension between pure visual realism and automated evaluation: the agent acts solely from raw RGB observations, while task success is verified independently through state extraction using Array of Bytes (AOB) memory scanning.
+
+PokeGym contains 30 tasks derived from 10 quests, with trajectories ranging from 30 to 220 environment steps and covering navigation, interaction, and mixed long-horizon scenarios.
+Each task is instantiated under three instruction granularities: Visual-Guided, Step-Guided, and Goal-Only.
+These granularities create a controlled setting for disentangling embodied capabilities: visual grounding under explicit cues, semantic reasoning under procedural guidance, and autonomous exploration under sparse goals.
+
+Beyond success rates, PokeGym also supports fine-grained diagnosis of embodied failures, highlighting the value of PokeGym not only as an evaluation suite, but also as a diagnostic testbed for embodied VLM research.
+
+Our primary contributions are summarized as follows:
+\begin{enumerate}[nosep, topsep=0pt]
+    \item We introduce PokeGym, a visually-driven, long-horizon benchmark for embodied VLMs in a 3D open-world game.
+    %
+    Its mechanics capture core challenges of real-world embodiment.
+    \item We present a rigorous and scalable evaluation pipeline in the complex game environment.
+    It restricts agents to pure-pixel observations by eliminating privileged state leakage, and features an independent evaluator that extracts game states via AOB memory scanning for automated, objective verification.
+    \item We establish a controlled diagnostic framework for disentangling key embodied capabilities in VLMs.
+    %
+    Specifically, we design 30 long-horizon tasks across three instructional granularities to independently assess visual grounding, semantic understanding, and autonomous exploration.
+    \item We provide a comprehensive analysis of VLM failures, revealing that physical deadlock recovery—rather than high-level planning—is the primary bottleneck. 
+    We further uncover a metacognitive divide between weaker and stronger models when trapped.
+\end{enumerate}
+
+

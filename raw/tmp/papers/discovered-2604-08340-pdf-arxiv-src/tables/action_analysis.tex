@@ -1,0 +1,58 @@
+\begin{table}[t]
+\centering
+\caption{Analysis on Action Execution Paradigms. 
+The environment step budget remains constant across all settings in the same task.}
+\label{tab:action_paradigms}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{l| c | rrr | rrr | rrr}
+    \toprule
+    \textbf{Action} & \textbf{Max} & \multicolumn{3}{c|}{\textbf{Navigation}} & \multicolumn{3}{c|}{\textbf{Interaction}} & \multicolumn{3}{c}{\textbf{Mixed}} \\
+    \cmidrule(lr){3-5} \cmidrule(lr){6-8} \cmidrule(lr){9-11}
+    \textbf{Paradigm}& \textbf{Act/Q} & \textbf{SR$\uparrow$} & \textbf{IM\%$\downarrow$} & \textbf{Rec\%$\uparrow$} & \textbf{SR$\uparrow$} & \textbf{IM\%$\downarrow$} & \textbf{Rec\%$\uparrow$} & \textbf{SR$\uparrow$} & \textbf{IM\%$\downarrow$} & \textbf{Rec\%$\uparrow$} \\
+    \midrule
+
+    High-level 
+    & 1 & 25.00 & 25.52 & 25.66 & 40.00 & \textbf{0.65}  & 60.00 & 40.00 & 9.36  & 12.19 \\
+    Actions 
+    & 3 & 31.67 & \textbf{7.74}  & \textbf{41.08} & \textbf{93.33} & 3.81  & 64.44 & \textbf{51.11} & \textbf{6.88}  & \textbf{43.55} \\
+    \midrule
+    
+    Parametric 
+    & 1 & \textbf{50.00} & 45.48 & 22.02 & 66.67 & 1.09  & \textbf{82.61} & 33.33 & 18.11 & 22.02 \\
+    Control
+    & 3 & 15.00 & 12.93 & 27.42 & 80.00 & 4.23  & 71.11 & 40.00 & 10.19 & 37.50 \\
+    
+    \bottomrule
+\end{tabular}
+}
+\end{table}
+
+% \begin{table}[t]
+% \centering
+% \caption{Analysis on Action Execution Paradigms. 
+% This table evaluates GPT-5.2's performance under two action paradigms (Defined High-level Actions or Parametric Control) and two execution frequencies (1 or 3 maximum actions per query, denoted as \textbf{Max Act/Q}). 
+% The maximum Environment Step Budget remains constant across all settings in the same task.}
+% \label{tab:action_paradigms}
+% \resizebox{\linewidth}{!}{
+% \begin{tabular}{l| c | rrrr | rrrr | rrrr}
+%     \toprule
+%     \textbf{Action} & \textbf{Max} & \multicolumn{4}{c|}{\textbf{Navigation}} & \multicolumn{4}{c|}{\textbf{Interaction}} & \multicolumn{4}{c}{\textbf{Mixed}} \\
+%     \cmidrule(lr){3-6} \cmidrule(lr){7-10} \cmidrule(lr){11-14}
+%     \textbf{Paradigm}& \textbf{Act/Q} & \textbf{SR$\uparrow$} & \textbf{Stp$\downarrow$} & \textbf{IM\%$\downarrow$} & \textbf{Rec\%$\uparrow$} & \textbf{SR$\uparrow$} & \textbf{Stp$\downarrow$} & \textbf{IM\%$\downarrow$} & \textbf{Rec\%$\uparrow$} & \textbf{SR$\uparrow$} & \textbf{Stp$\downarrow$} & \textbf{IM\%$\downarrow$} & \textbf{Rec\%$\uparrow$} \\
+%     \midrule
+
+%     High-level 
+%     & 1 & 25.00 & \textbf{77.20} & 25.52 & 25.66 & 40.00 & 152.17& \textbf{0.65}  & 60.00 & 40.00 & 117.67& 9.36  & 12.19 \\
+%     Actions 
+%     & 3 & \textbf{31.67} & 101.11& \textbf{7.74}  & \textbf{41.08} & \textbf{93.33} & \textbf{68.74} & 3.81  & \textbf{64.44} & \textbf{51.11} & \textbf{104.35} & \textbf{6.88}  & \textbf{43.55} \\
+%     \midrule
+    
+%     Parametric 
+%     & 1 & 50.00 & 82.50 & 45.48 & 22.02 & 66.67 & 67.40 & 1.09  & 82.61 & 33.33 & 67.60 & 18.11 & 22.02 \\
+%     Control
+%     & 3 & 15.00 & 111.33& 12.93 & 27.42 & 80.00 & 46.50 & 4.23  & 71.11 & 40.00 & 99.00 & 10.19 & 37.50 \\
+    
+%     \bottomrule
+% \end{tabular}
+% }
+% \end{table}

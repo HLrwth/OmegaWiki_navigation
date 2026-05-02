@@ -1,0 +1,36 @@
+\begin{table*}[t]
+	\centering
+	\caption{Token Consumption and API Cost per Run.
+		The token metrics (Input, Output, and Total) represent the average token count for a single episode.
+		The cost per run is calculated for proprietary closed-source models.
+		}
+	\label{tab:token_and_cost}
+	\begin{tabular}{l | l | cccc | cccc | cccc}
+		\toprule
+		\multirow{2}{*}{\textbf{Type}} & \multirow{2}{*}{\textbf{Model}}
+		& \multicolumn{4}{c|}{\textbf{Visual-Guided}}
+		& \multicolumn{4}{c|}{\textbf{Step-Guided}}
+		& \multicolumn{4}{c}{\textbf{Goal-Only}} \\
+		\cmidrule{3-6} \cmidrule{7-10} \cmidrule{11-14}
+		&
+		& \textbf{Input} & \textbf{Output} & \textbf{Total} & \textbf{Cost}
+		& \textbf{Input} & \textbf{Output} & \textbf{Total} & \textbf{Cost}
+		& \textbf{Input} & \textbf{Output} & \textbf{Total} & \textbf{Cost} \\
+		\midrule
+		\multirow{6}{*}{Closed-Source}
+		& Gemini-3-Pro      & 341k & 47k & 388k & \$1.246 & 238k & 39k & 277k & \$0.944 & 296k & 46k & 341k & \$1.144 \\
+		& Claude-Sonnet-4.6 & 170k & 22k & 191k & \$0.840 & 174k & 22k & 196k & \$0.852 & 181k & 23k & 203k & \$0.888 \\
+		& GPT-5.4           & 54k  & 10k & 64k  & \$0.285 & 57k  & 10k & 68k  & \$0.293 & 66k  & 12k & 78k  & \$0.345 \\
+        & GPT-5.2           & 72k  & 10k & 82k  & \$0.266 & 72k  & 10k & 82k  & \$0.266 & 72k  & 10k & 82k  & \$0.266 \\
+		& GPT-5.4-mini      & 66k  & 12k & 78k  & \$0.104 & 67k  & 13k & 80k  & \$0.109 & 71k  & 14k & 85k  & \$0.116 \\
+		& GPT-5.4-nano      & 67k  & 18k & 85k  & \$0.036 & 72k  & 19k & 91k  & \$0.038 & 82k  & 21k & 102k & \$0.043 \\
+		\midrule
+		\multirow{5}{*}{Open-Source}
+		& GLM-4.6V          & 69k  & 68k & 137k & --      & 69k  & 63k & 132k & --      & 73k  & 59k & 132k & --      \\
+		& Qwen3.5-Plus      & 75k  & 28k & 103k & --      & 75k  & 27k & 103k & --      & 82k  & 29k & 111k & --      \\
+		& Qwen3-VL-30B      & 67k  & 21k & 88k  & --      & 70k  & 22k & 92k  & --      & 73k  & 22k & 95k  & --      \\
+		& Qwen3.5-122B      & 49k  & 24k & 73k  & --      & 58k  & 29k & 87k  & --      & 56k  & 28k & 84k  & --      \\
+		& Qwen3.5-35B       & 52k  & 29k & 81k  & --      & 54k  & 30k & 84k  & --      & 54k  & 28k & 82k  & --      \\
+		\bottomrule
+	\end{tabular}
+\end{table*}

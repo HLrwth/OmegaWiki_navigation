@@ -1,0 +1,45 @@
+\definecolor{za-pink}{rgb}{0.79, 0.62, 0.70}
+\definecolor{za-grey}{rgb}{0.43, 0.45, 0.48}
+\definecolor{za-dark}{rgb}{0.19, 0.16, 0.12}
+\definecolor{za-green}{rgb}{0.25, 0.71, 0.48}
+
+%\newcommand{\pokeza}{\textbf{\textcolor{za-pink}{Pokémon} \textcolor{za-grey}{Legends}:~\textcolor{za-dark}{Z}-\textcolor{za-green}{A}}}
+
+\newcommand{\pokeza}{\textbf{\textcolor{black}{Pokémon} \textcolor{black}{Legends}:~\textcolor{black}{Z}-\textcolor{black}{A}}}
+
+\newcommand{\no}{$\times$}
+\newcommand{\yes}{\checkmark}
+
+\setlength{\textfloatsep}{2pt}
+\setlength{\dbltextfloatsep}{2pt}  % two-column mode
+\setlength{\floatsep}{2pt}
+\setlength{\dblfloatsep}{2pt}  % two-column mode
+\setlength{\intextsep}{1pt}
+\setlength{\abovecaptionskip}{1pt}
+\setlength{\belowcaptionskip}{1pt}
+\setlength{\tabcolsep}{2pt} % table size between cols
+
+\widowpenalty=0
+\clubpenalty=0
+\interlinepenalty=0
+
+\setlist[itemize]{leftmargin=2em}
+\setlist[enumerate]{leftmargin=2em}
+
+% 自定义一个叫 promptbox 的环境
+\newtcolorbox{promptbox}[1][]{
+	colback=gray!5!white,   % 背景色：极浅的灰色
+	colframe=gray!75!black, % 边框色：深灰色
+	fonttitle=\bfseries,    % 标题字体加粗
+	title=#1,               % 允许传入标题
+	boxrule=0.5mm,          % 边框粗细
+	arc=2mm,                % 圆角弧度
+	left=2mm, right=2mm, top=2mm, bottom=2mm % 内边距
+}
+% 定义高亮颜色
+\definecolor{highlightgray}{gray}{0.9}
+
+\usepackage{marvosym}
+\newcommand{\corresponding}{\texorpdfstring{$^{\textrm{\Letter}}$}{}}
+
+\usepackage{cuted} 

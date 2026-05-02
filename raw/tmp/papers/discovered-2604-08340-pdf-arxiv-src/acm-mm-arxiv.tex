@@ -1,0 +1,221 @@
+%\documentclass[sigconf, screen, review, anonymous]{acmart}
+%\documentclass[sigconf,authordraft]{acmart}
+%\documentclass[sigconf]{acmart}
+\documentclass[sigconf, screen, nonacm, review=false, timestamp=false]{acmart}
+%%
+%% \BibTeX command to typeset BibTeX logo in the docs
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+
+%% Rights management information.  This information is sent to you
+%% when you complete the rights for a
+%m.  These commands have SAMPLE
+%% values in them; it is your responsibility as an author to replace
+%% the commands and values with those provided to you when you
+%% complete the rights form.
+\setcopyright{acmlicensed}
+\copyrightyear{2026}
+\acmYear{2026}
+\acmDOI{XXXXXXX.XXXXXXX}
+%% These commands are for a PROCEEDINGS abstract or paper.
+\acmConference[Conference acronym 'XX]{Make sure to enter the correct
+  conference title from your rights confirmation email}{June 03--05,
+  2018}{Woodstock, NY}
+%%
+%%  Uncomment \acmBooktitle if the title of the proceedings is different
+%%  from ``Proceedings of ...''!
+%%
+%%\acmBooktitle{PokeGym: Long-Horizon Benchmark}
+\acmISBN{978-1-4503-XXXX-X/2018/06}
+
+
+%%
+%% Submission ID.
+%% Use this when submitting an article to a sponsored event. You'll
+%% receive a unique submission ID from the organizers
+%% of the event, and this ID should be used as the parameter to this command.
+%%\acmSubmissionID{123-A56-BU3}
+
+% ---------------------------------------------------------------
+% Include basic ECCV package
+%\usepackage{booktabs}  % 绘制专业的三线表
+\usepackage{tabularx}  % 自动调整列宽
+%\usepackage{amssymb}   % 提供对勾符号 \checkmark
+\usepackage{makecell}  % 支持表头换行
+\usepackage{multirow}   % 处理多行合并
+\usepackage{graphicx}   % 用于调整表格宽度 \resizebox
+\usepackage{colortbl} % 用于表格行/列染色
+\usepackage{xcolor}
+\usepackage[table]{xcolor}   % 提供 \rowcolor 等表格颜色命令
+\usepackage{cleveref}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+\usepackage{tcolorbox}
+
+% 定义高亮颜色
+\definecolor{highlightgray}{gray}{0.9}
+
+% TODO REVIEW: Insert your submission number below by replacing '*****'
+% TODO FINAL: Comment out the following line for the camera-ready version
+%\usepackage[review,year=2026,ID=11683]{eccv}
+% TODO FINAL: Un-comment the following line for the camera-ready version
+%\usepackage{eccv}
+
+% OPTIONAL: Un-comment the following line for a version which is easier to read
+% on small portrait-orientation screens (e.g., mobile phones, or beside other windows)
+%\usepackage[mobile]{eccv}
+
+
+% ---------------------------------------------------------------
+% Other packages
+
+% Commonly used abbreviations (\eg, \ie, \etc, \cf, \etal, etc.)
+\usepackage{eccvabbrv}
+
+% Include other packages here, before hyperref.
+
+% The "axessiblity" package can be found at: https://ctan.org/pkg/axessibility?lang=en
+%\usepackage[accsupp]{axessibility}  % Improves PDF readability for those with disabilities.
+
+
+% ---------------------------------------------------------------
+% Hyperref package
+
+% It is strongly recommended to use hyperref, especially for the review version.
+% Please disable hyperref *only* if you encounter grave issues.
+% hyperref with option pagebackref eases the reviewers' job, but should be disabled for the final version.
+%
+% If you comment hyperref and then uncomment it, you should delete
+% main.aux before re-running LaTeX.
+% (Or just hit 'q' on the first LaTeX run, let it finish, and you
+%  should be clear).
+
+% TODO FINAL: Comment out the following line for the camera-ready version
+%\usepackage[pagebackref,breaklinks,colorlinks,citecolor=eccvblue]{hyperref}
+% TODO FINAL: Un-comment the following line for the camera-ready version
+%\usepackage{hyperref}
+
+% Support for ORCID icon%\usepackage{orcidlink}
+\input{peramble}
+
+\begin{document}
+
+
+
+\settopmatter{printacmref=false}  % 移除摘要下方的 ACM 引用信息
+\setcopyright{none}              % 移除版权信息
+\renewcommand\footnotetextcopyrightpermission[1]{}  % 移除首页底部的版权脚注
+
+\settopmatter{authorsperrow=5}
+
+% ---------------------------------------------------------------
+% TODO REVIEW: Replace with your title
+\title{PokeGym: A Visually-Driven Long-Horizon Benchmark for Vision-Language Models} 
+
+\author{Ruizhi Zhang}
+%\authornote{Both authors contributed equally to this research.}
+\affiliation{%
+  \institution{SIAS, UESTC}
+  \city{Shenzhen}
+  \country{China}}
+%\email{624763075@qq.com}
+
+\author{Ye Huang}
+\orcid{0000-0001-5668-5529}
+\affiliation{%
+  \institution{SIAS, UESTC}
+  \city{Shenzhen}
+  \country{China}}
+\authornote{Corresponding author}
+%\email{edward.ye.huang@qq.com}
+
+\author{Yuangang Pan}
+\orcid{0000-0002-7950-4900}
+\affiliation{%
+  \institution{CFAR/IHPC A*STAR}
+  \country{Singapore}}
+%\email{pan_yugang@a-star.edu.sg}
+
+\author{Chuanfu Shen}
+\affiliation{%
+  \institution{SIAS, UESTC}
+  \city{Shenzhen}
+  \country{China}}
+%\email{chuanfu.shen@uestc.edu.cn}
+
+\author{Zhilin Liu}
+\affiliation{%
+  \institution{SIAS, UESTC}
+  \city{Shenzhen}
+  \country{China}}
+
+\author{Ting Xie}
+\affiliation{%
+  \institution{SIAS, UESTC}
+  \city{Shenzhen}
+  \country{China}}
+
+\author{Wen Li}
+\affiliation{%
+  \institution{SIAS, UESTC}
+  \city{Shenzhen}
+  \country{China}}
+%\email{liwenbnu@gmail.com}
+
+\author{Lixin Duan}
+\orcid{0000-0002-0723-4016}
+\affiliation{%
+  \institution{SIAS, UESTC}
+  \city{Shenzhen}
+  \country{China}}
+%\email{lxduan@gmail.com}
+
+
+
+\input{sections/0_abstract}
+\input{figs/motivations}
+\maketitle
+
+
+% Introduction
+\input{sections/1_introduction}
+\input{tables/benchmark_comparsion}
+
+\input{sections/2_related_work}
+
+
+
+\input{sections/3_benchmark}
+
+
+\input{sections/4_experiments}
+
+\input{sections/5_conclusion}
+
+
+
+
+\clearpage
+% ---- Bibliography ----
+%
+% BibTeX users should specify bibliography style 'splncs04'.
+% References will then be sorted and formatted in the correct style.
+%
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{main}
+
+\clearpage
+
+\begin{strip}  % 暂时变为单栏宽度，横跨双列
+\centering
+{\Huge\sffamily\bfseries Appendix\par}
+\vspace{2em}  % 调整与下方内容的间距
+\end{strip}
+
+\appendix
+\input{sections/6_appendix}
+\end{document}

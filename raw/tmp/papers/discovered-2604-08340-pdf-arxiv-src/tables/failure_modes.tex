@@ -1,0 +1,58 @@
+\begin{table}[htbp]
+\centering
+\caption{Behavioral Analysis of Successful and Failed Episodes.
+Metrics: 
+Ineffective Move Rate (IM\%: the percentage of decision steps with movement actions that resulted in no spatial displacement), 
+Recovery Rate (Rec\%: percentage of non-IMs immediately following an IM), 
+Maximum Consecutive Ineffective Moves (MaxIM), and 
+Action Entropy (Ent: the Shannon entropy of actions during $\ge 3$ consecutive IMs). }
+\label{tab:success_vs_failure}
+
+\resizebox{\linewidth}{!}{
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{l|l | cccc | cccc}
+    \toprule
+    \multirow{2.5}{*}{\textbf{Category}} & \multirow{2.5}{*}{\textbf{Model}} & 
+    \multicolumn{4}{c|}{\textbf{Successful Episodes}} & 
+    \multicolumn{4}{c}{\textbf{Failed Episodes}} \\
+    \cmidrule(lr){3-6} \cmidrule(lr){7-10}
+    
+    & & \textbf{IM\%}$\downarrow$ & \textbf{Rec\%}$\uparrow$ & \textbf{MaxIM}$\downarrow$ & \textbf{Ent}$\downarrow$
+    & \textbf{IM\%}$\downarrow$ & \textbf{Rec\%}$\uparrow$ & \textbf{MaxIM}$\downarrow$ & \textbf{Ent}$\downarrow$ \\
+    \midrule
+    
+    \multirow{8}{*}{\textbf{Navigation}} 
+    & GLM-4.6V             & 13.66 & 34.78 & 7.47 & 0.91 & 19.76 & 23.39 & 16.24 & 1.01 \\
+    & Qwen3.5-35B          & 12.85 & 26.08 & 5.78 & 0.75 & 22.16 & 11.19 & 29.52 & 1.03 \\
+    & Qwen3.5-122B         & 14.40 & 22.80 & 9.55 & 0.59 & 18.91 & 17.57 & 17.92 & 0.97 \\
+    & Qwen3.5-Plus         & 3.88  & \textbf{54.44} & 1.84 & 0.31 & 6.33  & 54.13 & \textbf{3.59}  & 1.28 \\
+    & Qwen3-VL-30B         & 9.02  & 35.27 & 4.93 & 0.95 & 15.85 & 25.64 & 12.21 & 1.35 \\
+    & Claude-Sonnet-4.6    & 6.33  & 52.58 & 2.58 & 0.71 & 6.76  & \textbf{60.04} & 3.78  & 1.16 \\
+    & Gemini-3-Pro         & \textbf{2.12}  & 54.10 & \textbf{1.15} & \textbf{0.14} & \textbf{5.54}  & 41.32 & 3.76  & \textbf{0.60} \\
+    & GPT-5.2              & 5.93  & 42.98 & 3.00 & 0.37 & 8.04  & 40.84 & 5.05  & 0.80 \\
+    \midrule
+    
+    \multirow{8}{*}{\textbf{Interaction}} 
+    & GLM-4.6V             & 9.22  & 34.48 & 3.54 & 0.25 & 21.25 & 27.15 & 16.00 & 1.26 \\
+    & Qwen3.5-35B          & 14.20 & 42.14 & 3.94 & 0.77 & 21.28 & 29.76 & 13.50 & 1.44 \\
+    & Qwen3.5-122B         & 12.38 & 43.72 & 3.32 & 0.62 & 22.25 & 24.69 & 16.57 & 1.28 \\
+    & Qwen3.5-Plus         & 9.75  & 59.60 & 2.28 & 0.42 & 12.02 & 49.67 & 4.90  & 1.44 \\
+    & Qwen3-VL-30B         & 12.38 & 43.53 & 3.63 & 0.75 & 19.25 & 33.86 & 10.80 & 1.48 \\
+    & Claude-Sonnet-4.6    & 7.85  & 60.11 & 1.93 & 0.45 & 9.90  & \textbf{51.52} & 4.40  & 1.27 \\
+    & Gemini-3-Pro         & \textbf{1.27}  & \textbf{84.21} & \textbf{0.62} & 0.04 & \textbf{3.78}  & 51.35 & \textbf{1.50}  & \textbf{0.22} \\
+    & GPT-5.2              & 2.15  & 80.65 & 0.86 & \textbf{0.00} & 11.13 & 50.68 & 4.00  & 1.00 \\
+    \midrule
+    
+    \multirow{8}{*}{\textbf{Mixed}} 
+    & GLM-4.6V             & 8.79  & 45.57 & 3.85 & 0.78 & 18.89 & 17.37 & 19.40 & 1.13 \\
+    & Qwen3.5-35B          & 8.99  & 51.61 & 3.09 & 0.66 & 13.47 & 31.26 & 11.38 & 1.17 \\
+    & Qwen3.5-122B         & 9.00  & 44.32 & 4.82 & 0.81 & 17.91 & 21.23 & 16.71 & 1.14 \\
+    & Qwen3.5-Plus         & 4.03  & 73.68 & 1.73 & 0.09 & 7.71  & 51.47 & 3.56  & 0.97 \\
+    & Qwen3-VL-30B         & 7.19  & 52.33 & 3.40 & 0.65 & 11.96 & 31.24 & 11.72 & 1.18 \\
+    & Claude-Sonnet-4.6    & 4.83  & 68.64 & 2.59 & 0.86 & 10.74 & 26.98 & 10.11 & 1.39 \\
+    & Gemini-3-Pro         & \textbf{0.47}  & \textbf{100.00} & \textbf{0.50} & \textbf{0.00} & \textbf{2.41}  & \textbf{74.80} & \textbf{1.44}  & \textbf{0.35} \\
+    & GPT-5.2              & 1.63  & 92.31 & 0.74 & \textbf{0.00} & 9.33  & 39.58 & 5.14  & 1.11 \\
+    \bottomrule
+\end{tabular}
+}
+\end{table}

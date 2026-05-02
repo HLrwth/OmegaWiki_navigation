@@ -1,0 +1,57 @@
+\begin{table}[t]
+\centering
+\caption{Comparison of model performance with (\textbf{w/}) and without (\textbf{w/o}) the Self-Reflection (Self-Refl.) module.}
+\label{tab:ablation_reflection}
+
+% 放宽字体大小，并在外部嵌套 resizebox 
+\resizebox{\linewidth}{!}{
+\footnotesize
+% 调整列间距
+\setlength{\tabcolsep}{2pt}
+
+% 定义列格式：L + C + 4组(CC) | 共10列
+\begin{tabular}{l | c | cc | cc | cc | cc}
+    \toprule
+    % === 表头行 1 ===
+    \multirow{2.5}{*}{\textbf{Model}} & \multirow{2.5}{*}{\textbf{\shortstack{Self-\\Refl}}} & 
+    \multicolumn{2}{c|}{\textbf{Navigation}} & 
+    \multicolumn{2}{c|}{\textbf{Interaction}} & 
+    \multicolumn{2}{c|}{\textbf{Mixed}} &
+    \multicolumn{2}{c}{\textbf{Average}} \\
+    
+    % cmidrule 调整
+    \cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8} \cmidrule(lr){9-10}
+    
+    % === 表头行 2 ===
+     & & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ 
+     & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ 
+     & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ 
+     & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ \\
+    \midrule
+    
+    % === Qwen3.5-Plus ===
+    \multirow{2}{*}{Qwen3.5-Plus} 
+     & w/o & \textbf{51.67} & \textbf{74.90} & 55.56 & 61.92 & \textbf{24.44} & 128.64 & 43.89 & \textbf{88.49} \\
+     & w/  & 41.67 & 119.84 & \textbf{66.67} & \textbf{61.87} & \textbf{24.44} & \textbf{126.18} & \textbf{44.26} & 102.63 \\
+    \midrule
+
+    % === Qwen3-VL ===
+    \multirow{2}{*}{Qwen3-VL} 
+     & w/o & 45.00 & \textbf{85.04} & 66.67 & \textbf{68.67} & \textbf{44.44} & 134.25 & \textbf{52.04} & \textbf{95.98} \\
+     & w/  & \textbf{55.00} & 110.70 & \textbf{68.89} & 75.55 & 28.89 & \textbf{111.77} & 50.93 & 99.34 \\
+    \midrule
+    
+    % === GPT-5.2 ===
+    \multirow{2}{*}{GPT-5.2} 
+     & w/o & 31.67 & \textbf{101.11} & \textbf{93.33} & \textbf{68.74} & \textbf{51.11} & 104.35 & \textbf{58.70} & \textbf{91.40} \\
+     & w/  & \textbf{33.33} & 109.95 & \textbf{93.33} & 84.02 & 48.89 & \textbf{83.05} & 58.52 & 92.34 \\
+    \midrule
+    
+    % === Gemini-3-Pro ===
+    \multirow{2}{*}{Gemini-3-Pro} 
+     & w/o & 45.00 & 106.67 & 86.67 & \textbf{76.79} & \textbf{44.44} & 117.30 & 58.70 & 100.25 \\
+     & w/  & \textbf{60.00} & \textbf{96.22} & \textbf{93.33} & 94.40 & \textbf{44.44} & \textbf{103.50} & \textbf{65.93} & \textbf{98.04} \\
+    \bottomrule
+\end{tabular}
+}
+\end{table}

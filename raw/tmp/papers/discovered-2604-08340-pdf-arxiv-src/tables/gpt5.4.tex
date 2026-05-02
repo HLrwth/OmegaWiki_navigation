@@ -1,0 +1,36 @@
+\begin{table*}[t]
+\centering
+%\small % 缩小整个表格的字体（如果觉得还不够小，可以改成 \footnotesize）
+\renewcommand{\arraystretch}{1.1} 
+\caption{Performance comparison across 3 granularity levels in extended experiments. Success Rate (SR, \%) measures the percentage of episodes that successfully complete the task. Average Environment Steps (Stp) denote the average number of environment steps in successful episodes. Bold indicates the best performance.}
+\label{tab:gpt5.4}
+% 删除了强制拉伸的 \resizebox，让表格恢复自然、精致的尺寸
+\begin{tabular}{c|l|cc|cc|cc|cc}
+\toprule
+& \multirow{2}{*}{\textbf{Model}} & \multicolumn{2}{c|}{\textbf{Navigation}} & \multicolumn{2}{c|}{\textbf{Interaction}} & \multicolumn{2}{c|}{\textbf{Mixed}} & \multicolumn{2}{c}{\textbf{Average}} \\
+\cmidrule{3-10}
+& & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ & \textbf{SR}$\uparrow$ & \textbf{Stp}$\downarrow$ \\
+\midrule
+
+% ============== Visual Guided ==============
+\multirow{3}{*}{Visual-Guided} 
+& GPT-5.4-nano     & \textbf{50.00} & \textbf{101.20} & 66.67 & 93.80 & 33.33 & 110.00 & 50.00 & 101.67 \\
+& GPT-5.4-mini     & 30.00 & 165.67 & 73.33 & \textbf{39.73} & \textbf{46.67} & \textbf{96.71}  & 50.00 & 100.70 \\
+& GPT-5.4          & 40.00 & 103.88 & \textbf{93.33} & 53.71 & \textbf{46.67} & 102.57 & \textbf{60.00} & \textbf{86.72} \\
+\midrule
+
+% ============== Step Guided ==============
+\multirow{3}{*}{Step-Guided} 
+& GPT-5.4-nano     & \textbf{40.00} & 89.38 & 33.33 & 80.00 & \textbf{40.00} & \textbf{95.50}  & 37.78 & 88.29 \\
+& GPT-5.4-mini     & 10.00 & \textbf{67.50} & \textbf{93.33} & 55.43 & \textbf{40.00} & 109.83 & 47.78 & 77.59 \\
+& GPT-5.4          & 30.00 & 79.83 & \textbf{93.33} & \textbf{49.29} & \textbf{40.00} & 97.50 & \textbf{54.44} & \textbf{75.54} \\
+\midrule
+
+% ============== Goal Only ==============
+\multirow{3}{*}{Goal-Only} 
+& GPT-5.4-nano     & 20.00 & \textbf{90.75}  & 46.67 & 85.14 & 0.00  & -      & 22.22 & \textbf{87.95} \\
+& GPT-5.4-mini     & 10.00 & 125.50 & \textbf{86.67} & \textbf{59.62} & \textbf{26.67} & \textbf{111.75} & 41.11 & 98.96 \\
+& GPT-5.4          & \textbf{50.00} & 114.60 & 73.33 & 92.45 & 13.33 & 125.00 & \textbf{45.56} & 110.68 \\
+\bottomrule
+\end{tabular}
+\end{table*}

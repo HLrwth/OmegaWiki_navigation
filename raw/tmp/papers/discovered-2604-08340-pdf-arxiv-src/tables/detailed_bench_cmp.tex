@@ -1,0 +1,83 @@
+\begin{table*}[h]
+	\centering
+	\renewcommand{\arraystretch}{1.4}
+	\caption{Detailed Comparison between Classic Benchmarks (ALFRED, Minecraft-based, Cradle-based) and PokeGym.}
+	\label{tab:detailed_bench_cmp}
+	\resizebox{\textwidth}{!}{
+		\begin{tabular}{p{0.18\linewidth} | p{0.2\linewidth} | p{0.58\linewidth}}
+			\toprule
+			\textbf{Dimension} & \textbf{Benchmark} & \textbf{Characteristics} \\
+			\midrule
+			
+			% ==========================================
+			% Dimension 1: Environment
+			% ==========================================
+			\textbf{Environment \newline (Visual \& Physics)}
+			& ALFRED
+			& Confined 3D indoor household scenes, fixed object placements, limited interactivity, constrained environmental physics \\
+			\cline{2-3}
+			& Minecraft-based
+			& Voxel-based visuals, orthogonal geometry, uniform textures, predictable topology \\
+			\cline{2-3}
+			& \textbf{PokeGym (Ours)}
+			& Unconstrained 3D open world, complex topology (slopes, stairs, invisible walls), diverse biomes, dynamic lighting and shadows, dense elements (crowds, wildlife) \\
+			\midrule
+			
+			% ==========================================
+			% Dimension 2: Observation Space
+			% ==========================================
+			\textbf{Observation \newline Space}
+			& Minecraft-based
+			& Privileged-state observations, including explicit $(x, y, z)$ coordinates, text-based inventory lists, block IDs \\
+			\cline{2-3}
+			& \textbf{PokeGym (Ours)}
+			& Pure RGB observations, zero state leakage, no privileged API access \\
+			\midrule
+			
+			% ==========================================
+			% Dimension 3: Task Structure & Progression
+			% ==========================================
+			\textbf{Task Structure \newline \& Progression}
+			& ALFRED
+			& Linear subgoal progression, household chore tasks, short-to-medium horizons, step-by-step instructions \\
+			\cline{2-3}
+			& Minecraft-based
+			& Self-driven progression, sandbox exploration, resource gathering, recipe-based crafting, open-ended building \\
+			\cline{2-3}
+			& Cradle-based
+			& Main-story missions, combat scenarios, open-ended tasks such as NPC following \\
+			\cline{2-3}
+			& \textbf{PokeGym (Ours)}
+			& Quest-driven narrative progression, long-horizon spatial planning, structured navigation, specific NPC interactions, combat requirements \\
+			\midrule
+			
+			% ==========================================
+			% Dimension 4: Evaluation Methodology
+			% ==========================================
+			\textbf{Evaluation \newline Methodology}
+			& Cradle-based
+			& Human evaluation, manual task-success verification, high annotation cost, limited scalability, potential human bias \\
+			\cline{2-3}
+			& \textbf{PokeGym (Ours)}
+			& Automated AOB memory scanning, threshold-based verification, fast evaluation, objective judgment, scalable assessment \\
+			\midrule
+			
+			% ==========================================
+			% Dimension 5: Evaluated Capabilities
+			% ==========================================
+			\textbf{Evaluated \newline Capabilities}
+			& ALFRED
+			& Visual grounding in confined domains, step-by-step instruction following, basic object manipulation \\
+			\cline{2-3}
+			& Minecraft-based
+			& Long-horizon planning, recipe-logic reasoning, open-world survival strategies \\
+			\cline{2-3}
+			& Cradle-based
+			& General computer control, UI interaction, zero-shot and few-shot adaptation to new software \\
+			\cline{2-3}
+			& \textbf{PokeGym (Ours)}
+			& Autonomous exploration, long-horizon planning, fine-grained visual grounding, semantic reasoning, depth perception, 3D spatial collision recovery, multimodal integration, narrative instruction following \\
+			\bottomrule
+		\end{tabular}
+	}
+\end{table*}
