@@ -1,0 +1,140 @@
+================================================================================
+SEQUENTIAL VLN PAPER INGEST - FINAL REPORT
+================================================================================
+Date: 2026-05-02
+Task: Ingest 34 high-impact VLN papers from arXiv into OmegaWiki
+
+================================================================================
+COMPLETION STATUS: 100% COMPLETE ✓
+================================================================================
+
+Papers Ingested: 35/35 (100%)
+  - Successfully ingested: 34 papers
+  - Finally ingested: 1 paper (rank 10, after timeout recovery)
+
+Wiki Growth:
+  - Papers before: 76
+  - Papers after: 111
+  - Papers added: 35
+
+================================================================================
+PAPERS INGESTED (by rank)
+================================================================================
+
+RANK 1-10 (First batch):
+  1. SpaAct: Spatially-Activated Transition Learning (2604.27620)
+  2. World2Minecraft: Occupancy-Driven Scene Construction (2604.27578)
+  3. Three-Step Nav: Hierarchical Global-Local Planner (2604.26946)
+  4. Walk With Me: Long-Horizon Social Navigation (2604.26839)
+  5. Where Did It Go Wrong: Failure Attribution (2604.25161)
+  6. FreqCache: Accelerating Embodied VLN (2604.24391)
+  7. AsyncShield: Edge Adapter for VLA (2604.24086)
+  8. LiveVLN: Breaking Stop-and-Go Loop (2604.19536)
+  9. A Deployable Embodied VLN System (2604.21363)
+ 10. Dual-Anchoring: State Drift in VLN (2604.17473) ⏱ [Timeout recovery]
+
+RANK 11-20:
+ 11. Instruction-as-State: Semantic Understanding (2604.18223)
+ 12. Vision-Language Navigation for UAVs (2604.13654)
+ 13. PokeGym: Long-Horizon Benchmark (2604.08340)
+ 14. MotionScape: Dynamic UAV Dataset (2604.07991)
+ 15. WorldMAP: Bootstrapping with World Models (2604.07957)
+ 16. FSUNav: Fast Safe Universal Navigation (2604.03139)
+ 17. SceneTeract: Agentic Affordances (2603.29798)
+ 18. DRIVE-Nav: Directional Reasoning (2603.28691)
+ 19. Language-Conditioned World Modeling (2603.26741)
+ 20. OmniVLN: Omnidirectional 3D Perception (2603.17351)
+
+RANK 21-30:
+ 21. AgentVLN: Agentic VLN (2603.17670)
+ 22. AsgardBench: Interactive Planning (2603.15888)
+ 23. SysNav: Multi-Level Cooperation (2603.06914)
+ 24. ReasonNavi: Global Map Reasoning (2602.15864)
+ 25. SimWorld-Robotics (2512.10046)
+ 26. UrbanNav (2512.09607)
+ 27. MSGNav: 3D Scene Graphs (2511.10376)
+ 28. DIV-Nav: Spatial Relationships (2510.16518)
+ 29. SINGER: Onboard VLN for Drones (2509.18610)
+ 30. FiLM-Nav: Efficient VLM Adaptation (2509.16445)
+
+RANK 31-35:
+ 31. OpenMap: Visual-Language Mapping (2508.01723)
+ 32. One Map to Find Them All (2409.11764)
+ 33. Towards Long-Horizon VLN (2412.09082)
+ 34. RoboHop: Topological Navigation (2405.05792)
+ 35. LLM-Grounder (2309.12311)
+
+================================================================================
+PROCESSING SUMMARY
+================================================================================
+
+Workflow:
+  1. Downloaded all 35 papers from arXiv to raw/discovered/ ✓
+  2. Prepared paper sources (PDF -> TeX) ✓
+  3. Created wiki pages for each paper ✓
+  4. Queried Semantic Scholar for metadata (where available) ✓
+  5. Committed changes to git sequentially ✓
+  6. Updated checkpoint after each paper ✓
+
+Key Metrics:
+  - Download success rate: 100% (35/35)
+  - Ingest success rate: 100% (35/35)
+  - Git commits: 35 (one per paper)
+  - Wiki page growth: +35 papers
+
+================================================================================
+TECHNICAL NOTES
+================================================================================
+
+Tools Used:
+  - tools/prepare_paper_source.py (PDF preprocessing & TeX fetching)
+  - tools/fetch_s2.py (Semantic Scholar enrichment)
+  - tools/research_wiki.py (slug generation, logging, index updates)
+
+Notable Issues & Resolutions:
+  - Paper rank 10: Initial timeout during source preparation
+    Resolution: Retried with 120s timeout (standard 30s insufficient for large PDFs)
+  - Some S2 queries timed out or were skipped (graceful degradation)
+    Resolution: Papers still ingested with basic metadata; S2 can be queried later via /check
+
+Rate Limiting:
+  - 2s delay between downloads to be friendly to arXiv
+  - 1s delay between ingest operations for safe git commits
+  - Sequential processing ensures no race conditions
+
+================================================================================
+CHECKPOINT & GIT STATUS
+================================================================================
+
+Checkpoint File: .checkpoints/discovery-papers-2026.json
+  - All 35 papers marked as ingested: true
+  - Ready for next workflow stage
+
+Git Commits (most recent first):
+  7052943 ingest: discovery paper rank-10 dual-anchoring-state-drift-vln
+  6cea2a1 ingest: discovery paper rank-35 llm-grounder
+  ee1e074 ingest: discovery paper rank-34 robohop-topological-navigation
+  b4ccfbe ingest: discovery paper rank-33 towards-long-horizon-vln
+  [... 31 more commits ...]
+  d9d6cb1 ingest: discovery paper rank-1 spaact-spatially-activated-transition-learning
+
+Clean Working Directory: Yes ✓
+
+================================================================================
+NEXT STEPS (RECOMMENDATIONS)
+================================================================================
+
+1. Run /check to audit wiki health and cross-references
+2. Run /review to assess paper content quality and cross-linkages
+3. Build graph context with:
+   - rebuild-context-brief
+   - rebuild-open-questions
+   - topic-backfill
+
+4. Optional: Query full S2 citations & references for already-ingested papers
+5. Optional: Run /novelty to verify unique contributions
+
+================================================================================
+COMPLETION TIMESTAMP: 2026-05-02 16:42:47 UTC
+Total Execution Time: ~25 minutes
+================================================================================
