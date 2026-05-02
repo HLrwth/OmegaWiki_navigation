@@ -1,0 +1,273 @@
+\clearpage
+\setcounter{page}{1}
+\maketitlesupplementary
+
+\renewcommand{\thefootnote}{\arabic{footnote}}
+
+\section{Implement Details}
+This section outlines the implementation details of our approach, including computational resource, hyper-parameters, and the vision foundation models (VFMs) used for constructing M3DSG.
+\subsection{Computational Resource}
+Our approach primarily employs a Vision-Language Model (VLM) for inference. Consequently, when utilizing API calls to closed-source models, it places only modest demands on local GPU computational resources. All experiments were conducted using NVIDIA A800-SXM4-40GB graphics cards, with each card requiring approximately 8 GB to 10 GB of VRAM to perform VFMs inference. This configuration ensures stable performance while maintaining cost-effectiveness in resource usage.
+
+Meanwhile, inference with open-source large models such as GPT-OSS \footnote{GPT-OSS: \url{https://github.com/openai/gpt-oss}}  and LLAVA  \footnote{LLAVA: \url{https://github.com/haotian-liu/LLaVA}}  is also feasible. However, this configuration demands additional GPU memory that scales in proportion to the parameter size of open-source large models.
+
+\subsection{Hyper-parameters}
+The details of the hyperparameters of \texttt{MSGNav}  are shown in Table \ref{table:hyp}. Additionally, we maintain consistency with 3D-Mem and Conceptgraph for other parameters in the 3D scene graph construction.
+
+
+
+\begin{table}[!h]
+\setlength{\tabcolsep}{1.8mm}
+\centering
+\begin{tabular}{c c}
+\toprule
+\textbf{Hyperparameters}&\textbf{Value} \\ \midrule
+Radii set: $\mathbf{R}$                          & [0.5, 0.75]  (m)        \\
+Camera height: $h$,                           & 1.5 (m)          \\
+Success threshold: $d$              & 0.25 (m)          \\
+
+Samples number: $K$                         & 20          \\
+Adjacency distance: $\theta$ & 3.5 (m) \\
+Obstruction distance: $\tau$                       & 0.05 (m)          \\
+
+Top‑k related objects: $|\textbf{O}^{rel}|$                      & 20          \\
+
+\midrule
+Hfov of camera                     & 120$^{\circ}$         \\
+Image resolution              & 1280x1280        \\
+Image prompt resolution           & 512x512 \\
+\bottomrule
+\end{tabular}
+\caption{The details of hyperparameters of \texttt{MSGNav}. }
+\label{table:hyp}
+\end{table}
+
+\subsection{VFMs for Constructing M3DSG}
+As outlined in the main paper, the 3D scene reconstruction pipeline primarily incorporates the following Visual Feature Modules (VFMs). First, YOLO-World \cite{yolo} is applied for object detection and room recognition. Next, SAM \cite{sam} is utilized to generate semantic masks. Finally, CLIP \cite{clip} is employed to extract visual feature representations of the objects.
+
+An example of visualized perception results is shown as Fig. \ref{Vis_per}, illustrating the outputs obtained after processing with YOLO-World and SAM for open-vocabulary object detection and semantic segmentation.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=1\columnwidth]{figures/Vis_per.png}
+  \caption{A visualization example of perception results during constructing the M3DSG.}
+  \label{Vis_per}
+\end{figure}
+
+
+And the detailed information of VFMs is shown in Table \ref{table:vfm}.
+
+
+\begin{table}[!h]
+\setlength{\tabcolsep}{1.8mm}
+\centering
+\resizebox{1\linewidth}{!}{
+\begin{tabular}{c c c}
+\toprule
+\textbf{VFM}&\textbf{Version}&\textbf{Size} \\\midrule
+Yolo-World \cite{yolo} & YOLOv8x-world	 & 141.11 MB\\
+SAM \cite{sam} & SAM-Large & 1.16 GB\\
+CLIP \cite{clip}& ViT-H-14-quickgelu/dfn5b &12.20 GB \\
+\bottomrule
+\end{tabular}
+}
+\caption{The detailed information of VFMs for constructing M3DSG. }
+\label{table:vfm}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/e2d_frame.pdf}
+  \caption{
+    \textbf{Detailed end-to-end processing flow of the proposed framework.} The system executes a continuous sense-reason-act loop across four key stages: (1) multi-modal 3D scene graph construction via Vision Foundation Models (VFMs), (2) closed-loop reasoning based on the extracted sub-graph $\mathbf{S}^k$ and historical memory, (3) adaptive updates to the semantic vocabulary and decision memory, and (4) visibility-based viewpoint decision or frontier exploration. Please refer to the corresponding text for a detailed description of each mathematical symbol and data flow.
+  }
+  \label{fig:e2eframework}
+\end{figure*}
+
+
+\begin{table}[!t]
+\centering
+\renewcommand\arraystretch{1.1} 
+\begin{tabular}{cccc}
+\toprule
+\textbf{Method} &  \textbf{Training-free} & \textbf{SR} $\uparrow$& \textbf{SPL} $\uparrow$\\ \hline
+BCRL \cite{dagger}                        & $\times$                       & 20.2                      & 8.2           \\
+DAgger \cite{dagger}                    & $\times$                       & 18.1                   & 9.4           \\
+DAgRL \cite{dagger}                 & $\times$                       & 41.3                   & 21.2          \\
+RL \cite{RL}                       & $\times$                       & 39.2                   & 18.7           \\
+VLFM \cite{vlfm}                      & \checkmark                      & 35.2                   & 18.6          \\
+Uni-NaVid \cite{uninavid}                & $\times$                       & 41.3                   & 21.2          \\
+DAgRL+OD \cite{ovon}              & $\times$                       & 35.8                   & 21.2          \\
+MTU3D \cite{mtu3d}                    & $\times$                       & \textbf{55.0}                  & \uline{23.6}          \\ \midrule
+\texttt{MSGNav} (Ours)                    & \checkmark                      & \uline{48.3}         & \textbf{27.0}  \\ \bottomrule
+\end{tabular}                       
+\caption{Comparison of navigation performance on the \textbf{Val Seen} split of HM3D-OVON. This experiment evaluates the model's optimization effectiveness and navigation efficiency within the training distribution.}
+\label{table:ovon_seen}
+\end{table}
+
+
+\subsection{Illustration of End-to-end Framework}
+In addition to the framework diagram in the main paper, we also provide a more intuitive end-to-end framework diagram that systematically illustrates the data flow and processing logic between modules, as shown in Fig. \ref{fig:e2eframework}. 
+
+The system operates in a continuous sense-reason-act loop at each timestep $t$, which can be detailed in four key stages: \textbf{(1) Constructing Multi-modal 3D Scene Graph:} Given the current observation $\mathcal{I}_t$ and agent pose, Vision Foundation Models (VFMs) extract visual, spatial, and room-level attributes to incrementally update the object nodes and relational edges of the scene graph $\mathbf{S}_t$. \textbf{(2) Effective and Closed-Loop Reasoning:} A Key Sub-graph Selection (KSS) module filters $\mathbf{S}_t$ into a task-relevant sub-graph $\mathbf{S}^k$. An LLM agent then reasons over $\mathbf{S}^k$, historical decision memory $M_{t-1}$, and goal information $\mathcal{G}$ to generate an action response $R_t$ and proposed vocabulary updates $\tilde{V}_t$. \textbf{(3) Vocabulary and Decision Update:} The Adaptive Vocabulary Update (AVU) module integrates $\tilde{V}_t$ to form the current vocabulary $V_t$, while the Closed-Loop Reasoning (CLR) module records $R_t$ to update the decision memory $M_t$. \textbf{(4) Agent Step with Visibility-based Viewpoint Decision:} If the target is identified, the VVD module selects the optimal viewpoint $\mathbf{v}_{best}$ that maximizes the visibility score of the target point cloud $PC_{\bar{o}}$; otherwise, the LLM selects a new frontier for exploration in step $t+1$.
+
+
+
+
+\begin{table*}[!t]
+    \centering
+    \begin{tabular}{ccccccccc}
+        \toprule
+        \textbf{VLM} &  \multicolumn{2}{c}{\textbf{Overall} (2669)} & \multicolumn{2}{c}{{\textbf{Object Category} (991)}} & \multicolumn{2}{c}{\textbf{Language} (856)} & \multicolumn{2}{c}{\textbf{Image} (822)}\\
+        \cmidrule(r){2-3} \cmidrule(r){4-5} \cmidrule(r){6-7} \cmidrule(r){8-9} 
+         (\texttt{MSGNav}) & Success Rate & SPL & Success Rate & SPL & Success Rate & SPL & Success Rate & SPL \\ \midrule
+         GPT-4o \cite{gpt4o}  & 51.97 & 29.56  & 53.38  &29.98  & \textbf{47.43} & 25.08 & 54.99 &\textbf{33.71} \\
+         Qwen-VL-Max \cite{qwen}  & \textbf{52.79} & \textbf{30.79}  & \textbf{56.10}   & \textbf{31.53} & 45.56 & \textbf{27.18}  & \textbf{56.33} &33.67 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Experiments of our \texttt{MSGNav} method using different VLMs on the ``\textit{Val Unseen}'' split of GOAT-Bench. The number following each category represents the sample size.}
+    \label{tab:detail-goat-bench}
+    \vspace{-10pt}
+\end{table*}
+
+\section{More Experimental Results}
+\subsection{Additional Analysis on HM3D-OVON}
+
+To further investigate the foundational perception and optimization stability of the proposed \texttt{MSGNav}, we conduct supplementary experiments on the HM3D-OVON dataset \cite{ovon}. For this analysis, we specifically report the results on the ``\textit{Val Seen}'' split to evaluate the model's performance when navigating within familiar environment distributions, which serves as a benchmark for the model's upper-bound efficiency and basic semantic mapping capabilities.
+
+
+
+\noindent As presented in Table \ref{table:ovon_seen}, we compare \texttt{MSGNav} with several state-of-the-art training-based and training-free methods on the seen environments. While the training-based method MTU3D \cite{mtu3d} achieves a higher Success Rate (SR) of 55.0\% by leveraging extensive environment-specific learning, \texttt{MSGNav} significantly outperforms all methods in terms of Success weighted by Path Length (SPL), reaching \textbf{27.0\%}. 
+
+This result is particularly noteworthy as \texttt{MSGNav} is a \textit{training-free} approach. The superior SPL indicates that even in seen scenarios, our method generates more efficient and purposeful navigation paths compared to models that might overfit to specific trajectories. These supplementary results confirm that \texttt{MSGNav} maintains robust basic navigation logic and high path efficiency, which provides a solid foundation for the zero-shot generalization capabilities demonstrated in our primary experiments (Table 1 in the main paper).
+
+\subsection{Quantitative experiments on Goat-Bench}
+We present the detailed experimental results in Table 2 of the main paper, showing the detailed performance of \texttt{MSGNav} across different categories with various VLM. As shown in the table \ref{tab:detail-goat-bench}, \texttt{MSGNav} demonstrates strong adaptability across different VLMs instead of relying on the specific model. \texttt{MSGNav} achieves comparable results on both state-of-the-art VLMs, Qwen-VL-Max and GPT-4o. It is worth noting that the results on Qwen-VL-Max are slightly better than those on GPT-4o. This is primarily due to the costly token fees of GPT-4o, our prompts were primarily implemented based on Qwen-VL-Max, and they may be better suited for Qwen-VL-Max. However, the excellent results achieved on GPT-4o without any prompt adjustments demonstrate that the system does not overly rely on prompt engineering.
+
+
+\section{Analysis of the Exploration}
+
+
+\subsection{Additional Details of VVD Module}
+
+\begin{figure*}[!t]
+\centering
+    \includegraphics[width=0.8\textwidth]{figures/vis_vvd_more.pdf}
+  \caption{\textbf{Qualitative Visualization of the Visibility-based Viewpoint Decision (VVD) Module.} The central plot shows a top-down Bird's-Eye View (BEV) of the agent's spatial environment. Red stars indicate potential targets, while red circles mark the Ground Truth (GT) target viewpoints. The VVD module evaluates candidate viewpoints (numbered 1, 2, and 3), calculating a visibility score based on ray-casting to the target point cloud. Viewpoint 1 achieves the 'Best' visibility score (0.97), and its corresponding first-person observation provides a clear, unoccluded view of the red refrigerator. Viewpoint 2 receives a 'Medium' score (0.83), capturing a partial, side-angle view. Viewpoint 3 receives the 'Worst' score (0.05), as its line of sight is heavily occluded by other environmental structures.}
+  \label{vis_vvd_more}
+\end{figure*}
+
+
+We provide an example illustrating how the VVD module selects optimal viewpoints. As shown in Fig. \ref{vis_vvd_more}, candidate viewpoints located closer to the ground-truth (GT) viewpoints receive higher visibility scores. In this example, the highest-scoring viewpoint (Viewpoint 1, score 0.97) is positioned directly in front of the target, offering an unobstructed field of view that clearly captures the target object.
+
+By contrast, the medium-scoring viewpoint (Viewpoint 2, score 0.83) is positioned on the side of the target, thereby capturing only partial visual information. Notably, Viewpoint 3 (score 0.05) is severely occluded by environmental structures, which may be less discernible purely from a simplified 2D bird’s-eye view (BEV) representation. In such cases, the VVD module correctly identifies the occlusion by computing 3D line-of-sight, consistently assigning low visibility scores to these obstructed viewpoints.
+
+To further clarify the mechanics of the VVD module, we expand upon the operations detailed in Algorithm 2 of the main paper. The algorithm systematically evaluates line-of-sight occlusion in 3D space to identify the optimal navigation endpoint.
+
+\begin{enumerate}
+    \item \textbf{Candidate Generation (Lines 1-4):} The algorithm first computes the centroid $\mathbf{c}_{\bar{o}}$ of the localized target's point cloud $\mathcal{PC}_{\bar{o}}$. It then generates a set of $K$ candidate viewpoints in a concentric circle (or multiple concentric circles defined by radii set $\mathbf{R}$) around this centroid. Crucially, it filters this set to retain only viewpoints $\mathbf{V}_c$ that reside in traversable free space, ensuring the agent can physically reach them.
+    \item \textbf{Ray Construction (Line 7):} For a given candidate viewpoint $\mathbf{v}_i$ and a specific point $\mathbf{p}$ belonging to the target object, the algorithm mathematically defines a ray segment $\mathcal{Q}(\mathbf{v}_i,\mathbf{p})$. This segment connects the viewpoint and the target point. To account for the physical volume of the agent and potential sensor noise, the parameter $\tau$ introduces a safety margin at both ends of the ray.
+    \item \textbf{Occlusion Evaluation (Line 8):} The core visibility condition $\mathcal{E}(\mathbf{v}_i, \mathbf{p})$ evaluates whether the defined ray $\mathcal{Q}$ is obstructed by the broader scene point cloud $\mathcal{PC}$. A target point $\mathbf{p}$ is considered visible if and only if the minimum distance between any point $\mathbf{q}$ on the ray and any point $\mathbf{s}$ in the environment point cloud is strictly greater than or equal to the obstruction margin $\tau$.
+    \item \textbf{Visibility Scoring (Lines 9-13):} The algorithm computes an aggregate visibility score $S_{\mathbf{v}_i}$ for the candidate viewpoint. This score represents the ratio of target points $\mathbf{p} \in \mathcal{PC}_{\bar{o}}$ that satisfy the visibility condition $\mathcal{E}$. The viewpoint achieving the highest ratio is selected as the optimal navigation target $\mathbf{v}_{best}$, guaranteeing the agent finishes its trajectory with a robust, unoccluded view of the target.
+\end{enumerate}
+
+\subsection{Visualization about VVD Module}
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.8\columnwidth]{figures/vis_vvd.pdf}
+  \caption{An example of viewpoint decision by the VVD module. This shows the BEV view of the point cloud in the scene and the corresponding viewpoint information.}
+  \label{vis_vvd}
+\end{figure}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/explore_vis.pdf}
+  \caption{This visualization illustrates the process of an agent exploring and navigating to a target described by natural language—“refrigerator in the kitchen. It is located next to the kitchen cabinet and the worktop”—in an indoor environment. It is composed of three parts from top to bottom: the Top-down Map sequence, the Observation sequence (first-person visual inputs), and the legend, which respectively display the global exploration state, the agent’s local visual perception, and the meaning of each visual element.}
+  \label{explore_vis}
+\end{figure*}
+
+\begin{figure*}[!h]
+\centering
+    \includegraphics[width=1\textwidth]{figures/vis_sg.pdf}
+    \caption{\textbf{Visualization of the VLM reasoning process based on M3DSG.} The agent successfully locates the target "berber carpet" by leveraging M3DSG Nodes to match the object candidates (Object 13) and Multi-modal Edges (images) to verify complex spatial relationships, such as the carpet's placement near the refrigerator (Object 11) and its position in the bottom right corner of the frame. This accurate grounding leads to an efficiently successful navigation task.}
+  \label{fig:vis_sg}
+\end{figure*}
+
+
+
+
+
+We provide a real-world example illustrating how the VVD module selects optimal viewpoints. As shown in Fig. \ref{vis_vvd}, candidate viewpoints located closer to the ground-truth (GT) viewpoints, marked by the purple triangle, receive higher visibility scores. In this example, the highest-scoring viewpoint is almost coincident with the GT viewpoint and is positioned directly in front of the target (top), offering an unobstructed field of view.
+
+By contrast, the previous viewpoint selection was farther from the GT viewpoint and positioned on the side of the target, thereby capturing only partial visual information. Notably, no GT viewpoint exists at the rear (lower side) of the target due to occlusion caused by point cloud data (green dots) at the same height within the scene, which may be less discernible in the bird’s-eye view (BEV) representation. In such cases, the VVD module consistently assigns low visibility scores (0.1–0.6) to these occluded viewpoints.
+
+
+
+
+\subsection{Visualization about Exploration}
+As shown in Fig. \ref{explore_vis}, we present the natural language-guided target navigation by visualizing the agent’s process of exploring and localizing the target described as “refrigerator in the kitchen. It is located next to the kitchen cabinet and the worktop” to intuitively demonstrate its closed-loop reasoning. 
+
+The agent starts at the predefined Start Position and begins to explore adjacent areas.  At this stage, the target refrigerator is still unseen (indicated by a red dot). The agent continuously moves along the Frontier (the boundary between explored and unexplored areas, marked by purple arrows) to uncover more regions. Its movement trajectory is recorded as the Exploration path (light gray line), and its Current Position (blue dot) is updated dynamically as it navigates through different rooms. As the agent ventures into the kitchen area, the Observation sequence captures the visual input of the refrigerator adjacent to the kitchen cabinet and worktop. Simultaneously, in the Top-down Map, the target marker changes from a red dot (Target (unseen)) to a green dot (Target (seen)), and the agent reaches the Final Position (green triangle), completing this hard navigation task.
+
+This visualization comprehensively demonstrates how the agent uses the multi-modal scene graph to sequentially reason and localize the target object in an unknown environment. With the help of our multi-modal scene graph, agents can gradually explore and locate targets even when they are extremely distant. This further validates the effectiveness of our multi-modal scene graph for reasoning in zero-shot embodied navigation tasks.
+
+Furthermore, to explicitly illustrate the critical role of our proposed M3DSG in the granular decision-making process, we visualize the Vision-Language Model (VLM) reasoning process in Fig. \ref{fig:vis_sg}. In this episode, the agent is tasked with finding a target based on a complex spatial description: "herber carpet is the room. It is located near the rack, freezer, and refrigerator towards the bottom right corner of the frame". As the exploration proceeds ($t=1 \dots T$), the M3DSG incrementally updates. When matching the target, the VLM relies on the M3DSG Nodes to identify the candidate, explicitly noting that the described object matches Object 13. More importantly, it heavily depends on the Multi-modal Edges (stored images) to verify fine-grained spatial relations. The reasoning process highlights that specific images (particularly Image 1, 2, and 5) show a large red carpet positioned near a refrigerator (Object 11), a shelf, and a freezer. Additionally, the visual edges confirm the carpet's placement near the bottom right corner of the frame, perfectly aligning with the language description. By combining node attributes and visual edge evidence, the agent confidently concludes that Object 13 is the correct match. Ultimately, this accurate multimodal reasoning allows the agent to efficiently succeed in the task, reaching the target viewpoint at a remarkably close distance of 0.127m.
+
+
+\begin{figure}[!b]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/Prompt_anay.pdf}
+  \caption{Example illustrating the use of a Vision-Language Model (VLM) for multimodal scene graph reasoning.}
+  \label{pana}
+\end{figure}
+
+\subsection{Analysis of Reasoning based on M3DSG }
+We present an example illustrating the use of a Vision-Language Model (VLM) for multimodal scene graph reasoning. As shown in Fig. \ref{pana}, when given the query “plant that is located near the window glass and radiator”, the conventional textual description in the scene graph failed to include information pertinent to the target. In contrast, the VLM, utilizing the supplementary visual information embedded in the scene graph, successfully identified the target matching the query. The model then enriched the scene graph through vocabulary supplementation and updates. As a result, the task was completed with a Success weighted by Path Length (SPL) of 89.79, requiring only about 3 m of exploration length. This demonstrates that retaining images within the multimodal scene graph substantially improves exploration efficiency.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/Prompt1.pdf}
+  \caption{Prompt 1 for ``top-k object nodes selection in KSS module". The placeholders \{...\} will be replaced by the corresponding information. The gray-highlighted text represents the information of compressed M3DSG.}
+  \label{p1}
+\end{figure}
+
+\section{VLM Reasoning and Prompt}
+Our \textbf{MGSNav} method leverages Vision-Language Model (VLM) reasoning in three scenarios during the navigation process:
+
+\begin{itemize}
+    \item \textbf{Top-k object nodes selection in KSS} (As shown in Fig. \ref{p1}) — Within the Key Scene Selection (KSS) module, the VLM is applied to infer the top-$k$ target-related nodes from the compressed scene graph.
+    
+    \item \textbf{Exploration inference}  — The KSS-compressed key scene subgraph is processed by the VLM to identify either the target node or the exploration frontier. This reasoning is performed in two sequential steps:
+    \begin{enumerate}
+        \item \textbf{Find target}. If the target is present in the 3D scene graph, input the scene graph information to identify the target ID. (As shown in Fig. \ref{p2}) 
+        \item \textbf{Explore frontier}. If absent, input the frontier image to determine the exploration frontier image ID. (As shown in Fig. \ref{p3}) 
+    \end{enumerate} 
+    This decomposition facilitates more accurate VLM reasoning.
+    
+    \item \textbf{Task completion verification} — Once the agent considers the task completed, the VLM utilizes observation images from the past steps to perform a final inference, thereby validating task credibility. (As shown in Fig. \ref{p4})
+\end{itemize}
+
+To better understand the process of VLM reasoning, we present the prompts used for the three VLM reasoning scenarios described above.
+
+
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/Prompt2.pdf}
+  \caption{Prompt 2 for ``\textit{find target in exploration inference}". The placeholders \{...\} will be replaced by the corresponding information. The gray-highlighted text represents the information of the full M3DSG.}
+  \label{p2}
+\end{figure*}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.65\textwidth]{figures/Prompt3.pdf}
+  \caption{Prompt 3 for ``\textit{explore frontier in exploration inference}". The placeholders \{...\} will be replaced by the corresponding information. The gray-highlighted text represents the information of frontier images as in 3D-Mem \cite{3dmem}.}
+  \label{p3}
+\end{figure*}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.65\textwidth]{figures/Prompt4.pdf}
+  \caption{Prompt 4 for ``\textit{task completion verification}". The placeholders \{...\} will be replaced by the corresponding information. The gray-highlighted text represents the information of observation images from the past steps.}
+  \label{p4}
+\end{figure*}

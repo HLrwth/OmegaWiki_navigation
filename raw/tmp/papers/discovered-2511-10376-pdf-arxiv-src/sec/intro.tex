@@ -1,0 +1,58 @@
+\section{Introduction}
+\label{sec:intro}
+\renewcommand{\thefootnote}{} 
+\footnotetext{\Letter~Corresponding author.}
+
+Embodied navigation is a fundamental capability of robotic agents, enabling them to accomplish diverse tasks in realistic environments \cite{ovon}. Such tasks are typically goal-oriented, with targets defined by objects, natural language descriptions, or images \cite{unigoal}. Recently, the challenging open-vocabulary embodied navigation task \cite{mtu3d} has gained increasing attention, as real-world agents are required to generalize to a wide and unconstrained range of object categories \cite{ovon}.
+
+Previous RL-based embodied navigation methods suffer from poor generalization and a large sim-to-real gap \cite{sg-nav}. Inspired by rapid advances in pre-trained large model techniques \cite{gpt4o,qwen}, zero-shot embodied navigation approaches have emerged at this historic moment. Zero-shot navigation system does not require any training or fine-tuning before being applied to real-world scenarios. These approaches \cite{3dmem, dynavlm, tango} substantially reduce training time and computational cost while enabling open‑vocabulary navigation, thereby facilitating deployment in real‑world applications.
+
+Notably, a series of methods \cite{3dsgnav1, 3dsgnav2} that build explicit 3D scene graphs from observations and leverage LLMs to drive exploration have shown promising performance on standard goal-oriented navigation benchmarks \cite{hm3d, mp3d}. However, traditional 3D scene graphs overly abstract 3D object relations into simple textual labels (e.g., “top”, “beside”), which seriously impedes progress on zero-shot embodied navigation. As illustrated in Fig. \ref{fig:teaser}, the extreme abstracted 3D object-relation in traditional 3D scene graphs introduces three main limitations:
+
+\begin{itemize}[label=\ding{56}]
+    \item \textbf{Expensive Construction}. Traditional 3D scene graphs rely on frequent MLLM queries for relation inference, incurring substantial token and time overhead.
+    \item \textbf{Visual Deficiency}. Converting visual observations into text-only graphs discards visual evidence, leading to ambiguity and sensitivity against perception errors.
+    \item \textbf{Constrained Vocabulary}. Novel categories beyond a preset vocabulary cannot be represented, limiting generalization in 3D scene graph-based methods.
+
+\end{itemize}
+
+
+\begin{figure}[!t]
+    \includegraphics[width=1.0\columnwidth]{figures/intro.pdf}
+  \caption{Performance comparisons between our \texttt{MSGNav} and other existing methods for embodied navigation on Goat-Bench \cite{goatbench}: the multi-modal open-vocabulary navigation benchmark. (a) The superiority of our M3DSG over traditional 3D scene graphs. (b) Distance statistics from the goal for the previous method (3D-Mem \cite{3dmem} as an example). (c) Our \texttt{MSGNav} system achieves state-of-the-art performance on the challenging Goat-Bench. }
+  \label{intro}
+\end{figure}
+
+Based on these observations, we conclude that visual information is indispensable to the real-world navigation process. Therefore, as illustrated in Fig. \ref{fig:teaser}, we introduce the Multi-modal 3D Scene Graph (M3DSG), which replaces the pure-text relational edges with dynamically assigned images to incorporate visual cues, and facilitates efficient and open-vocabulary inference.  
+%we introduce the Multi-modal 3D Scene Graph (M3DSG) to address these limitations. As illustrated in Fig. \ref{fig:teaser}, M3DSG replaces the pure-text relational edges with dynamically assigned images. 
+Specifically, our M3DSG effectively addresses the three limitations above:
+
+\begin{itemize}[label=\ding{51}]
+    \item \textbf{Efficient Construction}: M3DSG  eliminates costly MLLM queries, greatly reducing construction overhead.
+    \item \textbf{Visual Replenishment}: M3DSG provides visual contexts to enhance robustness against perception errors.
+    \item \textbf{Unconstrained Vocabulary}: M3DSG utilizes preserved visual contexts to expand vocabulary, enabling open-vocabulary generalization dynamically.
+\end{itemize}
+
+As shown in Fig. \ref{intro}(a), our M3DSG markedly outperforms traditional text-only 3D scene graphs in the zero-shot embodied navigation task. Building on M3DSG, we further propose \texttt{MSGNav}, a navigation system that unleashes the power of \textbf{M}ulti-modal 3D \textbf{S}cene \textbf{G}raph for zero-shot embodied \textbf{Nav}igation. As illustrated in Fig. \ref{fig:teaser}, \texttt{MSGNav} first selects target‑relevant subgraphs from the complex multi-modal 3D scene graph by a key‑subgraph selection module. During the exploration process, \texttt{MSGNav} updates the vocabulary using preserved visual information and incorporates a closed-loop reasoning module for accurate exploration reasoning, thereby enabling unconstrained vocabulary and reliable navigation.
+
+\renewcommand{\thefootnote}{1} 
+
+Additionally, we realize that the \textit{last‑mile} problem in navigation tasks — knowing the target’s location is not equivalent to determining a suitable navigation pose\footnote{\textit{Cannot see the wood for the trees}. Being too close or occluded prevents a clear observation of the target, which is not a good viewpoint.}. Existing zero-shot embodied navigation methods usually stop before that final step. As shown in Fig. \ref{intro}(b), the existing 3D-Mem method \cite{3dmem} successfully approaches the target but still fails in many navigation tasks due to unacceptable viewpoints (distances ranging from 0.25 m to 1.0 m). To address this issue, we introduce a visibility‑based viewpoint decision module in our \texttt{MSGNav}.
+
+
+
+
+
+As shown in Fig. \ref{intro}(c), \texttt{MSGNav} significantly outperforms state-of-the-art RL‑based and zero-shot methods on the challenging embodied navigation GOAT‑Bench \cite{goatbench}, demonstrating consistent and substantial gains in zero‑shot challenging embodied navigation. Our contributions can be summarized as follows:
+\begin{itemize}
+    \item \textbf{M3DSG}: We propose a multi-modal 3D scene graph that incorporates visual information, overcoming pure-text limitations and enhancing open-vocabulary scene representation for embodied navigation.
+    \item \textbf{Last-Mile}: We identify the last-mile problem
+    %—selecting optimal viewpoints for the final target approach
+    and propose a visibility‑based viewpoint decision module to address it.
+    \item \textbf{MSGNav}: We develop a zero-shot embodied navigation system built on M3DSG, enabling active exploration and achieving state-of-the-art performance on the GOAT-Bench and HM3D-ObjNav embodied navigation datasets.
+
+
+\end{itemize}
+
+
+

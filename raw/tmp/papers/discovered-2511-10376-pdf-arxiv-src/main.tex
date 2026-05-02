@@ -1,0 +1,94 @@
+% CVPR 2026 Paper Template; see https://github.com/cvpr-org/author-kit
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE  - PLEASE UPDATE FOR FINAL VERSION
+ \usepackage{cvpr}              % To produce the CAMERA-READY version
+% \usepackage[review]{cvpr}      % To produce the REVIEW version
+%\usepackage[pagenumbers]{cvpr} % To force page numbers, e.g. for an arXiv version
+\usepackage{marvosym}
+\usepackage{enumitem}
+\usepackage{multirow}
+\usepackage[accsupp]{accessibility}
+\usepackage{amsmath}
+\usepackage{pifont}
+\usepackage{ulem}
+\usepackage{dsfont}
+\usepackage{colortbl}
+\usepackage[table,xcdraw]{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{multirow}
+% Import additional packages in the preamble file, before hyperref
+\input{preamble}
+
+% It is strongly recommended to use hyperref, especially for the review version.
+% hyperref with option pagebackref eases the reviewers' job.
+% Please disable hyperref *only* if you encounter grave issues, 
+% e.g. with the file validation for the camera-ready version.
+%
+% If you comment hyperref and then uncomment it, you should delete *.aux before re-running LaTeX.
+% (Or just hit 'q' on the first LaTeX run, let it finish, and you should be clear).
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+%%%%%%%%% PAPER ID  - PLEASE UPDATE
+\def\paperID{2260} % *** Enter the Paper ID here
+\def\confName{CVPR}
+\def\confYear{2026}
+
+%%%%%%%%% TITLE - PLEASE UPDATE
+\title{MSGNav: 3D Scene Graphs}
+\author{Xun Huang\textsuperscript{\rm 1,\rm 2,\rm 6} \quad Shijia Zhao\textsuperscript{\rm 1,\rm 2} \quad Yunxiang Wang\textsuperscript{\rm 4} \quad   Xin Lu\textsuperscript{\rm 5,\rm 6} \\ Wanfa Zhang\textsuperscript{\rm 1,\rm 2} \quad Rongsheng Qu\textsuperscript{\rm 3,\rm 6} \quad Weixin Li\textsuperscript{\rm 3,\rm 6}\Letter \quad Yunhong Wang\textsuperscript{\rm 3,\rm 6} \quad Chenglu Wen\textsuperscript{\rm 1,\rm 2}\Letter\\
+    %Afiliations
+     \textsuperscript{\rm 1}Fujian Key Laboratory of Urban Intelligent Sensing and Computing, Xiamen University, China \\
+    \textsuperscript{\rm 2}Key Laboratory of Multimedia Trusted Perception and Efficient Computing, \\Ministry of Education of China, Xiamen University, China \\ 
+    \textsuperscript{\rm 3}Beihang University, China
+    \textsuperscript{\rm 4}Nanyang Technological University, Singapore \\
+    \textsuperscript{\rm 5}University of Chinese Academy of Sciences, China 
+    \textsuperscript{\rm 6}Zhongguancun Academy, China 
+\\
+% For a paper whose authors are all at the same institution,
+% omit the following lines up until the closing ``}''.
+% Additional authors and addresses can be added with ``\and'',
+% just like the second author.
+% To save space, use either the email address or home page, not both
+\footnotetext{†Corresponding authors.}
+}
+
+
+\begin{document}
+
+
+\twocolumn[{
+\renewcommand\twocolumn[1][]{#1}
+
+\maketitle
+\begin{center}
+\vspace{-35pt}
+\includegraphics[width=1\textwidth]{figures/abstract.pdf}
+\centering
+
+%\framebox[4.0in]{$\;$}
+\vspace{-5pt}
+\captionof{figure}{\textbf{One example illustrating the key insights of our work}. We introduce the Multi-modal 3D Scene Graph (M3DSG) as an alternative to traditional 3D scene graphs, enabling efficient scene graph generation. By incorporating dynamically preserved image-edge information, M3DSG supports unconstrained vocabulary and enhanced visual replenishment for the agent, thereby allowing more comprehensive and context-aware scene understanding in navigation tasks. Furthermore, to address the last-mile problem of selecting the optimal navigation viewpoint given a target location, we propose a visibility-based scoring mechanism for candidate viewpoints.} 
+%In the top-right example, the agent actively explores a frontier snapshot when no helpful memory snapshot is found.}
+\label{fig:teaser}
+\end{center}
+}]
+\input{sec/abstract}    
+\input{sec/intro}
+\input{sec/related_work}
+\input{sec/method}
+\input{sec/experiment}
+\input{sec/conclusion}
+\small
+{
+
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main}
+}
+
+\input{sec/X_suppl}
+
+\end{document}

@@ -1,0 +1,310 @@
+\section{Approach}
+In this section, we formalize the zero-shot goal-oriented embodied navigation problem and provide an overview of our pipeline (Sec. \ref{sec:3.1}). We then detail the construction of our Multi‑modal 3D Scene Graph (M3DSG) (Sec. \ref{sec:3.2}), and describe \texttt{MSGNav}, the navigation system that performs effective and closed-loop reasoning over this graph (Sec. \ref{sec:3.3}).
+
+\begin{figure*}[!t]
+\centering
+    \includegraphics[width=0.85\textwidth]{figures/frame.pdf}
+  \caption{\textbf{The overall framework of our \texttt{MSGNav}}. At time step $t$, the agent incrementally constructs the scene graph $S_t$ based on received observation $\mathcal{I}_t$ and its own pose. $S_t$ includes a set of objects $\textbf{O}_t$ with attributes, namely visual, spatial, and room properties, along with a set of image edges $\textbf{E}_t$ representing object relationships. Subsequently, $S_t$ is processed through KSS, AVU, and CLR modules, before being input to VLM query to obtain the target object $\bar{o}$. Finally, VVD module selects the insightful viewpoint $\textbf{v}_{best}$ as a navigation point.}
+  \label{frame}
+\end{figure*}
+
+\subsection{Zero‑shot Goal‑Oriented Embodied Navigation} 
+\label{sec:3.1}
+\subsubsection{Problem definition}
+We consider a mobile embodied agent operating in an unknown or partially explored environment (\textit{i.e.} the  lifelong navigation setting). The agent receives target information in the form of an category, natural language description, or reference image. At each time step \( t \), it obtains an RGB-D observation \(\mathcal{I}_t\) and executes an action \(\mathcal{A}_t\) (camera rotation or ego-motion) to actively explore until locating the target. The task is successful if the agent reaches any target viewpoint within \( d \) meters in at most \( T \) steps; otherwise, it fails. In the zero-shot navigation setting, the agent performs navigation without task-specific training or fine-tuning in simulation, thereby reducing training cost and improving generalization to unseen environments and targets.
+
+
+\subsubsection{Overview}
+Zero-shot goal-oriented embodied navigation remains highly challenging for conventional learning-based methods. 
+Following current best practices, we utilize off-the-shelf pre-trained models: Vision Foundation Models (VFMs) and Vision Language Models (VLMs) for primitive reasoning. 
+While these models excel in visual understanding, they are limited in 3D spatial reasoning. 
+To address this gap, we propose the M3DSG, an explicit and multimodal 3D scene graph that is incrementally built to encode scene contexts while preserving the visual evidence. 
+Based on M3DSG, the navigation system \texttt{MSGNav} completes goal-oriented navigation with a Visibility-based Viewpoint Decision (VVD) module. 
+
+Formally, at each time step $t$, M3DSG incrementally integrates the RGB-D observation $\mathcal{I}_t$ into an evolving scene graph $\mathbf{S}$. 
+\texttt{MSGNav} then uses $\mathbf{S}$ as a prompt to guide VLMs in locating candidate target $\bar{o}$ positions or unexplored frontier for exploration. 
+Finally, the VVD module selects an optimal navigation viewpoint $\textbf{v}_{best}$ with the best line of sight to $\bar{o}$, enabling a successful final approach to the target.
+
+
+\subsection{M3DSG: Multi‑modal 3D Scene Graph} 
+\label{sec:3.2}
+Traditional 3D scene graphs represent object relations with text-only edges, which are overly abstract and hinder VLMs from accurately understanding scene contexts. 
+Inspired by 3D-Mem~\cite{3dmem}, which emphasizes the value of raw images for navigation, we retain visual information when constructing an object-centric 3D scene graph. 
+Unlike traditional 3D scene graph~\cite{Conceptgraphs} which uses textual relation edges, our method stores images to describe detailed object relations directly. This image edge preserves the benefits of 3D scene graphs while avoiding repeated, costly model queries and providing a more holistic scene representation. 
+
+To mitigate the inference cost of numerous images during exploration, we design a dynamic allocation algorithm that efficiently converts the multimodal 3D scene graph into prompts, thereby requiring on average only \textbf{4 images} per query to represent the target-related scene context.
+
+\subsubsection{M3DSG Structure Definition}
+During the environment exploring process, M3DSG constructs a scene graph $\mathbf{S} = (\mathbf{O}, \mathbf{E})$, 
+where $\mathbf{O} = \{ o_i \}_{i=1}^{N_o}$ and $\mathbf{E} = \{ \mathbf{e}_j \}_{j=1}^{N_e}$ denote the sets of objects and edges, respectively. 
+Here, $N_o$ is the number of detected objects, and 
+$
+N_e = \sum_{1 \le x < y \le N_o} \mathds{1}_{\|Pos_{o_x} - Pos_{o_y}\| < \theta}
+$
+is the number of object pairs $(o_x, o_y)$ whose spatial distance is below $\theta$. 
+Each object $o_i$ is described by attributes including corresponding category, 3D coordinates, and room locations. 
+Each edge $\mathbf{e}_j$ stores a set of RGB-D images $\mathbf{I}_j = \{\mathcal{I}_k\}_{k=1}^{|\mathbf{I}_j|}$ that represent the pair of corresponding objects to record the visual cues.
+
+
+\subsubsection{Incremental Construction of M3DSG}
+Following prior work~\cite{sg-nav, unigoal}, the scene graph $\mathbf{S}$ is incrementally updated during exploration. 
+At step $t$, $\mathbf{S}_{t-1}$ is updated to $\mathbf{S}_t$ with the current RGB-D observation $\mathcal{I}_t$ as:
+\begin{equation}
+    \mathbf{S}_{t} = \mathcal{M}(\mathbf{S}_{t-1}, \mathcal{I}_t), \quad t \in [1, T], \quad \mathbf{S}_0 = (\varnothing, \varnothing),
+\end{equation}
+where $\mathcal{M}$ is the graph update function consisting of Object $\mathbf{O}_t$ Update and Edge $\mathbf{E}_t$ Update.
+
+
+
+\noindent \textbf{Object Update}. For the RGB-D observation $\mathcal{I}_t$ at time $t$, we extract the frame-level object set 
+$
+\mathbf{O}^{frame}_{t} = \{o_i\}_{i=1}^{|\mathbf{O}^{frame}_{t}|}
+$
+by VFMs: YOLO-W~\cite{yolo} for open-vocabulary detection, SAM~\cite{sam} for instance masks, and CLIP~\cite{clip} for visual embeddings. 
+Each object $o_i$ is represented as 
+$
+o_i = \{\mathcal{ID}, \mathcal{C}, \mathcal{P}, \mathcal{B}, \mathcal{M}, \mathcal{PC}, \mathcal{V}, \mathcal{R}\}_i,
+$
+denoting unique ID, category, 3D position, bounding box, semantic mask, point cloud, visual feature, and room location, respectively. The global object set $\mathbf{O}_t$ is incrementally updated from the previous set $\mathbf{O}_{t-1}$ and the frame-level object set $\mathbf{O}^{frame}_{t}$ as:
+\begin{equation}
+\mathbf{O}_t = \Phi_{\mathrm{merge}}\big( \Phi_{\mathrm{match}}(\mathbf{O}^{frame}_{t}, \mathbf{O}_{t-1}) \big) \cup \mathbf{O}^{frame}_{t},
+\end{equation}
+where $\Phi_{\mathrm{match}}$ aligns objects in $\mathbf{O}^{frame}_{t}$ and $\mathbf{O}_{t-1}$ via spatial similarity $(\mathcal{B}, \mathcal{PC})$ and visual similarity $(\mathcal{C}, \mathcal{V})$, 
+and $\Phi_{\mathrm{merge}}$ merges features of matched objects~\cite{Conceptgraphs}. 
+This process maintains a global object set $\mathbf{O}_t$ within $\mathbf{S}_t$ step by step.
+
+
+\noindent \textbf{Edge Update}. The core of an edge is a set of images $\mathbf{I}$ in which an object pair co-occurs, indexed by the unique IDs of the object pair, \textit{i.e.}
+$
+\mathbf{E} : (\mathcal{ID}, \mathcal{ID}) \rightarrow \mathbf{I}.
+$
+Meanwhile, we maintain a mapping from each image to its corresponding object pair, \textit{i.e.}
+$
+\mathbf{H} : \mathcal{I} \rightarrow (\mathcal{ID}, \mathcal{ID}).
+$ For the current RGB-D frame $\mathcal{I}_t$ at step $t$ with object set $\mathbf{O}^{frame}_{t}$ (from Object Update), 
+we generate co-occurring object pairs $(o_x, o_y)$ that appear together in $\mathcal{I}_t$ as:
+\begin{footnotesize}
+\begin{equation}
+\{ (o_x, o_y) \in \mathbf{O}^{frame}_{t} \times \mathbf{O}^{frame}_{t} \mid o_x \neq o_y \ \land \ \|\mathcal{P}_{o_x} - \mathcal{P}_{o_y}\| \leq \theta \},
+\end{equation}
+\end{footnotesize}
+where $\theta$ is the adjacency distance threshold. 
+The edge set $\mathbf{E}_t$ is then updated by retrieving the unique IDs $(\mathcal{ID}_{o_x}, \mathcal{ID}_{o_y})$ of each detected pair and appending $\mathcal{I}_t$ to the corresponding image set as:
+\vspace{-1mm}
+\begin{footnotesize}
+\begin{equation}
+\begin{aligned}
+        \mathbf{E}_t[(\mathcal{ID}_{o_x},\mathcal{ID}_{o_y})]\leftarrow &
+\begin{cases}
+\{\mathcal{I}_t\} \hspace{2em}  \text{if } (\mathcal{ID}_{o_x},\mathcal{ID}_{o_y}) \notin \mathrm{dom}(\mathbf{E}_{t-1}) \\
+\mathbf{E}_{t-1}[(\mathcal{ID}_{o_x},\mathcal{ID}_{o_y})] \cup \{\mathcal{I}_t\} \hspace{1em} \text{otherwise}
+\end{cases}, 
+\\
+    \mathbf{H}[\mathcal{I}_t] \leftarrow &
+    \begin{cases}
+    \{(\mathcal{ID}_{o_x},\mathcal{ID}_{o_y})\} \hspace{3em}  \text{if } \mathcal{I}_t \notin \mathrm{dom}( \mathbf{H}) \\
+\mathbf{H}[\mathcal{I}_t]  \cup (\mathcal{ID}_{o_x},\mathcal{ID}_{o_y}). \hspace{1em}\text{otherwise}
+    \end{cases},\\
+  &  \mathrm{dom}(X) = \{k \mid \exists v : (k, v) \in X\}.
+\end{aligned}
+\end{equation}
+\end{footnotesize}
+
+This edge update process is efficient, eliminating the need for costly VLM queries. 
+Moreover, the stored image recorded in $\mathbf{E}_t$ provides compact and visually grounded representations of object relationships, 
+which can be directly utilized for downstream exploration reasoning.
+
+\iffalse
+\subsubsection{Efficient exploration based on M3DSG}
+
+
+As the agent continues to explore scenarios, the scene graph $\mathbf{S}$ can grow large, and the large volume of images stored at the edge makes it unaffordable to feed them directly into the VLM.
+To address this, we design a dynamic allocation algorithm that encodes target-related context with few images (on average $\sim$4 per query), 
+reducing token cost and response latency while enabling efficient exploration.
+
+The objective of this algorithm is to preserve maximal relevant information with the minimal image set. 
+First, we select a key object subset $\mathbf{\hat{O}} \subset \mathbf{O}$ that is highly relevant to the target (For selection details, see Sec. \ref{sec:3.3.1}). 
+Next, the greedy dynamic allocation algorithm (Algo. ~\ref{alg:edge_select}) covers all selected object pairs with the smallest image set $\mathbf{I}^s$. 
+Finally, detailed information of $\mathbf{\hat{O}}$ and $\mathbf{I}^s$ is fed into the VLM for exploratory reasoning:
+\begin{equation}
+\label{eq_vlm}
+    \mathcal{A}_t = \mathrm{VLM}(\mathbf{\hat{O}}, \mathbf{I}^s, \mathbf{F}, g, t),
+\end{equation}
+where $\mathbf{F}$ denotes frontier images for exploration~\cite{3dmem}, 
+and $g$ is the navigation target. 
+The specific prompt design is provided in the supplementary material.
+\fi
+
+
+
+
+
+
+
+\subsection{\texttt{MSGNav} Embodied Navigation System} 
+\label{sec:3.3}
+M3DSG provides comprehensive scene representations that preserve rich visual information.
+To fully exploit this, we propose the navigation system \texttt{MSGNav}.
+As shown in Fig. ~\ref{frame}(b), our \texttt{MSGNav} first significantly reduces the tokens and time cost required for inference by selecting key subgraphs (Sec.~\ref{sec:3.3.1}). 
+\texttt{MSGNav} then addresses the out-of-vocabulary issue inherent to pre-set vocabulary by adaptively updating vocabulary with visual evidence from M3DSG (Sec.~\ref{sec:3.3.2}).
+Meanwhile, \texttt{MSGNav} performs closed-loop reasoning via decision memory and feedback (Sec.~\ref{sec:3.3.3}). 
+Finally, \texttt{MSGNav} tackles the ``\textit{last-mile}'' problem by optimizing navigation points through visibility-based viewpoint decisions (Sec.~\ref{sec:3.3.4}).
+
+
+\subsubsection{Key Subgraph Selection (KSS)} 
+\label{sec:3.3.1}
+During exploration, the 3D scene graph $\mathbf{S}$ grows progressively and can become voluminous, thereby impairing the decision-making efficiency \cite{3dmem}. In embodied navigation, however, typically only a small related subgraph to the required target is meaningful. Therefore, processing the full scene graph consumes substantial computational resources without commensurate benefits. 
+The key to addressing this issue is to preserve maximal relevant information with the minimal scene graph.  \texttt{MGSNav} extracts the target‑relevant subgraphs via a \textbf{Compress–Focus–Prune} procedure:
+
+
+\begin{algorithm}[!t]
+\caption{Greedy Dynamic Allocation for Pruning}
+\label{alg:edge_select}
+\begin{algorithmic}[1]
+\Require 
+    $\text{Image–Object Association Map: } \mathbf{H}$
+  $\text{Scene Graph:   } \mathbf{S} = (\mathbf{O},\mathbf{E}), \text{Related Objects: }  \textbf{O}^{rel}$
+
+\State $\textbf{E}^{k} \gets \varnothing$ \Comment{Key edges}
+\State $\textbf{O}^{k} \gets \textbf{O}^{rel}$ \Comment{Key objects}
+\State $\textbf{U} \gets \varnothing$ \Comment{Uncovered relationship}
+\State $\textbf{I}^{total} \gets \varnothing$ \Comment{Total images}
+\For{$ o\in \mathbf{O}$} \Comment{Filter relevant edges}
+    \If{$\exists~{o}^r \in \textbf{O}^{rel}$: $(\mathcal{ID}_o,\, \mathcal{ID}_{{o}^r}) \in \mathrm{dom}(\mathbf{E})$}
+      \State $\textbf{O}^{k} \gets \textbf{O}^{k} \cup o$
+      \State $\textbf{U} \gets \textbf{U} \cup (\mathcal{ID}_{o},\mathcal{ID}_{{o}^r})$
+      \State $\textbf{I}^{total}  \gets \textbf{I}^{total} \cup \mathbf{E}[(\mathcal{ID}_o,\, \mathcal{ID}_{{o}^r})]$ 
+    \EndIf
+\EndFor
+
+\While{$\textbf{U} \neq \varnothing$} \Comment{Greedy selection}
+  \State $\mathcal{I}^\star \gets \arg\max_{\mathcal{I} \in \textbf{I}^{total}} \ |\mathbf{H}[\mathcal{I}] \cap \mathbf{U}|$
+\State $\mathbf{E}^k[\mathbf{H}[\mathcal{I}^\star] \cap \mathbf{U}] \gets \mathcal{I}^\star$
+  \Comment{$\mathcal{I}^\star$ cover the most edges.}
+  \State $\textbf{U} \gets \textbf{U} \setminus \mathbf{H}[\mathcal{I}^\star]$ \Comment{Remove covered edges}
+\EndWhile
+\State \Return $\textbf{S}^{k}=(\textbf{O}^{k},\textbf{E}^{k})$   \Comment{Key scene graph}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{itemize}
+%每段开头解释一下思想，解释一下算法。
+    \item \textbf{Compress}. We first simplify the rich but vast  scene graph $\textbf{S}$ into the compact adjacency list representation $\hat{\textbf{S}}=(\hat{\textbf{O}},\hat{\textbf{E}})$. For each object $\hat{o}_i\in\hat{\textbf{O}}$, we retain only essential attributes (ID and category): $\hat{o}_i=\{\mathcal{ID},\mathcal{C}\}_{i}$. The edge set is represented as undirected adjacency list: $\hat{\textbf{E}}_{\hat{o}_i} = \{ID_{\hat{o}_j} | \hat{o}_j \in \hat{\textbf{O}}, (ID_{\hat{o}_i}, ID_{\hat{o}_j}) \in dom(E)\}$.
+    \item  \textbf{Focus}. The compressed scene graph $\hat{\textbf{S}}$ significantly reduces the overhead. Therefore, we directly fed it to the VLM to select top‑k related objects $\textbf{O}^{rel} \subset \textbf{O}$ which are the most relevant to the current navigation target.
+    \item \textbf{Pruning}. Finally, we construct the key subgraph $\textbf{S}^{k}=(\textbf{O}^{k},\textbf{E}^{k})$ by progressively selecting the image that covers the most edges through a dynamic greedy allocation algorithm (in Algorithm ~\ref{alg:edge_select}). 
+    
+    
+\end{itemize}
+
+
+
+
+The selected key subgraph $\textbf{S}^{k}$ is used to query the VLM for exploratory reasoning with low cost (on average $\sim$4 images per query):
+\begin{equation}
+\label{eq_vlm}
+    \mathcal{R}_t = \mathrm{VLM}(\textbf{S}^{k}, \mathbf{F}, g, t),
+\end{equation}
+where $\mathbf{F}$ denotes frontier images for exploration as in ~\cite{3dmem}, 
+$g$ is the navigation target, 
+and $\mathcal{R}_t$ denotes the selected target or frontier for task response. 
+The specific prompt design is provided in the supplementary material.
+
+
+This technique reduces the token cost by over 95\% while feeding the information to VLM for reasoning, retaining most of the important objects relevant to the task. Consequently, the agent can efficiently focus on task‑relevant entities, improving both navigation speed and performance.
+
+
+\subsubsection{Adaptive Vocabulary Update (AVU)} 
+\label{sec:3.3.2}
+Existing methods achieve open-vocabulary navigation simply by  using detectors, e.g., YOLO-W~\cite{yolo} and GroundingDINO~\cite{groundingdino}, 
+but remain constrained by preset vocabulary (e.g., ScanNet-200~\cite{scannet}, HM3D~\cite{hm3d}). 
+Such constraints hinder VLMs from handling diverse out-of-vocabulary scene representations in the real world. 
+Additionally, preset vocabulary is difficult to accurately describe the image target.
+
+To address this issue, \texttt{MSGNav} integrates adaptive vocabulary updates with preserved visual evidence during the exploratory reasoning process.
+We first initialize the vocabulary $V_{t=0}$ with the ScanNet-200.
+During exploration at time $t$, the VLM inspects edge images $\mathbf{E}_t$ and compares objects in $\mathbf{O}_t$ to propose required novel vocabulary $\hat{V}_t$ (based on the extension of Eq. \ref{eq_vlm}):
+\begin{equation}
+\label{eq_vlm2}
+    \mathcal{R}_t, \hat{V}_t = \mathrm{VLM}(\mathbf{S}^{k}, \mathbf{F}, g, t).
+\end{equation}
+Then the novel vocabulary $\hat{V}$ will be incorporated into $V_t$:
+$V_t = V_{t-1} \cup \hat{V}_t$.
+By continuously updating vocabulary $V_t$ in this manner, the scene graph progressively captures richer and more accurate object descriptions, 
+supporting navigation beyond preset vocabulary limitations.
+
+
+
+\subsubsection{Closed-Loop Reasoning (CLR)} 
+
+\label{sec:3.3.3}
+Memory is critical for navigation agents. 
+While prior work focuses mainly on scene memory, other forms of memory can also influence decision-making. 
+In addition to modeling the scene as perception memory, we introduce the \emph{decision memory} $\mathbf{M}$ for closed-loop reasoning. 
+At time step $t-1$, the exploration response $\mathcal{R}_{t-1}$ is stored in a historical action repository $\mathbf{M}_t$ as $
+\mathbf{M}_t = \mathbf{M}_{t-1} \cup \mathcal{R}_{t}, \mathbf{M}_0 = \varnothing
+$
+. Then $\mathbf{M}_t$ is utilized at time step $t$ to assist subsequent decisions (based on the extension of Eq. \ref{eq_vlm2}) as:
+\begin{equation}
+    \mathcal{R}_t, \hat{V}_t = \mathrm{VLM}(\mathbf{S}^{k}, \mathbf{M}_t, \mathbf{F}, g, t).
+\end{equation}
+
+
+This closed-loop reasoning enhances the accuracy of VLM strategies by memorizing past decision feedback to inform current decisions.
+
+\subsubsection{Visibility-based Viewpoint Decision (VVD)} 
+\label{sec:3.3.4}
+\begin{figure}[!t]
+\centering
+    \includegraphics[width=0.87\columnwidth]{figures/lastmile.pdf}
+  \caption{Demonstration of the ``last-mile'' problem. 
+(a) Previous methods select the nearest traversable position after target localization, and often fail due to poor viewpoints. (b) Our VVD samples candidate viewpoints and computes visibility, which can select a suitable viewpoint close to GT for successful navigation.}
+  \label{lastmile}
+\end{figure}
+For a navigation agent, the high-level decision process involves the location of the target, while the low-level planner converts it into executable actions. 
+Therefore, an optimal final decision should choose a viewpoint with clear visibility to facilitate subsequent operations \cite{wu2025momanipvla, wu2025moto}. 
+Previous zero-shot methods \cite{vlmnav, dynavlm, 3dmem, sg-nav} often assume that knowing the target location is enough, and select the nearest traversable position as the navigation viewpoint. 
+However, as shown in Fig.~\ref{lastmile}(a), this may yield viewpoints with poor visibility, causing failure even when the target $\bar{o}$ is correctly localized.
+
+
+
+We term this the ``\textit{last-mile}'' problem of navigation—identifying a suitable viewpoint despite correctly locating the target $\bar{o}$. 
+To solve this problem, we realize that a good viewpoint should have clear visibility of the target. 
+To achieve this goal, we propose a \emph{Visibility-based Viewpoint Decision} (VVD) module (in Algorithm~\ref{pseudo:VVD}). As shown in Fig.~\ref{lastmile}(b), VVD uniformly samples candidate viewpoints around target $\bar{o}$ within radii $\mathbf{R} = \{r_j\}_{j=1}^{N_R}$.
+For each candidate $\mathbf{v}_i$, VVD computes a visibility score by evaluating occlusion between $\mathbf{v}_i$ and target point cloud $\mathcal{PC}_{\bar{o}}$. 
+The viewpoint with the highest visibility score $\textbf{v}_{best}$ is selected as the navigation coordinate. 
+Compared with traditional choices, VVD yields viewpoints with superior target visibility.  
+
+
+\begin{algorithm}[!h]
+\caption{Visibility-based Viewpoint Decision}\label{pseudo:VVD}
+\begin{algorithmic}[1]
+    \small
+    \Require Target object $\bar{o}$, Scene point cloud $\mathcal{PC}$, Radii set $\mathbf{R}$, Samples number $K$, Camera height $h$, Obstruction distance $\tau$
+    \State $\mathbf{c}_{\bar{o}} \gets \frac{1}{|\mathcal{PC}_{\bar{o}}|}\sum_{\mathbf{p}\in\mathcal{PC}_{\bar{o}}}\mathbf{p}$ \Comment{Target center}
+    \State $\Theta \gets \left\{ \frac{2\pi k}{K} \,\middle|\, k = 0, \ldots, K{-}1 \right\}$ \Comment{Sampling angles}
+    \State $\mathbf{V}_c \gets \bigcup_{r_i \in \mathbf{R}} \left\{ \mathbf{c}_{\bar{o}} + [r_i\cos\theta, h - \mathbf{c}_{\bar{o}}[1], r_i\sin\theta] \mid \theta \in \Theta \right\}$ 
+
+    \State $\mathbf{V}_c \gets \{\mathbf{v} \in \mathbf{V}_c \mid \mathbf{v} \text{ is traversable}\}$ \Comment{Candidate viewpoints}
+    \State $S_{best} \gets 0$, $\mathbf{v}_{best} \gets \mathbf{0}$ \Comment{Initialization}
+    \For{each $\mathbf{v}_i \in \mathbf{V}_c$}
+        \State $\mathcal{Q}({\mathbf{v}_i,\mathbf{p}}) = \left\{ \mathbf{v}_i + t \cdot \frac{\mathbf{p} - \mathbf{v}_i}{\|\mathbf{p} - \mathbf{v}_i\|} \,\middle|\, t \in [\tau, \|\mathbf{p} - \mathbf{v}_i\|-\tau] \right\}$
+        \State $\mathcal{E}(\mathbf{v}_i, \mathbf{p}) = 
+        \forall \mathbf{q} \in \mathcal{Q}({\mathbf{v}_i,\mathbf{p}}):\ 
+        \min_{\mathbf{s} \in \mathcal{PC}} \|\mathbf{q} - \mathbf{s}\| \ge \tau$
+        \State $S_{\mathbf{v}_i} \gets \frac{1}{|\mathcal{PC}_{\bar{o}}|} 
+        \sum_{\mathbf{p} \in \mathcal{PC}_{\bar{o}}} \mathds{1}_{\mathcal{E}(\mathbf{v}_i, \mathbf{p})}$
+        \Comment{Visibility ratio}
+        \If{$S_{\mathbf{v}_i} >S_{best}$}
+            \State $S_{best} \gets S_{\mathbf{v}_i}$, $\mathbf{v}_{best} \gets \mathbf{v}_i$
+        \EndIf
+    \EndFor
+    \State \Return $\mathbf{v}_{best}$ \Comment{Best viewpoint maximizing visibility}
+\end{algorithmic}
+\end{algorithm}
+
+
+
+
+% Please add the following required packages to your document preamble:
+% \usepackage[table,xcdraw]{xcolor}
+% Beamer presentation requires \usepackage{colortbl} instead of \usepackage[table,xcdraw]{xcolor}

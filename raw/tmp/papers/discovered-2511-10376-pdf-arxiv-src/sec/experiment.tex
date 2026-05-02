@@ -1,0 +1,153 @@
+
+\section{Experiment}
+\subsection{Experimental Setting}
+\paragraph{Datasets and Evaluation Metrics.} We evaluate our proposed approach on two established goal-oriented navigation benchmarks: 1) \textit{GOAT-Bench}~\cite{goatbench} (Multi-modal lifelong open-vocabulary dataset, 360 episodes, 36 scenes, 2669 total subtasks, 36 novel goal categories). 2) \textit{HM3D-ObjNav} (HM3D-Semantics-v0.2~\cite{hm3d}  from 2023 Habitat Challenge, 1000 episodes, 36 scenes, 6 goal categories). To validate the generalization capability of our method to novel environments, all evaluations on GOAT-Bench are conducted on the \textit{Val Unseen} split. Following standard practice, we assess navigation performance using Success Rate ($\text{SR} = \frac{N_{\text{success}}}{N_{\text{total}}}$) and Success weighted by Path Length ($\mathrm{SPL} = \frac{1}{N_{\text{total}}} \sum_{i=1}^{N_{\text{total}}} S_i \frac{l^{s}_i}{\max(l^{s}_i, l^{a}_i)}$), where $S_i \in \{0,1\}$ denotes binary task success, and $l^{s}_i$ and $l^{a}_i$ represent the shortest path distance and the actual path traversed by the agent.
+
+\paragraph{Implementation Details.} We used the official success distance threshold from the benchmark: 0.25 for GoatBench and 1.0 for HM3D-ObjNav. We employ GPT-4o (2024-08-06) as our primary Vision-Language Model (VLM) via the OpenAI API. Additional analyses utilizing Qwen-VL-Max as an alternative VLM backbone, along with extended evaluations on the HM3D-OVON benchmark~\cite{ovon}, are deferred to the supplementary material. 
+
+% Please add the following required packages to your document preamble:
+% \usepackage[table,xcdraw]{xcolor}
+% Beamer presentation requires \usepackage{colortbl} instead of \usepackage[table,xcdraw]{xcolor}
+\subsection{Main Experimental Results}
+We will show the main comparison results with other state-of-the-art methods on the Goat-Bench \cite{goatbench} and HM3D-ObjNav \cite{hm3d} benchmark.  
+
+\subsubsection{Goat-Bench Benchmark}
+
+
+\noindent The results in Table \ref{table:goat} also show the outstanding performance of our \texttt{MSGNav} in tackling multimodal goals, lifelong navigation task settings. \texttt{MSGNav} achieves the best performance with 52.0\% SPL and 29.6\% SPL compared to both previously training-based and train-free methods. It surpasses the previous state-of-the-art training-based method MTU3D \cite{mtu3d} by 4.8\% SR and 2.1\% SPL, demonstrating its superior navigation capabilities.  These results highlight the effectiveness of our multi-modal scene graph in tackling multi-modal lifelong navigation tasks.
+
+\begin{table}[!t]
+\centering
+\renewcommand\arraystretch{1.2} 
+\resizebox{\linewidth}{!}{
+\begin{tabular}{cccc}
+\toprule
+
+\textbf{Method}         & \textbf{Training-free} & \textbf{SR} $\uparrow$ & \textbf{SPL} $\uparrow$  \\ \hline
+SenseAct-NN Monolitic  \cite{goatbench}            & ×                      & 12.3                  & 6.8           \\
+Modular CLIP on Wheels \cite{goatbench}            & \checkmark                      & 16.1                  & 10.4          \\
+Modular GOAT   \cite{goatbench}                  & \checkmark                      & 24.9                  & 17.2          \\
+SenseAct-NN Skill Chain  \cite{goatbench}          & ×                      & 29.5                  & 11.3          \\
+VLMnav     \cite{vlmnav}       & \checkmark                      & 20.1                  & 9.6           \\
+DyNaVLM     \cite{dynavlm}          & \checkmark                      & 25.5                  & 10.2          \\
+3D-Mem$^\dag$   \cite{3dmem}              & \checkmark                      & 28.8                  & 15.8          \\
+TANGO    \cite{tango}                & \checkmark                      & 32.1                  & 16.5          \\
+MTU3D         \cite{mtu3d}                   & ×                      & \uline{47.2}                  & \uline{27.7}          \\ \midrule
+\texttt{MSGNav} (Ours)                        & \checkmark                      & \textbf{52.0}         & \textbf{29.6} \\ \bottomrule
+
+\end{tabular}
+}
+\caption{Experiments on the ``\textit{Val Unseen}'' split of GOAT-Bench. ``\dag'' denotes the results we reproduced due to different settings.}
+\label{table:goat}
+\end{table}
+
+\subsubsection{HM3D-ObjNav Benchmark}
+ Table \ref{table:goat} demonstrates the superior zero-shot multi-modal open-vocabulary navigation capabilities of our \texttt{MSGNav}, we further evaluate it on the widely used HM3D-ObjNav benchmark. As shown in Table \ref{table:hm3d}, \texttt{MSGNav} achieves a state-of-the-art Success Rate (SR) of 74.1\%, which is 1.9\% higher than that of the previous best-performing method WMNav \cite{Wmnav}, and significantly outperforms other prior methods. Although our Success Path Length (SPL) is nearly the same as WMNav without any significant advantage, this may be because the VVD module prioritizes viewpoints with a wide field of view over the absolute shortest path.
+
+\begin{table}[!t]
+\centering
+
+\renewcommand\arraystretch{1.1} 
+\begin{tabular}{cccc}
+\toprule
+\textbf{Method} &  \textbf{Training-free} & \textbf{SR} $\uparrow$& \textbf{SPL} $\uparrow$\\ \hline
+L3MVN  \cite{L3mvn}                    & \checkmark                      &36.3 &15.7          \\
+
+SG-Nav \cite{sg-nav}                & \checkmark                      & 49.6                 & 25.5         \\
+
+InstructNav   \cite{Instructnav}                    &  \checkmark                     & 58.0                  & 20.9 \\
+CompassNav  \cite{Compassnav}                    & \checkmark                      & 59.6                  & 26.9         \\ 
+Schrodinger'sNav \cite{SchrodingersNavigator} & \checkmark                      & 60.9                  & 23.7 \\ 
+VLFM      \cite{vlfm}                & ×                      & 62.6                 & 31.0         \\
+DORAEMON   \cite{doraemon}                    &  \checkmark                      & 66.5                  & 20.6 \\ 
+
+WMNav  \cite{Wmnav}                     & \checkmark                      & 72.2                  & 33.3         \\
+\midrule
+\texttt{MSGNav} (Ours)                    & \checkmark                      & \textbf{74.1}         & \textbf{33.4}  \\ \bottomrule
+\end{tabular}                      
+\caption{Experiments on the HM3D-ObjNav benchmark.}
+\label{table:hm3d}
+\end{table}
+
+
+
+\begin{table*}[!t]
+\centering
+\resizebox{1\linewidth}{!}{
+\begin{tabular}{cccc|cccc|cccc}
+\bottomrule
+\multicolumn{4}{c|}{\textbf{Module}}                        & \multicolumn{4}{c|}{\textbf{Success Rate}}                         & \multicolumn{4}{c}{\textbf{SPL}}                                       \\ \cline{5-12}
+M3DSG & VVD & AVU & CLR & Overall       & Category      & Language      & Image         & Overall       & Category      & Language      & Image         \\ \hline
+\multicolumn{4}{c|}{ }                                 & 28.8          & 29.9          & 26.8          & 29.5          & 20.2          & 21.0          & 18.7          & 21.0          \\
+\checkmark              &              &              &              & 43.8          & 56.0          & 35.1          & 40.2          & 28.0          & 31.3          & 23.5          & 29.1          \\
+\checkmark              & \checkmark            &              &              & 56.3          & 61.6          & 55.0          & 52.3          & 34.7          & 34.9          & 33.9          & 35.2          \\
+\checkmark              & \checkmark            & \checkmark            &              & 55.3          & 58.6          & 51.7          & 55.7          & 36.7          & \textbf{35.3} & \textbf{34.8} & 40.1          \\
+\checkmark              & \checkmark            &              & \checkmark            & 53.2          & \textbf{64.6} & 38.5          & 55.7          & 32.9          & 34.8          & 25.8          & 37.7          \\ 
+\checkmark              & \checkmark            & \checkmark            & \checkmark            & \textbf{60.0} & 63.6          & \textbf{57.2} & \textbf{59.1} & \textbf{37.0} & 35.0          & 33.4          & \textbf{42.6} \\ \toprule
+\end{tabular}
+}
+\caption{Component ablation experiment across the first episode of each scene on the ``\textit{Val Unseen}'' split of GOAT-Bench. The first row without any module, which represents our baseline model 3D-Mem \cite{3dmem} results. ``VVD'', ``AVU'', and ``CRV'' represent the Visibility-based Viewpoint Decision module, Adaptive Vocabulary Update module, and Closed-loop Reasoning and Verification module.}
+\label{table:abla}
+\end{table*}
+
+
+\begin{table*}[!t]
+\setlength{\tabcolsep}{1.2mm}
+\centering
+\begin{tabular}{c|cccc|cccc}
+\bottomrule
+\multirow{2}{*}{\textbf{3D Scene Graph}}                                                              & \multicolumn{4}{c|}{\textbf{Success Rate}}                                     & \multicolumn{4}{c}{\textbf{SPL}}                                          \\ \cline{2-5} \cline{6-9} & Overall & Category & Language & Image & Overall & Category & Language & Image \\ \hline
+Node-only                   & 51.8             & \textbf{63.6}              & 44.0              & 47.8           & 31.2             &\textbf{39.3}              & 20.5              & 33.8           \\
+            Traditional graph \cite{Conceptgraphs}             & 56.2             & \textbf{63.6}              & 52.8              & 52.3           & 32.7             & 35.3              & 27.3              & 35.5           \\ M3DSG (Ours)               & \textbf{60.0}             & \textbf{63.6}              & \textbf{57.2}              & \textbf{59.1}           & \textbf{37.0 }            & 35.0              &\textbf{33.4}              & \textbf{42.6}          \\ \toprule
+\end{tabular}
+\caption{Scene graph experiment across the first episode of each scene on the ``\textit{Val Unseen}'' split of GOAT-Bench. ``Node-only''  indicates Concept-graph \cite{Conceptgraphs} without object relation edges. ``Traditional graph'' indicates Concept-graph \cite{Conceptgraphs}.}
+\label{table:graph}
+\end{table*}
+
+
+\subsection{Ablation Analysis}
+In this section, we further analyze the effectiveness and advancement of each module in the \texttt{MSGNav} system. Specifically, this includes component ablation, the advantages of multimodal edges, and demonstrating how the VVD module aids in “\textit{last-mile}” decision-making.
+\subsubsection{Effective of Component}
+Table \ref{table:abla} demonstrates the impact of each component. Firstly, introducing MSG3D yielded an improvement of 15.0\% in SR and 7.8\% in SPL (row 2). Subsequently, VVD further gains 12.5\% in SR and 6.7\% in SPL (row 3). Notably, introducing either AVU (row 4) or CLR (row 5) alone can only improve a part of categories. This is because AVU's new vocabulary may introduce some insufficient perception results, while the strict decision-making of CLR may hinder navigation toward detailed language-described targets. However, the optimal performance of simultaneously incorporating AVU and CLR (row 6) shows that  AVU and CLR are complementary. AVU can supplement extra perception information for the strict decision-making of CLR, while CLR can address the insufficient perception of AVU. These results validate the effectiveness of each component.
+
+
+
+\subsubsection{Advantage of M3DSG}
+Table \ref{table:graph} shows the experimental results comparing MSGNav using Node‑only, Concept‑graph \cite{Conceptgraphs}, and our M3DSG. Concept‑graph outperforms Node‑only by 4.4\% in SR and 1.5\% in SPL, especially for Language and Image goals, underscoring the value of relationship edges. M3DSG further boosts these categories with a total of 3.8\% SR and 4.3\% SPL, showing its effectiveness in scene understanding. It is worth noting that node-only performs well on category goals, mainly because such tasks rely on concise object sets rather than complex contextual information.
+
+\begin{table}[!t]
+\setlength{\tabcolsep}{1.8mm}
+\centering
+\begin{tabular}{c|cc}
+\bottomrule
+\textbf{Success Threshold}&\multicolumn{2}{c}{\textbf{Success Rate} (\texttt{MSGNav})}\\ \cline{2-3}
+ $d $  (m) &   w/o VVD   & w/ VVD\\ \hline
+0.25 (standard)              & 33.91                 & 51.97          \\
+0.35                & 48.93               & 59.69          \\
+0.45                & 54.59                & 61.73          \\
+0.55              & 57.44                & 63.03          \\
+0.65              & 59.65                & 63.78          \\
+0.75               & 60.40              & 64.52          \\
+0.85               & 61.30               & 65.22          \\
+1.00              & 62.38  & 66.52          \\ \toprule
+\end{tabular}
+\caption{Experiments on the ``\textit{Val Unseen}'' split of GOAT-Bench with various success thresholds. VVD module represents the Visibility-based Viewpoint Decision module. }
+\label{table:thre}
+\end{table}
+
+
+\subsubsection{Decision-making for ``Last-mile''}
+Table~\ref{table:thre} validates the effectiveness of VVD in addressing the ``last‑mile'' problem. Navigating without VVD yields only a 33.91\% SR at the standard threshold of $d$ = 0.25\,m. As the threshold is relaxed, its SR can be significantly improved, indicating that lots of failed tasks stop near the target due to incorrect navigation point selection. Navigating with VVD can improve SR to 51.91\%, which primarily recovers cases within 0.25–1\,m. Fig.~\ref{distance-score} further confirms the reliability of the visibility score estimated by the VVD: the higher-scoring viewpoint is closer to the GT viewpoint, and viewpoints with scores above 0.6 are always sufficiently close to the GT viewpoints. Nevertheless, Table~\ref{table:thre} also shows that the gains of navigating with VVD can still be achieved as the threshold is relaxed, demonstrating that VVD mitigates but does not eliminate the ``last‑mile'' problem.
+
+
+
+% Please add the following required packages to your document preamble:
+
+
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.85\columnwidth]{figures/distance-scorre.pdf}
+  \caption{Statistical box plot of candidate viewpoint scores computed by the VVD module and distances from GT viewpoints.}
+  \label{distance-score}
+\end{figure}
