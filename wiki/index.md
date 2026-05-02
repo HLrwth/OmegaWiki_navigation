@@ -1,4 +1,5 @@
-papers: []
+papers:
+  - slug: gnm-general-navigation-model-drive-any
 
 concepts: []
 
