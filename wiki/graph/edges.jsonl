@@ -1,0 +1,2 @@
+{"from": "lookahead-exploration-neural-radiance-representation-continuous", "to": "topological-map", "type": "extends", "evidence": "HNR-VLN builds future path tree from topological candidates using neural radiance features", "date": "2026-05-02"}
+{"from": "lookahead-exploration-neural-radiance-representation-continuous", "to": "semantic-feature-lookahead-improves-continuous-vln", "type": "supports", "evidence": "Outperforms RGB-prediction lookahead on VLN-CE with better robustness and efficiency", "date": "2026-05-02"}
