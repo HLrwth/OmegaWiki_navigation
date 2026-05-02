@@ -1,0 +1,146 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% Experiments:
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Experiments}
+\label{tex:experiments}
+
+\subsection{Setup}
+To evaluate \textit{FreqCache}, we deploy it on InternVLA-N1~\cite{internvla-n1}, a 7B-parameter VLA built on Qwen2.5-VL~\cite{bai2025qwen25vl}. 
+Experiments are conducted on the R2R dataset~\cite{anderson2018vision} within the VLN-CE continuous environment simulator~\cite{krantz2020beyond}.
+For comparative analysis, we establish two baselines: VLN-cache~\cite{vln}, an SOTA spatial domain token caching approach, and a naive frequency-based token caching method. 
+To ensure a comprehensive evaluation, we configure VLN-Cache with multiple sets of hyperparameters.
+And for the naive baseline, we directly replace traditional visual features with amplitude spectra by partitioning the image into patches, computing the position-wise 2D FFT amplitude similarity, and statically reusing tokens that exceed a fixed threshold.
+All experiments are conducted on a single NVIDIA A100 (40GB) GPU.
+We assess navigation performance using Navigation Error (NE), Oracle Success (OS), Success Rate (SR), and Success weighted by Path Length (SPL). 
+Concurrently, inference efficiency is evaluated through per-step latency, episode-level wall-clock speedup, and token reuse ratio.
+
+\subsection{Main Results}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=7in]{fig/fig7.pdf}
+    \vspace{-4mm}
+    \caption{Token Reuse Visualization on an Episode from R2R-CE}
+    \label{fig:7}
+    \vspace{-2mm}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Navigation Accuracy Comparison on R2R-CE}
+\vspace{-2mm}
+\label{tab:r2rce_compare}
+\begin{tabular}{l|cccc}
+\toprule
+\toprule
+\textbf{Method} & \textbf{NE$\downarrow$} & \textbf{OS$\uparrow$} & \textbf{SR$\uparrow$} & \textbf{SPL$\uparrow$} \\
+\midrule
+\cellcolor{gray!20}{w/o Token Cache} & \cellcolor{gray!20}{4.05} & \cellcolor{gray!20}{70.7} & \cellcolor{gray!20}{64.3} & \cellcolor{gray!20}{58.5} \\
+\cellcolor{yellow!20}{VLN-Cache ($\tau_v=0.85$,$\tau_s=0.70$)} & \cellcolor{yellow!20}{3.93} & \cellcolor{yellow!20}{71.4} & \cellcolor{yellow!20}{63.1} & \cellcolor{yellow!20}{57.6} \\
+\cellcolor{yellow!20}{VLN-Cache ($\tau_v=0.80$,$\tau_s=0.70$)} & \cellcolor{yellow!20}{3.86} & \cellcolor{yellow!20}{72.2} & \cellcolor{yellow!20}{61.1} & \cellcolor{yellow!20}{53.7} \\
+\cellcolor{yellow!20}{VLN-Cache ($\tau_v=0.85$,$\tau_s=0.60$)} & \cellcolor{yellow!20}{5.12} & \cellcolor{yellow!20}{59.5} & \cellcolor{yellow!20}{54.6} & \cellcolor{yellow!20}{49.3} \\
+\cellcolor{cyan!20}{Naive Freq-based Method} & \cellcolor{cyan!20}{5.42} & \cellcolor{cyan!20}{65.2} & \cellcolor{cyan!20}{53.4} & \cellcolor{cyan!20}{48.5} \\
+\cellcolor{green!20}{\textit{FreqCache} (Ours)} & \cellcolor{green!20}{\textbf{4.05}} & \cellcolor{green!20}{\textbf{76.0}} & \cellcolor{green!20}{\textbf{63.0}} & \cellcolor{green!20}{\textbf{57.2}} \\
+\bottomrule
+\bottomrule
+\end{tabular}
+\vspace{-2mm}
+\label{tab:6-1}
+\end{table}
+
+\begin{table}[!b]
+\centering
+\vspace{-2mm}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt} % 缩小列间距
+\caption{Inference Efficiency Comparison on R2R-CE}
+\vspace{-2mm}
+\label{tab:r2rce_efficiency}
+\begin{tabular}{l|c|cc|c}
+\toprule
+\toprule
+\multirow{2}{*}{\textbf{Methods}} & \textbf{Latency$\downarrow$} & \textbf{Step} & \textbf{Episode} & \textbf{Token} \\
+& \textbf{(ms/step)} & \textbf{Speedup} & \textbf{Speedup} & \textbf{Reuse} \\
+\midrule
+\cellcolor{gray!20}{w/o Token Cache} & \cellcolor{gray!20}{637} & \cellcolor{gray!20}{1.00$\times$} & \cellcolor{gray!20}{1.00$\times$} & \cellcolor{gray!20}{0\%} \\
+\cellcolor{yellow!20}{VLN-Cache ($\tau_v=0.85$,$\tau_s=0.70$)} & \cellcolor{yellow!20}{419} & \cellcolor{yellow!20}{1.52$\times$} & \cellcolor{yellow!20}{1.52$\times$} & \cellcolor{yellow!20}{31\%} \\
+\cellcolor{yellow!20}{VLN-Cache ($\tau_v=0.80$,$\tau_s=0.70$)} & \cellcolor{yellow!20}{415} & \cellcolor{yellow!20}{1.53$\times$} & \cellcolor{yellow!20}{1.52$\times$} & \cellcolor{yellow!20}{33\%} \\
+\cellcolor{yellow!20}{VLN-Cache ($\tau_v=0.85$,$\tau_s=0.60$)} & \cellcolor{yellow!20}{412} & \cellcolor{yellow!20}{1.55$\times$} & \cellcolor{yellow!20}{1.55$\times$} & \cellcolor{yellow!20}{36\%} \\
+\cellcolor{cyan!20}{Naive Freq-based Method} & \cellcolor{cyan!20}{588} & \cellcolor{cyan!20}{1.08$\times$} & \cellcolor{cyan!20}{1.09$\times$} & \cellcolor{cyan!20}{15.2\%} \\
+\cellcolor{green!20}{\textit{FreqCache} (Ours)} & \cellcolor{green!20}{\textbf{401}} & \cellcolor{green!20}{\textbf{1.59$\times$}} & \cellcolor{green!20}{\textbf{1.59$\times$}} & \cellcolor{green!20}{\textbf{53.5\%}} \\
+\bottomrule
+\bottomrule
+\end{tabular}
+\label{tab:6-2}
+\end{table}
+
+As demonstrated in Tab.~\ref{tab:6-1}, \textit{FreqCache} maintains high navigation accuracy while significantly reducing computational overhead.
+Specifically, it achieves the highest Oracle Success (OS) of 76.0\%, along with a highly competitive Success Rate (SR) of 63.0\% and SPL of 57.2\%.
+Compared to the baseline VLN-Cache, which suffers from accuracy degradation due to its inability to handle viewpoint migration and edge unawareness, \textit{FreqCache} leverages frequency-domain inherent properties to avoid these pitfalls.
+Specifically, by using the amplitude spectrum for robust structural matching, it mitigates erroneous flushes under viewpoint migration. 
+Moreover, its high-frequency energy monitoring prevents the over-reuse of tokens containing critical edges, which is crucial for collision avoidance.
+
+\textbf{Inference Efficiency.}
+As detailed in Tab.~\ref{tab:6-2},
+by fundamentally addressing the limitations of visual-domain approaches, \textit{FreqCache} eliminates temporal redundancy and accelerates inference. 
+Experiments show that \textit{FreqCache} achieves substantial speedups with negligible computation overhead, reducing the per-step inference latency from 637 ms to just 401 ms.
+This translates to an impressive 1.59$\times$ speedup at the step and episode levels. 
+By applying parallel frequency-domain processing and selecting average actual reused tokens of 53.5\%, the system establishes efficient model inference without sacrificing competitive navigation success rates.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\caption{Ablation Studies of \textit{FreqCache}}
+\vspace{-2mm}
+\label{tab:ablation_module}
+\setlength{\tabcolsep}{3.5pt} % 稍微缩小列边距以自适应增加的数字
+\begin{tabular}{l|cc|cc}
+\toprule
+\toprule
+\textbf{Configuration} & \textbf{SR$\uparrow$} & \textbf{SPL$\uparrow$} & \textbf{Step Speedup} & \textbf{Token Reuse} \\
+\midrule
+ w/o Module I & 60.2~\textcolor{red}{\scriptsize $\downarrow$2.8} & 54.0~\textcolor{red}{\scriptsize $\downarrow$2.7} & 1.05$\times$~\textcolor{red}{\scriptsize $\downarrow$0.54$\times$} & 19.8\%~\textcolor{red}{\scriptsize $\downarrow$33.7\%} \\
+ w/o Module II & 58.8~\textcolor{red}{\scriptsize $\downarrow$4.2} & 52.3~\textcolor{red}{\scriptsize $\downarrow$4.4} & 1.62$\times$~\textcolor{green!60!black}{\scriptsize $\uparrow$0.03$\times$} & 57.0\%~\textcolor{green!60!black}{\scriptsize $\uparrow$3.5\%} \\
+ w/o Module III & 62.3~\textcolor{red}{\scriptsize $\downarrow$0.7} & 55.8~\textcolor{red}{\scriptsize $\downarrow$0.9} & 1.52$\times$~\textcolor{red}{\scriptsize $\downarrow$0.07$\times$} & 38.6\%~\textcolor{red}{\scriptsize $\downarrow$14.9\%} \\
+\midrule
+\textit{FreqCache} (Full) & 63.0 & 57.2 & 1.59$\times$ & 53.5\% \\
+\bottomrule
+\bottomrule
+\end{tabular}
+\label{tab:6-3}
+\vspace{-2mm}
+\end{table}
+
+\subsection{Ablation Study}
+To verify the effectiveness of each component in \textit{FreqCache}, we conduct ablation experiments on the three core modules.
+As shown in Tab.~\ref{tab:6-3}.
+Removing Module \uppercase\expandafter{\romannumeral1} (the Migration-Aware Token Cache Establishment module) and replacing it with a naive position-wise matching mechanism causes a sharp drop in performance during robot navigation (SR -2.8\%, SPL -2.7\%), as the system fails to align tokens across spatial shifts, leading to excessive cache flushes and redundant recalculations.
+The reuse rate and speedup also decrease significantly, showing the effect of Module \uppercase\expandafter{\romannumeral1}.
+
+Disabling Module \uppercase\expandafter{\romannumeral2} (the Edge-Information-Related Token Identification and Cache Refresh module) leads to a significantly heightened risk of physical collisions. 
+The SR drops by 4.2\%, and the SPL drops by 4.4\%, confirming that tracking high-frequency energy is essential for identifying critical edges like door frames, thereby preventing collisions.
+
+Replacing the dynamic budget with a fixed 30\% reuse ratio results in suboptimal efficiency, yielding a speedup of 1.52$\times$. 
+A static budget inflexibly wastes computation in structurally simple hallways—where more aggressive token reuse is safe—while providing insufficient token updates in detail-rich, complex areas.
+This highlights the critical role of spectral entropy as a real-time proxy for scene complexity in guiding dynamic resource allocation.
+
+\subsection{Discussion}
+\subsubsection{\textbf{Overhead}}
+The computational cost of the \textit{FreqCache} framework is minimal. 
+The parallel execution of FFT (for Module \uppercase\expandafter{\romannumeral1} and \uppercase\expandafter{\romannumeral3}) and block-wise DCT (for Module \uppercase\expandafter{\romannumeral2}) on the GPU is highly optimized. 
+The total additional processing time for the frequency-domain modules averages less than 2.54 ms per step, which is negligible compared to the hundreds of milliseconds saved by caching, resulting in a net positive acceleration.
+
+\subsubsection{\textbf{Hyperparameters}}
+\textit{FreqCache} involves several hyperparameters: the migration threshold $\tau_{\textnormal{mig}}$, the tunable sensitivity scalar for edge detection $\lambda$,the upper and lower bounds of the reuse ratio $\alpha_{\max}$ and $\alpha_{\min}$.
+We evaluate \textit{FreqCache}’s performance across various hyper-parameter values on the R2R-CE benchmark, with results presented in Fig.~\ref{fig:8}. 
+The results indicate that overly aggressive parameters (e.g., high $\tau_{\textnormal{mig}}$ or $\alpha_{\min}$) degrade accuracy (SPL), while overly conservative settings penalize efficiency (Latency). 
+By analyzing the inflection points in both the SPL bar charts and Latency line graphs, we identify the configurations that maximize token reuse without compromising obstacle awareness.
+To strike an optimal balance between navigation success rate and inference latency, we empirically set these hyperparameters as follows:
+the migration threshold $\tau_{\textnormal{mig}} = 0.12$, the edge detection sensitivity $\lambda = 0.25$, and the dynamic reuse bounds $\alpha_{\max} = 0.5$ and $\alpha_{\min} = 0.08$.
+
+\subsubsection{\textbf{Hardware Implementation}}
+Our implementation utilizes a three-process parallel dispatch configuration on the GPU: 
+one for the core VLA model inference, one for the parallel frequency-domain processing (FFT, DCT, entropy calculation), and one for the final token selection and cache update. 
+This design, depicted in Fig.~\ref{fig:6}, ensures that the expensive VLM computation is the only critical path. 
+The lightweight frequency analysis and token selection are overlapped and complete before the VLM requires the cache mask, resulting in near-ideal hardware utilization and the reported latency savings.

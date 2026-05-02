@@ -1,0 +1,79 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% Introduction:
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+\label{tex:introduction}
+
+% =========================================
+% para 1: VLN背景
+% =========================================
+Vision-Language Navigation (VLN) models showcase amazing performance on navigation tasks by aligning first-person visual streams with natural language instructions~\cite{internvla-n1,chen2024mapgpt}. 
+Driven by the widespread adoption of large Vision-Language Models (VLMs), modern VLN models now leverage profound commonsense priors and advanced spatial reasoning to achieve unprecedented generalization~\cite{zhang2024navid,long2024instructnav}.
+
+% =========================================
+% para 2: VLN的计算困境
+% =========================================
+Despite achieving strong performance, VLN models are not only parameter-heavy but also pose a significant computational challenge~\cite{li2024llama}.
+During the complex navigation tasks, robots must repeatedly invoke expensive model inference at each timestep to predict physical actions~\cite{chen2021history, chen2024image}.
+In scenarios demanding real-time interaction, this exorbitant computational cost constitutes a core bottleneck hindering system deployment and application.
+
+% =========================================
+% para 3: 针对VLN的推理加速
+% =========================================
+To address this, some studies explore the acceleration and optimization of VLN models, which can be divided into four types:
+architecture redesign (e.g., Uni-NaVid~\cite{uni}, Efficient-VLN~\cite{efficient}, ETP-R1~\cite{etp} and StreamVLN~\cite{streamvln}) to mitigate long-horizon overhead; 
+model compression (e.g., MiniVLN~\cite{minivln}) to minimize computation overhead; 
+runtime optimization (e.g., NAP~\cite{qin2025walk}, KERV~\cite{zheng2026kerv} and HeiSD~\cite{heisd}) to curb redundant computation;
+and collaborative deployment (e.g., RAPID~\cite{rapid} and RoboECC~\cite{roboecc}) to dynamically adjust load and overhead.
+Among these methods, token caching has emerged as a highly promising runtime optimization technique~\cite{shaosurvey}. 
+By selectively reusing similar visual token representations across time steps, this method eliminates temporal redundancy while remaining fully training-free and plug-and-play, thereby offering a deployment-friendly acceleration strategy.
+
+% =========================================
+% para 4: token caching SOTA
+% =========================================
+Existing token caching methods generally fall into three categories: exact reuse of stable historical tokens (e.g., VLA-Cache~\cite{xu2025vla}), selective compression via merging or pruning under budget constraints (e.g., VL-Cache~\cite{tu2024vl}, AirCache~\cite{huang2025aircache}), and system-coordinated scheduling to reduce overhead(e.g., Strata~\cite{xie2025strata}).
+Despite being promptly categorized into different types, these efforts share a common feature: reliance on \underline{\textbf{visual domain}} methods to screen cacheable tokens.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=7in]{fig/fig1.pdf}
+    \caption{VLN Token Caching Challenges and Comparison between Visual Domain Methods and the Proposed \textit{FreqCache}}
+    \label{fig:1}
+    \vspace{-4mm}
+\end{figure*}
+
+% =========================================
+% para 5: Challenge
+% =========================================
+However, these visual-domain-based token caching strategies are not fit for  VLN models, due to the following reasons:
+1) Viewpoint migration occurs in navigation tasks, causing structural shifts in images. Visual domain methods struggle to identify such shifts, leading to the omission of some cacheable tokens.
+2) Without assistance from additional algorithms or models, visual domain methods cannot perceive critical edges (which determine collision occurrence), leading to the erroneous reuse of edge-related tokens.
+3) In navigation, the complexity of scenes exhibits temporal variations, which visual domain methods fail to describe and track, resulting in fixed and relatively static cache budget presets.
+Overall, vision domain token caching has limitations; although some studies attempt to address these issues~\cite{vln}, they remain constrained by the inherent drawbacks of the visual domain, resulting in suboptimal performance.
+
+% =========================================
+% para 6: Analysis
+% =========================================
+In this paper, we demonstrate that beyond the visual domain, there exists another domain highly suitable for guiding VLN token cache, namely the \underline{\textbf{frequency domain}}.
+For viewpoint migration, the resulting image shift introduces no distortion to the magnitude spectrum in the frequency domain, and its offset can be derived via deduction.
+For edge unawareness, the frequency domain enables convenient identification of edges based on the inherent energy of the frequency spectrum.
+For temporal variations, the frequency domain can utilize spectrum entropy to indirectly reflect the scenario variations and then achieve adjustments.
+We develop detailed analyses to reveal the discrepancies between the frequency domain and visual domain, and conclude insights for token caching designs.
+
+% =========================================
+% para 7: Methods
+% =========================================
+Based on these, we propose a frequency-guided token caching framework, which is called \textit{FreqCache}.
+Specifically, \textit{FreqCache} integrates a migration-aware token cache establishment module to select cacheable tokens under viewpoint migration.
+It also integrates an edge-related token identification module to capture critical edge information, thereby preventing the incorrect reuse of corresponding tokens.
+Moreover, it uses an adaptive cache budget determination module to adjust tokens based on temporal scenario variations.
+We also present a detailed system-level implementation, along with our considerations and specific hardware designs.
+We conduct diverse experiments to demonstrate the advancement and superiority of \textit{FreqCache}.
+Overall, our contributions are threefold:
+\begin{itemize}
+    \item We reveal the differences between the frequency domain and visual domain, and find that the inherent properties of the frequency domain are highly suitable for implementing token selection in complex navigation tasks.
+    \item Based on these, we propose a frequency-guided token caching framework called \textit{FreqCache}. \textit{FreqCache} utilizes frequency domain properties to achieve optimal token cache establishment, refreshment and cache budget adjustment.
+    \item We develop hardware-related optimization for \textit{FreqCache} and evaluate it by various experiments. We believe \textit{FreqCache} will play a role in future VLN model applications.
+\end{itemize}
+
+Experiments show that \textit{FreqCache} achieves 1.59$\times$ speedup with only 2.54ms overhead. And it incurs a strictly negligible degradation in accuracy, confirming that this prominent acceleration is achieved at essentially no cost to navigation reliability.

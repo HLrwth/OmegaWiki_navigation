@@ -1,0 +1,171 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% Analysis: 空间域 和 频域 到底有什么不一样
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Visual-Frequency Domain Discrepancies}
+\label{tex:analysis}
+
+Based on frequency domain properties, we perform detailed analyses to identify discrepancies between the visual and frequency domains from three key challenges, deriving insights for the design of VLN token caching.
+
+% ==============================================================
+% subsection 1: Discrepancy under Geometric Deformations
+% ==============================================================
+\subsection{Discrepancy \uppercase\expandafter{\romannumeral1}: In Viewpoint Migration}
+\subsubsection{\textbf{Viewpoint Migration in Visual Domain}}
+% 什么是Viewpoint Migration
+As aforementioned in Sec.~\ref {tex:background}, one of the core issues limiting VLN token caching is viewpoint migration.
+Specifically, during navigation, viewpoint migration refers to the significant visual translation and perspective distortion induced by a robot's continuous translational and rotational motions, which, from a visual domain perspective, leads to location shifts of patches.
+As shown in the upper left of Fig.~\ref{fig:2}, viewpoint migration shifts the positions of semantically continuous structures (e.g., the region in the red box) within the image.
+
+% 空间域中，Viewpoint Migration导致的结果是什么
+In the visual domain, viewpoint migration-induced shifts result in suboptimal token caching strategies. Existing visual-domain token caching strategies generally rely on position-wise matching, thus overlooking image patches with structural and informational similarity that undergo positional shifts during cacheable token identification.
+As illustrated in the upper left of Fig.~\ref{fig:2}, a specific patch (white box) located at coordinates $(i, j)$ in the previous frame may shift to $(i + \Delta x, j + \Delta y)$ following a robot's rotation. 
+However, when calculating image similarity, visual domain methods can only perform computations based on identical spatial locations, as shown in Eq.~\eqref{eq:3-1}.
+Here, $p$ denotes an image patch, $\mathcal{O}$ represents the spatial observation coordinate, and $t$ indicates the step count.
+$emb(\cdot)$ means the embedding feature function, which transforms visual patches into embeddings.
+Spatial shifts caused by viewpoint migration result in extremely low similarity among patches, leading to repeated computations of patches.
+\begin{equation}
+    Sim_{\textnormal{spa}}(t;t+1) = \sum_{i,j}^{\mathcal{O}} \frac{ emb(p^{t}_{(i,j)}) \cdot emb(p^{t+1}_{(i,j)})}{ || emb(p^{t}_{(i,j)})||_{2} \cdot || emb(p^{t+1}_{(i,j)})||_{2}}.
+\label{eq:3-1}
+\end{equation}
+
+\subsubsection{\textbf{Viewpoint Migration in Frequency Domain}}
+In contrast, the frequency domain provides a more robust theoretical foundation for handling viewpoint migrations.
+Specifically, we utilize the 2D Discrete Fourier Transform (DFT)~\cite{gonzalez2009digital} to obtain the amplitude spectrum $\mathcal{A}(u,v)$ and phase spectrum $\Phi(u,v)$, as shown in Eq.~\eqref{eq:3-2}.
+Here, the variables $u$ and $v$ represent the spatial frequencies along the horizontal and vertical axes, respectively.
+$R(u, v)$ and $I(u, v)$ mean the real part and imaginary part of the overall spectrum.
+\begin{equation}
+    \mathcal{A}(u, v) = \sqrt{R(u, v)^2 + I(u, v)^2}, \quad \Phi(u, v) = \arctan \left( \frac{I(u, v)}{R(u, v)} \right).
+\label{eq:3-2}
+\end{equation}
+
+According to the Fourier Shift Theorem~\cite{gonzalez2009digital}, a spatial coordinate translation manifests strictly as a linear phase shift in the frequency domain, leaving the amplitude spectrum invariant.
+As illustrated in Fig.~\ref{fig:2}, the amplitude spectrum (top-middle) exhibits high similarity within its low-frequency core, whereas the phase spectrum (top-right) demonstrates a distinct phase difference between the two frames.
+Therefore, we can exploit these properties to assess whether the position of the patches has been altered, and subsequently derive the exact spatial displacement via the phase shift (which will be detailed in Sec.~\ref{tex:method}).
+Based on these, we define the frequency domain similarity $Sim_{\textnormal{freq}}$, as shown in Eq.~\eqref{eq:3-3}.
+\begin{equation}
+Sim_{\textnormal{freq}}(t;t+1) = \frac{\mathcal{A}^t{(u,v)} \cdot \mathcal{A}^{t-1}(u,v))}{\| \mathcal{A}^{t}(u,v) \|_2 \cdot \| \mathcal{A}^{t-1}(u,v) \|_2}.
+\label{eq:3-3}
+\end{equation}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=3.3in]{fig/fig2.pdf}
+    \vspace{-2mm}
+    \caption{Domain Discrepancy in Viewpoint Migration}
+    \label{fig:2}
+    \vspace{-3mm}
+\end{figure}
+
+As shown at the bottom of Fig.~\ref{fig:2}, visual-domain similarity exhibits fluctuation when facing viewpoint migration. 
+Conversely, frequency-domain similarity demonstrates remarkable robustness, maintaining consistently high levels.
+This confirms that the frequency domain is more suitable for the selection and design of token caches, as it mitigates the impact of viewpoint migration.
+
+\noindent \textbf{Insight \ding{172}:
+Visual-domain methods depend on rigid, position-wise matching, which easily fails under viewpoint variation. 
+In contrast, the frequency domain converts spatial shifts into phase shifts, preserving the amplitude spectrum's invariance to such variation. 
+Thus, the frequency domain can identify patches with ambiguous similarity in the visual domain, rendering it more suitable for token caching design.}
+
+% ==============================================================
+% subsection 2: Discrepancy in Detail Perception
+% ==============================================================
+\subsection{Discrepancy \uppercase\expandafter{\romannumeral2}: In Edge Identification}
+
+\subsubsection{\textbf{Edge Unawareness in Visual Domain}}
+VLN models' critical path planning depends on fine-grained yet essential edges (e.g., obstacle edges, door frames). 
+Though these details usually account for a small proportion of the overall image, their variations are critical for accurate navigation. 
+If the caching system's similarity evaluation mechanism fails to sensitively detect such variations, it is highly likely to cause decision errors.
+We collectively refer to collisions and task failures caused by the ignoring of edge information as the edge unawareness issue.
+
+As shown in the left part of Fig.~\ref{fig:3}, in the visual domain, existing visual domain methods rely on global similarity to select cached patches and lack the ability to identify patches containing critical edge information.
+Consequently, under conditions of high global similarity, the system struggles to identify changes in critical edges, leading to the erroneous caching of tokens associated with these edges.
+We find that this incorrect caching will lead to a significantly heightened risk of physical collisions, which is a main reason for accuracy degradation.
+Unfortunately, current visual domain methods struggle to effectively identify changes in such edge information without a pre-defined model or additional processing (e.g., specifically designed edge detection algorithms).
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=3.3in]{fig/fig3.pdf}
+    \vspace{-2mm}
+    \caption{Domain Discrepancy in Edge Identification}
+    \label{fig:3}
+    \vspace{-3mm}
+\end{figure}
+
+\subsubsection{\textbf{Edge Identification in Frequency Domain}}
+Fortunately, we find the circumstances are different in the frequency domain.
+Within the frequency domain, the image's visual information undergoes a natural orthogonal decoupling.
+Due to the absence of severe texture variations, the energy of large-scale smooth backgrounds is tightly locked within the direct current component and extremely low-frequency channels. 
+Conversely, critical edges like door frames and obstacle outlines will elicit pronounced energy responses across specific high-frequency bands.
+
+To get the edges' energy spectrum, we partition the image into a grid of patches $p_{(i,j)} \in \mathbb{R}^{P\times P}$ and apply a block-wise 2D Discrete Cosine Transform (DCT), denoted as $\mathcal{D}(p_{i,j})$. 
+Then we design a high-pass Filter $H(u,v)$ that zeroes out the top-left low-frequency quadrant bounded by a cutoff threshold, as shown in Eq.~\eqref{eq:3-4}.
+The energy spectrum for each specific patch $E_{(i,j)}$ is then rigorously extracted by summing the squared masked coefficients, like Eq.~\eqref{eq:3-5}.
+\begin{equation}
+    H(u,v) = \begin{cases} 0, & \text{if } u < \max \left(1, \lfloor \frac{P}{4} \rfloor \right) \text{ and } v < \max \left(1, \lfloor \frac{P}{4} \rfloor \right), \\ 1, & \text{otherwise}.
+    \end{cases}
+\label{eq:3-4}
+\end{equation}
+\begin{equation}
+    E_{(i,j)} = \sum_{u=0}^{P-1} \sum_{v=0}^{P-1} \left( H(u,v) \mathcal{D}_{p_{(i,j)}}(u,v) \right)^2.
+\label{eq:3-5}
+\end{equation}
+
+
+By specifically tracking this high-frequency energy surge, we can precisely pinpoint critical edge transitions. 
+As shown in Fig.~\ref{fig:3}, with the help of the energy spectrum, edges are obvious and easy to identify.
+This acute awareness allows the system to avoid incorrect caching, ensuring safe and reactive navigation.
+
+
+\noindent \textbf{Insight \ding{173}:
+Visual domain methods struggle to identify critical edge information.
+Conversely, the frequency domain enables orthogonal decoupling, which confines background energy to low frequencies while isolating edges as distinct surges in specific high-frequency channels.
+Therefore, the energy spectrum provides a model-free method to identify edges without requiring additional algorithms.}
+
+% ==============================================================
+% subsection 3: Discrepancy in Visual Complexity Estimation
+% ==============================================================
+\subsection{Discrepancy \uppercase\expandafter{\romannumeral3}: In Temporal Variation}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=3.3in]{fig/fig4.pdf}
+    \vspace{-2mm}
+    \caption{Domain Discrepancy in Temporal Variation}
+    \label{fig:4}
+    \vspace{-3mm}
+\end{figure}
+
+\subsubsection{\textbf{Temporal Variation in visual Domain}}
+In the navigation process, the visual information density and semantic complexity within the robot's field of view experience significant and non-stationary fluctuations over time.
+This phenomenon is termed as temporal variation, which poses a fundamental challenge to existing token caching methods.
+Most existing token caching methods adopt a static cache budget and overlook temporal variation~\cite{tu2024vl}. 
+While a few studies have introduced an adaptive cache budget, their adaptive mechanisms do not stem from effective estimation of temporal variation~\cite{xu2025vlacache}.
+Moreover, at information-dense critical decision points, a rigid budget cap results in insufficient updates of crucial visual cues, thereby severely impairing navigation performance. 
+Consequently, there is an urgent need for an adaptive mechanism capable of acutely perceiving scene complexity and dynamically orchestrating the cache budget accordingly.
+
+In the visual domain, raw representations lack a direct and intrinsic correlation with temporal variation in information density. 
+Assessing overall scene complexity from visual data inherently relies on the heavy intervention of external models or auxiliary heuristic algorithms. 
+Without these computationally expensive additions, the visual domain lacks a stable and lightweight metric capable of reliably quantifying information redundancy. 
+Consequently, it fails to provide a model-free and efficient foundation for dynamically orchestrating the cache budget.
+
+\subsubsection{\textbf{Temporal Variation in Frequency Domain}}
+Differently, we find that the frequency domain provides a fundamental solution to handling temporal variations.
+Specifically, the distribution state of visual signals in the frequency domain (spectral entropy) serves as a natural dimensionality-reduced representation of their intrinsic information structure.
+\begin{equation}
+\mathcal{P}^t(u, v) = \frac{\mathcal{A}^t(u, v)^2}{\sum_{u,v} \mathcal{A}^t(u, v)^2}
+\label{eq:3-6}
+\end{equation}
+To clarify this, we compute the normalized spectral intensity distribution $\mathcal{P}^{t}(u,v)$ derived from the amplitude spectrum $\mathcal{A}^{t}(u,v)$.
+Based on this, the spectral entropy $\Psi^{t}$ can be calculated as Eq.~\ref{eq:3-6}.
+
+Spectral analysis of the navigation video stream reveals a distinct physical pattern:
+in structurally simple scenes, spectral intensity is highly concentrated in a few low-frequency components, yielding a low spectral entropy; 
+conversely, in detail-rich complex scenes, this intensity significantly diffuses into high-frequency bands, resulting in an elevated spectral entropy. 
+This confirms that spectral entropy can capture the temporal variation of visual information density.
+
+To empirically validate this correlation, we analyze the variation of spectral entropy along a continuous navigation trajectory.
+As depicted in Fig.~\ref{fig:4}, the spectral entropy remains relatively low while the robot navigates a structurally simple hallway, but exhibits a pronounced increase upon entering a visually complex living room.
+This strongly demonstrates that spectral entropy can serve as a robust intrinsic proxy for scene visual complexity, thereby providing a reliable metric for adaptively allocating the token cache budget.
+
+\noindent \textbf{Insight \ding{174}:
+Raw visual representations lack a direct metric for temporal variation, requiring heavy reliance on external models or auxiliary heuristic algorithms for assessment. 
+In contrast, the frequency domain inherently captures the visual complexity of scenes via spectral entropy, thereby providing a direct approach to identifying temporal variations.}

@@ -1,0 +1,39 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% Implementation:
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Implementation}
+\label{tex:implementation}
+In this section, we will detail how we implement the \textit{FreqCache} framework, explore its most efficient hardware mapping, and then clarify the overall computation flow for the optimal system performance.
+
+\subsection{Hardware Selection and Core Mapping}
+% 初版，串行还是并行呢？要不要123分开？
+\textit{FreqCache} encompasses three primary types of computation: VLN model inference, frequency domain processing, and token selection operations, as shown in the left part of Fig.~\ref{fig:6}.
+Among these patterns, VLN model inference exhibits the highest overhead.
+Given the requirement for real-time navigation, we select GPU as the primary computing device.
+We use almost 5000 lines of code to implement \textit{FreqCache}, based on Pytorch library and CUDA architecture.
+
+For the other two patterns, we also implement them on GPUs rather than CPUs to avoid the high CPU-GPU data transfer overhead.
+Given the computational characteristics, tensor cores are employed for the large-scale, computationally expensive VLN model inference.
+CUDA cores are utilized in frequency domain processing and token selection operations, as Fig.~\ref{fig:6} shown.
+This implementation identifies the most suitable computing core for each computation pattern, which is the optimal hardware mapping for the proposed \textit{FreqCache} Framework.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=3.3in]{fig/fig6.pdf}
+    \vspace{-2mm}
+    \caption{System Implementation of \textit{FreqCache} Framework}
+    \label{fig:6}
+    \vspace{-3mm}
+\end{figure}
+
+\subsection{Process Dispatch and Computation Flow}
+We isolate three computational patterns on the GPU by configuring three independent processes to handle the three respective tasks.
+We set VLN reasoning as the first process, implementing its computation using PyTorch's built-in operators. 
+The second process is designated for frequency domain processing, with efficient computation achieved via the CuFFT library. 
+For the third process, which handles token selection operations, we have developed processing operators tailored to the SIMT architecture.
+
+Notably, the proposed modules in Sec.~\ref{tex:method} operate in parallel for frequency domain processing, as shown in the bottom-right of Fig.~\ref{fig:6}. 
+Rigorously designed synchronization pointers are employed to enforce synchronization of these three modules prior to final fusion.
+Based on these results, token selection operations achieve token caching.
+After that, the VLN model uses this caching for inference optimization.
+This process partitioning approach and computational flow ensure the optimal execution efficiency of the entire system.

@@ -1,0 +1,62 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% Background:
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Background}
+\label{tex:background}
+% ==============================================================
+% subsection 1: Vision-and-Language Navigation Models
+% ==============================================================
+\subsection{Vision-Language-Navigation Models}
+
+\subsubsection{\textbf{Model Architecture}}
+Visual-Language Navigation (VLN) models typically comprise three components: a visual encoder, an LLM backbone, and an action decoder~\cite{shah2023lm,zheng2024towards}.
+The visual encoder, often a Vision Transformer (ViT), processes the robot's RGB observation at each step, converting it into a sequence of tokens~\cite{dosovitskiy2020image,radford2021learning}.
+The LLM backbone fuses visual tokens with language instructions and achieves intelligent reasoning.
+Finally, the action decoder, usually a Diffusion Transformer, maps the reasoning results into the action space, predicting the robot's next action~\cite{zhou2024navgpt}.
+
+\subsubsection{\textbf{Generation Paradigms}}
+VLN models rely on a multi-step generation paradigm~\cite{anderson2018vision,gu2022vision}.
+Specifically, VLN models generate a complete action at each step, where each action comprises multiple degrees of freedom (DoFs), and each DoF is generated autoregressively by the VLN model~\cite{brohan2022rt,zitkovich2023rt}.
+In each step, VLN models perceive the environment through the visual encoder and follow the same linguistic instruction.
+This results in high similarity between the input tokens of its previous and next steps, thereby enabling potential acceleration via token caching~\cite{chen2024image}.
+
+% ==============================================================
+% subsection 2: Token Caching in Model Inference
+% ==============================================================
+\subsection{Token Caching in Model Inference}
+
+\subsubsection{\textbf{Conventional Token Caching}}
+Token caching is a training-free runtime optimization that accelerates inference by reusing stable visual tokens across timesteps~\cite{shaosurvey}. 
+Existing methods include exact reuse (e.g., VLA-Cache~\cite{xu2025vla}) based on observational similarity, selective compression (e.g., VL-Cache~\cite{tu2024vl}, AirCache~\cite{huang2025aircache}) via filtering or merging informative tokens, and system-level collaboration for holistic pipeline efficiency(e.g., Strata~\cite{xie2025strata}).
+All these methods rely on visual domain similarity detection to achieve acceleration.
+
+\subsubsection{\textbf{Token Caching for VLN Models}}
+However, existing visual domain methods cannot be directly transferred to VLN models due to the following challenges:
+% 视角迁移容易导致相似的区域在空间域变得不相似（该cache的没cache）
+\textbf{1) Viewpoint Migration.} 
+VLN models lead to image patches with high feature similarity yet positional variations, and existing visual-domain methods fail to identify these patches, resulting in redundant recalculations of cacheable ones~\cite{krantz2020beyond}.
+% 边缘失配容易导致边缘被错误地cache而产生碰撞（不该cache的cache了）
+\textbf{2) Edge Unawareness.} 
+In navigation tasks, perceiving obstacle edges is critical to task success, yet visual-domain methods tend to misidentify such edges as cacheable regions~\cite{liu2023bev}.
+% 时间变化容易导致（固定的cache budget不适合）
+\textbf{3) Temporal Variation.} 
+Existing methods pre-design a fixed cache budget~\cite{tu2024vl} and fail to adjust the cache budget dynamically according to the temporal dynamics during navigation.
+Overall, visual domain token cache methods are unsuitable for VLN models, requiring innovative design and optimization.
+
+% ==============================================================
+% subsection 3: Frequency-Based Optimization
+% ==============================================================
+\subsection{Frequency-Based Optimization}
+\subsubsection{\textbf{Frequency Domain Properties}}
+Compared with the visual domain, the frequency domain exhibits highly favorable properties, thus becoming the focus of our attention~\cite{gonzalez2009digital}.
+First, per the Fourier Shift Theorem, the amplitude spectrum exhibits translation invariance, rendering it robust to viewpoint migration~\cite{reddy1996fft}.
+Second, frequency components are orthogonally decoupled: low frequencies encode global structures, whereas high frequencies capture fine details such as edges, enabling sensitive edge matching~\cite{mallat1999wavelet}.
+Third, the spectral energy in the frequency domain changes with time, which well characterizes the temporal dynamics of the environment and tasks~\cite{he2026energy}.
+
+\subsubsection{\textbf{Frequency-Based Inference Acceleration}}
+Some studies have incorporated frequency domain methods into model inference optimization.
+Fourier-VLM~\cite{wang2025fourier} compresses visual tokens via DCT.
+FlashCache~\cite{yang2025revisiting} identifies performance-critical spectral outliers.
+E-AdaPrune~\cite{he2026energy} allocates pruning budgets based on spectral energy.
+Moreover, FAST~\cite{pertsch2025fast} compresses continuous action sequences in frequency space.
+The success of these efforts thus focuses our exploration of token caching on the frequency domain.

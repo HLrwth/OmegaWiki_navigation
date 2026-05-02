@@ -1,0 +1,114 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% Method:
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{\textit{FreqCache} Framework}
+\label{tex:method}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=7in]{fig/fig5.pdf}
+    \caption{Details of the proposed \textit{FreqCache} Framework}
+    \label{fig:5}
+    \vspace{-2mm}
+\end{figure*}
+
+Building upon the insights developed in Sec.~\ref{tex:analysis}, we detail a frequency-domain driven framework designed to overcome the core limitations of visual-domain token caching in VLN, as shown in Fig.~\ref{fig:5}. 
+
+\subsection{Module \uppercase\expandafter{\romannumeral1}: Migration-Aware \\ Token Cache Establishment}
+\label{tex:method_1}
+To address the failure of visual-domain methods in handling token reuse under viewpoint migration (based on \textit{Insight \ding{172}}), we introduce the frequency-domain 2D Fast Fourier Transform (FFT) into the visual feature processing pipeline and propose the Migration-Aware Token Cache Establishment module.
+Given visual feature maps of two consecutive frames, we first obtain their amplitude and phase spectrum via 2D FFT and calculate the similarity of the global amplitude spectrum $Sim_{\textnormal{freq}}$ (like Eq.~\eqref{eq:3-2} and ~\eqref{eq:3-3}).
+After that, we introduce a preset threshold $\tau_{\textnormal{mig}}$. 
+If $Sim_{\textnormal{freq}} < \tau_{\textnormal{mig}}$, it indicates a severe scene transition (e.g., the robot entering a new room or encountering severe occlusion). 
+In such cases, the cache is flushed, and all tokens are recomputed by the visual encoder.
+Conversely, if $Sim_{\textnormal{freq}} \ge \tau_{\textnormal{mig}}$, the main scene structure is considered stable, providing a foundation for token reuse.
+
+Then, we propose phase correlation to estimate the precise spatial displacement $(\Delta i, \Delta j)$ between adjacent feature maps. 
+Specifically, we first compute the cross-power spectrum $\mathcal{C}$, and then apply the Inverse Fourier Transform to $\mathcal{C}$ and locate the peak of the response to solve for the precise spatial displacement, as shown in Eq.~\eqref{eq:4-1}.
+$\mathcal{F}(\cdot)$ denotes the 2D Discrete Fourier Transform, and $\odot$ represents the Hadamard (element-wise) product.
+\begin{equation}
+    \mathcal{C} = \frac{\mathcal{F}(\mathbf{F}_{t-1}) \odot \mathcal{F}(\mathbf{F}_t)^*}{| \mathcal{F}(\mathbf{F}_{t-1}) \odot \mathcal{F}(\mathbf{F}_t)^* |}, \quad (\Delta i, \Delta j) = \arg\max_{(i,j)} \mathcal{F}^{-1}(\mathcal{C})
+\label{eq:4-1}
+\end{equation}
+
+Using this displacement $(\Delta i, \Delta j)$, we spatially align the frames to define an aligned region $R_{\textnormal{align}}$, establishing the foundation for fine-grained token reuse. 
+Patches outside the alignment boundary (i.e., newly entered regions in the field of view) lack historical references and are therefore scheduled for recomputation. 
+Formally, we define a binary alignment mask $Mask_{\textnormal{align}}$, shown in Eq.~\eqref{eq:4-2}.
+\begin{equation}
+    {Mask}_{\textnormal{align}}(i, j)= \begin{cases} 1, & \text{if } (i, j) \in R_{\textnormal{align}}, \\ 0, & \text{otherwise}, \end{cases}
+\label{eq:4-2}
+\end{equation}
+where $Mask_{\textnormal{align}}(i, j)$=1 indicates that the token at position $(i, j)$ is within the aligned region and has a corresponding feature representation in the history frame, making it eligible for potential reuse. By establishing this rigorous frequency-guided spatial alignment, this module effectively mitigates the impact of viewpoint migration and drastically reduces false refreshes caused by positional shifts.
+
+\subsection{Module \uppercase\expandafter{\romannumeral2}: Edge-Information-Related \\ Token Identification and Cache Refresh}
+\label{tex:method_2}
+From \textit{Insight \ding{173}}, to tackle edge unawareness in visual-domain methods — where critical edge information is poorly identified, leading to erroneous token over-reuse — we incorporate block-wise DCT and high-pass filtering into the visual feature pipeline and propose the Edge-Related Token Identification and Cache Refresh module.
+
+Given the current frame, we partition it into patches and perform block-wise 2D DCT, followed by a high-pass filter to retain high-frequency coefficients and calculate the high-frequency energy $E_{(i,j)}$ for each patch (as shown in Eq.~\eqref{eq:3-4} and \eqref{eq:3-5}).
+Instead of relying on a rigid, empirical preset threshold, we introduce a statistically adaptive edge-awareness mechanism to accommodate the varying illumination and textural density across different VLN environments. 
+Specifically, we formulate the binary refresh mask $Mask_{\textnormal{fresh}}$ using an indicator function $\mathbb{I}(\cdot)$ governed by the spatial statistics of the high-frequency energy, as shown in Eq.~\eqref{eq:4-3}.
+\begin{equation}
+    Mask_{\textnormal{fresh}}(i,j) = \mathbb{I} \left( E_{(i,j)} > \mu_E + \lambda \cdot \sigma_E \right).
+\label{eq:4-3}
+\end{equation}
+
+$\mu_E$ and $\sigma_E$ represent the spatial mean and standard deviation of the high-frequency energy across all $N$ patches in the current frame, respectively, and $\lambda$ is a tunable sensitivity scalar.
+Consequently, when $Mask_{\textnormal{fresh}}(i,j) = 1$, it indicates that patch $p_{i,j}$ contains critical edge information and is marked for a mandatory cache refresh.
+By specifically tracking high-frequency energy surges, this module effectively prevents token over-reuse. This acute edge awareness allows the system to avoid incorrect caching and the heightened risk of physical collisions, ensuring safe and reactive navigation.
+
+\subsection{Module \uppercase\expandafter{\romannumeral3}: Temporal Adaptive \\ Cache Budget Determination}
+\label{tex:method_3}
+Based on \textit{Insight \ding{174}}, since visual-domain statistics struggle to efficiently characterize the temporal variation in scene complexity during navigation, we introduce spectral entropy $\Psi^t$ as an intrinsic proxy for scene complexity and propose the Temporal Adaptive Cache Budget Determination module.
+
+As analyzed in Sec.~\ref{tex:analysis}, spectral entropy’s changes can correspond to scenario temporal variations.
+In structurally simple hallway stages, energy concentrates in low frequencies (low spectral entropy), favoring aggressive reuse; 
+whereas in detail-rich complex areas like living rooms (high spectral entropy), a higher refresh rate is required to ensure navigation safety.
+Thus, we employ a monotonically decreasing exponential function to map spectral entropy $\Psi^t$ to a dynamic reuse budget $\alpha_t$, as shown in Eq.~\eqref{eq:4-4}.
+\begin{equation}
+\alpha_{t} = \alpha_{\min} + (\alpha_{\max} - \alpha_{\min}) e^{-\Psi^{t}}
+\label{eq:4-4}
+\end{equation}
+where $\alpha_{\textnormal{max}}$ and $\alpha_{\textnormal{min}}$ define the upper and lower bounds of the reuse ratio. 
+The resulting cache budget is $K_{\textnormal{reuse}} = \lfloor \alpha_t \times N \rfloor$, where $N$ is the total number of visual tokens.
+By utilizing spectral entropy as a robust intrinsic proxy, this module provides a reliable metric for adaptively allocating the token cache budget. This dynamic budget adjustment ensures guaranteed refresh rates in visually complex areas while maximizing efficiency in structurally simple stages.
+
+\subsection{Overall Fusion}
+
+\begin{algorithm}[!b]
+\caption{Adaptive Frequency-Guided Token Caching}
+\footnotesize
+\label{alg:freqcache}
+\begin{algorithmic}[1]
+\STATE \textbf{Input:} Frames $\{F_{t-1}, F_t\}$, total tokens $N$, thresholds $\{\tau_{\text{mig}}, \lambda\}$
+\STATE \textbf{Output:} $\mathcal{P}_{\text{final}}$
+\STATE \textbf{Parallel Frequency-Guided Modules:}
+\STATE \textbf{Module I:} Compute $Sim_{\text{freq}}$ , displacement $(\Delta i, \Delta j)$ , and $Mask_{\text{align}}$ 
+\STATE \textbf{Module II:} Compute patch energy $E$ via block DCT , $\mu_E \gets \text{mean}(E),\ \sigma_E \gets \text{std}(E)$ and $Mask_{\text{fresh}} = \mathbb{I}(E > \mu_E + \lambda \sigma_E)$ 
+\STATE \textbf{Module III:} Compute spectral entropy $\Psi^t$  and cache budget $K_{\text{reuse}} = \lfloor \alpha_t \times N \rfloor$ 
+\STATE \textbf{Synchronize and Token Selection:}
+\STATE $\mathcal{P}_{\text{final}} \gets \emptyset$
+\IF{$Sim_{\text{freq}} \ge \tau_{\text{mig}}$}
+    \STATE $\mathcal{C} \gets \{p \mid Mask_{\text{align}}(p)=1 \land Mask_{\text{fresh}}(p)=0\}$ 
+    \STATE $\mathcal{P}_{\text{final}} \gets \text{TopK\_Ascending}(\mathcal{C}, \text{key}=E, k=K_{\text{reuse}})$ 
+\ENDIF
+\STATE \textbf{Return} $\mathcal{P}_{\text{final}}$
+\end{algorithmic}
+\end{algorithm}
+
+Integrating the mechanisms described in Sec.~\ref{tex:method_1} and ~\ref{tex:method_2}, we establish the necessary and sufficient conditions for a token to be safely considered for reuse:it must be located within the inter-frame aligned region and not contain critical edge information—satisfying both $Mask_{\textnormal{align}}(i, j)=1$ and $Mask_{\textnormal{fresh}}(i,j)=0$. 
+All tokens meeting this dual criterion are defined as candidate reusable tokens, with their total count denoted as $K_{\textnormal{candidate}}$. 
+These tokens proceed to the next budget-constrained selection stage, while all other tokens are assigned directly to the recomputation queue.
+
+Given the dynamic cache budget $K_{\textnormal{reuse}}$ determined in Sec .~\ref{tex:method_3}, we select which of the candidate reusable tokens will be reused.  
+To prioritize the reuse of stable tokens with less edge energy, we sort the candidate reusable tokens in ascending order based on their high-frequency energy $E_{(i,j)}$  and select the top $K_{\textnormal{reuse}}$ tokens. 
+If the allocated budget exceeds the number of candidates(i.e.,$K_{\textnormal{reuse}} > K_{\textnormal{candidate}}$), all candidate tokens are reused. 
+Consequently, the actual number of tokens reused in a time step is given by:
+\begin{equation}
+    K_{\textnormal{final}} = \min(K_{\textnormal{reuse}}, K_{\textnormal{candidate}}).
+\end{equation}
+
+Integrating three complementary modules, the proposed \textit{FreqCache} fundamentally addresses the limitations of visual-domain approaches; 
+This orthogonal yet synergistic design significantly alleviates the inference cost bottleneck, enabling substantial speedups while preserving competitive navigation success rates. 
+The complete caching pipeline is illustrated in Alg.~\ref{alg:freqcache}, which details the parallel frequency-guided modules and token selection process.
+% 这里加一句总结哇
+This design demonstrates an effective pathway for achieving efficient and reliable inference acceleration in dynamic VLN scenarios.
