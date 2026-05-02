@@ -1,0 +1,134 @@
+% \clearpage
+\section{Multi-Robot Search Benchmark}
+\begin{figure}[t!]
+    \centering
+    % \vspace*{-70pt}
+    \includegraphics[trim=5 250 0 88, clip,width=\linewidth]{figures/multi_agent.pdf} 
+    \vspace*{-10pt}
+    \caption{Illustration of a multi-robot search task.} %At the initial stage, the main robot possesses a city-scale map annotated with known landmarks and stores visual memories of key locations. The follower robot begins without a global map and relies on its egocentric visual input (e.g., “a white brick building with a red flag”) to communicate its observations. The main robot matches these cues to known landmarks and sends back navigation instructions (e.g., “keep moving forward”) to guide the follower. The task goal is for both agents to physically meet in the urban environment.}
+    \vspace*{-10pt}
+    \label{fig:multi-agent task} 
+\end{figure}
+
+In many real-world urban applications like search and rescue, multiple robots must collaborate. In large, unfamiliar environments, this requires localizing one another and meeting at a convenient location. Such multi-robot search is foundational for effective collaboration, but presents unique challenges: (i) each robot has partial, egocentric perception, (ii) the environment is dynamic and safety-critical, and (iii) coordination depends on grounded natural-language dialogue. As shown in Table~\ref{tab:multiagent_benchmark_comparison} (Appendix~\ref{sec:compare_mrs}), prior benchmarks only address parts of this problem. We introduce \textsc{SimWorld-MRS}, a benchmark to fill this gap.
+
+%In many real-world urban applications, such as search and rescue, there will be multiple robots collaborating with one another. For many of these multi-robot tasks in large, unfamiliar urban environments, robots must localize each other and then subsequently meet with each other at a convenient location. Such multi-robot search serves a key foundational ability for successful multi-robot collaboration in urban environments. This multi-robot search setting is uniquely challenging because (i) each robot has partial, egocentric perception, (ii) the environment is dynamic and safety–critical, and (iii) successful coordination hinges on grounded natural-language dialogue.  As summarized in Table~\ref{tab:multiagent_benchmark_comparison} in Appendix~\ref{sec:compare_mrs}, prior multi-robot collaboration benchmarks have only evaluated slices of this problem. Therefore, we introduce a multi-robot search benchmark, \textsc{\simulationname{}-MRS}, to fill this gap.
+
+%TIn this benchmark, two heterogeneous robots, one with acces and one map-blind, must meet up in a procedurally generated urban environment teeming with pedestrians and traffic, while minimizing both travel cost and message overhead. This asymmetric setting mirrors common field deployments in which a high-end captain guides a lower-cost partner that lacks global Localization.  
+%Table~\ref{tab:multiagent_benchmark_comparison} summarizes how \simulationname{}-MRS compares to existing multi-agent benchmarks.
+
+\subsection{Setup}
+
+
+\textbf{Task Definition.} There are two robots, a main robot and a follower robot. The main robot has explored the city, so it has the memory of a map and images of landmarks (typically over 20 landmarks) in the city. However, the follower robot is new to the city and does not have such information. Neither robot knows the other's location. Their goal is to meet each other as soon as possible by physical navigation as well as verbal communication. A task is considered successful when at least one of the robots confirms that it can see the other robot in its egocentric view.
+
+Both robots have similar observation and action spaces as in the SimWorld-MMNav benchmark. Additionally, both robots can send natural language messages to each other. Each robot can send a confirmation signal whenever it believes that it has seen the other robot. 
+
+We provide more details of the benchmark in Appendix~\ref{sec:app_MRS}.
+
+
+%both agents reach their respective goal destinations and confirm the rendezvous by seeing each other in their egocentric view. 
+
+
+%Given a set of natural language instructions (one per robot), each robot must navigate to its specified goal location in a shared, dynamic urban environment while actively coordinating with other agents. Agents must jointly balance three objectives: (1) following their individual instructions to reach the intended landmarks, (2) avoiding collisions with all moving or static objects, and (3) engaging in cooperative behaviors (including rendezvous and information exchange) when the task requires teamwork to succeed. An episode is considered successful (Collaborative Success) only if both agents reach their respective goal destinations and confirm the rendezvous by seeing each other in their egocentric view. 
+
+\textbf{Statistics.}
+For evaluation in the multi-robot search benchmark, we construct 100 unique urban environments, each covering an area of $2.5\,\mathrm{km}^2$. In each environment, 20 distinguishable landmarks are selected—distributed across all the city blocks—as the main robot's memory of the city. On average, the initial distance between the two robots’ spawning locations is $576\,\mathrm{m}$, requiring 287 steps for an oracle planner to complete the task.
+
+
+
+% 1. how many tasks. 2. how many different city environments. 3. range of intial distance, 4. #landmarks provided to the main robot 5. size of the cities 
+
+% how many landmarks (report in the task definition; see my comment)?
+
+
+% \textbf{Observation Space.} 
+% The main robot has access to: (1) natural language navigation instructions describing the goal location and step-by-step guidance, (2) a structured landmark database including images and semantic labels of notable locations, and (3) a topological map of the urban environment. The follower robot has access to: (1) RGB-D egocentric observations from its onboard camera and depth sensor at each time step, (2) a natural language instruction describing the goal location, providing step-by-step guidance for navigation. 
+
+% \textbf{Action Space.} 
+% The robot's action space is discretized into two components: (1) movement commands including forward, backward, left, and right translations, and (2) rotation commands allowing turns in 2 discrete angles ±90°. At each timestep, the robot selects one movement and/or one rotation command to execute. Additionally, robots can send natural language messages to each other. Each robot can send a confirmation signal whenever it believes that it has seen the other robot.
+
+%(3) communication action by sending a message up to 128 characters, which allows robots to exchange observations or plans in natural language.
+
+
+\textbf{Evaluation Metrics.}
+We assess multi-agent navigation performance through two principal metrics: (1) \textbf{Collaborative Success Rate (CSR)} \cite{lowe2017multi} measures the percentage of tasks completed successfully before meeting; (2) \textbf{Task Progress} averages, across robots, the fraction of their shortest-path distance that is covered by the end of an episode. %(3) \textbf{Path Efficiency} \cite{anderson2018evaluationembodiednavigationagents} compares each robot’s traveled distance to its optimal A* length and reports the mean ratio (4) \textbf{Communication Cost} \cite{das2018where} tallies the total dialogue budget (utterances or characters) exchanged during an episode, echoing dialogue-efficiency measures in multi-agent tasks.  
+
+
+\textbf{Baselines.} Following the collaboration paradigm of \textsc{RoCo} \cite{mandi2023rocodialecticmultirobotcollaboration}, we enable robots to discuss a joint plan for concrete rendezvous behavior using a VLM. The follower robot will first describe its location using language for the main robot to localize it. Afterwards, two robots will confirm a plan, where the main robot will describe paths to a meeting location for the follower robot to follow, while the main robot will plan its own path to reach the meeting location. In \textsc{SimWorld-MRS}, we first evaluated GPT-4o and Gemini 2.5 Flash with oracal planner and then picked the best performing VLM (GPT-4o) and paired it with RoCo. We include more implementation details in the Appendix~\ref{sec:app_MRS_Baselines}.
+
+% devise a deterministic two-phase policy that allows robots to discuss a joint plan for concrete rendezvous behavior using a VLM. The two phases are described below:
+
+% \textit{Phase 1: Localization.} The map-blind robot $A_2$ sends one natural-language message $\ell$ (\hl{\,$\le\!200$ tokens\,}) describing the most salient landmark in its egocentric view (building color, signage, facade structure, neighboring objects, etc.).  
+% The map-aware robot $A_1$ receives $\ell$ and performs LLM knockout matching over its landmark database $L$ to obtain $\hat{\ell}\in L$, thereby estimating $A_2$’s pose $p_{A_2}$.
+
+% \textit{Phase 2: Rendezvous planning.} Instead of optimizing a distance objective, $A_1$ runs A* on the road graph from its own pose $p_{A_1}$ to $p_{A_2}$, obtaining the shortest path
+% $\mathcal{P}=\langle v_0,\dots,v_m\rangle$ (ordered by cumulative edge cost).  
+% Let $v_{mid}$ be the node whose cumulative path length equals half of the total path length.  
+% The final meet-up point is the landmark $v^\star \;=\; \arg\min_{\ell\in L}\, d_{\text{geo}}(\ell,\,v_{mid})$, whwere the landmark geographically closest to $v_{mid}$.  After selecting $v^\star$, $A_1$ (i) computes an oracle A* path for itself from $p_{A_1}$ to $v^\star$ and (ii) converts the sub-path from $p_{A_2}$ to $v^\star$ into step-by-step natural-language instructions for $A_2$.  
+% Subsequently, $A_1$ follows its oracle route, while $A_2$ navigates visually according to the received instructions, using a reactive obstacle-avoidance controller. No further dialogue is permitted, capping communication at two utterances.
+
+
+\subsection{Results}
+
+\begin{table}[t!]
+    \centering
+    \caption{Experiment results on \textsc{SimWorld-MRS} benchmark.}
+    \label{tab:multi-benchmarks}
+    \scriptsize
+    \setlength{\tabcolsep}{16pt}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{llccccc}
+    \toprule
+    \textbf{Models} & \textbf{Method} & CSR\%$\uparrow$ & Task Progress\%$\uparrow$  \\
+    \midrule
+    \rowcolor{gray!10} \multicolumn{6}{l}{\hspace{1mm}\textit{Proprietary Models}} \\
+     GPT-4o & Oracle Planner & 65.00 & 76.90   \\
+     Gemini 2.5 Flash & Oracle Planner & 54.55 & 75.84 &    \\
+     % GPT-4o & middle-point &  &  &  &    \\
+     GPT-4o & RoCo & 33.33 & 22.93   \\
+    \rowcolor{gray!10} \multicolumn{6}{l}{\hspace{1mm}\textit{Open-sourced Models}} \\
+    % QwenVL 72B & middle-point & & & &\\
+    % InternVL 78B & middle-point & & & & \\
+    QwenVL 2.5 72B & RoCo & 11.11 & 35.94 & \\
+    \bottomrule
+    \end{tabular}
+    }
+    % }
+\vspace*{-10pt}
+\end{table}
+
+
+% \begin{table}[t!]
+%     \centering
+%     \caption{Experiment results on \simulationname{}-MRS benchmark}
+%     \label{tab:multi-benchmarks}
+
+%     \resizebox{\textwidth}{!}{%
+%     \begin{tabular}{llccccc}
+%     \toprule
+%     \textbf{Models} & \textbf{Method} & CSR\%$\uparrow$ & Task Progress\%$\uparrow$ & Communication Cost $\downarrow$ \\
+%     \midrule
+%     \rowcolor{gray!10} \multicolumn{7}{l}{\hspace{1mm}\textit{Proprietary Models}} \\
+%      GPT-4o & Oracle Planner & 65.00 & 76.90 &  1  \\
+%      Gemini 2.0 Flash & Oracle Planner & 54.55 & 75.84 & 1 &    \\
+%      % GPT-4o & middle-point &  &  &  &    \\
+%      GPT-4o & RoCo & 33.33 & 22.93 &  2  \\
+%      Gemini 2.0 Flash & RoCo &  &  &  &    \\
+%     \rowcolor{gray!10} \multicolumn{7}{l}{\hspace{1mm}\textit{Open-sourced Models}} \\
+%     % QwenVL 72B & middle-point & & & &\\
+%     % InternVL 78B & middle-point & & & & \\
+%     QwenVL 2.5 72B & RoCo & 11.11 & 35.94 & 2 &\\
+%     Gemma 3 27B & RoCo & & & &\\
+%     \bottomrule
+%     \end{tabular}
+%     }
+% \end{table}
+
+Table~\ref{tab:multi-benchmarks} summarizes baseline results on our multi-robot search task, with specific qualitative examples detailed in Appendix~\ref{sec:app_QE_MRS}. GPT-4o with the oracle planner achieves the highest CSR (52\%) and task progress (68.44\%) by combining precise landmark localization with optimal A* planning, showing upper-bound performance with full map access. The RoCo policy lets the follower describe its view, which the map-aware robot localizes via VLM-based retrieval. This one-shot communication enables concurrent movement and more realistic coordination. However, converting rendezvous plans into language introduces ambiguity and execution noise, often causing path deviations. Without iterative replanning, grounding or control errors can't be corrected. Consequently, GPT-4o under RoCo achieves only 33.33\% CSR and 22.93\% task progress—significantly lower than the oracle baseline.
+
+%Table~\ref{tab:multi-benchmarks} summarizes the results of all baselines on our multi-robot search task. The GPT-4o model combined with the oracle planner achieves the highest CSR (52\%) and task progress (68.44\%). This setup leverages both precise landmark localization and optimal A* planning, demonstrating the task's upper-bound performance when full map access and ideal planning are available. The RoCo policy allows the follower robot to describe its current view, which the map-aware robot localizes via VLM-based retrieval. This one-shot communication enables both agents to move concurrently, supporting more realistic and efficient coordination. However, converting the rendezvous plan into natural language instructions introduces ambiguity and execution noise, often leading to path deviations. Without iterative replanning, errors in grounding or control cannot be corrected. As a result, GPT-4o under RoCo achieves only 33.33\% CSR and 22.93\% task progress, significantly lower than the oracle baseline.
+
+
+
+

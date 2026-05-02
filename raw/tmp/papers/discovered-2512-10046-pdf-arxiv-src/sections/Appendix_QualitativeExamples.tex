@@ -1,0 +1,80 @@
+\section{Qualitative Examples}\label{sec:app_QE}
+
+We provide qualitative examples to illustrate the common failure modes of VLMs.
+
+\vspace*{-5pt}
+\subsection{SimWorld-MMNav}\label{sec:app_QE_MMNav}
+\vspace*{-5pt}
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[angle=270, trim=50 0 50 0, clip,width=\linewidth]{figures/case_1.pdf}
+    \caption{
+    Qualitative result - lack of active perception}
+    \label{fig:case 1}
+\end{figure}
+
+\paragraph{Active Perception} The VLM lacks initiative in active perception. As Figure \ref{fig:case 1} shows, at intersections, the robot’s field of view is often limited, and the landmark referenced in the instruction may not be visible from the current perspective. As a result, the robot does not recognize the location as the intended intersection, even when the visual hint has already been matched. Ideally, the robot should rotate to check its surroundings for the missing landmark. However, the VLM tends to continue moving forward, waiting for the landmark to appear directly in front of the robot rather than actively seeking it through lateral exploration.
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[angle=270, trim=190 5 190 10, clip,width=\linewidth]{figures/case_2.pdf}
+    \vspace*{-5pt}
+    \caption{Qualitative result - lack of distance grounding}
+    \label{fig:case 2}
+\end{figure}
+
+\paragraph{Spatial Reasoning} The VLM exhibits limitations in reasoning about spatial relationships, particularly in estimating distance, maintaining spatial continuity, and interpreting alternate perspectives. In one failure case, the current observation partially resembles the visual hint, leading the VLM to prematurely assume arrival at the intersection, despite the robot still being far from the crosswalk, as Figure \ref{fig:case 2} shows. This example also indicates that the recognition of intersection lacks robustness and relies heavily on referential landmark buildings.
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[angle=270, trim=160 8 160 10, clip,width=\linewidth]{figures/case_3.pdf}
+    \vspace*{-5pt}
+    \caption{Qualitative result - lack of embodied reasoning}
+    \label{fig:case 3}
+\end{figure}
+
+In another instance, as Figure \ref{fig:case 3} shows, during an orientation alignment task, the robot is initially facing a landmark. After turning right, a characteristic part of the landmark disappears from view. Given a working memory, an embodied agent would robustly infer that it has aligned accordingly. However, the VLM fails to make this inference, indicating a lack of embodied spatial understanding.
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[angle=270, trim=190 5 190 10, clip,width=\linewidth]{figures/case_4.pdf}
+    \vspace*{-5pt}
+    \caption{Qualitative result - lack of perspective-adaptive matching}
+    \label{fig:case 4}
+\end{figure}
+\vspace*{-5pt}
+
+
+These limitations also manifest when matching buildings from different perspectives. The target building is provided as a frontal image, but during navigation, only a side view may be visible. The perception module often fails to associate the side and frontal views and provides insufficient information, causing the robot to overlook the destination, as Figure \ref{fig:case 4} shows. 
+
+Even when a correct match is made, the VLM may still fail to reorient. For example, given the thought, "Currently, I am on a wide street facing east with the high brown concrete building and billboard on my left. The billboard is not directly in front of me yet, indicating that I need to continue moving forward until it is," the model chooses to proceed rather than rotate, failing to reason from an embodied perspective.
+
+\paragraph{Pragmatic Reasoning} The VLM also struggles with interpreting pragmatic intent in natural instructions. When given the instruction "turn right at the intersection," it often treats the subtask as complete after a single turning action. In real-world scenarios, such a turn typically involves multiple steps, like moving forward, turning, and possibly crossing the street. The VLM’s overly literal interpretation leads to partial execution and deviation from the intended path.
+
+\vspace*{-5pt}
+\subsection{A Success Case of Finetuned Baseline}
+\vspace*{-5pt}
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[angle=270, trim=110 0 110 0, clip, width=\linewidth]{figures/finetune-1.pdf}
+    \vspace{0pt}
+    \includegraphics[angle=270, trim=120 0 120 0, clip, width=\linewidth]{figures/finetune-2.pdf}
+    \caption{Qualitative result – key-step VLM outputs from the finetuned model successfully completing the task}
+    \label{fig:finetune-success}
+\end{figure}
+
+As Figure~\ref{fig:finetune-success} shows, finetuning facilitates Qwen2.5-VL-7B-Instruct's spatial reasoning capabilities. When the agent is relatively close to the subtask target, the model is able to accurately infer the remaining distance and the corresponding sequence of actions, while also correctly predicting the final orientation. This enables a strong foundation for chain-of-thought (CoT) planning and improves the reliability of next-step action prediction. Furthermore, in turning scenarios, the finetuned model demonstrates, for the first time, the ability to reason about intermediate steps—such as the need to cross the street—in order to align with the target image. This allows the model to successfully complete the illustrated navigation task.
+
+However, finetuning also exhibits certain limitations. First, when the target image corresponds to a location far from the agent's current observation, the lack of meaningful visual overlap makes it difficult for the model to reason about progress. Second, the model is finetuned solely on ground-truth action sequences and lacks robustness to error correction. As a result, if a mistake occurs during navigation, the model struggles to recover, which partially explains the still limited overall success rate.
+
+\vspace*{-5pt}
+\subsection{SimWorld-MRS}\label{sec:app_QE_MRS}
+\vspace*{-5pt}
+
+\paragraph{Salient Feature Ignorance}  In several failure cases, the follower robot generates descriptions that miss highly distinctive features such as store signs, murals, or logos. Instead, the VLM focuses on general elements like “a modern building with glass windows,” which are insufficient for precise localization. This results in ambiguous matches and large localization errors during memory retrieval by the main robot.
+
+\paragraph{Failure of Instruction Following} The issues observed in single-agent instruction following often persist in this setting and are further exacerbated by the absence of a visual hint, making accurate instruction execution more challenging. Although repeated communication can partially correct navigation drift, the task may still fail if the follower agent stops at a non-landmark building, as the main robot will be unable to localize it for subsequent rendezvous planning.
+
+\paragraph{Lack of Failure-Awareness}  While executing instructions, the follower robot often struggles to determine whether it has become lost. Even when the subtask has not been completed, and the action history indicates that the robot has already moved forward for an extended sequence, the model tends to continue moving forward until the task termination conditions are met. As a result, the robot fails to recognize its deviation in time to trigger communication for goal correction, ultimately leading to out-of-bounds behavior or exceeding the maximum allowed number of steps.

@@ -1,0 +1,131 @@
+\section{SimWorld-Robotics}
+Built upon SimWorld~\cite{ren2025simworldopenendedrealisticsimulator}, SimWorld-Robotics~(\simulationname) introduces key extensions including procedural city generation, a traffic system, and support for an additional embodied agent: the quadruped robot. We begin by describing how \simulationname\ procedurally generates diverse and scalable urban environments with varying specifications. We then introduce the embodied agents supported in these environments—vehicles, humans, and robots—and explain the logic behind asynchronously controlling multiple agents. Finally, we outline the rule-based system governing background pedestrians and traffic dynamics. Details of \simulationname\ can be found in Appendix~\ref{sec:app_simulator}.
+
+\begin{figure}[t!]
+    \centering
+    % \vspace*{-15pt}
+    \includegraphics[trim=10 95 10 95, clip, width=\linewidth]{figures/clpg.pdf}
+     \vspace*{-10pt}
+    \caption{\textbf{Procedural City Generation.} \simulationname\ receives a user's specification and modularizes the process into road, building, details, and traffic elements generation.} 
+    \vspace*{-20pt}
+    \label{fig:procedural generation} 
+\end{figure}
+
+\subsection{Procedural City Generation}
+
+The Procedural City Generation pipeline in \simulationname\ is designed to synthesize realistic, structured urban environments from minimal specifications, supporting tasks such as autonomous driving, pedestrian navigation, and multi-agent simulations. As shown in Figure~\ref{fig:procedural generation}, the pipeline follows four stages: road, building, street element, and traffic element generation. It begins by creating a road network through a priority queue-based growth strategy that balances branching and depth, while ensuring plausible layouts via road-end attachment and intersection validation. Buildings are then placed along roads using collision-aware sampling and greedy gap-filling to maximize coverage and maintain uniformity. Next, contextual street elements—trees, cones, benches, and parked vehicles—are placed around buildings and sidewalks with basic accessibility constraints. Finally, dynamic traffic elements---including vehicles and pedestrians---are integrated into the environment to support research on traffic dynamics, agent-based behavior modeling, and realistic navigation scenarios. A detailed description of the city procedural generation pipeline is provided in Appendix~\ref{sec:app_city_generation}.
+
+
+\subsection{Embodied Agents}
+
+\simulationname\ supports three types of embodied agents—humans, vehicles, and robots. Unlike synchronous designs~\cite{puig2018virtualhomesimulatinghouseholdactivities} where agents must wait for others to complete their actions, \simulationname\ allows asynchronous control, enabling each agent to act independently. To better reflect real-world conditions and support diverse tasks, \simulationname\ also provides rich action spaces for different agents and flexible observation spaces. The creation of new embodied agents in Appendix~\ref{sec:app_customization}.
+
+\textbf{Types of Embodied Agents.} Unlike previous simulators~\cite{Dosovitskiy17, wu2024metaurbanembodiedaisimulation, li2022metadrivecomposingdiversedriving}that focus on a specific type of embodied agent---such as autonomous vehicles, robots, or humans---and mainly support control over that particular agent type, our simulator simultaneously supports all three major categories. This unified design enables the development of broader and more diverse embodied AI tasks within a single environment. In \simulationname{}, we have included all three types of embodied agents. For the robots, we have two kinds: the scooter and the quadruped robot. 
+
+\textbf{Asynchronous Multi-agent Control.} To realistically model scenarios where multiple agents act independently and simultaneously, \simulationname\ uses an asynchronous multi-agent control framework. Each agent receives its observation from a centralized buffer and can submit an action only when marked as available. The buffer updates at a fixed interval (default: 0.01 seconds), checking for actions from available agents and updating their availability status. Valid actions are executed concurrently, after which all agents become unavailable until their actions complete. Once finished, agents are marked as available again and receive updated observations. The control pipeline is illustrated in Figure~\ref{fig:aynchronized multi-agent control} in Appendix~\ref{sec:app_AMC}.
+
+%To realistically model real-world scenarios in which multiple agents operate independently and make decisions simultaneously, \simulationname\ implements an asynchronous multi-agent control framework. Each agent receives its current observation from a centralized buffer and is permitted to submit an action command only when it is marked as available. The buffer operates at a fixed update interval (default: 0.01 seconds), during which it checks for incoming actions from available agents and updates the availability status of all agents in the simulator. When valid actions are detected, they are executed concurrently in the environment. All participating agents are then marked as unavailable and temporarily prevented from issuing further commands. Once an agent completes its action execution, the centralized buffer will mark it as available again and provide it with an updated observation. The architecture of the asynchronous control pipeline is illustrated in Figure~\ref{fig:aynchronized multi-agent control} in Appendix~\ref{sec:app_AMC}.
+
+
+\textbf{Observation Space.} \simulationname\ provides three primary types of visual observations: RGB images, depth images, and semantic segmentation masks, as illustrated in Figure~\ref{fig:observation space} in Appendix~\ref{sec:app_obs}. In addition to these, \simulationname\ also offers ground-truth language descriptions and 3D bounding boxes for objects present in the environment.
+
+\textbf{Action Space.} \simulationname\ supports three types of continuous vehicle control: acceleration, braking, and steering. Each action is continuous within a set range, allowing flexible control—e.g., higher acceleration leads to faster speeds, and larger steering values result in sharper turns. For robot control, actions include continuous translation (forward, backward, left, right) and free-angle rotation, enabling flexible movement and orientation, as illustrated in Figure~\ref{fig:observation space} in Appendix~\ref{sec:app_action_space}. Human agents can perform navigation actions (movement, turning) and interaction actions relevant to urban scenarios, grouped into: (1) human–object (e.g., pick up/drop off objects, sit/stand), (2) human–vehicle (e.g., drive, enter/exit, open/close trunk), and (3) human–human (e.g., wave, argue, point).
+
+%For vehicle control, \simulationname\ follows real-world driving dynamics by providing three types of continuous control actions: acceleration, braking, and steering. The action space is fully continuous within a predefined range, allowing the agent to freely determine the magnitude of each control signal. Higher values correspond to stronger effects; for example, a larger acceleration value results in faster speed increases, while a larger steering value produces sharper turns.
+
+% For robot control, two types of actions are supported: translation and rotation. The robot can move continuously in four directions—forward, backward, left, and right—by specifying the translation distance. For rotation, the robot can freely select any angle to turn, enabling flexible orientation control.
+
+% For human agent control, in addition to typical navigation actions such as movement and turning, \simulationname\ defines a set of interaction actions commonly observed in real-world urban scenarios. These actions are categorized into three groups: (1) human–object interaction, (2) human–vehicle interaction, and (3) human–human interaction. For human–object interactions, actions include picking up and dropping off lightweight objects, sitting down, and standing up from a chair. For human–vehicle interactions, the human agent can drive vehicles, enter or exit vehicles, and open or close the vehicle's trunk. For human–human interactions, available actions include waving, engaging in discussion or argument, and pointing or directing others.
+
+
+\subsection{Pedestrian and Traffic Simulation}
+
+The traffic simulation in \simulationname\ creates dynamic urban scenarios by orchestrating vehicle and pedestrian movement across a generated city map. It supports route assignment, intersection control, and pedestrian flow simulation, running on a fixed-time update loop for consistent real-time updates. Vehicle motion is governed by a feedback-based model using a PID controller, with empirically tuned parameters for realistic acceleration, braking, and turning dynamics \cite{jain2024comprehensivesurveypidpure}. Pedestrians follow a lightweight model, adjusting orientation incrementally toward their goals based on angular differences. To simulate realistic patterns, \simulationname\ uses a probabilistic routing strategy at intersections, where agents select paths based on predefined probabilities. This stochastic behavior introduces natural variability and enhances scene diversity. Details of predestrain and traffic simulation can be found in Appendix~\ref{sec:app_traffic_system}.
+
+
+
+% ==========
+
+% Key abilities:
+
+% Perception 
+
+% 3D awareness
+
+% Language grounding
+
+% navigating in dynamic env w/ people and vehicles
+
+% Multi-robot collaboration and communication
+
+
+% Key features of the simulators to support the training and evaluating of the key abilities:
+
+% 1. photorealisitc rendering
+% 2. large 3D environemtns
+% 3. rich and diverse 3D assets
+% 4. language description of the 3D assets
+% 5. GT annotations (2D segmentations, depth, features of buildings, 3D bounding boxes, 3D pose)
+% 6. Procuedrual generation
+
+% Key figures
+% Figure 1 simulator itself.
+% 1. Four kinds of environments from 4 sets. Hongkong, Brooklyn, Manhatten, Base.
+
+% Figure 2 Input space of the 
+
+% Figure 3 Action space for robot
+% robot is in the middle and 
+
+% Figure 4 single-agent benchmark example
+% Key point during the navigation. Robot's view and the robot's thought
+
+% Figure 5 multi-agent benchmark example 
+% watch-and-help paper: at key point, people will try to comunicate with each other. 
+% top-down view, two robots at key point.
+% Robot's views and messages sent to the other agent.
+
+
+% Figure 6 Buildings 
+
+% Key Tables
+% Table 1
+% result on open-source method, online method.
+
+% open-source:
+% 1. QwenVL 72B
+% 2. Gemma 27B
+% 3. InternVL 78B
+
+% Proprietary:
+% 1. GPT-4o
+% 3. Gemini 2.5 Pro
+
+% Task Statics:
+% Total Length:
+% 1. 7 subtasks: around 250 meters. 
+% 2. 18 substasks: around 600 meters. 
+
+% Total time to finish one task：
+% 1. 7 subtasks: 40-50 api calling. 13 minutes as the upper limit
+% 2. 18 subtasks: around 150 api calling. 40 minutes as the upper limit
+
+% Success rate:
+% 1. Hard definition (7 subtasks): 
+% GPT 4o: SR:0, Subtasks: 27.1% .
+% QwenVL: SR:0, subtasks: 1.9%.
+
+% 2. Easy definition:
+% No Turning
+% GPT 4o - (4 subtasks): Success: 2 out of 2, SR: 1, Substasks SR: 1
+% GPT 4o - (8 subtasks): Success: 1 out of 2, SR: 0.5, Substasks SR: 0.5
+% GPT 4o - (12 subtasks): Success: 1 out of 2, SR: 0.5, Substasks SR: 0.5
+
+
+% Ablations Table 
+% BackEnd: GPT4o
+% 1. Number of turnings under different length
+% 2. Observation type: Rgb VS Rgb+Segmentation
+
+
+

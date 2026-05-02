@@ -1,0 +1,259 @@
+\section{Multimodal Robot Navigation Benchmark}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[trim=0 272 0 82, clip, width=\linewidth]{figures/single_agent_task_illustration_updated.pdf} 
+    \vspace*{-10 pt}
+    \caption{Illustration of a multimodal robot navigation task.} 
+    \vspace*{-15pt}
+    \label{fig:single-agent task} 
+\end{figure}
+
+
+
+% \ts{Some movitation here: why is it important? what are the challenges? how is it different from prior benchmarks? tie these to the key features of the simulator (how those key features enable the evaluation; e.g., the evaluation of xx is uniquely supported by the xxxx features of \simulationname{})}
+
+
+%Following complex instructions in the real world often requires understanding both language and vision cues in tandem. As summarized in Table~\ref{tab:benchmark_comparison}, prior benchmarks on vision-and-language navigation have tackled instruction following, but typically in static indoor scenes or street panoramas using only textual descriptions\cite{pérezdarpino2020robotnavigationconstrainedpedestrian}. For instance, Touchdown~\cite{chen2020touchdownnaturallanguagenavigation} explores city navigation via language alone in a static street view setting, and R2R~\cite{anderson2018vision} focuses on multi-step instructions in household tasks. These settings lack moving obstacles and additional visual guidance, making them only partial proxies for real-world urban navigation. 
+
+%We propose a novel multimodal robot navigation benchmark, \textsc{\simulationname{}-MMNav}. In this benchmark, a robot must interpret and follow multimodal instructions (paired language instructions and visual hints) to reach the target location in a large-scale, photorealistic, dynamic city environment (as illustrated in Figure~\ref{fig:single-agent task}). This requires the robot to ground both verbal and visual references to the 3D environment and its orientation based on its visual observations and robustly adapt to real-world complexities like traffic and pedestrians. The evaluation of such multimodal instruction following tasks under dynamic conditions at scale is enabled by the unique capacities of \simulationname{}. In particular, this includes the ability to (1) procedurally generate diverse instructions with well-annotated, rich building assets in various city layouts, (2) photorealistically render visual hints, and (3) simulate pedestrian behavior and background traffic. We emphasize core challenges of dynamic grounding: aligning natural language commands with visual targets, navigating around moving entities, and obeying environmental rules (e.g., traffic signals) — all in an open-world urban setting that pushes beyond prior benchmarks.
+
+We propose a novel multimodal robot navigation benchmark, \textsc{SimWorld-MMNav}, where a robot must follow multimodal instructions—paired language and visual hints—to reach a target in a large-scale, photorealistic, dynamic city environment (Figure~\ref{fig:single-agent task}). This requires grounding verbal and visual references in the 3D environment based on the robot’s observations, while adapting to real-world complexities like traffic and pedestrians. \simulationname{} enables scalable evaluation of such tasks through (1) procedurally generated instructions with annotated, richly detailed city layouts, (2) photorealistic rendering of visual hints, and (3) simulation of pedestrians and traffic. We highlight core challenges of dynamic grounding: aligning language with visual targets, navigating around moving entities, and obeying environmental rules—all within an open-world urban setting that surpasses prior benchmarks. Details of \textsc{SimWorld-MMNav} can be found in Appendix~\ref{sec:app_MMNAv}.
+
+
+\subsection{Setup}
+
+\begin{table}[!t]
+    \centering
+    \caption{Experimental results on the \textsc{SimWorld-MMNav} benchmark (easy task set). The numbers in parentheses indicate the improvement after finetuning.}
+    \scriptsize
+    \setlength{\tabcolsep}{14pt}
+    \label{tab:mmnav}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lccc}
+    \toprule
+    \textbf{Models} & \textbf{SR\%$\uparrow$} & \textbf{Subtask SR\% $\uparrow$} & \textbf{Distance Progress\% $\uparrow$} \\
+    \midrule
+    \rowcolor{gray!10} \multicolumn{4}{l}{\textit{Proprietary Models}} \\
+    GPT-4o & 0 & 33.07 & 15.60 \\
+    Gemini 2.5 Flash & 0 & 37.06 & 31.29 \\
+    \midrule
+        \rowcolor{gray!10} \multicolumn{4}{l}{\textit{Reasoning Models}} \\
+    GPT-o3 & 5.0 & 42.50 & 38.43 \\
+    GPT-o3-pro & 8.3 & 46.35 & 39.46 \\
+    \midrule
+    \rowcolor{gray!10} \multicolumn{4}{l}{\textit{Open-sourced Models}} \\
+    QwenVL 2.5 7B & 0 & 16.86 & 7.82 \\
+    QwenVL 2.5 72B & 0 & 23.80 & 17.50 \\
+    Gemma 3 27B & 0 & 15.36 & 6.83 \\
+    InternVL 3 78B & 0 & 18.31 & 9.34 \\
+    \midrule
+    \rowcolor{gray!10} \multicolumn{4}{l}{\textit{Fine-tuned Models}} \\
+    QwenVL 2.5 7B$_{ft}$  & 4.0 (+4.0) & 52.45 (+35.59) & 53.63 (+45.81) \\
+    \midrule
+    \rowcolor{gray!10} \multicolumn{4}{l}{\textit{Hybrid Baselines}} \\
+    HybridGPT & 0 & 32.53 & 27.24 \\
+    \midrule
+    \rowcolor{gray!10} \multicolumn{4}{l}{\textit{RL-based Baselines}} \\
+    VLA-RL & 0 & 28.37 & 22.79 \\
+    \bottomrule
+    \end{tabular}
+    }
+    \vspace{-10pt}
+\end{table}
+
+\textbf{Task Definition.}
+Each task consists of a series of multimodal instructions $I_{1\ldots K}$ that the robot must interpret and execute. As illustrated in Figure~\ref{fig:single-agent task}, each instruction $I_k$ includes a natural language instruction and a visual hint illustrating what the robot can expect to see after reaching the goal described by the language instruction. These two modalities together guide the robot toward a specific location and/or orientation. Each instruction is associated with a ground-truth goal $g_k$. At any given timestep, only one instruction is presented to the robot, which must successfully complete the current instruction (i.e., reaching $g_k$) before receiving the next instruction $I_{k+1}$. 
+
+In real-world urban navigation, instructions typically fall into one of four categories: Orientation Alignment, Move Along the Road, Turn at the Intersection, and Reach Destination. As shown in Figure~\ref{fig:single-agent task}, a complete sequential instruction-following task is formed by chaining together multiple different types of instructions. Details of procedural task generation can be found in Appendix~\ref{sec:app_task_generation}.
+
+To closely mirror real-world navigation challenges, the environments simulated incorporate both static obstacles (e.g., buildings, barriers) and dynamic agents (e.g., pedestrians, vehicles) whose trajectories are not known in advance. Task difficulty is determined by the complexity of the environment, and we define two levels: an \textit{easy} task includes no obstacles (static objects outside of buildings, pedestrians or vehicles), and a \textit{hard} task adds both static object obstacles and dynamic pedestrians and vehicles.
+
+\textbf{Obsevation and Action Space}. Apart from the subtask description and expected visual hint, the robot has access to the egocentric RGB image, segmentation image, and depth image. Ground truth orientation is provided, assuming a built-in compass in the robot. The robot's action space includes moving in four directions, as well as turning. It can also stay still and confirm task completion. \simulationname{} also supports active perception by providing different viewpoint images.
+
+\textbf{SimWorld-20k}. Based on \simulationname{},  we construct the SimWorld-20k dataset, including 100 training maps with an average area of $2\,\mathrm{km}^2$ and 200 oracle trajectories generated by A*~\cite{Hart1968} for 200 training tasks, whose average length is greater than $2.5\,\mathrm{km}$.  Each trajectory contains over 100 steps, forming a training dataset of 20K steps. Details of it can be found in Appendix~\ref{sec:app_20k}.
+
+\textbf{Statistics.} 
+For both training and evaluation, we synthesize 100 distinct worlds. With them, we create 200 easy tasks and 200 hard tasks. Each task has 2-4 instructions. On average, each task requires traveling 500 meters over 250 steps. To ensure generalization, 33\% of the buildings in the testing set are exclusive and unseen during training. %Each task can be performed in both the easy setting and the hard setting. So we have 200 easy tasks and 200 hard tasks respectively.
+
+% \textbf{Observation Space.} 
+
+% \textbf{Action Space.} 
+
+% \textbf{Observation Space} In addition to the multimodal instruction, the robot is equipped with a compass that indicates its current facing direction. To facilitate navigation, the robot also receives its egocentric RGB image, segmentation image, and depth image, which together provide a rich perception of the surrounding environment.
+
+% \textbf{Action Space} The robot’s action space consists of two categories: \textbf{movement actions} and \textbf{task-related actions}. In the movement category, the robot can choose from the following options: move forward, move backward, move left, move right, turn left ($-90^\circ$), turn right ($+90^\circ$), or stay still. In the task-related category, the robot can select the action \texttt{evaluate}, indicating that it believes the current task has been completed. If the evaluation is correct, the robot receives the next subtask’s language instruction and visual hint; otherwise, the episode terminates as a failure.
+
+
+% \begin{table}[!h]
+% \centering
+% \caption{Action space comparison across navigation benchmarks}
+% \label{tab:action_comparison}
+% \resizebox{\textwidth}{!}{
+% \begin{tabular}{l|cc}
+% \toprule
+% \textbf{Benchmark} & \begin{tabular}{@{}c@{}}Continuous\\(Linear \& Angular Velocity)\end{tabular} & \begin{tabular}{@{}c@{}}Discrete\\(Movement \& Rotation)\end{tabular} \\
+% \midrule
+% MetaUrban & $\checkmark$ & $\times$ \\
+% iGibson & $\checkmark$ & $\times$ \\
+% SocNavBench & $\checkmark$ & $\times$ \\
+% ARENA 3.0 & $\checkmark$ & $\times$ \\
+% SEAN 2.0 & $\checkmark$ & $\times$ \\
+% \midrule
+% \textbf{Ours} & ? & ? \\
+% \bottomrule
+% \end{tabular}
+% }
+% \end{table}
+
+\textbf{Evaluation Metrics.} We evaluate navigation performance in the easy setting through three key metrics: (1) \textbf{Success Rate (SR)} \cite{anderson2018evaluationembodiednavigationagents} measures the percentage of goal arrivals, (2) \textbf{Subtask SR} \cite{Shridhar_2020_CVPR} tracks the ratio of completed subtasks, (3) \textbf{Distance Progress} \cite{thomason2019visionanddialognavigation} evaluates instruction-following by the relative reduction in distance to the goal. The hard evaluation setting, which introduces a comprehensive traffic system and pedestrians, requires three additional safety metrics: (1) \textbf{Static Collision} counts collision between the robot and immovable objects like buildings and trees, (2) \textbf{Dynamic Collision} counts collisions with moving elements, such as pedestrians and vehicles, (3) \textbf{Traffic Light Violation} records the number of times the robot fails to adhere to traffic signal regulations.
+
+% \begin{table}[!h]
+% \centering
+% \caption{Comparative evaluation across navigation benchmarks}
+% \label{tab:eval_comparison}
+% \resizebox{\textwidth}{!}{
+% \begin{tabular}{l|ccccccc}
+% \toprule
+% \textbf{Benchmark} & \textbf{SR (\%)} & \textbf{SPL} & \textbf{STL} & \textbf{Cost} & \textbf{APT (s)} & \textbf{MinDist (m)} & \textbf{PSC (\%)} \\
+% \midrule
+% MetaUrban \cite{wu2024metaurbanembodiedaisimulation} & $\checkmark$ & $\checkmark$ & $\times$ & $\checkmark$ & $\times$ & $\times$ & $\times$ \\
+% iGibson \cite{shen2021igibson10simulationenvironment} & $\times$ & $\times$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\checkmark$ \\
+% SocNavBench \cite{biswas2021socnavbenchgroundedsimulationtesting} & $\checkmark$ & $\times$ & $\times$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ \\
+% ARENA 3.0 \cite{kästner2024arena30advancingsocial} & $\checkmark$ & $\times$ & $\times$ & $\checkmark$ & $\times$ & $\times$ & $\checkmark$ \\
+% SEAN 2.0 \cite{tsoi2022sean2} & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$ & $\checkmark$ \\
+% \midrule
+% \textbf{Ours} & ? & ? & ? & ? & ? & ? & ? \\
+% \bottomrule
+% \end{tabular}
+% }
+% \end{table}
+
+
+\begin{table}[!t]
+    \centering
+    \setlength{\tabcolsep}{1pt}
+    \caption{Experimental results on the \textsc{SimWorld-MMNav} benchmark (hard task set).}
+    \label{tab:single-agent-hard}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Models} & \textbf{SR\%$\uparrow$} & \textbf{Stat. Coll.
+$\downarrow$} & \textbf{Dyn. Coll.$\downarrow$} & \textbf{Red Light Viol.$\downarrow$} & \textbf{Subtask SR\%$\uparrow$} & \textbf{Distance Progress\%$\uparrow$} \\
+    \midrule
+    GPT-4o & 2.08 & 1.92 & 10.37  & 3.02 & 34.38 & 24.83 \\
+    Gemini 2.5 Flash & 0 & 3.21 & 4.29 & 7.875 & 32.29 & 29.87 \\
+    QwenVL 72B & 0 & 5.0 & 11.73 & 2.86 & 23.86 & 21.97 \\
+    \bottomrule
+    \end{tabular}
+    }
+    \vspace{-20pt}
+\end{table}
+
+\begin{table}[H]                                     
+\centering
+\begin{threeparttable}
+\caption{Most common failure modes in \textsc{SimWorld-MMNav}.}
+\label{tab:failure_modes}
+% Use a smaller font size for table content
+\footnotesize
+% Command to make column separation zero
+\setlength{\tabcolsep}{0pt}
+% Use tabular* with \extracolsep{\fill} to stretch the table to \textwidth
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llc@{}}
+\toprule
+\textbf{Subtask} & \textbf{Failure Mode} & \textbf{Frequency (\%)} \\
+\midrule
+\multirow{3}{*}{\textbf{Moving to Intersection}}
+ & Misestimate the distance to the intersection & 53.33 \\
+ & Fail to detect the intersection              & 28.33 \\
+ & Misidentify the reference landmark           & 18.33 \\
+\midrule
+\multirow{3}{*}{\textbf{Turning}}
+ & Misinterpret the turning pattern             & 42.86 \\
+ & Misunderstand history status summary         & 42.86 \\
+ & Fail to detect upfront buildings             & 14.29 \\
+\midrule
+\multirow{3}{*}{\textbf{Reaching Destination}}
+ & Fail to match the landmark in a different perspective & 60.00 \\
+ & Stop too early to face the landmark          & 30.00 \\
+ & Fail to align the landmark                   & 10.00 \\
+\bottomrule
+\end{tabular*}
+\end{threeparttable}
+\vspace{-10pt}
+\end{table}
+
+\textbf{Baselines.}
+ Inspired by the recent success of large vision-language models (VLMs) on navigation tasks~\cite{wang2024qwen2vlenhancingvisionlanguagemodels}, we evaluate multiple recent VLMs as backbones using ReAct~\cite{yao2023reactsynergizingreasoningacting}, including GPT-4o, GPT-o3, GPT-o3-pro \cite{4o}, Gemini 2.5 Flash~\cite{gemini}, Qwen-VL 2.5~\cite{bai2025qwen25vltechnicalreport}, Gemma 3~\cite{gemmateam2025gemma3technicalreport} and InternVL \cite{internvl2.5}. Additionally, we finetune QwenVL2.5-7B on SimWorld-20k. We also test a hybrid baseline, HybridGPT, where GPT-4o is used as a high-level decision maker and A*~\cite{Hart1968} is used as a low-level motion planner. For RL baselines, we train a multimodal policy model, VLA-RL, with DeBERTa-v3~\cite{he2023debertav3improvingdebertausing} as language encoding and DINOv2~\cite{oquab2024dinov2learningrobustvisual} as visual encoding, following VLN-CE~\citep{krantz2020navgraphvisionandlanguagenavigationcontinuous}. We include more baseline implementation details in Appendix~\ref{sec:app_MMNAv_baselines}.
+
+% \textbf{Module Ablation Study} We conduct an ablation study to analyze the contributions of different modules in our approach. The instruction-parsing module decomposes a long and complex instruction into a sequence of sub-tasks that can be executed step by step. The environment description module converts an RGB image into a natural language representation that captures relevant spatial and semantic details. The history tracking module maintains a record of past interactions by updating the history with the current observation, executed action, and prior context.
+
+% Each model follows the same structured reasoning and action-planning process in ReAct. 
+
+% The instruction-parsing module decomposes a long and complex instruction into a sequence of sub-tasks that can be executed step by step. The environment description module converts an RGB image into a natural language representation that captures relevant spatial and semantic details. The history tracking module maintains a record of past interactions by updating the history with the current observation, executed action, and prior context. At each step, the model determines the next action based on a structured input consisting of the sub-task, environment description, and history. This structured input is fed into a VLM, which generates an appropriate response, enabling iterative reasoning and adaptation to new observations.
+
+
+
+
+%
+% \textbf{Structured input-response process} 
+
+
+
+
+\subsection{Results}
+
+\textbf{Zero-shot VLMs.} As shown in Table~\ref{tab:mmnav}, among zero-shot ReAct models, Gemini 2.5 Flash achieves the highest progress score. GPT-4o exhibits a mismatch between its distance progress and subtask completion rate, primarily due to its inability to detect termination conditions, often overshooting the goal and yielding zero distance progress. QwenVL2.5-72B ranks highest among open-source models, while QwenVL2.5-7B performs comparably to significantly larger models. 
+
+\textbf{Finetuned Models.} After fine-tuning, QwenVL2.5-7B shows substantial improvements across all metrics and is the only model to achieve a non-zero full task success rate. However, the absolute success rate remains low, partly because the training set is grounded on oracle action traces, which limits robustness. Incorporating reinforcement learning or corrective demonstrations could further enhance performance.
+
+\textbf{Reasoning Models.} All zero-shot non-reasoning models score zero in SR, highlighting a fundamental capability gap. Case studies in Appendix \ref{sec:app_QE_MMNav} suggest that these models often fail in task completion due to insufficient instruction grounding or inability to handle long-horizon dependencies. However, the results for reasoning models indicate that improved reasoning abilities boost performance. In our experiment, the reasoning models show improved depth estimation and destination alignment, which further demonstrates the importance of visual and spatial reasoning in our benchmark.
+
+\textbf{Other Baselines.} The hybridGPT handles local turning more stably than zero-shot GPT-4o, but lacks fine-grained control, making overall performance more sensitive to GPT-4o's first-attempt accuracy. The RL baseline, VLA-RL, fails to outperform zero-shot LLMs, indicating the difficulty of our benchmark, where sparse reward signals and visually complex spatial reasoning pose challenges for conventional vision encoders. 
+
+\textbf{Hard Setting.} 
+We further evaluated realistic obstacle avoidance and traffic rule obedience on models that performed relatively well on the easy setting. As Table \ref{tab:single-agent-hard} shows, 
+Gemini 2.5 Flash performs better on avoiding pedestrians and vehicles; however, its red light violation count is higher, not due to failure to stop at red lights, but because the agent often freezes after detecting a red signal, even when already within the intersection. 
+This indicates that there is still room for improvement in pragmatic reasoning and safety alignment under real-world conditions. 
+Reasoning models, due to their inference latency, are not suitable for this setting of real-time traffic avoidance.
+
+\textbf{Ablation Test.} We construct an ablation test using GPT-4o as the backbone, and we find that the explicit ReAct framework and segmentation provide the most significant marginal improvements among all the components. Details can be found in Table~\ref{tab:ablation} in Appendix~\ref{sec:app_MMNav_quant}.
+
+
+\textbf{Failure Analysis.} We summarize typical failure modes of VLMs as follows, with specific qualitative examples detailed in Appendix~\ref{sec:app_QE_MMNav}. (1) \textbf{Visual Grounding.} The grounding of VLMs hinder their performance. They fail to recognize the intersection, which is vital in our setting. The relatively low perspective of the robot dog add to the difficulties. (2) \textbf{Spatial and Embodied Reasoning.} VLMs do not yet have good 3D spatial reasoning capacity. They cannot robustly estiamte how close the robot is to a certain intersection or an obstacle. (3) \textbf{Pragmatic Thinking.} To emulate real-world textual navigation, our instructions use high-level phrases like "turn right at the intersection" without detailing the specific turning and crossing actions required. Most models fail to interpret such ambiguity correctly. (4) \textbf{Memory and Planning.} VLMs sometimes fail to adapt the information in memory to the current situation. The frequency for each common failure mode is shown in Table \ref{tab:failure_modes}.
+
+
+% \textbf{Visual Grounding.} The large language model can only partially ground the visual input with the language description. For example, it can recognize the house with a red awning, while it cannot correctly recognize the location of the intersection. It often misunderstands the blank space as the intersection and thinks it has passed the intersection, while it's still on the way to the intersection. It is also very dangerous because it cannot distinguish between a sidewalk and a traffic lane. It may get destroyed if moved into the traffic lane. Without auxiliary segmentation information, it cannot correctly recognize the crosswalk and thinks the centerline or the lane marking is the crosswalk.
+
+% \textbf{Spatial and Embodied Reasoning.} VLMs do not yet have good 3D spatial reasoning capacity. For example, it is hard for the robot to tell how close it is to a certain intersection. The robot would stop when the destination building shows up in the vision, instead of really getting next to that building.
+
+% \textbf{Pragmatic Thinking.} To emulate real-world textual navigation, our instructions use high-level phrases such as “turn right at the intersection” without detailing the specific turning and crossing actions required. This design challenges the model’s pragmatic reasoning ability. Most models fail to interpret such ambiguity correctly, often predicting subtask completion immediately after a single turning action.
+
+% \textbf{Memory Module and Planning.} VLMs sometimes fail to adapt the information in memory to the current situation. It can recognize the obstacle on the way and try to turn to the side to avoid it, while failing to remind itself in the memory module to return back to continue the instruction following. However, when granted the freedom to output an action sequence, the LLM is occasionally able to generate a coherent series of obstacle-avoidance actions, manifesting a degree of planning capacity. 
+
+% More case studies related can be found in the supplementary material. %Appendix \ref{}
+
+% \begin{table}[!h]
+% \centering
+% \caption{Comparison of baselines across navigation benchmarks}
+% \label{tab:baseline_comparison}
+% \resizebox{\textwidth}{!}{
+% \begin{tabular}{l|c|ccccc|cc}
+% \toprule
+% \textbf{Benchmark} & \multicolumn{1}{c|}{\textbf{Planning-based}} & \multicolumn{5}{c|}{\textbf{Learning-based}} & \multicolumn{2}{c}{\textbf{Foundation Models}} \\
+% \cmidrule(lr){2-2} \cmidrule(lr){3-7} \cmidrule(lr){8-9}
+%  & \textbf{A*+DWA} & \textbf{PPO} & \textbf{PPO-Lag} & \textbf{PPO-ET} & \textbf{CADRL} & \textbf{RLCA} & \textbf{GPT-4o} & \textbf{Qwen-VL} \\
+% \midrule
+% MetaUrban \cite{wu2024metaurbanembodiedaisimulation} & $\times$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$ \\
+% iGibson \cite{shen2021igibson10simulationenvironment} & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\checkmark$ & $\times$ & $\times$ & $\times$ \\
+% SocNavBench \cite{biswas2021socnavbenchgroundedsimulationtesting} & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\checkmark$ & $\times$ & $\times$ & $\times$ \\
+% ARENA 3.0 \cite{kästner2024arena30advancingsocial} & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ \\
+% SEAN 2.0 \cite{tsoi2022sean2} & $\times$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
+% \midrule
+% \textbf{Ours} & ? & ? & ? & ? & ? & ? & ? & ? \\
+% \bottomrule
+% \end{tabular}
+% }
+% \end{table}
+

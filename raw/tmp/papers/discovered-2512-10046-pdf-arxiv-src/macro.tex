@@ -1,0 +1,121 @@
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+
+%Including images in your LaTeX document requires adding
+%additional package(s)
+\usepackage{graphicx}
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amssymb,amsfonts,amsmath}
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage[table,dvipsnames]{xcolor}         % colors
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{multirow} 
+\usepackage{array}
+\usepackage{arydshln}
+\usepackage{color, colortbl}
+\usepackage{subcaption}
+\usepackage{tabu}
+\usepackage{pifont}
+\usepackage{makecell}
+% \usepackage[most]{tcolorbox} % For beautiful boxes
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{listings}
+
+\newenvironment{promptbox}[1]{%
+  \tcblisting{
+    title=#1,
+    colback=gray!5,
+    colframe=black!80,
+    boxrule=0.3pt,
+    arc=1pt,
+    left=2pt,
+    right=2pt,
+    top=2pt,
+    bottom=2pt,
+    breakable,
+    listing only,
+    listing options={
+      basicstyle=\ttfamily\footnotesize,
+      breaklines=true,
+      columns=fullflexible,
+      keepspaces=true
+    }
+  }
+}{%
+  \endtcblisting
+}
+
+
+\usepackage{lipsum}  
+\usepackage{paralist}
+\usepackage{threeparttable}
+\usepackage{hhline}
+\usepackage{scalerel,xparse}
+\usepackage{appendix}
+\usepackage{float}
+\usepackage[table]{xcolor}
+\usepackage{longtable}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.17}
+\usepackage{caption}
+\usepackage{soul} 
+
+\usepackage{xspace}
+
+\usepackage[shortlabels]{enumitem}
+\setlist[itemize]{leftmargin=*}
+\setlist[enumerate]{leftmargin=*}
+\setlength\itemsep{-0.25em}
+\usepackage[normalem]{ulem}
+\hyphenpenalty=10000      % Discourage hyphenation
+\tolerance=1000 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\name}{\textsc{RoboScape}\xspace}
+
+\usepackage{todonotes}
+\newcommand{\Note}[4][]{\todo[author=#2,color=#3,fancyline,size=\small,#1]{#4}}
+\newcommand{\placeholder}[2][]{\Note[#1]{TODO}{blue!20}{#2}}
+\newcommand{\Placeholder}[2][]{\placeholder[inline,#1]{#2}}
+\newcommand{\TODO}[1]{\textbf{\color{red}[TODO: #1]}}
+\newcommand{\Martin}[2][]{\Note[#1]{Martin}{blue!20}{#2}}
+\newcommand{\ts}[2][]{\Note[#1]{Tianmin}{red!20}{#2}}
+\newcommand{\yan}[1]{\textcolor{orange}{[#1 --YZ]}}
+\newcommand{\simulationname}{SWR} 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\definecolor{lightblue}{HTML}{C7E0EB} % adjusted to 48% saturation
+\definecolor{deepblue}{HTML}{82B9D3}  % adjusted to 48% saturation
+\definecolor{midblue}{HTML}{7E9CD2}   % adjusted to 48% saturation
+
+\definecolor{lightred}{HTML}{F0C8C6}  % adjusted to 60% saturation
+\definecolor{midred}{HTML}{EAB0AB}    % adjusted to 60% saturation
+\definecolor{darkred}{HTML}{DB776F}   % adjusted to 60% saturation

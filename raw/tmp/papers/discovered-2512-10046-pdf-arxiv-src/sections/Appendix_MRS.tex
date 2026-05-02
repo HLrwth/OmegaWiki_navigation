@@ -1,0 +1,136 @@
+\section{\textsc{SIMWORLD-MRS}}\label{sec:app_MRS}
+To address the limitations of existing benchmarks in multi-robot search, we propose \textbf{SimWorld-MRS}, a new benchmark designed to evaluate collaboration, localization, and communication among multiple robots in large-scale, photo-realistic urban environments. SimWorld-MRS simulates realistic challenges such as partial observability, dynamic environments, and natural language coordination. In the following subsections, we detail the procedural task generation, baseline implementations, prompting strategies, and provide case studies to illustrate key behaviors like localization and communication.
+
+\subsection{Detailed Task Settings}
+
+\paragraph{Observation Space} The observation space for the follower robot closely mirrors that of the single-agent setting, with the key difference being that its instructions are exclusively derived from inter-agent communication. In contrast, the guide robot has access to the complete map and landmark information of the simulated city, enabling it to generate an oracle path plan and identify specific landmarks for rendezvous.
+
+\paragraph{Action Space} Compared to the single-agent setting, the follower robot is additionally capable of initiating communication, while the guide robot is responsible for route planning and conveying instructions to the follower. Both robots are also able to pause and check whether the other is within their field of view, facilitating coordinated rendezvous.
+
+\subsection{Metric Detail}
+
+We report two metrics for evaluating performance on the SimWorld-MRS task: Collaborative Success Rate (CSR) and Task Progress (TP).
+
+\paragraph{Collaborative Success Rate}  
+This metric estimates the probability that the two robots successfully meet up across different maps. A meet-up is considered successful if at least one robot executes the \texttt{check\_task\_complete} action and detects the other robot dog in its observation via ground-truth segmentation.
+
+\paragraph{Task Progress}  
+This metric quantifies the relative reduction in distance between the two robots by the end of the task. Let $D_0$ denote the initial distance between the two agents, and $D_T$ the distance when the task terminates. The Task Progress (TP) is defined as:
+\begin{equation}
+\text{TP} = \max\left(\frac{D_0 - D_T}{D_0}, 0\right)
+\label{eq:task_progress}
+\end{equation}
+
+\subsection{Procedural Task Generation}
+
+To construct the SimWorld-MRS benchmark, we procedurally generate 100 unique city maps, each covering a large-scale urban environment. For each map, we instantiate one multi-robot search task, resulting in a total of 100 evaluation tasks. The task generation process follows Algorithm~\ref{alg:SimWorld-mrs-task-gen}.
+
+\begin{algorithm}[ht]
+\caption{Task Generation for SimWorld-MRS}
+\KwIn{City map with $m$ streets; sample $n$ landmark buildings per street}
+\KwOut{main robot's memory $\mathcal{M}$, main robot spawn $s_{\text{main}}$, following robot spawn $s_{\text{follow}}$}
+
+\tcp{Phase 1: Build Main Robot’s Memory}
+Initialize memory set $\mathcal{M} \leftarrow [\,]$\;
+
+\For{$i \leftarrow 1$ \KwTo $m$}{
+    Sample $n$ landmark buildings on street $i$: $\{L_{i1}, L_{i2}, \dots, L_{in}\}$\;
+
+    \For{$j \leftarrow 1$ \KwTo $n$}{
+        $x_{ij} \leftarrow$ get front-door location of $L_{ij}$\;
+
+        $o_{ij} \leftarrow$ compute orientation facing toward $L_{ij}$\;
+
+        $I_{ij} \leftarrow$ capture visual cue at $x_{ij}$ with orientation $o_{ij}$\;
+
+        Add $(I_{ij}, x_{ij})$ to memory set $\mathcal{M}$\;
+    }
+}
+
+\tcp{Phase 2: Sample Initial Robot Positions}
+Obtain a set of valid robot spawn points $S$\;
+
+Randomly sample two distinct spawn points from $S$: $s_{\text{main}}, s_{\text{follow}}$\;
+
+\Return $(\mathcal{M}, s_{\text{main}}, s_{\text{follow}})$
+\label{alg:SimWorld-mrs-task-gen}
+\end{algorithm}
+
+Specifically, we first sample $n$ landmark buildings along each of the $m$ streets in the city and collect their front-door images with aligned orientations. These image-location pairs serve as the main robot's memory of the city. Next, we sample two distinct and valid spawn locations as the starting positions for the main robot and the following robot. This ensures spatial diversity and supports realistic localization and communication challenges.
+
+To evaluate the accuracy of the final meetup, we utilize the observations captured by both robots at the end of the multi-agent navigation process. Given that our system includes access to ground-truth segmentation, we determine whether the other robot appears within the field of view by inspecting the segmentation output. The presence of the counterpart robot in the observation is treated as evidence of a successful meetup.
+
+\subsection{Baseline Detail}\label{sec:app_MRS_Baselines}
+\paragraph{Baseline 1 - Oracle Planner}
+
+In the multi-robot oracle setting, our baseline communication pipeline consists of three key components: the follower robot's description of the current building, the main robot's retrieval of the building, and the oracle path planning to reach the follower.
+
+The description module takes the current egocentric observation as input and feeds it into a VLM using a templated prompt. This prompt is specifically designed to guide the model towards generating goal-oriented and informative descriptions of the current scene, ensuring alignment with task requirements.
+
+The memory retrieval module receives the generated textual description and a pre-collected landmark image dataset as input. It then uses the VLM to identify the landmark image that best matches the description. To achieve this, we implement a tournament-style elimination process: images are compared in pairs based on their semantic and visual alignment with the description, and in each round, the less relevant image is discarded. This process continues iteratively until a single most relevant image remains. To mitigate hallucinations and enhance retrieval stability, we employ a system prompt that encourages precise and comparative reasoning. The output of this module is the position of the landmark image judged by the VLM to be the most semantically and visually consistent with the description.
+
+The oracle path planning module receives as input the current location of the main robot and the estimated location of the follower robot, as determined by the memory retrieval module. Using full access to the global city map, the module computes the shortest collision-free path between the two locations via the A* algorithm. The resulting path is converted into a sequence of discrete navigation actions, such as moving forward or turning at intersections. These actions serve as an oracle reference and can be directly issued to the follower robot or translated into natural language instructions for communication purposes.
+
+During the main robot’s execution of the oracle path, the follower robot actively rotates at each step and uses the VLM to detect whether the other robot dog appears in its field of view.
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[angle=270, trim=80 0 80 0, clip,width=\linewidth]{figures/roco.pdf}
+    \caption{Example communication for ROCO baseline}
+    \label{fig:roco}
+\end{figure}
+
+\paragraph{Baseline 2 - ROCO}
+
+The ROCO-based \cite{mandi2023rocodialecticmultirobotcollaboration} setting extends the oracle setup by introducing collaborative planning and communication between two robots. After the two agents communicate and confirm the follower’s current location in terms of a landmark building, the main robot uses access to the ground-truth map to identify the landmark closest to the midpoint between both agents. It then performs path planning to compute the optimal trajectories for both agents to converge at this intermediate landmark. The main robot transforms the computed path for the follower into natural language instructions, which are communicated to the follower robot. The follower then performs multimodal instruction following to navigate toward the meeting point and rendezvous with the main robot. An example for communication in the ROCO baseline can be seen in Figure \ref{fig:roco}.
+
+The description, memory retrieval, and path planning modules mirror those in the oracle baseline. The instruction generation module translates the planned path into natural language commands using a predefined set of sentence templates. These instructions are compact and landmark-aware, designed to guide the follower robot step-by-step without access to the full map. Each instruction encapsulates one or more discrete navigation actions, such as moving forward until reaching a visible landmark or turning at an intersection.
+
+The communication module governs when to initiate a new dialogue round. After executing a received instruction, the follower robot monitors its state and triggers a new communication cycle under the condition: if it believes it has completed the instruction but, after rotating to search, does not observe the main robot. Upon reactivation, the follower generates a new scene description, enabling the main robot to re-localize its position and update the rendezvous plan accordingly.
+
+The instruction-following module remains largely consistent with the single-agent setting, with the primary difference being that the visual hint is no longer provided.
+
+\paragraph{Prompting for Multi-agent Baselines}
+
+We adopt a modular prompting strategy that aligns with our multi-agent architecture. Specifically, we design two system prompts—one for generating egocentric scene descriptions (used by the follower robot), and another for conducting comparative landmark retrieval (used by the main robot). These prompts are implemented via a VLM with image and text modality support.
+
+The follower robot observes its local environment and produces a textual description aimed at helping the main robot identify its current location. The prompt guides the VLM to emphasize salient and matchable visual features such as color, height, materials, signage, and local context.
+
+\begin{promptbox}{Follower Description Prompt}
+You are an expert building-description assistant.
+
+In ≤200 words, describe the building so another person could match photos of it.
+
+**Start the first sentence with the facade's MAIN COLOR and HEIGHT.**
+
+Cover these attributes as comma-separated phrases:
+- main color — dominant facade color
+- height — low / medium / tall (number of floors)
+- primary materials — e.g., brick, concrete, glass, steel
+- window grid / pattern — shape and arrangement of windows
+- ground-floor layout — doors, arches, glazing style
+- signage text — exact words visible; say "no signage" if none
+- sidewalk objects — lamp-posts, trees, benches, etc.
+- distinctive features — murals, balconies, arches, etc.
+- neighbor — immediate surrounding context (e.g., adjacent buildings or empty lots)
+
+Keep it factual and avoid subjective opinions. Return a single descriptive paragraph in natural language.
+\end{promptbox}
+
+After receiving a description from the follower robot, the main robot attempts to match it against its landmark memory using a VLM-based comparative prompt. The model is required to select the image (A or B) that better matches the textual input, focusing on distinctive visual features.
+
+\begin{promptbox}{Main Robot Retrieval Prompt}
+TEXT = Natural-language description of the target building.
+
+Two FULL-FACADE candidate photos are shown: A (first) and B (second).
+
+Decide which matches TEXT better.
+
+Guidelines:
+
+- Give strong weight to facade color, signs, materials, and distinctive features.
+- If the facade color clearly mismatches, that candidate must lose.
+- You must compare both options and select the better one.
+
+Reply only with A or B.
+\end{promptbox}

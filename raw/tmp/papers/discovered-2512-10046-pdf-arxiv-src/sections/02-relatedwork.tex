@@ -1,0 +1,64 @@
+\begin{figure}[!t]
+    \centering
+    % \vspace*{-30pt}
+    \includegraphics[trim=0 215 -3 95, width=\linewidth]{figures/simulator_comparison_SWR.pdf}
+    \caption{\textbf{Simulator Comparison} Top: Our simulator demonstrates key features including dynamic lighting (e.g., sunrise), realistic weather (e.g., rain), diverse high-fidelity buildings, and rich pedestrian behaviors. Bottom: MetaUrban and MetaDrive support large-scale maps but suffer from poor rendering quality; AirSim and CARLA offer better visuals but have limited building diversity and high repetition. All existing simulators exhibit simplistic pedestrian behaviors limited to random walking, failing to reflect real urban dynamics.}
+    \vspace*{-15pt}
+    \label{fig:simulator_comparison} 
+\end{figure}
+
+\section{Related Work}
+
+\textbf{Embodied Simulators for Urban Environments.} Recent embodied simulators mostly focus on the indoor environment, mainly designed for household robots~\cite{chang2017matterport3dlearningrgbddata,tsoi2022sean2,puig2018virtualhomesimulatinghouseholdactivities, puig2021watchandhelpchallengesocialperception,gan2021threedworldplatforminteractivemultimodal, puig2023habitat30cohabitathumans, kolve2022ai2thorinteractive3denvironment,pmlr-v205-li23a}. There have been outdoor simulators \cite{Dosovitskiy17, shah2017airsimhighfidelityvisualphysical, wu2024metaurbanembodiedaisimulation, gao2024embodiedcitybenchmarkplatformembodied,wang2024grutopiadreamgeneralrobots,fan2023aerialvisionanddialognavigation} that provide more open-ended tasks, facilitate more complicated dynamics, but face challenges in reality and multi-agent parallelism. CARLA\cite{Dosovitskiy17} is a flexible simulator dedicated to autonomous driving. AirSim~\cite{shah2017airsimhighfidelityvisualphysical} focuses on simulation for drone control. EmbodiedCity~\cite{gao2024embodiedcitybenchmarkplatformembodied} provides an arena for embodied AI with realistic urban settings and enriched agent control. Grutopia~\cite{wang2024grutopiadreamgeneralrobots} offers a large-scale annotated scene dataset for general service robot tasks. AerialVLN~\cite{liu2023aerialvlnvisionandlanguagenavigationuavs} serves as a highly photorealistic urban landscape for UAV navigation. MetaUrban~\cite{wu2024metaurbanembodiedaisimulation} features a wide range of micromobility tasks on the pedestrian, creating a highly complex urban environment. However, the dynamic scene interaction of human agents and social navigation (e.g., traffic rule following and pedestrian avoidance) has been much less explored.
+
+Our simulator places the robot in a photorealistic, dynamically populated urban environment, evaluating not only multimodal instruction following but also the robot’s ability to adapt to real-time social cues and navigate amidst human agents in a safe, rule-aware manner.
+
+%VirtualHome~\cite{puig2018virtualhomesimulatinghouseholdactivities} mainly targets household activities, like cleaning and rearrangement. Habitat 3.0~\cite{puig2023habitat30cohabitathumans} focuses on in-home human-robot collaboration, while AI2-THOR~\cite{kolve2022ai2thorinteractive3denvironment} features procedural generation for rich object and interaction representations.
+
+\textbf{Instruction Following Benchmarks for Robot Navigation.} Following complex instructions in the real world often requires understanding both language and vision cues in tandem. As summarized in Table~\ref{tab:benchmark_comparison} in Appendix~\ref{sec:compare_nav}, prior benchmarks on vision-and-language navigation have tackled instruction following, but typically in static indoor scenes or street panoramas using only textual descriptions\cite{pérezdarpino2020robotnavigationconstrainedpedestrian}. For instance, Touchdown~\cite{chen2020touchdownnaturallanguagenavigation} explores city navigation via language alone in a static street view setting, and R2R~\cite{anderson2018vision} focuses on multi-step instructions in household tasks. These settings lack moving obstacles and additional visual guidance, making them only partial proxies for real-world urban navigation. In contrast, our multimodal robot navigation benchmark, \textsc{SimWorld-MMNav}, challenges a robot to interpret and follow multimodal instructions (paired language instructions and visual hints) to reach the target location in a large-scale, photorealistic, dynamic city environment.
+
+% Some social navigation benchmarks~\cite{DBLP:journals/corr/abs-2103-00047} rely on pre-recorded pedestrian videos to evaluate an agent's performance by replaying the movements of pedestrians. \textbf{However, a significant drawback of this approach is that it fails to account for the human response to the robot's actions.} 
+
+% Many of social navigation benchmarks ~\cite{DBLP:journals/corr/abs-2103-00047},~\cite{pérezdarpino2020robotnavigationconstrainedpedestrian},~\cite{kästner2024arena30advancingsocial},~\cite{chen2019crowdrobotinteractioncrowdawarerobot}focus on indoor scenarios . 
+
+% Pedestrians in social navigation benchmarks~\cite{DBLP:journals/corr/abs-2103-00047},~\cite{pérezdarpino2020robotnavigationconstrainedpedestrian},~\cite{chen2019crowdrobotinteractioncrowdawarerobot},~\cite{wu2024metaurbanembodiedaisimulation}, have simple behaviors, mostly they just walking around. Pedestrians behaviors are controlled by models, like ORCA~\cite{10.1007/978-3-642-19457-3_1}, treating other agents as dynamic obstacles trying to rigidly avoid collision. 
+
+% Most existing datasets are designed primarily for vehicles; for example, Google Maps data are collected from vehicle-mounted cameras, and navigation instructions in datasets like TouchDown and Talk2Nav are tailored more to vehicle use. However, these kinds of instructions aren’t necessarily intuitive for robots. For instance, a command like 'turn left at the intersection' may be straightforward for a car, but a robot could struggle to interpret it without additional spatial or contextual understanding.
+
+\textbf{Multi-Robot Collaboration Benchmarks.}
+There have been many recent multi-robot collaboration benchmarks as summarized in Table~\ref{tab:multiagent_benchmark_comparison}, but they do not evaluate multi-robot collaboration and communication for exploration and navigation in large urban environments. RoCo~\cite{mandi2023rocodialecticmultirobotcollaboration} studies cooperative manipulation on tabletop tasks, without the need for environmental exploration. 
+DOROTHIE~\cite{ma2022dorothiespokendialoguehandling} introduces spoken dialogue for an ego vehicle, yet involves just one controllable agent. 
+DriVLMe~\cite{huang2024drivlmeenhancingllmbasedautonomous} simulates city-scale traffic with many vehicles, but lacks any verbal communication between robots. 
+RobotSlang~\cite{banerjee2020robotslangbenchmarkdialogguidedrobot} evaluates robot communication but is restricted to small environments.
+\emph{Where Are You?}~\cite{hahn2021youlocalizationembodieddialog} frames localization as a two-party dialogue, but the robots do not physically navigate to meet each other through a large environment.
+
+% Multi-agent collaboration benchmark. RoCo Benchmark, it's multi-collaboration while there's no exploration.  
+
+\begin{table}[t!]
+    \begin{threeparttable}
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{5.2pt} % Adjust column spacing
+    \renewcommand{\arraystretch}{1.2} % Adjust row height
+    \caption{Comparison of outdoor simulation platforms across key features. The \textbf{Scenes} section includessupport for \text{Procedural Generation} ($\checkmark$: supported, $\times$: not supported), and level of \text{Photorealism}. The \textbf{Human} section summarizes scene interaction capabilities (\text{Scene-Interact.}) and the number of supported human \text{Actions}. \textbf{Embodied Agents} indicate whether robots (Rob.), humans (Hum.), and vehicles (Veh.) are supported. \textbf{Multi-agent} denotes support for asynchronous multi-agent control. Full comparisons with other types of simulators are in Table~\ref{tab:simulators_comparison_full} in Appendix~\ref{sec:app_compare_simulator}.}
+
+    \begin{tabularx}{\textwidth}{lccccccccc@{}}
+        \toprule
+        \multirow{2}{*}{Simulator} & \multicolumn{2}{c}{Scenes} & \multicolumn{2}{c}{Human} & \multicolumn{3}{c}{Embodied Agents} & \multirow{2}{*}{Multi-agent} \\ 
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-8} 
+         & Procedural Generation & Photorealistic & Scene-Interact. & Actions & Rob. & Hum. & Veh. \\ 
+        \midrule
+        CARLA~\cite{Dosovitskiy17} & $\times$ & $\checkmark$ & $\times$  & 2 & $\times$  & $\checkmark$  &  $\checkmark$  &  $\checkmark$  \\ 
+        AirSim~\cite{shah2017airsimhighfidelityvisualphysical} & $\times$ & $\checkmark$ & $\times$  & 2 & $\times$  & $\checkmark$  &  $\checkmark$  &  $\checkmark$ \\ 
+        MetaUrban~\cite{wu2024metaurbanembodiedaisimulation}       & $\checkmark$ & $\times$ & $\times$  & 2 & $\checkmark$  & $\times$  & $\times$  & $\checkmark$  \\ 
+        EmbodiedCity~\cite{gao2024embodiedcitybenchmarkplatformembodied}    & $\times$ & $\times$ & $\times$  & 2 & $\checkmark$  & $\times$  & $\times$  &  $\times$  \\ 
+        Grutopia~\cite{wang2024grutopiadreamgeneralrobots}        & $\times$ & $\checkmark$ & $\times$  & $\times$ & $\checkmark$  & $\times$  & $\times$  & $\times$  \\ 
+        AerialVLN~\cite{liu2023aerialvlnvisionandlanguagenavigationuavs}       & $\times$ & $\checkmark$ & $\times$  & $\times$ & $\checkmark$  & $\times$  & $\times$ & $\times$  \\   
+        UnrealZoo~\cite{zhong2025unrealzooenrichingphotorealisticvirtual} & $\times$  & $\checkmark$ & $\checkmark$  & 10  & $\checkmark$  & $\checkmark$ & $\checkmark$  & $\checkmark$   \\  
+        \textbf{\simulationname{} (Ours)}  & $\checkmark$ & $\checkmark$ & $\checkmark$  & 26 & $\checkmark$  & $\checkmark$  & $\checkmark$  & $\checkmark$  \\ 
+        \bottomrule
+    \end{tabularx}%
+    \label{tab:simulators_comparison} 
+    \end{threeparttable}
+    \vspace{-10pt}
+\end{table}

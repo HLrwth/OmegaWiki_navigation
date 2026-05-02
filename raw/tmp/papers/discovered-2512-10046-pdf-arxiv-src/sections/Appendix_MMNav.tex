@@ -1,0 +1,356 @@
+\section{\textsc{SIMWORLD-MMNav}}\label{sec:app_MMNAv}
+
+In this section, we present \textbf{SimWorld-MMNav}, a single-robot benchmark designed to evaluate multimodal navigation in large-scale urban environments. We begin by describing our procedural task generation pipeline, which enables the creation of diverse and realistic navigation tasks. We then introduce the \textbf{SWR-20k} training dataset, detailing how we generate fine-grained supervision signals for multimodal learning. Next, we elaborate on the baseline models used in our experiments, including their implementation pipelines and prompting strategies. Finally, we provide an in-depth analysis of notable failure cases observed during evaluation, such as incorrect 3D spatial reasoning and other representative errors.
+
+\subsection{Detailed Task Settings}
+
+\paragraph{Observation Space} In addition to the multimodal instruction, the robot is equipped with a compass that indicates its current facing direction. To facilitate navigation, the robot also receives its egocentric RGB image, segmentation image, and depth image, which together provide a rich perception of the surrounding environment.
+
+\paragraph{Action Space} The robot’s action space consists of two categories: \textbf{movement actions} and \textbf{task-related actions}. In the movement category, the robot can choose from the following options: move forward, move backward, move left, move right, turn left ($-90^\circ$), turn right ($+90^\circ$), or stay still. In the task-related category, the robot can select the action \texttt{evaluate}, indicating that it believes the current task has been completed. If the evaluation is correct, the robot receives the next subtask’s language instruction and visual hint; otherwise, the episode terminates as a failure. Our simulator allows active perception like looking up by providing egocentric observation from different fields of view.
+
+\subsection{Metric Detail}
+
+We evaluate Single-Agent Instruction Following using three metrics: Success Rate (SR), Subtask Success Rate (SSR), and Distance Progress (DP).
+
+\paragraph{Success Rate} This metric measures the proportion of navigation tasks in which the agent successfully reaches the final destination. A trial is counted as successful only if the agent stops near the correct landmark building and is oriented towards it at the end of the trajectory.
+
+\paragraph{Subtask Success Rate} This metric evaluates the proportion of correctly completed subtasks within a navigation episode. Let $N$ denote the total number of subtasks in a given instruction, and $n_c$ the number of subtasks successfully completed by the agent. The Subtask Success Rate (SSR) for that episode is computed as:
+\begin{equation}
+\text{SSR} = \frac{n_c}{N}
+\label{eq:ssr}
+\end{equation}
+We report the average SSR across all test episodes.
+
+\paragraph{Distance Progress} This metric quantifies how much closer the agent is to the goal at the end of the navigation compared to the beginning. Let $d_0$ be the initial distance to the goal and $d_T$ the final distance. The Distance Progress (DP) is computed as:
+\begin{equation}
+\text{DP} = \max\left(\frac{d_0 - d_T}{d_0}, 0\right)
+\label{eq:dp}
+\end{equation}
+DP values are also averaged across all tasks to obtain the final score. All distances are computed using the Manhattan metric.
+
+In the more challenging environment containing obstacles, pedestrians, and vehicles, we additionally measure three metrics to assess the robot's social navigation capabilities: the average number of static collisions (i.e., collisions with buildings or static obstacles), the average number of dynamic collisions (i.e., collisions with pedestrians or vehicles), and the number of actions that violate traffic light rules during navigation.
+% We do not report SPL or normalized Dynamic Time Warping (nDTW) in this setting. Due to the overall low success rate, SPL values tend to closely mirror SR and do not provide additional insights. Moreover, nDTW is highly sensitive to deviations in path trajectories and penalizes discrepancies from the optimal path. However, strict path optimality is not the primary focus of our multimodal instruction following task.
+
+\subsection{Procedural Task Generation}\label{sec:app_task_generation}
+
+\begin{algorithm}[ht]
+\caption{Task Generation for SimWorld-MMNav}
+\KwIn{Navigation path $P = \{n_1, n_2, \dots, n_k\}$, orientations $\{\theta_1, \theta_2, \dots, \theta_k\}$}
+\KwOut{Ordered list of subtasks $\mathcal{T} = \{(I_1, V_1), (I_2, V_2), \dots\}$}
+
+Initialize subtask list $\mathcal{T} \leftarrow [\,]$\;
+
+$V_1 \leftarrow$ capture visual cue at $n_1$ with orientation $\theta_1$\;
+
+$I_1 \leftarrow$ generate \textbf{Orientation Alignment} instruction using compass heading $\theta_1$ and nearby landmark\;
+
+Add $(I_1, V_1)$ to $\mathcal{T}$\;
+
+\For{$i \leftarrow 2$ \KwTo $k-1$}{
+    \If{$\theta_i \neq \theta_{i-1}$}{
+        $V_\text{move} \leftarrow$ capture visual cue at $n_{i-1}$ with orientation $\theta_{i-1}$\;
+        
+        $I_\text{move} \leftarrow$ generate \textbf{Move Along the Road} instruction using a landmark near $n_{i-1}$\;
+
+        Add $(I_\text{move}, V_\text{move})$ to $\mathcal{T}$\;
+
+        $V_\text{turn} \leftarrow$ capture visual cue at $n_i$ with new orientation $\theta_i$\;
+
+        $I_\text{turn} \leftarrow$ generate \textbf{Turn at Intersection} instruction based on the relative angle between $\theta_{i-1}$ and $\theta_i$\;
+
+        Add $(I_\text{turn}, V_\text{turn})$ to $\mathcal{T}$\;
+    }
+}
+
+$V_\text{goal} \leftarrow$ capture visual cue at $n_k$ with orientation $\theta_k$\;
+
+$I_\text{goal} \leftarrow$ generate \textbf{Reach Destination} instruction using goal landmark description\;
+
+Add $(I_\text{goal}, V_\text{goal})$ to $\mathcal{T}$\;
+
+\Return $\mathcal{T}$
+\label{alg:SimWorld-mmnav-task-gen} 
+\end{algorithm}
+
+
+To support diverse multimodal navigation scenarios, we construct the \textsc{SimWorld-MMNav} benchmark under two difficulty levels: \textit{easy} (without obstacles) and \textit{hard} (with obstacles such as vehicles and pedestrians). We generate 200 city maps using our procedural city generation pipeline, with 100 maps allocated to each setting. For the map under hard setting, streetside obstacles are additionally generated. The task generation process is detailed in Algorithm~\ref{alg:SimWorld-mmnav-task-gen}.
+
+On each generated map, we randomly sample a pair of points, denoted as $P_\text{start}$ and $P_\text{goal}$. For each point, we locate the nearest landmark building and extract the front-door location, referred to as $L_\text{start}$ and $L_\text{goal}$ respectively. The robot is spawned at $L_\text{start}$ and tasked with navigating to $L_\text{goal}$.
+
+We then use the A* algorithm to compute an optimal path between $L_\text{start}$ and $L_\text{goal}$ over the city-wide waypoint graph.
+
+This path is decomposed into a sequence of subtasks that reflect the robot’s expected behavior along the route. These subtasks are:
+
+\paragraph{Orientation Alignment}  
+Each episode begins with an \textbf{orientation alignment} subtask. The robot is provided with a target compass direction (e.g., North, South, East, West) and a nearby landmark description to assist alignment, such as: “Face north. You will see a modern building with light blue glass on your left.” An image is captured at the initial location with the correct orientation to serve as the visual cue for this step.
+
+\paragraph{Move Along the Road}  
+As the robot follows the computed path, we iterate through consecutive waypoints. When the robot is expected to travel straight between two intersections, we define a \textbf{move along the road} subtask. Specifically, we identify a prominent landmark near the intersection where the robot is expected to turn, and use it to generate a descriptive instruction, such as: “Move along the road and stop at the intersection when you see a large building with glass panels and a light brick base on the opposite side.” A visual cue is captured at the intersection with the robot’s current orientation to assist visual grounding.
+
+
+\paragraph{Turning at Intersections}  
+When a change in orientation is detected in the path—typically at an intersection—we insert a \textbf{turn at the intersection} subtask immediately following the previous “move along the road” step. Based on the relative orientation of the next waypoint, we determine whether the robot should turn left or right. A new visual cue is captured at the next node with the updated heading, and a corresponding instruction is generated, such as: “Turn left at the intersection and you should see this view.”
+
+\paragraph{Repeat Navigation Steps}  
+The “move along the road” and “turn at the intersection” subtasks may repeat multiple times until the robot reaches the final waypoint along the planned path.
+
+\paragraph{Reach Destination}  
+At the final step, we define a \textbf{find destination} subtask. A detailed description of the goal building and its spatial relationship to the robot’s position is used to generate the final language instruction. A visual cue is captured with the robot facing the destination building to aid recognition.
+
+This process completes one full navigation episode. For each map, we generate two episodes by sampling different pairs of start and goal locations, resulting in a total of 400 navigation tasks—200 under the easy setting and 200 under the hard setting.
+
+\subsection{Details of SWR-20k}\label{sec:app_20k}
+
+The SWR-20k is generated as training dataset using a distinct set of maps, referred to as training maps, which differ from those used for evaluation. The primary difference lies in the building distribution: training maps include only 66\% of the building types that appear in the testing maps. The remaining 34\% of building types are held out exclusively for testing, ensuring a clear separation between seen and unseen environments and promoting better generalization.
+
+We generated 100 training maps using only the selected 66\% of building assets. On each map, two tasks are sampled, and the oracle trajectories are generated by A* algorithm, resulting 200 orcale trajectories. Each trajectory contains over 100 steps, forming a training corpus of 20K steps.
+
+At each step during training, the robot receives a synthesized observation and a corresponding sub-instruction, and is required to predict the correct next action. To enhance the robot's ability to reason about the goal and environment, we supervise not only the action prediction but also several intermediate reasoning targets. Specifically, the robot is trained to jointly predict: (1) the distance between the current observation and the target visual hint; (2) the orientation of the visual hint; and (3) the potential sequence of actions from the current location to the final goal. All of these supervisory signals are paired with ground-truth annotations and serve as multi-task learning objectives, guiding the robot toward a deeper understanding of spatial context and task intent.
+
+\subsection{Baseline Detail}\label{sec:app_MMNAv_baselines}
+
+\paragraph{Zero-shot Pipeline} 
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[angle=270, trim=80 20 80 30, clip,width=\linewidth]{figures/pipeline_temp.pdf}
+    \vspace*{-10pt}
+    \caption{Zero-shot single agent multimodal instruction following pipeline}
+    \label{fig:single-agent baseline}
+    \vspace*{-10pt}
+\end{figure}
+
+To reduce the mapping complexity and prevent hallucinations, we decompose step-wise action prediction in multimodal instruction-following into two modules: a context-aware perception module and a ReAct-based \cite{yao2023reactsynergizingreasoningacting} action module as detailed in Figure \ref{fig:single-agent baseline}. Throughout this process, the model autonomously maintains a working memory.
+
+The Context-Aware Perception module receives the current observation, a visual hint (i.e., the expected view after subtask completion), the language instruction, and the current memory state. We prompt a vision-language model with the instruction and memory to generate a task-relevant description. This description incorporates information from both the current observation and the target view, and is explicitly encouraged to compare the two images in order to assess whether the subtask has been completed.
+
+The ReAct module operates purely in the text domain. It receives as input the perception-generated description, the original instruction, the memory, the robot’s current orientation, and a textualized history of past actions. ReAct is expected to first perform reasoning, then update the memory module accordingly, and finally select the next action for the robot.
+
+We utilize segmentation images solely as auxiliary visual signals. Given the varying levels of training and understanding of depth images across different models, and considering that interpreting depth information is not the primary focus of our task, we exclude depth images from all inputs to eliminate potential confounding factors. In our experiments, we allow the model to generate a sequence of actions at each step. This design improves execution efficiency during long straight-path phases and serves as a test of the model's short-horizon planning capabilities.
+
+\begin{promptbox}{Content-Aware Perception System Prompt in Zero-Shot Single Agent Instruction Following}
+You are a perception module of a navigation robot in a 3D environment. The ultimate goal is to place yourself right in front of a particular building.
+
+You will be given:
+- A history summary.
+- Your vision description at the last step.
+- A single egocentric image.
+- The exact expected view you will see once you complete the current subtask.
+- A segmentation image. The segmentation of the entire view. Green = trees, purple = buildings, yellow = sidewalks/crosswalks, black = driveways.
+- The subtask you are working on.
+- The current cardinal direction.
+
+Instructions:
+- First, describe the observation in detail, focusing on the color, texture, attachment, etc. of buildings.
+- Focus on potential landmarks (if needed), obstacles, or intersections. Reason about useful details for actions.
+- Include details like whether the agent is walking straight on a sidewalk and where the driveway is.
+- If the upper parts of the entire observation are filled with buildings, the agent is not walking straight along a sidewalk.
+- Judge the distance by the vertical position of the object to infer how many forward steps can be taken or how close intersections are.
+- Finally describe the expected view, also attentive to the buildings. Match the expected view with current view to determine if the subtask is completed.
+
+When aligning with the last landmarks:
+- When the subtask asks you to face a building, first ensure proximity to the landmark, not just visibility in the strip. Look for close-up details to ensure you have reached the right position.
+- You don't need to mention the orientation, because it will be given.
+
+Intersection:
+- When approaching intersections, actively look for the expected landmark.
+- Keep in mind: the landmark might not be visible at the intersection due to limited field of view.
+- If you cannot see the landmark, only use the expected view as a reference.
+- Turning once alone does not guarantee completion of the turning subtask. Always verify against the expected view.
+
+Output Format:
+You must return a JSON object like:
+{"Reason": "The detailed description and your reasoning about what detail is useful.",
+ "Description": "A useful summary of the observation"}
+\end{promptbox}
+
+\begin{promptbox}{ReAct System Prompt in Zero-Shot Single Agent Instruction Following}
+You are a navigation robot in a 3D environment. The ultimate goal is to place yourself next to a particular building.
+
+You will be given:
+- A list of actions that have already been taken (action history).
+- The action sequence you took last step.
+- A description of last step's observation. You can use it to compare with the current observation.
+- A summary of the history and current status. You can use and update the summary as a hint for future planning.
+- The current subtask you are working on.
+- Current orientation of the robot.
+- A detailed description of the agent's current perception. Then a description of the exact expected view you will see once you complete the current subtask.
+
+Valid actions:
+-1: Subtask_completed - If you believe the current subtask is completed, the action sequence should be [-1].
+ 0: Move_forward - Move 5 meters forward in the direction the robot is facing.
+ 1: Rotate_left - Rotate 90° to the left.
+ 2: Rotate_right - Rotate 90° to the right.
+ 3: Move_left - Move 5 meters left, without rotating.
+ 4: Move_right - Move 5 meters right, without rotating.
+
+Instructions:
+- First, analyze the current visual observation, the instruction, current situation, and history, and reason about how to update the history summary and the next action.
+- Next update and resummarize the history and current status. If you have aligned to the current landmark, update the landmark to the next one.
+- Finally, decide the next action steps based on the previous analysis.
+
+Alignment:
+- You have the cardinal direction to help you align at the beginning of the task.
+
+The last Alignment:
+- When handling the "face the building" subtask, you must be close enough and turn to face the building to complete the subtask.
+- If you cannot see the building after rotating, it means you are not close enough.
+
+Intersection:
+- While reaching intersections, actively look for the expected landmark. Once it's spotted, update your history so the next intersection is the one.
+- Keep in mind: the landmark might not be visible at the intersection due to limited field of view—use the expected view as your reference.
+- Turning once alone does not guarantee completion of the turning subtask. Always verify against the expected view.
+
+Important Rules:
+- Make sure you are oriented along the sidewalk when following "move forward" commands.
+- You can plan by outputting variable-length action sequences. For example, [0, 0, 0, 0, 0] if the path is clear.
+- Shorter sequences if obstacles/intersections ahead.
+- If you only see sky and road on one side, it means you are at the map boundary. Rotate to face buildings.
+- The subtask is done only when the current view matches the expected view.
+
+Remember:
+- If you believe the subtask is completed, output [-1]. Remind yourself in the history that you are starting to do the next subtask.
+- You must always output at least one action. If lost, try rotating.
+
+Output Format:
+You must ALWAYS return a JSON exactly like:
+{"Reason": "Your reason", "Summary": "New summary of history and current status", "Actions": [list of integers]}
+\end{promptbox}
+
+\vspace{-5pt}
+
+\paragraph{Finetuning} \label{sec:app_qwen_finetune}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Key hyperparameters used during finetuning}
+\begin{tabular}{ll}
+\toprule
+\textbf{Hyperparameter} & \textbf{Value} \\
+\midrule
+Training epochs & 2 \\
+Batch size & 32 (4$\times$8) \\
+Optimizer & AdamW \\
+Learning rate & 2e-4 \\
+Weight decay & 0.01 \\
+LR Scheduler & Constant (with warmup) \\
+Warmup ratio & 0.03 \\
+Gradient Clipping & 0.3 \\
+LoRA rank & 8 \\
+LoRA alpha & 16 \\
+LoRA dropout & 0.05 \\
+\bottomrule
+\end{tabular}
+\label{tab:finetune-hyper}
+\end{table}
+
+During finetuning, the model receives as input the current observation, the target image representing the expected view upon subtask completion, the instruction, the current orientation, and the ground-truth action history. Based on these inputs, the model is trained to predict the estimated distance, the anticipated final orientation, and the remaining action sequence as a form of CoT planning, followed by the prediction of the next action. We finetune the Qwen2.5-VL-7B-Instruct model using LoRA \cite{dettmers2023qloraefficientfinetuningquantized} applied to both the language model head and the merging projection layer. The loss is computed solely on the tokens generated by the decoder. We used four A100 GPUs with 80GB VRAM each for finetuning. The hyperparameters can be found in Table~\ref{tab:finetune-hyper}
+
+\paragraph{Hybrid Method}
+The hybrid system uses GPT-4o as a high-level decision maker determining whether to continue straight or turn at intersections. It then uses A* as a low-level path planner to generate and execute movement commands.
+\paragraph{RL Method} The policy is first pretrained through behavioral cloning on expert demonstrations and then finetuned with PPO. Training is conducted on two NVIDIA L40S GPUs, each running two parallel instances of SWR.
+
+
+\begin{promptbox}{System Prompts in Finetuned Single Agent Instruction Following}
+You are a navigation robot in a 3D environment.
+
+You will be given:
+- An current egocentric image.
+- An expected view image (what you should see when the subtask is completed).
+- A textual description of the subtask.
+- Your current cardinal direction (e.g., "North").
+- A history of previously taken actions.
+
+You must:
+1. Determine whether the current subtask is already completed by comparing the current and expected views.
+2. Deduce the expected orientation when the subtask is completed.
+3. Deduce the distance from the current position to the expected position.
+4. Plan the remaining actions to complete the subtask based on current and expected views.
+5. If the subtask is not completed, output the action you will take in this step. If the subtask is completed, output -1.
+
+Valid actions:
+-1: Subtask_completed
+0: Move_forward - Move 5 meters forward in the direction the robot is facing.
+1: Rotate_left - Rotate 90° to the left.
+2: Rotate_right - Rotate 90° to the right.
+
+Output Format:
+Only return a JSON object like:
+{"Expected_Orientation": "The Orientation", "Remaining_Distance": "The Distance", "Remaining_Actions": "Textual Plan of the Actions", "Next_Action": integer}
+\end{promptbox}
+
+\subsection{More Quantitative Results}
+
+\paragraph{Ablation} \label{sec:app_MMNav_quant}
+Here we provide the ablation study of our ReAct baseline with GPT-4o as base model, tested on a 50-task subset of SimWorld-MMNav, as Table \ref{tab:ablation} shows.
+
+\begin{table}[h!]
+\centering
+\small
+\begin{threeparttable}
+\caption{Ablation study with key components.}
+\label{tab:ablation}
+\begin{tabular}{@{}l
+                >{\centering\arraybackslash}p{1.3cm}
+                >{\centering\arraybackslash}p{1.6cm}
+                >{\centering\arraybackslash}p{1.0cm}
+                >{\centering\arraybackslash}p{1.5cm}
+                >{\centering\arraybackslash}p{1.2cm}
+                >{\centering\arraybackslash}p{2.4cm}@{}}
+\toprule
+\textbf{Configuration} & \textbf{Explicit Reason} & \textbf{Separate Perceive/Act} & \textbf{Depth} & \textbf{Segment} & \textbf{Strip} & \textbf{Subtask Success Rate (\%)} \\
+\midrule
+Our setting & \checkmark & \checkmark & -- & \checkmark & -- & 34.38 \\
+Merged call & \checkmark & -- & -- & \checkmark & -- & 33.54 \\
+w/ depth & \checkmark & \checkmark & \checkmark & \checkmark & -- & 33.39 \\
+w/o explicit ReAct & -- & \checkmark & -- & \checkmark & -- & 32.21 \\
+w/o segmentation & \checkmark & \checkmark & -- & -- & -- & 31.90 \\
+w/ stripping & \checkmark & \checkmark & -- & \checkmark & \checkmark & 31.22 \\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\vspace{-8pt}
+\end{table}
+
+Our setting requires the model to explicitly reason before acting through multi-turn interaction: it first describes the observation, then reasons and decides the action. The input includes the observation and its segmentation mask, without depth or stripped visual parts.
+
+The perception-action framework simplifies the mapping process and reduces hallucinations.
+While the model possesses a certain implicit depth estimation capacity, directly adding depth images yields marginal gain and can even introduce noise if the colormap is misaligned.
+The explicit ReAct framework notably stabilizes the reasoning process and mitigates hallucinations in complex intersections.
+Although GPT-4o itself lacks sufficient training on intersection-heavy scenes, the ground-truth segmentation image helps alleviate this limitation.
+Finally, 
+stripping the observation into vertical chunks increases visual matching difficulty, leading to degraded performance in our simplified setting. 
+
+\paragraph{Statistical Significance}
+We also provide the 95\% CI of our main results, as Table \ref{tab:single-agent-benchmark-CI} shows. For success rate and subtask success rate, we use binomial proportion confidence interval~\cite{wilson-ci} and display both lower and upper bound in the table.
+
+\begin{table}[!h]
+    \centering
+    \caption{Experimental results on the SimWorld-MMNav benchmark (easy task set) with confidence intervals}
+    \scriptsize
+    \setlength{\tabcolsep}{16pt}
+    \label{tab:single-agent-benchmark-CI}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lccc}
+    \toprule
+    \textbf{Models} & \textbf{SR\%$\uparrow$} & \textbf{Subtask SR\% $\uparrow$} & \textbf{Distance Progress\% $\uparrow$} \\
+    \midrule
+    \rowcolor{gray!10} \multicolumn{4}{l}{\textit{Proprietary Models}} \\
+    GPT-4o & 0 [0, 3.85] & 33.07 [24.71, 43.24] & 15.60 ($\pm$6.97) \\
+    Gemini 2.5 Flash & 0 [0, 4.32] & 37.06 [28.09, 48.27] & 31.29 ($\pm$8.11) \\
+    \midrule
+    \rowcolor{gray!10} \multicolumn{4}{l}{\textit{Open-sourced Models}} \\
+    QwenVL 2.5 7B & 0 [0, 4.14] & 16.86 [10.49, 25.96] & 7.82 ($\pm$2.45)\\
+    QwenVL 2.5 72B & 0 [0, 3.89] & 23.80 [17.60, 34.84] & 17.50 ($\pm$6.11) \\
+    Gemma 3 27B & 0 [0, 3.85] & 15.36 [9.70, 24.19] & 6.83 ($\pm$5.44) \\
+    % InternVL 2.5 8B & 0 & 8.91 & 2e-5 & 3.83 \\
+    InternVL 3 78B & 0 [0, 4.28] & 18.31 [11.79, 28.11] & 9.34 ($\pm$4.04) \\
+    \midrule
+    \rowcolor{gray!10} \multicolumn{4}{l}{\textit{Fine-tuned Models}} \\
+    QwenVL2.5 7B$_{ft}$  & 4.0 [1.08, 13.22] & 52.45 [39.52, 65.95] & 53.63 ($\pm$10.88) \\
+    \bottomrule
+    \end{tabular}
+    }
+    \vspace{-5pt}
+\end{table}

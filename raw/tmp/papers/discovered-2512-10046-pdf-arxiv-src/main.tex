@@ -1,0 +1,103 @@
+\documentclass{article}
+% \pdfminorversion=7
+\usepackage[square,numbers,compress]{natbib}
+\input{macro}
+
+% ready for submission
+\usepackage[final]{neurips_2025}
+
+
+% to compile a preprint version, e.g., for submission to arXiv, add add the
+% [preprint] option:
+%     \usepackage[preprint]{neurips_2025}
+
+
+% to compile a camera-ready version, add the [final] option, e.g.:
+%     \usepackage[final]{neurips_2025}
+
+
+% to avoid loading the natbib package, add option nonatbib:
+%    \usepackage[nonatbib]{neurips_2025}
+
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+\usepackage{xpatch}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{pifont} % For artistic check/cross symbols
+\usepackage[table]{xcolor}
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+\definecolor{headerblue}{RGB}{242,248,254}
+\definecolor{myPink}{RGB}{228,85,160}
+\usepackage{amsmath}
+\usepackage{enumitem}
+
+\makeatletter
+\xapptocmd{\NAT@bibsetnum}{\setlength{\leftmargin}{0pt}\setlength{\itemindent}{\labelwidth}\addtolength{\itemindent}{\labelsep}}{}{}
+\makeatother
+
+\title{SimWorld-Robotics}
+
+\input{authors}
+
+\begin{document}
+
+\maketitle
+
+\let\thefootnote\relax\footnotetext{*~Equal contribution. \ddag~Equal advising.}
+
+\input{sections/00-abstract}
+
+\input{sections/01-intro}
+
+\input{sections/02-relatedwork}
+
+\input{sections/03-simulator}
+
+\input{sections/04-soc-nav}
+
+\input{sections/06-multiagent}
+
+\section{Conclusion}
+
+We have created a novel embodied AI simulator, SimWorld-Robotics~(\simulationname{}), for synthesizing photorealistic and dynamic urban environments. It can procedurally generate infinite photorealistic urban environments. Additionally, it can populate the environments with pedestrians, vehicles, and robots. By leveraging these features, we have built two new robot benchmarks. One focuses on multimodal robot navigation (\textsc{SimWorld-MMNav}), and the other evaluates multi-robot collaboration in searching tasks (\textsc{SimWorld-MRS}). Our experimental results reveal significant limits in strong VLM-based baselines. Our evaluation also demonstrated the value of finetuning VLMs on large-scale training sets synthesized in our simulator.
+
+\textbf{Limitations and Future Work.} Our current simulator focuses only on outdoor environments. The action space of the human agents, though more diverse than prior simulators, is still limited. In the future, we intend to scale up the action space by leveraging recent human body motion generation models. We also plan to incorporate indoor scenes into \simulationname{}.
+
+\bibliographystyle{plain}
+\bibliography{reference}
+
+\clearpage
+\appendix
+\input{sections/Appendix-SimulationAndBenchmarkComparison}
+% \input{sections/Appendix-RouteGeneration}
+% \input{sections/Appendix-DestinationGeneration}
+% \input{sections/Appendix-CaseStudies}
+% \input{sections/Appendix-PromptTemplates}
+\input{sections/Appendix_MMNav}
+\input{sections/Appendix_MRS}
+\input{sections/Appendix_QualitativeExamples}
+\section{Code Availability Statement}\label{sec:open_source}
+
+The implementation of our system builds on a codebase developed through multi-institutional collaboration, with components that are difficult to anonymize due to dependency structures and prior repository history. To maintain the integrity of the double-blind review process, we have withheld the release of the code at this stage. We are committed to open science and will publicly release the complete codebase, along with detailed documentation and instructions for reproduction, upon acceptance.
+
+\section{LLM Usage Statement}\label{sec:LLM_usage}
+
+We utilize several large multimodal models (VLMs) as core components of our study, including GPT-4o, Gemini 2.5 Flash, Gemini 2.0 Flash, Qwen2.5-VL-72B-Instruct, Qwen2.5-VL-7B-Instruct, InternVL-78B, and Gemma3-27b-it. These models are evaluated within our simulator-based benchmarks to investigate their embodied navigation capabilities and multi-agent communication performance. The LLMs are responsible for interpreting visual-linguistic instructions, reasoning about spatial environments, and generating actions or dialogue.
+
+Furthermore, we fine-tune Qwen2.5-VL-7B-Instruct on our proposed training dataset to assess the effectiveness of task-specific supervision. Since the models play a central role in both methodology and experimental analysis, and significantly influence the reported results, we declare their usage as integral to the core of this research.
+
+\clearpage
+\input{checklist}
+\end{document}
