@@ -18,3 +18,4 @@
 ## [2026-05-02] ingest | pokegym-long-horizon-benchmark
 ## [2026-05-02] ingest | motionscape-dynamic-uav-dataset
 ## [2026-05-02] ingest | worldmap-bootstrapping-world-models
+## [2026-05-02] ingest | fsunav-fast-safe-universal-navigation
