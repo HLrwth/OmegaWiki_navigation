@@ -5,3 +5,4 @@
 ## [2026-05-01] ingest | added papers/think-global-act-local-dual-scale | updated: concepts/topological-map, claims/dual-scale-graph-encoding-improves-vln
 ## [2026-05-02] /init: fan-in complete — 68 papers ingested
 ## [2026-05-02] ingest | spaact-spatially-activated-transition-learning
+## [2026-05-02] ingest | world2minecraft-occupancy-driven-scene-construction

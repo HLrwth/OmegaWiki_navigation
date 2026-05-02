@@ -1,0 +1,1251 @@
+\documentclass{article} % For LaTeX2e
+\PassOptionsToPackage{table}{xcolor}
+% \usepackage{iclr2026_conference,times}
+\usepackage{iclr2026_conference, times}
+
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{math_commands.tex}
+% \usepackage{biblatex}
+% \usepackage{algpseudocode}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{algorithm}
+\usepackage{multirow} 
+\usepackage[noend]{algpseudocode}
+\usepackage{amsmath}
+\usepackage{natbib}
+\usepackage{wrapfig}
+\usepackage{caption}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{soul}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{rotating}
+\usepackage{wrapfig}
+\definecolor{customyellow}{RGB}{210, 160, 60} % 较深黄色
+\usepackage[colorlinks=true,
+            linkcolor=customyellow,
+            citecolor=customyellow,
+            urlcolor=customyellow]{hyperref}
+
+\newcommand{\ori}[1]{{\st{#1}}}
+\newcommand{\gjy}[1]
+{{\color{red}{#1}}}
+\newcommand{\newadd}[1]{{\color{blue}{#1}}}
+
+% \title{World2Minecraft: Occupancy-Driven Scene Construction}
+\title{World2Minecraft: Occupancy-Driven Simulated Scenes Construction}
+
+% Authors must not appear in the submitted version. They should be hidden
+% as long as the \iclrfinalcopy macro remains commented out below.
+% Non-anonymous submissions will be rejected without review.
+
+% \author{
+% Lechao Zhang^1, Haoran Xu^1, Jingyu Gong^1, Xuhong Wang^2, Yuan Xie^{1,3}, Xin Tan^{1,2}\\
+% % \thanks{ Use footnote for providing further information
+% % about author (webpage, alternative address)---\emph{not} for acknowledging
+% % funding agencies.  Funding acknowledgements go at the end of the paper.} \\
+% 1 School of Computer Science and Technology, East China Normal University\\
+% 2 Shanghai AI Laboratory\\
+% 3 Shanghai Innovation Institute\\
+% \texttt{\{hippo,brain,jen\}@cs.cranberry-lemon.edu} \\
+% \And
+% Ji Q. Ren \& Yevgeny LeNet \\
+% Department of Computational Neuroscience \\
+% University of the Witwatersrand \\
+% Joburg, South Africa \\
+% \texttt{\{robot,net\}@wits.ac.za} \\
+% \AND
+% Coauthor \\
+% Affiliation \\
+% Address \\
+% \texttt{email}
+% }
+
+% \author{
+%   Lechao Zhang$^{1,2}$, Haoran Xu$^1$, Jingyu Gong$^1$, Xuhong Wang$^2$, Yuan Xie$^{1,3}$, Xin Tan$^{1,2}$ \thanks{corresponding author}   \\
+%   $^1$School of Computer Science and Technology, East China Normal University \\
+%   $^2$Shanghai Artificial Intelligence Laboratory \\
+%   $3$Shanghai Innovation Institute \\
+%   \texttt{\{51275901049, hrxu, jygong\}@stu.ecnu.edu.cn} \\
+%   \texttt{wangxuhong@pjlab.org.cn, \{yxie, xtan\}@cs.ecnu.edu.cn}
+% }
+\author{
+  Lechao Zhang$^{1}$, Haoran Xu$^1$, Jingyu Gong$^1$, Xuhong Wang$^2$, Yuan Xie$^{1,3}$, 
+  % 1. 修改这里：把 * 直接写进上标里，不要用 \thanks
+  Xin Tan$^{1,2,*}$ 
+  \\
+  $^1$School of Computer Science and Technology, East China Normal University \\
+  $^2$Shanghai Artificial Intelligence Laboratory \\
+  $^3$Shanghai Innovation Institute \\
+  \texttt{\{51275901049, 10235102427\}@stu.ecnu.edu.cn} \\
+  \texttt{wangxuhong@pjlab.org.cn, \{jygong, yxie, xtan\}@cs.ecnu.edu.cn}
+}
+
+% The \author macro works with any number of authors. There are two commands
+% used to separate the names and addresses of multiple authors: \And and \AND.
+%
+% Using \And between authors leaves it to \LaTeX{} to determine where to break
+% the lines. Using \AND forces a linebreak at that point. So, if \LaTeX{}
+% puts 3 of 4 authors names on the first line, and the last on the second
+% line, try using \AND instead of \And before the third author name.
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+\iclrfinalcopy % Uncomment for camera-ready version, but NOT for submission.
+\begin{document}
+\maketitle
+\begingroup
+  \renewcommand{\thefootnote}{\fnsymbol{footnote}} % 临时设为符号模式
+  \footnotetext[1]{Corresponding author.}          % [1] 对应第一个符号即 *
+\endgroup
+\vspace{-15px}
+\begin{abstract}
+\vspace{-10px}
+Embodied intelligence requires high-fidelity simulation environments to support perception and decision-making, yet existing platforms often suffer from data contamination and limited flexibility. To mitigate this, we propose \textit{\textbf{World2Minecraft}} to convert real-world scenes into structured Minecraft environments based on 3D semantic occupancy prediction. In the reconstructed scenes, we can effortlessly perform downstream tasks such as Vision-Language Navigation(VLN). However, we observe that reconstruction quality heavily depends on accurate occupancy prediction, which remains limited by data scarcity and poor generalization in existing models. We introduce a low-cost, automated, and scalable \textbf{\textit{data acquisition pipeline}} for creating customized occupancy datasets, and demonstrate its effectiveness through \textit{\textbf{MinecraftOcc}}, a large-scale dataset featuring 100,165 images from 156 richly detailed indoor scenes. Extensive experiments show that our dataset provides a critical complement to existing datasets and poses a significant challenge to current SOTA methods. These findings contribute to improving occupancy prediction and highlight the value of \textit{\textbf{World2Minecraft}} in providing a customizable and editable platform for personalized embodied AI research. \textbf{Project page:} \url{https://world2minecraft.github.io/}.
+
+\end{abstract}
+\vspace{-10px}
+\section{Introduction}
+\vspace{-5px}
+Embodied intelligence aims to develop intelligent agents that can perceive, understand, and interact within complex environments. Progress in this field depends critically on the availability of high-fidelity, diverse simulation environments supported by robust datasets. Platforms like Habitat~\citep{savva2019habitat} is limited by their reliance on real-world scans, which not only yield scenes with visual and geometric artifacts but uneditable, limiting their utility for agents that need to modify their environment. Minecraft is widely used for reinforcement learning~\citep{cai2023groot, li2025jarvis,cai2024groot,zheng2025mcu,cai2025rocket} for its customizable environments. However, its blocky graphics create a stark reality gap despite recent domain-invariant prompting efforts~\citep{zhao2024learning}. These limitations highlight the need for new simulation platforms that are both highly flexible and editable, and also capable of maintaining visual realism.
+
+Real-to-sim transfer presents an effective approach for this goal. However, current techniques like NeRF~\citep{mildenhall2021nerf} and 3D Gaussian Splatting~\citep{kerbl20233d, ji2025fastlgs, tian2025drivingforward} often yield photorealistic views but uneditable representations that lack physical properties. Similarly, CAD-based methods~\citep{avetisyan2019scan2cad, gumeli2022roca, tyszkiewicz2022raytran, murali2017indoor} yield clean scenes but require precise instance segmentation and can not be directly used for downstream tasks. To reconcile realism with interactability, we utilize 3D semantic occupancy~\citep{cao2022monoscene}. Unlike implicit fields, its discrete voxel structure naturally aligns with Minecraft blocks. This compatibility enables the direct translation of real-world scenes into editable, physically grounded environments, bypassing complex mesh-to-block conversions.
+
+Inspired by this, we propose \textit{\textbf{World2Minecraft}}, a framework that reconstructs real-world scenes as high-quality Minecraft environments by leveraging 3D semantic occupancy prediction as shown in Figure~\ref{fig:World2Minecraft}. In contrast to existing methods, our approach is cost-effective, yields readily editable scenes, and is directly applicable to downstream tasks such as Vision-Language Navigation (VLN)~\citep{anderson2018vision, gu2025doraemon}. The framework operates by first predicting single-frame 3D semantic occupancy, then integrating multi-frame observations via camera parameters~\citep{wu2024embodiedocc} to build a unified semantic occupancy field of the complete scene. The resulting representation can be refined via a developed visual tool(as shown in Appendix~\ref{appendix:vis_tool}) before generating construction instructions for Minecraft. Executing these instructions faithfully reproduces the high-fidelity scene in Minecraft.
+
+After reconstructing real-world scenes in Minecraft, we conducted extensive experiments on downstream VLN tasks. To this end, we constructed \textbf{\textit{MinecraftVLN}}, a dataset composed of 1,059 samples from our reconstructed scenes, augmented with 2,483 additional samples from community-created large-scale scenes to increase scale and diversity. We defined two subtasks—\textbf{Next-View} and \textbf{Next-Action}—and fine-tuned Qwen2.5-VL-3B~\citep{bai2025qwen2} and Qwen2.5-VL-7B~\citep{wang2024qwen2} on each, achieving notable performance gains. Real-time navigation was successfully demonstrated by employing Gemini-2.5-Pro~\citep{comanici2025gemini} as the controller for an agent in the reconstructed Minecraft environments. However, the reconstruction quality remained sub-optimal for practical use. We identified that accurate semantic occupancy prediction is critical to reconstruction fidelity and scalability, yet it faces two major limitations: (1) heavy reliance on large-scale, expensively annotated data~\citep{DBLP:conf/iros/SzeMK25}, and (2) dataset constraints such as limited diversity, poor coverage, and sensor noise~\citep{liu2023fully}, which hinder model generalization in complex real-world scenarios.
+
+% After converting real-world scenes into Minecraft environments, we manually refined the structures and conducted extensive experiments on downstream tasks such as Vision-Language Navigation(VLN)~\citep{anderson2018vision}. To support VLN tasks, we collected and constructed a new dataset named \textit{\textbf{MinecraftVLN}}, which consists of 1,079 navigation trajectories from reconstructed scenes. However, due to the limited scale of most reconstructed environments, we also incorporated an additional 2,722 trajectories from community-created, large-scale Minecraft maps to better accommodate demanding navigation tasks. Then, we defined two subtasks—\textbf{Next-View} and \textbf{Next-Action}—and fine-tuned the Qwen2.5-VL-3B~\citep{bai2025qwen2} and Qwen2.5-VL-7B~\citep{wang2024qwen2}  separately on each, which yielded significant performance improvements. Subsequently, we deployed Genemi-2.5-flash-pro~\citep{comanici2025gemini} to actively control a Minecraft agent and perform navigation in real time.
+
+% However, we found that the reconstruction results were sub-optimal for real-world application. We observed that this is primarily because the quality of scene reconstruction heavily relies on accurate semantic occupancy prediction, which directly determines the fidelity of geometric recovery and the scalability of the reconstructed environment. The performance of the scene semantic occupancy prediction is limited by two key factors: (1) it relies on large amounts of accurately annotated data for training, and the cost of creating such datasets is extremely high \citep{sze2025minkocc}, (2) most existing datasets suffer from issues such as limited scene variety, poor coverage, and significant noise caused by early-generation sensors \citep{liu2023fully}, leading to insufficient model generalization and difficulty in handling the complexity and diversity of the real world.
+
+% To improve the generalization ability of current scene occupancy prediction methods for real-to-simulated embodied environment construction, we propose the \textit{\textbf{MinecraftOcc}} dataset. This dataset covers approximately 1,600 rooms from 156 finely crafted scenes, and provides 100,165 images collected from diverse continuous perspectives in a ``roomtour'' manner. Each image is accompanied by complete camera intrinsic and extrinsic parameters. Leveraging the high customization ability of Minecraft mods, we constructed highly realistic indoor environments featuring complex multi-level structures, detailed furniture (such as bookshelves and stairs), and irregular layouts. We also achieved flexible control over various attributes, including scene type (e.g., villas, apartments), object density, material textures, and dynamic lighting. By incorporating physically based rendering mods, we significantly enhanced visual realism, effectively mitigating the domain gap between synthetic data and real-world scenes.
+
+% Notably, experimental results indicate that current mainstream occupancy prediction methods perform poorly on this dataset, revealing significant limitations in generalization and highlighting both the challenging nature and research value of MinecraftOcc. More importantly, MinecraftOcc effectively enriches established real-world benchmarks like NYUv2~\citep{silberman2012indoor} by providing additional geometric and semantic diversity when used as complementary training data. This dual evidence confirms that our dataset is not only a valuable benchmark for identifying model weaknesses but also a potent resource for enhancing model generalization, offering a crucial pathway toward advancing occupancy prediction algorithms. This offers an important opportunity to advance occupancy prediction and related algorithms.
+To advance the generalization of scene occupancy prediction, we introduce a novel, low-cost, and automated pipeline for generating customized semantic occupancy datasets, which significantly reduces the traditional reliance on expensive manual annotation or limited real-world scans. We demonstrate its effectiveness through \textit{\textbf{MinecraftOcc}}, a large-scale dataset produced by this pipeline, featuring 100,165 high-resolution images captured from continuous roomtour across 156 richly detailed indoor scenes constructed in Minecraft. By leveraging mods for physically-based rendering and precise layout control, we automatically generate visually realistic environments with complex structures, diverse objects, and dynamic lighting, effectively narrowing the sim-to-real gap. Experiments show that current occupancy models perform poorly on \textit{\textbf{MinecraftOcc}}, revealing clear generalization limits. Moreover, when used as auxiliary training data, it enhances performance on real-world benchmarks like NYUv2\citep{silberman2012indoor}, confirming its dual role as a challenging benchmark and an effective data augmentation resource for improving model robustness. In summary, the main contributions of this paper are as follows:
+\begin{itemize}
+\item We introduce \textit{\textbf{World2Minecraft}}, a pipeline for real-world scene reconstruction in Minecraft via semantic occupancy prediction.
+\item We conduct VLN task within the reconstructed scenes, during which we construct the \textit{\textbf{MinecraftVLN}} dataset to validate the practical utility of our approach.
+\item We propose an automated pipeline for semantic occupancy data generation, and present the large-scale \textit{\textbf{MinecraftOcc}} benchmark, which exposes the generalization limits of existing methods and serves as effective training data for enhancing robustness.
+\end{itemize}
+
+% In summary, the main contributions of this paper are as follows:
+
+% \begin{itemize}
+%     \item We introduce \textit{\textbf{World2Minecraft}}, a method for reconstructing real-world scenes in Minecraft using semantic occupancy prediction;
+%     \item We collected the \textit{\textbf{MinecraftVLN}} dataset and conducted VLN tasks in Minecraft, demonstrating the usability of the reconstructed scenes;
+%     \item We propose the \textit{\textbf{MinecraftOcc}} dataset, characterized by diverse scenes and high realism, to support 3D reconstruction and simulation research;
+%     \item Through experimental analysis, revealing the generalization limitations of existing occupancy prediction methods and establishing \textit{\textbf{MinecraftOcc}} as a benchmark dataset, offering new directions for future research.
+% \end{itemize}
+\vspace{-15px}
+\section{Related work}
+\vspace{-5px}
+\subsection{Data-Driven 3D Scene Generation}
+\vspace{-5px}
+In embodied intelligence research, real-to-sim transfer—converting real-world scenes into simulated environments—remains a critical yet challenging task. Generative approaches, such as 3D-GPT~\citep{sun20253d}, SceneCraft~\citep{yang2024scenecraft} and Styleshot~\citep{gao2025styleshot}, excel in creating novel content from abstract inputs but not designed to faithfully reconstruct specific, existing real-world locations.While WonderWorld~\citep{yu2025wonderworld} generates 3D worlds from a single image but lack the semantic decomposability and editability. Similarly, CAD-based methods~\citep{avetisyan2019scan2cad, gumeli2022roca, tyszkiewicz2022raytran, murali2017indoor} yield clean and lightweight scene representations. However, they rely heavily on precise instance segmentation and accurate scale alignment between the retrieved CAD models and the real-world scene, which hinders their direct application in downstream tasks.  Recent methods like LiteReality~\citep{huang2025litereality} simplify real-to-virtual conversion, yet remain limited in object and scene diversity, and cannot be directly used for downstream tasks. We propose a low-cost and easily editable method for real-to-sim conversion by leveraging occupancy prediction, enabling the direct application of reconstructed environments to downstream tasks like VLN in Minecraft.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1.0\textwidth]{fig/fig_method.pdf}
+\caption{\textbf{Framework of World2Minecraft}, which illustrates the process of reconstructing real-world scenes into Minecraft environments and conducting navigation within these scenes. 1) For the transfer reality to Minecraft, RGB images are input into the occupancy prediction model, which is then postprocessed to generate instructions for reconstruction in Minecraft. 2) VLN tasks involving Next-View and Next-Action are performed within the reconstructed scenes.}
+    \label{fig:World2Minecraft}
+    \vspace{-15px}
+\end{figure}
+
+\subsection{Indoor 3D Occupancy Prediction Dataset}
+\vspace{-5px}
+% 3D occupancy prediction is essential for comprehensive indoor scene understanding, with numerous methods~\citep{roldao2020lmscnet, li2020anisotropic, chen20203d, cao2022monoscene, yao2023ndc, yu2024monocular, jiang2024symphonize} advancing dense 3D semantic inference from limited inputs. The development of such models, however, heavily relies on large-scale and high-quality annotated datasets. Among these, NYUv2~\citep{silberman2012indoor} provides RGB-D images with semantic labels. More recently, OccScanNet~\citep{yu2024monocular}, built upon ScanNet~\citep{dai2017scannet}, offers large-scale voxel-level occupancy and semantics. Concurrently, the EmbodiedOcc \citep{wu2024embodiedocc} introduced the EmbodiedOcc-ScanNet, specifically designed for online 3D occupancy prediction in embodied intelligence scenarios. For subsequent innovations such as EmbodiedOcc++ \citep{wang2025embodiedocc++}, which further incorporates geometric regularization to enhance structural accuracy. However, these real-world scan-based datasets face inherent limitations, including sensor noise, sparse annotations, and constrained object diversity, while being costly and time-consuming to produce. In contrast, our approach leverages Minecraft's programmable environment to automatically generate large-scale, high-fidelity voxel occupancy data with rich semantics, drastically reducing annotation costs and enabling scalable, diverse data synthesis.
+3D semantic understanding is a fundamental task in computer vision, with extensive research focused on point cloud segmentation~\citep{gong2021omni, gong2021boundary, sun2024uni} and 3D occupancy prediction. However, the development of accurate models is hampered by the scarcity of large-scale, high-quality annotated data. Existing datasets, such as NYUv2~\citep{silberman2012indoor}, OccScanNet~\citep{yu2024monocular}, and EmbodiedOcc-ScanNet~\citep{wu2024embodiedocc}, are typically derived from real-world scans. They consequently suffer from limitations including sensor noise, sparse annotations, and constrained object diversity, while being costly and time-consuming to produce. These challenges underscore the need for a more efficient data creation paradigm. In response, we propose an automated and labor-efficient pipeline for synthesizes high-fidelity voxel occupancy at a fraction of the cost, enabling scalable and diverse data generation for robust model training.
+
+\vspace{-10px}
+\subsection{Embodied intelligence Research in Minecraft}
+\vspace{-5px}
+Minecraft has been widely used for embodied intelligence and reinforcement learning research~\citep{cai2025scalable,zheng2025mcu,cai2024groot,wang2023describe}, with many works built upon MineStudio~\citep{cai2024minestudio}, a streamlined open-source framework that unifies simulation and data management. To this end, ROCKET-1 \citep{cai2025rocket} leverages visual-temporal context prompting to master open-world interactions, JARVIS-VLA \citep{li2025jarvis} post-trains large-scale vision-language models to perform diverse in-game tasks with keyboards and mouse, and GROOT \citep{cai2023groot} learns to follow instructions by watching gameplay videos. Despite these advances, all these approaches operate in Minecraft's native blocky visuals, which exhibit a substantial reality gap compared to real-world scenes. To address this limitation, we integrate high-fidelity community mods, significantly narrowing the visual and structural gap and providing a more effective simulation environment for embodied intelligence.
+
+\vspace{-12px}
+\section{Method}
+% \subsection{Minecraft World Generation from Real Observations}
+% This section introduces the construction process of the Embodied Minecraft Agent Benchmark, which mainly consists of two parts: Section 4.1 describes the construction of the 3D occupancy data, and Section 4.2 presents the development of the Minecraft-based Vision-Language Navigation task.
+\vspace{-10px}
+\subsection{Preliminaries}
+\vspace{-5px}
+Minecraft serves as a valuable platform for embodied AI research due to its voxel-based, spatially discretized world and consistent physical mechanics. However, the vanilla game presents limitations for perception-related tasks, including a significant visual domain gap from reality, limited semantic diversity of blocks, and simplistic indoor structures. To address these issues, we developed a customized environment using different mods, including \textit{WorldEdit}, \textit{Screen with Coordinates} and \textit{TMEO}. A detailed introduction to the standard environment and our modifications is provided in Appendix~\ref{appendix:Preliminaries}.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=1.0\textwidth]{fig/fig_vln_dataset.pdf}
+\caption{\textbf{Dataset Construction Pipeline for MinecraftVLN}. We segment roomtour sequences into valid trajectories, then generate instruction-following Question-Answer pairs using the collected coordinates and orientations to construct Next-View and Next-Action dataset.}
+\label{fig:vln_dataset}
+\end{figure*}
+
+\subsection{World2Minecraft: Transfer Reality to Minecraft}
+\label{sec:World2Minecraft}
+We propose \textit{\textbf{World2Minecraft}}, a framework that converts real-world scenes into Minecraft via 3D semantic occupancy prediction (Fig. \ref{fig:World2Minecraft}(1)). As detailed in Algorithm \ref{alg:scene_reconstruction} (Appendix \ref{appendix:algorithm}), our method establishes an end-to-end pipeline from multi-view perception to executable Minecraft commands. The core of our method addresses 3D semantic occupancy prediction from a sequence of first-person images $\mathcal{I} = \{I_1, I_2, \dots, I_N\}$ along with their corresponding camera intrinsic parameters $\mathcal{K}$. First, we employ a monocular predictor $\mathcal{F}_{\text{mono}}$ that generates per-view semantic occupancy grids $\mathcal{O}^{i}_{\text{mono}}$ from individual RGB images, where each voxel is assigned a semantic label from C total classes:
+\begin{equation}
+\mathcal{O}^{i}_{\text{mono}} = \mathcal{F}_{\text{mono}}(I_i, \mathcal{K}) \in \{0, 1, \dots, C-1\}^{X \times Y \times Z}.
+\label{eq:mono}
+\end{equation}
+
+When the per-image occupancy predictions are obtained, we leverage camera extrinsic parameters $\mathcal{E}$ to merge them into a unified 3D semantic representation $\hat{\mathcal{O}}_{\text{scene}}$: 
+\begin{equation}
+\hat{\mathcal{O}}_{\text{scene}} = \mathcal{F}_{\text{embodied}}\left(\{ \mathcal{O}^{i}_{\text{mono}} \}_{i=1}^{N}, \mathcal{K}, \mathcal{E}\right) \in \{0, 1, \dots, C-1\}^{X \times Y \times Z}
+\label{eq:emb}
+\end{equation}
+To identify potential object centers, we first convert the multi-class semantic grid $\hat{\mathcal{O}}_{\text{scene}}$ into a binary occupancy grid $\hat{\mathcal{O}}_{\text{binary}}$, where voxels corresponding to any object class are marked as 1 and empty voxels as 0. We then compute a local occupancy density map $\mathcal{D}$ on this binary grid by applying a 3D convolution with a uniform kernel $\mathbf{K} \in \mathbb{R}^{k \times k \times k}$. Potential centers $\mathcal{C}$ are identified by applying a density threshold $\tau$:
+\begin{equation}
+\mathcal{C} = \left\{ \mathbf{v} \ \middle| \ \mathcal{D}(\mathbf{v}) \geq \tau, \mathcal{D} = \mathbf{K} * \hat{\mathcal{O}}_{\text{binary}}, \mathbf{v} \in \hat{\mathcal{O}}_{\text{scene}}\right\}
+\end{equation}
+where $*$ denotes the 3D convolution, and $\mathbf{v} = (x, y, z)$ represents voxel coordinates.These initial center points $\mathcal{C} = \{\mathbf{c}_j\}_{j=1}^{M}$ are often redundant. To obtain a accuarte and representative set of object locations, we cluster these points using the DBSCAN~\citep{ester1996density} algorithm. Clustering is performed independently for the center points within each semantic class. This ensures that points with different semantic labels are not grouped together, preserving the categorical integrity of objects. It groups points based on a distance threshold $\eta$, using the L2 norm as the metric. Each resulting cluster is then represented by its centroid, forming a refined set of centers $\mathcal{C}'$:
+% \begin{equation}
+% \mathcal{C}' = \left\{ \frac{1}{|\mathcal{G}_k|} \sum{\mathbf{c} \in \mathcal{G}_k} \ \middle| \ \mathcal{G}_k(\boldsymbol{\mu}_k) = \left\{ \mathbf{c} \in \mathcal{C} \ \middle| \ |\mathbf{c} - \boldsymbol{\mu}_k|_2 \leq \eta \right\}\right\}
+% \end{equation}
+\begin{equation}
+\mathcal{C}' = \left\{ \frac{1}{|\mathcal{G}_{\mu}|} \sum{\mathbf{v} \in \mathcal{G}_{\mu}} \ \middle| \ \mathcal{G}(\mu) = \left\{ \mathbf{v} \in \mathcal{C} \ \middle| \ |\mathbf{v} - {\mu}|_2 \leq \eta \right\}, \mu \in \mathcal{C} \right\}
+\end{equation}
+% This process yields a refined set of centers $\mathcal{C}' = \{\mathbf{c}'_k\}_{k=1}^{K}$ ($K \leq M$), where each centroid represents a distinct object instance. This clustered representation is subsequently translated into Minecraft building commands by mapping the semantic label at each centroid's location to appropriate Minecraft blocks. Finally, these commands are executed within Minecraft to render the complete virtual scene.
+
+
+This process yields a refined set of centers $\mathcal{C}' = \{\mathbf{c}'_k\}_{k=1}^{K}$ ($K \leq M$), where each centroid identifies a distinct object instance. Before final rendering, to ensure geometric fidelity, we employ a retrieval-based matching mechanism. Specifically, we align each instance's occupancy grid $\mathcal{O}_k$ with a candidate furniture library $\mathcal{L} = \{ \mathbf{T}_j \}_{j=1}^{M}$. We address orientation ambiguity by iterating through a discrete set of rotation angles $\delta$, selecting the optimal template and rotation that maximize spatial overlap:
+
+\begin{equation}
+    (j^*, \delta^*) = \operatorname*{argmax}_{j, \delta} \frac{| \mathcal{O}_k \cap \text{Rot}(\mathbf{T}_j, \delta) |}{| \mathcal{O}_k \cup \text{Rot}(\mathbf{T}_j, \delta) |}
+\end{equation}
+
+Once the optimal geometric representations are retrieved, they are translated into Minecraft building commands to render the complete virtual scene.
+
+
+\subsection{Enabling VLN in Minecraft}
+\textbf{Preparations.} To conduct VLN in the reconstructed scene within Minecraft, we reconstructed all real-world indoor scenes from the validation set of EmbodiedOcc-ScanNet dataset~\citep{wu2024embodiedocc} in Minecraft. Due to the limited accuracy of current prediction models, we selected 15 scenes for manual refinement to ensure high fidelity. However, we observed that the limited scale of the reconstructed scenes resulted in a navigation dataset with relatively short and simple instructions. To address this, we incorporated 5 additional community-created Minecraft scenes, thereby increasing the complexity and diversity of the instruction set (as shown in Figure~\ref {fig:instruction_length_dist} and Table \ref{tab:instruction_stats}). An agent was subsequently directed to perform room tours within these 20 selected scenes, generating a series of image sequences annotated with positions and orientations. 
+
+\textbf{MinecraftVLN Dataset Construction.} As shown in Figure \ref{fig:vln_dataset}, the dataset was constructed by processing trajectories from the roomtour image sequence to extract meaningful navigation segments. Human annotators provided detailed textual descriptions for each segment. Using a question-answering template, we generated 3,801 items in total(as shown in Table \ref{tab:dataset_stats}): 1,059 samples (\textit{\textbf{Base}}) from the real-world reconstructed scenes and 2,483 samples (\textit{\textbf{Extend}}) from the community-created scenes. The combined dataset (\textit{\textbf{Combined}}) merges the aforementioned \textit{\textbf{Base}} and \textit{\textbf{Extend}} sets. 
+
+The \textit{\textbf{MinecraftVLN}} dataset includes two distinct tasks: 1)\textbf{Next-View Prediction}: The agent receives a natural language instruction and a sequence of three historical images. It must first localize its current navigation step based on the instruction and visual context, and then predict the next most probable view. 2)\textbf{Next-Action Prediction}: Given the instruction and the current view, the agent identifies its current progress within the instruction and predicts the next action (e.g., move forward, turn left) to comply with the instruction.
+
+\textbf{Conduct VLN in Minecraft.}
+We conducted experiments in two key directions. First, we fine-tuned Qwen2.5-VL~\citep{wang2024qwen2, bai2025qwen2} on the \textit{\textbf{MinecraftVLN}}. Second, we deployed Gemini-2.5-Pro~\citep{comanici2025gemini} for direct embodied navigation control in Minecraft. Detailed experimental setups and results are presented in Sec.~\ref{exp:VLN}.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=1.0\textwidth]{fig/fig_dataset_occ.pdf}
+\caption{\textbf{Dataset Construction Pipeline for MinecraftOcc}. We record coordinate data during roomtour, divide the viewpoint into two yaw-based cases to define view regions(the yellow indicates invisible areas; green indicates visible areas), and extract semantic occupancy from map data.}
+\label{fig:fig_dataset_occ}
+\end{figure*}
+
+\subsection{MinecraftOcc dataset construction}
+In this section, we will detail our automated semantic occupancy generation pipeline and the MinecraftOcc dataset built upon it.
+
+\textbf{Problem Definition.} The 3D occupancy prediction task (as detailed in Sec. \ref{sec:World2Minecraft}) infers the geometric and semantic structure of a scene from a set of first-person images $\mathcal{I}$, along with their camera intrinsic parameters $\mathcal{K}$ and extrinsic parameters $\mathcal{E}$.
+
+% \textbf{Image and Camera Parameter Acquisition.} 
+% As shown in Figure \ref{fig:fig_dataset_occ}, we employ the automated mod tool \textit{Screen with Coordinates} for data acquisition. It automatically records the player's position and orientation (as 3D pose and Euler angles) while simultaneously capturing first-person screenshots at a fixed time interval. From this paired data, we compute the intrinsic and extrinsic matrices of the camera for each image. The intrinsic matrix $\mathcal{K}$ is determined by the virtual camera's Field of View (FOV) and the image dimensions $(W, H)$.
+% \begin{equation}
+% K = \begin{bmatrix} f_x & 0 & c_x \\ 0 & f_y & c_y \\ 0 & 0 & 1 \end{bmatrix}
+% \end{equation}
+% Here, the focal lengths $f_x, f_y$ and the principal point $(c_x, c_y)$ are derived from the horizontal FOV, denoted as $\alpha$:
+% \begin{equation}
+% f_x = f_y = \frac{W}{2 \tan(\alpha/2)}, \quad c_x = \frac{W}{2}, \quad c_y = \frac{H}{2}
+% \end{equation}
+
+% The extrinsic matrix $\mathcal{E}$ defines the transformation from the camera coordinate system to the world frame. It is constructed from the camera's position $\mathbf{p} = (x_p, y_p, z_p)^T$ and its orientation (yaw $\theta$, pitch $\phi$).
+% \begin{equation}
+% \mathcal{E} = \begin{bmatrix}
+% \mathbf{R} & \mathbf{p} \\
+% \mathbf{0}^T & 1
+% \end{bmatrix}
+% \end{equation}
+
+% The rotation matrix $\mathbf{R}$ is calculated from the yaw angle $\theta$ and pitch angle $\phi$ as a sequential product of two matrices: a pitch rotation $\mathbf{R}_{\text{pitch}}$  representing a rotation around the X-axis and a yaw rotation $\mathbf{R}_{\text{yaw}}$ representing a rotation around the Y-axis. The order of this multiplication is crucial, as detailed in Appendix \ref{appendix:img_and_parameter_acuisition}.
+% \begin{equation}
+%     \mathbf{R} = \mathbf{R}_{\text{pitch}} \cdot \mathbf{R}_{\text{yaw}}
+% \end{equation}
+
+\textbf{Image and Camera Parameter Acquisition.} 
+To acquire our dataset, we used an automated mod tool, \textit{Screen with Coordinates}, which simultaneously captures first-person screenshots and records the corresponding camera pose (3D position and orientation). With this paired data of images and poses, we compute the corresponding intrinsic and extrinsic camera matrices for each image. The detailed methodology for deriving these matrices from the virtual camera's Field of View (FOV), position, and orientation is elaborated in Appendix~\ref{appendix:img_and_parameter_acuisition}.
+
+\textbf{Single-Image Occupancy Extraction Strategy.} To generate semantic occupancy labels for each image, we define a fixed-size 3D spatial volume $\mathcal{V}$, with a minimum corner $\mathbf{v}_{\min}$ and a maximum corner $\mathbf{v}_{\max}$. To accurately define the 3D spatial region based on the player's viewpoint, we categorize the player's yaw angle $\theta$ into two fundamental cases (in fact, all possible viewpoints can be ultimately categorized into these two cases) based on its orientation relative to the world grid: axis-aligned(as shown \textit{Case 1} in  Figure \ref{fig:fig_dataset_occ}), where the viewpoint is parallel to a coordinate axis, and diagonal(as shown \textit{Case 2} in  Figure \ref{fig:fig_dataset_occ}), where the viewpoint is directed along a 45-degree angle to the axes. For the axis-aligned case, we set the player's position $P_{\text{player}} = (x_p, y_p, z_p)$  as the center of the $\mathcal{V}$'s back face. For the diagonal case, we set the $P_{\text{player}}$  as the volume's minimum corner $\mathbf{v}_{\min}$. This logic is formalized by the calculation function $f$:
+\begin{equation}
+(\mathbf{v}_{min}, \mathbf{v}_{max}) = f(P_{player}, \theta, w, h, d)
+\end{equation}
+% where $(w, h, d)$ are the dimensions of the volume. The set of all integer voxel coordinates $\mathbf{v}$ within this region is then:
+% \begin{equation}
+% \mathcal{V} = \{ \mathbf{v} \in \mathbb{Z}^3 \mid \mathbf{v}_{min} \le \mathbf{v} \le \mathbf{v}_{max} \}
+% \end{equation}
+where $(w, h, d)$ are the dimensions of the volume, and each point $v \in \mathcal{V}$ satisfies the boundary constraints $v_{\text{min}} \leq v \leq v_{\text{max}}$.
+
+Due to the discrete nature of Minecraft's space, diagonal views often suffer from significant voxel loss at the periphery. To mitigate this, we designed a viewpoint-aware fallback strategy. This strategy supplements structural information from slightly adjusted neighboring viewpoints based on the original view, significantly enhancing the completeness of the data labels and improving stability and robustness during training. Specifically, we apply a correctional offset, $\boldsymbol{\epsilon}$, to the bounding box corners $\mathbf{v}_{\min}$ and $\mathbf{v}_{\max}$:
+\begin{equation}
+\begin{aligned}
+    \mathbf{v}'_{\min} &= \mathbf{v}_{\min} + \boldsymbol{\epsilon} \\
+    \mathbf{v}'_{\max} &= \mathbf{v}_{\max} + \boldsymbol{\epsilon}
+\end{aligned}
+\end{equation}
+This adjustment expands the player's visible range, resulting in a field of view that more accurately reflects their actual perspective, while sacrificing only a minimal portion of the depth-of-field area—a negligible loss in terms of overall visual coverage.
+
+% \begin{table}[!t]
+% \centering
+% \caption{Comparison between MinecraftOcc, NYUv2, and OccScanNet across different aspects. For image quality metrics: $\downarrow$ indicates lower is better, $\uparrow$ indicates higher is better.}
+% \resizebox{\textwidth}{!}{
+% \begin{tabular}{lccccccc}
+% \toprule
+% Dataset & Num of Scenes & Num of Image & Image Resolution & Num of Class & NIQE $\downarrow$ & PIQE $\downarrow$ & LV $\uparrow$ \\
+% \midrule
+% NYUv2 & 464 & 1,449 & $640 \times 480$ & 13 & 14.96 & 47.40 & 57,369 \\
+% OccScanNet & 674 & 65,119 & $640 \times 480$ & 13 & 17.63 & 58.78 & 10,352 \\
+% MinecraftOcc & 156(about 1,000 rooms) & 100,165 & $1920 \times 1129$ & 1,452 & 9.97 & 45.23 & 274,305 \\
+% \bottomrule
+% \end{tabular}
+% }
+% \label{tab:dataset_comparison}
+% \end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Comparison between MinecraftOcc, NYUv2, and OccScanNet across key statistics.}
+\label{tab:dataset_comparison}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Dataset} & \textbf{Num. of Images} & \textbf{Num. of Scenes} & \textbf{Num. of Classes} & \textbf{Total Semantic Voxels} & \textbf{Avg. Voxels per Scene} & \textbf{Image Resolution} \\
+\midrule
+NYUv2 & 1,449 & 464 & 13 & 10,786,528 & $\sim$23.2K & $640 \times 480$ \\
+OccScanNet & 65,119 & 674 & 13 & 201,215,233 & $\sim$298.5K & $640 \times 480$ \\
+MinecraftOcc & 100,165 & 156 ($\sim$1,000 rooms) & 1,452 & 733,280,256 & $\sim$4.7M & $1920 \times 1129$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+
+
+
+\textbf{Occupancy Semantic Data Construction.}
+To obtain semantic labels, we utilized the \textit{WorldEdit} mod to extract the block types at these coordinates from the map data. This can be viewed as querying a world-map function, $M_{world}$, which maps any coordinate $\mathbf{v}$ to a semantic label $s$ from a set of all possible block types $\mathcal{S} = \{ \text{air, stone, wood, ...} \}$, which allowed us to construct the final voxel-level semantic occupancy representation, a grid $O$: 
+\begin{equation}
+ s_{\mathbf{v}} = M_{world}(\mathbf{v}), \quad \forall \mathbf{v} \in \mathcal{V}
+\end{equation}
+\begin{equation}
+    O = \{ s_{\mathbf{v}} \mid \mathbf{v} \in \mathcal{V} \}
+\end{equation}
+
+% \textbf{Viewpoint Projection and Redundancy Removal.}
+% % To further improve label quality, we introduced a redundancy removal mechanism based on camera projection. In early versions of the dataset, the occupancy regions associated with an image occasionally included irrelevant space outside the camera’s field of view, which introduces noise. Therefore, we use the camera's intrinsic and extrinsic parameters to project the 3D voxel grid onto the image plane. Voxels projected outside the image boundaries were removed from the labels to ensure that the final 3D occupancy labels precisely align with the image’s field of view, eliminating redundancy and avoiding label misalignment.
+% To further improve label quality, we introduce a \textbf{view frustum culling} mechanism based on camera projection. In early versions of the dataset, the occupancy regions associated with an image occasionally included irrelevant space outside the camera’s field of view, which introduces noise. Therefore, we use the camera's intrinsic and extrinsic parameters to project the 3D voxel grid onto the 2D image plane. Let $\pi: \mathbb{R}^3 \to \mathbb{R}^2$ be the camera projection function, which utilizes the intrinsic $\mathcal{K}$ and extrinsic $\mathcal{E}$ matrices to map a world coordinate point $\mathbf{v}$ to image coordinates $\mathbf{u}$. We retain only those voxels that project within the image boundaries. The final set of visible voxels, $\mathcal{V}_{\text{visible}}$, is defined as:
+% \begin{equation}
+% \mathcal{V}_{\text{visible}} = \{ \mathbf{v} \in \mathcal{V} \mid \pi(\mathbf{v}, \mathcal{E}, \mathcal{K}) \in [0, W] \times [0, H] \}
+% \end{equation}
+% By removing voxels that project outside the image, we ensure that the final 3D occupancy labels are precisely aligned with the image's field of view, thereby eliminating redundancy and preventing label misalignment.
+
+% \textbf{Furniture Replacement and Semantic Enhancement}
+% To enhance semantic diversity and recognition accuracy in occupancy labels, we replaced certain furniture blocks in the TMOE mod whose collision volumes were inadequately defined. These incomplete or imprecise collision models hindered the accurate generation of occupancy labels, especially in tasks requiring precise spatial understanding. Following principles of semantic consistency and visual identifiability, we replaced common furniture items such as tables, chairs, beds, and cabinets with model blocks featuring precise and well-defined geometric structures. We then recollected the occupancy labels for these updated regions. The final dataset includes most common indoor furniture, providing richer supervision signals for the model and establishing a solid data foundation for subsequent occupancy prediction and object navigation tasks.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=1.0\textwidth]{fig/fig_constructed_result.pdf}
+\caption{The reconstruction results from reality to Minecraft are presented above. As we can observe that from View 1 to View 3, the Reality row and the Minecraft row demonstrate a high degree of consistency. The Prediction column displays the predicted occupancy views from different perspectives of the same scene, while the corresponding reconstructed scenes in the Construction column align well with them.}
+    \label{fig:constructed result}
+\end{figure*}
+
+\vspace{-10px}
+\section{Experiments}
+\vspace{-5px}
+\subsection{Experimental Setup}
+\vspace{-5px}
+\textbf{Datasets.} Our experimental setup employs multiple datasets to evaluate different aspects of the proposed method and dataset. We employ the EmbodiedOcc-ScanNet dataset~\citep{wu2024embodiedocc} to train occupancy prediction model, which is the core of the \textbf{\textit{World2Minecraft}}. For evaluating downstream task performance, we introduce the \textbf{\textit{MinecraftVLN}} dataset including Next-View and Next-Action. We also introduce \textbf{\textit{MinecraftOcc}} to evaluate the existing methods and employ the NYUv2 dataset for comparative analysis and mixed-training experiments.
+
+\textbf{Evaluation Metrics.} We employ standard metrics for each aspect of our evaluation: Accuracy for the VLN task, mean Intersection over Union (mIoU) and Intersection over Union (IoU) for occupancy prediction, and no-reference image quality metrics including Natural Image Quality Evaluator (NIQE), Perception-based Image Quality Evaluator (PIQE), and Laplacian Variance (LV) to assess dataset realism (see Appendix~\ref{appendix:quality_metrics} for details).
+\vspace{-10px}
+\subsection{The Results of World2Minecraft}
+\label{sec:result_world2minecraft}
+\textbf{Implementation Details.} We employed the pre-trained EmbodiedOcc~\citep{wu2024embodiedocc} model to reconstruct real-world scenes from the full validation set of EmbodiedOcc-ScanNet~\citep{wu2024embodiedocc} in Minecraft. From these reconstructions, we selected 30 scenes for meticulous manual refinement to enhance their structural completeness and visual quality. Among these, 15 high-quality scenes were chosen to construct the \textbf{\textit{MinecraftVLN}} dataset, which also serves as the platform for developing and evaluating embodied navigation agents controlled by large language models. As the initial automated reconstructions were suboptimal due to inherent model limitations, manual refinement effectively restored geometrically consistent layouts, particularly in the accurate placement of modern indoor furniture, as demonstrated in the resulting scenes.
+
+\textbf{Analysis.} The reconstruction results from reality to Minecraft are presented in Figure \ref{fig:constructed result}. As we can observe that from View 1 to View 3, the Reality row and the Minecraft row demonstrate a high degree of consistency. The Prediction column displays the predicted occupancy views from different perspectives of the same scene, while the corresponding reconstructed scenes in the Construction column align well with them, which collectively demonstrates the effectiveness of our \textbf{\textit{World2Minecraft}} pipeline.
+
+% --- 修改後的表格程式碼 ---
+\begin{table*}[!t]
+\centering
+\caption{Across three distinct MinecraftVLN settings, the performance (Accuracy) of Qwen2.5-VL models (3B and 7B) on Next-View and Next-Action tasks under No Training, SFT, and RFT conditions is evaluated.}
+\label{exp_vln} % <-- 修正1：將 \label 移至 \caption 之後，確保引用正確
+
+% \vspace{-5px}
+\renewcommand{\arraystretch}{0.9}
+% \small % <-- 修正2：明確指定使用 \small 字體，解決字體過大的問題
+
+\begin{tabular}{c|c|ccc|ccc}
+\toprule
+\textbf{Dataset} & \textbf{\multirow{2}{*}{Task}} & \multicolumn{3}{c|}{\textbf{Qwen2.5-VL-3B}} & \multicolumn{3}{c}{\textbf{Qwen2.5-VL-7B}} \\
+% \cmidrule(lr){3-5} \cmidrule(lr){6-8} % <-- 修正3：使用 \cmidrule 繪製更專業的局部線條
+\textbf{Composition} & & \textbf{No Train} & \textbf{SFT} & \textbf{RFT} & \textbf{No Train} & \textbf{SFT} & \textbf{RFT} \\
+\midrule
+\multirow{2}{*}{Base} & Next-View & 0.2195 & 0.5610 & 0.2927 & 0.3905 & \textbf{0.5854} & 0.4390 \\
+& Next-Action & 0.1943 & 0.7200 & 0.6343 & 0.3829 & \textbf{0.8000} & 0.6343 \\
+\midrule % <-- 修正4：表格內部的分隔線應使用 \midrule
+\multirow{2}{*}{Extend} & Next-View & 0.2261 & \textbf{0.7087} & 0.3043 & 0.2913 & 0.6826 & 0.6043 \\ 
+& Next-Action & 0.3657 & 0.5437 & \textbf{0.6667} & 0.3786 & 0.6019 & 0.6343 \\
+\midrule % <-- 修正4：表格內部的分隔線應使用 \midrule
+\multirow{2}{*}{Combined} & Next-View & 0.2288 & 0.5609 & 0.3137 & 0.2878 & 0.6642 & \textbf{0.6753} \\
+& Next-Action & 0.3037 & 0.4835 & \textbf{0.6570} & 0.3760 & 0.6281 & 0.6219 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+    \vspace{-20px}
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=1.0\textwidth]{fig/fig_demo.pdf}
+    \vspace{-5px}
+    \caption{The result of a Gemini-2.5-Pro controlled agent performing VLN in our reconstructed scene. Following the natural language instruction ``Go to the piano", the agent successfully navigates to the target step by step.}
+    \label{fig:demo}
+
+\end{figure*}
+\vspace{7px}
+\subsection{The Result of VLN in Minecraft}
+\label{exp:VLN}
+\vspace{-7px}
+\textbf{Implementation Details.} We conducted VLN in the reconstructed Minecraft environment. We first collected a navigation dataset within the 15 scenes mentioned in Sec. \ref{sec:result_world2minecraft}. However, we observed that the limited scale of the reconstructed scenes resulted in a navigation dataset with relatively short and simple instruction sequences (denoted as \textit{\textbf{Base}}). To mitigate this, we extended data collection to community-built Minecraft scenes (denoted as \textit{\textbf{Extend}}), thereby increasing the complexity and diversity of the instruction set (as shown in Figure ~\ref{fig:instruction_length_dist} and Table \ref{tab:instruction_stats}). The combined dataset (denoted as \textit{\textbf{Combined}}) was then used for evaluation. We evaluated two subtasks, Next-View and Next-Action, across all three dataset settings. For each setting, experiments were conducted under three conditions: No training, Supervised Fine-Tuning (SFT) based on LLama-Factory~\citep{zheng2024llamafactory}, and Reinforcement Fine-Tuning (RFT) based on EasyR1~\citep{zheng2025easyr1}, adopting Qwen2.5-VL(3B and 7B) models as the base model. The results are summarized in Table \ref{exp_vln}.
+
+\textbf{Analysis.} 
+The experimental results confirm that, as a baseline, the 7B model outperforms the 3B model in zero-shot settings, and both SFT and RFT lead to significant performance gains. However, the optimal fine-tuning strategy is not uniform. On the more challenging multi-image \textbf{Next-View} task, SFT proves more effective for the smaller 3B model, while the performance gap between SFT and RFT narrows considerably for the larger 7B model. Conversely, on the \textbf{Next-Action} task, the best method depends on the dataset: SFT excels on the \textit{\textbf{Base}} set, whereas RFT shows superior performance on the more diverse \textit{\textbf{Extend}} and \textit{\textbf{Combined}} sets. These results collectively validate the effectiveness of our dataset and demonstrate the feasibility of conducting complex navigation tasks within the reconstructed Minecraft environments.
+
+\textbf{Application in Minecraft.} We deploy Gemini-2.5-Pro to control an agent performing VLN in a \textbf{\textit{World2Minecraft}} reconstructed scene. The agent successfully locates a target piano by following natural language instructions ``Go to the piano" as shown in Figure \ref{fig:demo}, demonstrating the practical utility of our environment for embodied AI.
+
+
+\subsection{Experimental Results about MinecraftOcc}
+\vspace{-5px}
+\textbf{Implementation Details.} We first compared MinecraftOcc with the NYUv2 and OccScanNet datasets in terms of scene count, image count, resolution, and image quality as shown in Figure~\ref{tab:dataset_comparison}. To ensure an objective evaluation, we randomly selected 100 images from each dataset to assess image quality using the NIQE, PIQE, and LV metrics. For the occupancy prediction experiments, and to ensure a fair comparison with NYUv2 and OccScanNet, we mapped the 1,452 classes in MinecraftOcc to their 13 corresponding categories (see Appendix~\ref{appendix:class_mapping} for the detailed mapping). We initially evaluated several methods on our dataset at three scales (8k, 50k, and 100k), including MonoScene~\citep{cao2022monoscene}, NDCScene\citep{yao2023ndc}, ISO\citep{yu2024monocular}, and Symphonies~\citep{jiang2024symphonize}. Additionally, we conducted joint training experiments combining Symphonies with NYUv2 and the 8k-scale MinecraftOcc dataset.
+\begin{wraptable}{r}{0.5\textwidth} % r: right, 0.33\textwidth: 占页面宽度的1/3
+\vspace{-10px}
+    \centering
+    \caption{Image quality comparison across datasets using NIQE($\downarrow$), PIQE($\downarrow$), and LV($\uparrow$). }
+    \label{tab:image_quality_comparison}
+    \vspace{-5px} % 适当调整表格上方与文字的间距
+    \small % 缩小字体以更好地适应三分之一宽度
+    \begin{tabular}{lccc}
+    \toprule
+\textbf{Dataset} & \textbf{NIQE} $\downarrow$ & \textbf{PIQE} $\downarrow$ & \textbf{LV} $\uparrow$ \\
+\midrule
+NYUv2 & 14.96 & 47.40 & 57,369 \\
+OccScanNet & 17.63 & 58.78 & 10,352 \\
+MinecraftOcc & \textbf{9.97} & \textbf{45.23} & \textbf{274,305} \\
+    \bottomrule
+    \end{tabular}
+    \vspace{-0.5em} % 适当调整表格下方与文字的间距
+\end{wraptable}
+\textbf{Analysis.} Experimental results demonstrate that our MinecraftOcc dataset significantly outperforms NYUv2 and OccScanNet in terms of image quantity and metrics including NIQE, PIQE, and LV as shown in Table \ref{tab:image_quality_comparison}. As the results in Table \ref{tab:minecraftocc_result}, existing mainstream methods generally achieve relatively low performance, indicating the unique challenges presented by our dataset. 
+Notably, MonoScene, which delivers average performance on NYUv2, demonstrates remarkable stability on MinecraftOcc. We hypothesize that this is because other methods are overfitted to the NYUv2 dataset, leading to performance degradation when evaluated on a different dataset. Furthermore, after joint training with the NYUv2 dataset on Symphonies\citep{jiang2024symphonize}, improvements in both IoU(\textbf{+0.43}) and mIoU(\textbf{+0.21}) were observed, suggesting that the MinecraftOcc dataset can effectively complement existing datasets, which is in Table \ref{tab:nyu_result}.
+
+% \begin{table}[h]
+% \centering
+% \caption{Image quality comparison across datasets using NIQE, PIQE, and Lightness Variance (LV). For NIQE and PIQE, lower values are better ($\downarrow$). For LV, a higher value indicates greater diversity and is better ($\uparrow$).}
+% \label{tab:image_quality_comparison}
+% \begin{tabular}{lccc}
+% \toprule
+% \textbf{Dataset} & \textbf{NIQE} $\downarrow$ & \textbf{PIQE} $\downarrow$ & \textbf{LV} $\uparrow$ \\
+% \midrule
+% NYUv2 & 14.96 & 47.40 & 57,369 \\
+% OccScanNet & 17.63 & 58.78 & 10,352 \\
+% MinecraftOcc & 9.97 & 45.23 & 274,305 \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+\vspace{-5px}
+\definecolor{ceiling}{RGB}{214, 38, 40}
+\definecolor{floor}{RGB}{43, 160, 4}
+\definecolor{wall}{RGB}{158, 216, 229}
+\definecolor{window}{RGB}{114, 158, 206}
+\definecolor{chair}{RGB}{204, 204, 91}
+\definecolor{bed}{RGB}{255, 186, 119}
+\definecolor{sofa}{RGB}{147, 102, 188}
+\definecolor{table}{RGB}{30, 119, 181}
+\definecolor{tvs}{RGB}{160, 188, 33}
+\definecolor{furniture}{RGB}{255, 127, 12}
+\definecolor{objects}{RGB}{196, 175, 214}
+
+\begin{table}[h]
+\centering
+\caption{Minecraftocc Dataset results under different training settings.}
+\vspace{-5px}
+\label{tab:minecraftocc_result}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{cl|cccc|cccccccccccc}
+
+\toprule
+\multirow{2}{*}{\textbf{Setting}} & \multirow{2}{*}{\textbf{Method}} & \multirow{2}{*}{\textbf{IoU}} & \multirow{2}{*}{\textbf{mIoU}} & \multirow{2}{*}{\textbf{Precision}} & \multirow{2}{*}{\textbf{Recall}} & 
+\rotatebox{90}{\textbf{empty}} & 
+\rotatebox{90}{\textbf{ceiling}} & 
+\rotatebox{90}{\textbf{floor}} & 
+\rotatebox{90}{\textbf{wall}} & 
+\rotatebox{90}{\textbf{window}} & 
+\rotatebox{90}{\textbf{chair}} & 
+\rotatebox{90}{\textbf{bed}} & 
+\rotatebox{90}{\textbf{sofa}} & 
+\rotatebox{90}{\textbf{table}} & 
+\rotatebox{90}{\textbf{tvs}} & 
+\rotatebox{90}{\textbf{furniture}} & 
+\rotatebox{90}{\textbf{objects}} \\
+& & & & & & 
+\textcolor{red}{\rule{3mm}{3mm}} & 
+\textcolor{ceiling}{\rule{3mm}{3mm}} & 
+\textcolor{floor}{\rule{3mm}{3mm}} & 
+\textcolor{wall}{\rule{3mm}{3mm}} & 
+\textcolor{window}{\rule{3mm}{3mm}} & 
+\textcolor{chair}{\rule{3mm}{3mm}} & 
+\textcolor{bed}{\rule{3mm}{3mm}} & 
+\textcolor{sofa}{\rule{3mm}{3mm}} & 
+\textcolor{table}{\rule{3mm}{3mm}} & 
+\textcolor{tvs}{\rule{3mm}{3mm}} & 
+\textcolor{furniture}{\rule{3mm}{3mm}} & 
+\textcolor{objects}{\rule{3mm}{3mm}} \\
+\midrule
+\multirow{5}{*}{8k} 
+& Monoscene & \textbf{40.66} & 20.93 & 48.54 & 71.46 & \textbf{89.10} & \textbf{54.28} & 78.68 & \textbf{32.14} & 0.00 & 11.20 & 12.56 & 13.15 & 8.67 & 1.94 & 10.86 & 6.74 \\
+& NDC-Scene & 37.06 & 17.82 & 46.51 & 65.57 & 88.42 & 46.01 & \textbf{79.10} & 28.03 & 0.00 & 9.37 & 3.26 & 5.81 & 11.86 & 0.81 & 8.18 & 3.61 \\
+& ISO & 33.82 & 14.83 & 37.16 & \textbf{79.00} & 83.14 & 48.42 & 78.33 & 27.08 & 0.00 & 1.30 & 0.13 & 2.49 & 1.44 & 0.40 & 3.48 & 0.07 \\
+& Symphonies & 39.11 & \textbf{21.56} & \textbf{49.30} & 65.42 & 89.05 & 49.39 & 77.16 & 31.06 & \textbf{2.80} & \textbf{12.24} & \textbf{13.27} & \textbf{13.26} & \textbf{13.77} & \textbf{4.95} & \textbf{11.11} & \textbf{8.13} \\
+% & Embodiedocc & & & & & & & & & & & & & & & & \\
+\midrule
+\multirow{5}{*}{50k}
+& Monoscene & \textbf{39.51} & \textbf{19.61} & \textbf{54.00} & 59.55 & \textbf{91.37} & \textbf{52.93} & 83.99 & \textbf{27.68} & 2.57 & 9.70 & 5.82 & 8.78 & 5.53 & 3.25 & \textbf{9.56} & \textbf{5.90} \\
+& NDC-Scene & 37.97 & 19.45 & 48.81 & 63.10 & 90.52 & 49.87 & 83.49 & 26.98 & \textbf{5.77} & \textbf{10.38} & 6.29 & \textbf{10.21} & 4.96 & 3.37 & 6.88 & 5.72 \\
+& ISO & 35.07 & 15.69 & 42.06 & \textbf{67.82} & 88.22 & 44.46 & 80.81 & 25.40 & 0.56 & 2.98 & 3.07 & 4.05 & 3.50 & 1.17 & 5.02 & 1.55 \\
+& Symphonies & 37.28 & \textbf{19.61} & 51.17 & 57.88 & 90.95 & 50.93 & \textbf{84.43} & 25.58 & 5.12 & 8.08 & \textbf{7.00} & 8.66 & \textbf{6.48} & \textbf{5.14} & 9.01 & 5.32 \\
+% & Embodiedocc & & & & & & & & & & & & & & & & \\
+\midrule
+\multirow{5}{*}{100k}
+& Monoscene & \textbf{29.23} & \textbf{14.56} & \textbf{50.39} & 41.03 & \textbf{90.89} & 24.39 & 52.85 & \textbf{24.42} & 2.40 & \textbf{9.73} & \textbf{10.45} & \textbf{8.62} & \textbf{7.48} & \textbf{7.86} & \textbf{6.46} & \textbf{5.53} \\
+& NDC-Scene & 28.08 & 12.96 & 41.09 & \textbf{47.02} & 88.91 & \textbf{26.12} & 52.81 & 22.83 & 1.11 & 6.93 & 8.26 & 6.86 & 6.41 & 2.76 & 4.61 & 3.85 \\
+& ISO & 23.20 & 8.15 & 42.35 & 33.90 & 89.66 & 20.79 & 49.18 & 18.80 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.09 & 0.00 \\
+& Symphonies & 27.60 & 13.08 & 34.78 & 57.23 & 86.14 & 26.05 & 61.02 & 21.27 & \textbf{2.97} & 6.06 & 5.90 & 5.74 & 4.79 & 2.50 & 4.53 & 3.05 \\
+% & Embodiedocc & & & & & & & & & & & & & & & & \\
+\bottomrule
+
+\end{tabular}%
+}
+\vspace{-10px}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Performance comparison on NYU V2 Dataset. * Represents the model trained on a mixture of the MinecraftOcc 8k and NYUv2 training sets, and evaluated on the NYUv2 test set.}
+\vspace{-5px}
+\label{tab:nyu_result}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l|cc|ccccccccccc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multirow{2}{*}{\textbf{IoU}} & \multirow{2}{*}{\textbf{mIoU}} & 
+\rotatebox{90}{\textbf{ceiling}} & 
+\rotatebox{90}{\textbf{floor}} & 
+\rotatebox{90}{\textbf{wall}} & 
+\rotatebox{90}{\textbf{window}} & 
+\rotatebox{90}{\textbf{chair}} & 
+\rotatebox{90}{\textbf{bed}} & 
+\rotatebox{90}{\textbf{sofa}} & 
+\rotatebox{90}{\textbf{table}} & 
+\rotatebox{90}{\textbf{tvs}} & 
+\rotatebox{90}{\textbf{furniture}} & 
+\rotatebox{90}{\textbf{objects}} \\
+& & & 
+\textcolor{ceiling}{\rule{3mm}{3mm}} & 
+\textcolor{floor}{\rule{3mm}{3mm}} & 
+\textcolor{wall}{\rule{3mm}{3mm}} & 
+\textcolor{window}{\rule{3mm}{3mm}} & 
+\textcolor{chair}{\rule{3mm}{3mm}} & 
+\textcolor{bed}{\rule{3mm}{3mm}} & 
+\textcolor{sofa}{\rule{3mm}{3mm}} & 
+\textcolor{table}{\rule{3mm}{3mm}} & 
+\textcolor{tvs}{\rule{3mm}{3mm}} & 
+\textcolor{furniture}{\rule{3mm}{3mm}} & 
+\textcolor{objects}{\rule{3mm}{3mm}} \\
+\midrule
+LMSCNet & 33.93 & 15.88 & 4.49 & 88.41 & 4.63 & 0.25 & 3.94 & 32.03 & 15.44 & 6.57 & 0.02 & 14.51 & 4.39 \\
+AICNet & 30.03 & 18.15 & 7.58 & 82.97 & 9.15 & 0.05 & 6.93 & 35.87 & 22.92 & 11.11 & 0.71 & 15.90 & 4.56 \\
+3DSketch & 38.64 & 22.91 & 8.53 & 90.45 & 9.94 & 5.67 & 10.64 & 42.29 & 29.21 & 13.88 & 9.38 & 23.83 & 8.19 \\
+Monoscene & 42.51 & 26.94 & 8.89 & 93.50 & 12.06 & 12.57 & 13.72 & 48.19 & 36.11 & 15.13 & 15.22 & 27.96 & 12.94 \\
+NDC-Scene & 44.17 & 29.03 & 12.02 & 93.51 & 13.11 & 13.77 & 15.83 & 49.57 & \textbf{39.87} & 17.17 & \textbf{24.57} & 31.00 & 14.96 \\
+Symphonies & 49.91 & 29.70 & \textbf{14.54} & 86.59 & 25.95 & 15.96 & 16.78 & 46.60 & 38.06 & 15.37 & 15.32 & 32.16 & \textbf{19.58} \\
+% YoutubeOcc & 51.12 & 30.74 & 16.75 & 88.51 & 26.95 & 18.07 & 16.97 & 47.09 & 38.77 & 17.96 & 16.27 & 34.36 & 20.26 \\
+% ISO & 47.11 & 31.25 & 14.21 & 93.47 & 15.89 & 15.14 & 18.35 & 50.01 & 40.82 & 18.25 & 25.90 & 34.08 & 17.67 \\
+% only mc train & 9.39 & 0.01 & 1.45 & 0.00 & 0.01 & 0.78 & 0.00 & 0.17 & 0.01 & 0.00 & 1.43 & 5.28 & 0.98 \\
+Symphonies* & \textbf{50.34} & \textbf{29.91} & 13.96 & \textbf{88.55} & \textbf{26.18} & \textbf{17.26} & \textbf{17.22} & \textbf{45.83} & 38.94 & \textbf{17.38} & 12.29 & \textbf{32.58} & 18.88 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{-10px}
+\end{table}
+
+\vspace{-2px}
+
+% 在现有实验部分，添加以下两个子节
+\subsection{Comparison with Layout-Based Reconstruction Methods}
+\label{subsec:comparison_layout}
+\vspace{-7px}
+\textbf{Implementation Details.} To validate the advantages of our occupancy-based reconstruction over layout-based methods, we compare \textbf{\textit{World2Minecraft}} with the recent indoor scene generation methods: LayoutGPT~\citep{NEURIPS2023_3a7f9e48}, I-Design~\citep{ccelen2024design}, and LayoutVLM~\citep{sun2025layoutvlm}. These methods generate scenes from textual descriptions but lack the geometric precision required for embodied AI tasks. We adapt them to our real-to-sim setting by converting input images into textual descriptions using GPT-4o, which are then used to generate scene layouts.  For a fair comparison, we use the same set of scenes from the MinecraftVLN dataset that were manually refined in our \textbf{\textit{World2Minecraft}} evaluation. Our evaluation employs six metrics spanning functionality and aesthetics: OOB Rate (percentage of objects placed outside room boundaries), Collision Count (number of intersecting objects), Semantic Integrity (the ratio of generated semantic categories to the total categories present in the ground truth scene), and Visual Realism, Scene Completeness, and Aesthetic Atmosphere (perceptual scores rated by GPT-4o on a scale of 1-10 assessing realism, completeness, and aesthetic appeal, respectively).
+
+\textbf{Analysis.} As shown in Table~\ref{tab:layout_comparison}, \textbf{\textit{World2Minecraft}} outperforms baselines across most metrics, notably achieving 0.913 in \textit{Semantic Integrity} and 6.145 in \textit{Visual Realism}. The minimal OOB Rate (0.024) and Collision Count (0.2) reflect superior spatial awareness, whereas layout-based methods (e.g., LayoutGPT, LayoutVLM) struggle with geometric conflicts and plausibility. This success stems from the combination of semantic occupancy prediction and shape-aware template matching, which captures fine-grained geometry to ensure the precise alignment vital for avoiding obstacles in downstream VLN tasks.
+
+\begin{table}[t]
+\centering
+\caption{Comparison with layout-based scene generation methods.}
+\label{tab:layout_comparison}
+\renewcommand{\arraystretch}{0.9}
+\small
+\begin{tabular}{l|cccccc}
+\toprule
+\textbf{Method} & \textbf{OOB $\downarrow$} & \textbf{Collision $\downarrow$} & \textbf{Semantic $\uparrow$} & \textbf{Visual $\uparrow$} & \textbf{Complete $\uparrow$} & \textbf{Aesthetic $\uparrow$} \\
+\midrule
+LayoutGPT & 0.279 & 4.5 & 0.689 & 5.000 & 3.856 & 4.582 \\
+I-Design & 0.423 & \textbf{0} & 0.884 & 6.001 & 4.734 & 5.352 \\
+LayoutVLM & \textbf{0} & 0.9 & 0.348 & 3.625 & 2.270 & 2.708 \\
+\textbf{World2Minecraft (Ours)} & 0.024 & 0.2 & \textbf{0.913} & \textbf{6.145} & \textbf{5.186} & \textbf{6.022} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{-10px}
+\subsection{Efficiency Analysis of Manual Refinement}
+\vspace{-10px}
+\label{subsec:efficiency_refinement}
+\textbf{Implementation Details.} We conducted efficiency experiment comparing \textbf{\textit{World2Minecraft}} with refinement against building scenes entirely from scratch. For 15 scenes from the MinecraftVLN-Base dataset, we measured the total time and operation counts. Experienced builders created equivalent scenes from scratch as a baseline. The manual refinement involves three simple, lightweight operations: \textbf{Deletion} of floating artifacts, \textbf{Completion} of minor surface holes, and \textbf{Adjustment} of object orientations. 
+
+\textbf{Results.} As shown in Table \ref{tab:refinement_efficiency_final}, \textbf{\textit{World2Minecraft}} with refinement requires only \textbf{70.38s per scene}—a \textbf{7× reduction} compared to building from scratch (482.00s). The refinement process itself involves an average of \textbf{24.5 operations} (e.g., 9.7 hole fillings, 7.6 noise deletions, 7.2 orientation adjustments), compared to 340 operations for complete scene construction. This efficiency stems from our pipeline providing a high-quality initial reconstruction, requiring only minimal corrections. These corrections address imperfections inherent to any reconstruction algorithm, ensuring navigability for VLN tasks.
+
+\vspace{-5px}
+\begin{table}[t]
+\centering
+\caption{Detailed efficiency breakdown comparing our pipeline with building from scratch.}
+\label{tab:refinement_efficiency_final}
+% 将 1.2 改为 0.95 (如果需要更紧凑，可以改为 0.9)
+\vspace{-8px}
+\renewcommand{\arraystretch}{0.95} 
+\setlength{\tabcolsep}{0pt} 
+\small
+
+% \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c }
+% \toprule
+% \textbf{Metric Details} & \textbf{World2Minecraft} & \textbf{Build from Scratch} & \textbf{Improvement} \\
+% \midrule
+% \textbf{Total Time (seconds)} & \textbf{70.38} & \textbf{482.00} & -- \\
+% \quad World2Minecraft (Automated) & 5.88 & -- & -- \\
+% \quad Refinement (Manual) & 64.50 & 482.00 & 7.5$\times$ \\
+% \midrule
+% \textbf{Total Operations} & \textbf{24.50} & \textbf{340.00} & \textbf{13.9$\times$} \\
+% \quad Addition Actions & 9.70 & 319.30 & 32.9$\times$ \\
+% \quad Deletion Actions & 7.60 & -- & -- \\
+% \quad Orientation Adjustments & 7.20 & 20.70 & 2.9$\times$ \\
+% \bottomrule
+% \end{tabular*}
+
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c }
+\toprule
+\textbf{Metric Details} & Build from Scratch & \textbf{World2Minecraft (Ours)} & Improvement \\
+\midrule
+\textbf{Total Time (seconds)$\downarrow$} & 482.00 & \textbf{70.38}  & -- \\
+\quad Automated Process & -- & 5.88 & -- \\
+\quad Manual Refinement & 482.00 & 64.50 & 7.5$\times$ \\
+\midrule
+\textbf{Total Operations$\downarrow$} & 340.00 & \textbf{24.50} & 13.9$\times$ \\
+\quad Addition Actions & 319.30 & 9.70 & 32.9$\times$ \\
+\quad Deletion Actions & -- & 7.60 & -- \\
+\quad Orientation Adjustments & 20.70 & 7.20 & 2.9$\times$ \\
+\bottomrule
+\end{tabular*}
+
+\vspace{-12px}
+\end{table}
+
+\vspace{-5px}
+\section{Conclusion}
+\vspace{-12px}
+In this work, we introduce \textit{\textbf{World2Minecraft}}, a framework that converts real-world scenes into structured Minecraft environments via 3D semantic occupancy prediction. We also propose scalable \textbf{data construction pipeline} and we build \textit{\textbf{MinecraftOcc}}, a large-scale dataset of diverse indoor scenes with voxel-wise semantic annotations. Our experiments demonstrate the utility of these reconstructed environments for downstream VLN tasks and establish \textit{\textbf{MinecraftOcc}}'s dual value as both a challenging new benchmark that exposes limitations in state-of-the-art models, and as a powerful resource for augmenting existing real-world datasets. To foster reproducibility and future research, we will publicly release our complete framework and dataset.
+
+
+\newpage
+\section*{Ethics Statement}
+Our work aims to advance embodied AI in an ethical way, focusing on safety, transparency, and repeatability. All data in this study are artificially created inside the Minecraft virtual world, which offers a controlled and consistent experimental setup. The \textbf{\textit{MinecraftOcc}} and \textbf{\textit{MinecraftVLN}} datasets are built entirely from simulated scenes and include no real human data, private details, or identifiable personal spaces. This approach avoids privacy issues that come with collecting real-world data. By working mainly in simulation, we also lower the safety risks and resource use typically involved in real robot experiments.
+
+
+\section*{Reproducibility Statement}
+
+To reproduce the work presented in this paper, follow these steps in sequence:
+
+\begin{enumerate}
+    \item Download the \textbf{World2Minecraft} code along with the \textbf{MinecraftOcc} and \textbf{MinecraftVLN} datasets.
+    
+    \item Train the \textbf{EmbodiedOcc} model using the provided configuration and training scripts.
+    
+    \item Feed the predictions from the trained EmbodiedOcc model into the \textbf{World2Minecraft} pipeline to generate corresponding Minecraft construction commands.
+    
+    \item Prepare a Minecraft environment with the \textbf{TMEO Mod} installed and execute the generated commands to reconstruct the scenes.
+    
+    \item Conduct Vision-Language Navigation (VLN) tasks using the provided evaluation scripts within the reconstructed Minecraft scenes.
+    
+    \item Collect image sequences using the \textbf{Screenshot with Coordinates} tool for data acquisition purposes.
+    
+    \item Extract map data using the \textbf{WorldEdit} utility to obtain scene layout information.
+    
+    \item Generate occupancy data using the provided processing scripts to create the final dataset format.
+\end{enumerate}
+\subsubsection*{Acknowledgments}
+This work was supported by the National Natural Science Foundation of China (Grant Nos.~62302167, 62222602, 62502159, U23A20343, W2521174), the Shanghai Committee of Science and Technology (Grant Nos.~25511103300, 25511104302, 25511102700), the Natural Science Foundation of Shanghai (Grant No.~25ZR1402135), the Natural Science Foundation of Chongqing (Grant Nos.~CSTB2023NSCQ-JQX0007, CSTB2023NSCQ-MSX0137, CSTB2025NSCQ-GPX0445), the Young Elite Scientists Sponsorship Program by CAST YESS20240780, and the Open Project Program of the State Key Laboratory of CAD\&CG, Zhejiang University (Grant No.~A2501).
+% \begin{algorithm}
+% \caption{Example Algorithm: Matrix Multiplication}
+% \begin{algorithmic}[1]
+% \Require Matrices $A_{m \times n}$, $B_{n \times p}$
+% \Ensure Result matrix $C_{m \times p} = A \times B$
+% \State Initialize $C$ as zero matrix
+% \For{$i = 1$ to $m$}
+%     \For{$j = 1$ to $p$}
+%         \State $sum \gets 0$
+%         \For{$k = 1$ to $n$}
+%             \State $sum \gets sum + A[i,k] \times B[k,j]$
+%         \EndFor
+%         \State $C[i,j] \gets sum$
+%     \EndFor
+% \EndFor
+% \State \Return $C$
+% \end{algorithmic}
+% \end{algorithm}
+
+
+% \begin{table}[h]
+% \centering
+% \begin{tabular}{l|ccc}
+% \toprule
+% \textbf{Task (Scale)} & \textbf{Train} & \textbf{Test} & \textbf{Train+Test} \\
+% \midrule
+% Occupancy (8k)      & 6,100  & 2,024  & 8,124 \\
+% Occupancy (50k)     & 39,914 & 10,245 & 50,159 \\
+% Occupancy (100k)    & 79,799 & 20,366 & 100,165 \\
+% VLN (8k)            & 902    & 287    & 1,189 \\
+% VLN (100k)          & 383    & 1,150  & 1,533 \\
+% \bottomrule
+% \end{tabular}
+% \caption{Dataset splits across tasks and scales (train/test/train+test).}
+% \end{table}
+
+
+% \begin{table*}[ht]
+% \centering
+% \caption{Performance comparison of Qwen2.5-VL models before and after fine-tuning on two embodied tasks.}
+% \renewcommand{\arraystretch}{1.2}
+% \begin{tabular}{c|c|ccc|ccc}
+% \toprule
+% \textbf{Dataset} & \textbf{\multirow{2}{*}{Task}} & \multicolumn{3}{c|}{\textbf{Qwen2.5-VL-3B}} & \multicolumn{3}{c}{\textbf{Qwen2.5-VL-7B}} \\
+%    \textbf{Composition}       &   & \textbf{No Train} & \textbf{SFT} & \textbf{RFT} & \textbf{No Train} & \textbf{SFT} & \textbf{RFT} \\
+% \midrule
+% \multirow{2}{*}{Base} & Next-View & 0.3763 & 0.2892 & 0.4111 & 0.4146 & 0.2927 & 0.6167 \\
+% & Next-Action & 0.2689 & 0.2245 & 0.3655 & 0.3681 & 0.2245 & 0.3943 \\
+% \bottomrule
+% \multirow{2}{*}{Extended} & Next-View &  &  &  &  &  &  \\
+% & Next-Action &  &  &  &  &  &  \\
+% \bottomrule
+% \multirow{2}{*}{Combined} & Next-View &  &  &  &  &  &  \\
+% & Next-Action &  &  &  &  &  &  \\
+% \bottomrule
+% \end{tabular}
+% \end{table*}
+
+
+\bibliography{iclr2026_conference}
+\bibliographystyle{iclr2026_conference}
+
+
+\newpage
+
+\appendix
+% \section{Appendix}
+% \appendix
+\section{The Use of Large Language Models}
+
+In the preparation of this manuscript, large language models (LLMs) were utilized solely for writing and presentation assistance, in accordance with their respective licenses and terms of use. Specifically, LLMs were employed to assist in language polishing to improve the fluency and clarity of selected sections, adjusting the layout and presentation of figures and tables, and generating auxiliary code snippets for data processing and visualization tasks. It is important to emphasize that all scientific content, methodological development, experimental design, data analysis, and conclusions remain the intellectual contribution of the authors, with LLM usage strictly limited to auxiliary editorial and presentational tasks.
+
+
+\section{Preliminaries}
+\label{appendix:Preliminaries}
+Minecraft, as an open-world sandbox game, is renowned for its highly flexible building mechanics and consistent physics, making it a significant foundation for constructing simulation environments in embodied AI research. This section systematically introduces its standard environment features, modding mechanism, and the high-fidelity extended environment we developed based on it.
+
+\subsection{Naive Minecraft Environment}
+The standard Minecraft environment provides a voxel-based and spatially discretized world—the entire world is divided into 1×1×1 unit voxel blocks, each corresponding to approximately $1m^3$ in the real world. This environment not only exhibits geometric regularity but also supports realistic physical interactions, demonstrating a high degree of authenticity and simulation fidelity, especially in terms of lighting, gravity, and terrain dynamics, which closely mirror real-world physical laws.
+
+However, the vanilla Minecraft environment has notable limitations in embodied AI research. Its low-resolution, blocky visual style introduces a significant domain gap when compared to real-world images, restricting its applicability in perception tasks. Furthermore, the default Minecraft blocks lack diversity and granularity, consisting mainly of abstract classes (e.g., ``wood'', ``stone'') rather than semantically meaningful entities such as furniture. The indoor structures in the default environment are overly simplistic and lack layout complexity, failing to provide the spatial variety necessary for perception-dependent decision-making in embodied tasks.
+
+\subsection{Mod About Minecraft}
+In order to address the limitations described above, we introduced a series of functional mods that significantly enhance environment construction, data collection, and visual realism. The modding system is a core extensibility mechanism of Minecraft, allowing modification or enhancement of game functionality through custom code and resource packs. In this work, we mainly employed three mods, as illustrated in Figure \ref{fig:fig_dataset_occ}, namely:
+
+\textbf{WorldEdit} It provides efficient large-scale procedural scene generation and editing capabilities. It supports rapid creation, duplication, and modification of composite structures via scripting, greatly improving both the efficiency and diversity of constructing complex indoor environments. Additionally, it allows easy access to the map data of target regions, including block types and coordinates, subsequent downstream processing and analysis.
+
+\textbf{Screen with Coordinates} It simultaneously records the player's current viewpoint frame along with the player's position coordinates and viewing orientation, represented in Euler angles, during rendering.
+
+\textbf{TMEO Texture and Mod Pack} It introduces over 1,400 fine-grained, semantically labeled object models (e.g., furniture such as ``Blingds lighting'' and household items like ``Crib infant beds''), substantially enriching the semantic diversity and object hierarchy of scenes. Coupled with its high-resolution physically-based material pack, it lays the foundation for subsequent Physically Based Rendering(PBR).
+
+\subsection{Extended Minecraft Environment}
+Building upon the aforementioned mods, we constructed a high-fidelity, diversified extended Minecraft environment tailored for embodied AI tasks. This environment significantly surpasses the native platform in terms of semantic complexity, visual realism, and scalability.
+
+By integrating the fine-grained objects and diverse structures from the TMEO mod, we developed an indoor environment system comprising 156 detailed scenes and approximately 1,600 rooms. These encompass multi-story architectural structures, complex spatial layouts, and dense furnishings, greatly enriching the semantic hierarchy and spatial diversity of the scenes.
+
+On the visual level, leveraging high-definition textures, PBR shaders, and dynamic lighting mods, we achieved realistic shadows, reflections, and global illumination effects. This markedly reduces the domain gap between synthetic images and real-world scenes.
+
+In terms of environment construction and data collection, tools like WorldEdit and Screen with Coordinates enabled the establishment of a standardized pipeline. This supports the efficient generation of new scenes and the automatic acquisition of multi-modal annotated data, ensuring high reusability and extensibility.
+
+\begin{algorithm}[h]
+\caption{World2Minecraft: Reality-to-Virtual Transfer}
+\label{alg:scene_reconstruction}
+\begin{algorithmic}[1]
+\Require 
+    \textbf{Input:} Image set $\mathcal{I} = \{I_1, \dots, I_N\}$ \\
+    \hspace{2.2em} Camera intrinsic parameters $\mathcal{K}$ \\
+    \hspace{2.2em} Camera extrinsic parameters $\mathcal{E}$ \\
+    \hspace{2.2em} Pretrained models $\mathcal{F}_{\text{mono}}$, $\mathcal{F}_{\text{emb}}$
+\Ensure 
+    \textbf{Output:} Reconstructed Minecraft scene
+
+\Procedure{ReconstructScene}{$\mathcal{I}, \mathcal{K}, \mathcal{E}, \mathcal{F}_{\text{mono}}, \mathcal{F}_{\text{emb}}$}
+    \State $\mathcal{O}_{\text{mono}} \gets \emptyset$ \Comment{Initialize monocular predictions set}
+    
+    \For{each image $I_i \in \mathcal{I}$} \Comment{Process each view}
+        \State $\mathcal{O}^{i}_{\text{mono}} \gets \mathcal{F}_{\text{mono}}(I_i, \mathcal{K})$ 
+        \Comment{Generate per-view occupancy}
+        \State $\mathcal{O}_{\text{mono}} \gets \mathcal{O}_{\text{mono}} \cup \{\mathcal{O}^{i}_{\text{mono}}\}$
+    \EndFor
+    
+    \State $\hat{\mathcal{O}}_{\text{scene}} \gets \mathcal{F}_{\text{embodied}}(\mathcal{O}_{\text{mono}}, \mathcal{K}, \mathcal{E})$ 
+    \Comment{Fuse multi-view predictions}
+    
+    \State $\mathcal{D} \gets \mathbf{K} * \hat{\mathcal{O}}_{\text{scene}}$ 
+    \Comment{Compute density map via 3D convolution}
+    
+    \State $\mathcal{C} \gets \{\mathbf{v} \in \hat{\mathcal{O}}_{\text{scene}} \mid \mathcal{D}(\mathbf{v}) \geq \tau\}$ 
+    \Comment{Extract centers above threshold $\tau$}
+    
+    \State $\mathcal{C}' \gets \text{Cluster}(\mathcal{C}, \eta)$ 
+    \Comment{Merge centers within distance $\eta$}
+    
+    \State $\mathcal{M} \gets \text{TranslateToMinecraft}(\mathcal{C}')$ 
+    \Comment{Generate Minecraft building commands}
+    
+    \State $\text{ExecuteCommands}(\mathcal{M})$ 
+    \Comment{Render scene in Minecraft}
+    
+    \State \Return $\text{MinecraftScene}$ \Comment{Return reconstructed virtual scene}
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+\vspace{-15px}
+
+\section{Algorithm of World2Minecraft}
+\label{appendix:algorithm}
+Our proposed method, World2Minecraft, formulates the reality-to-virtual transfer as a scene reconstruction problem. The core pipeline, outlined in Algorithm~\ref{alg:scene_reconstruction}, takes a set of multi-view images and camera parameters as input and produces executable commands to reconstruct the scene in Minecraft. The process consists of three main stages: multi-view semantic occupancy prediction, volumetric fusion and density-based filtering, and finally, virtual world generation.
+
+\textbf{Stage 1: Multi-view Semantic Occupancy Prediction.} The algorithm begins by processing each input image $I_i$ independently using a monocular prediction model $\mathcal{F}_{\text{mono}}$ (Line 4-7). This model infers an initial 3D semantic occupancy volume $\mathcal{O}^{i}_{\text{mono}}$ for each view, capturing the geometry and semantics visible from that particular viewpoint. These per-view predictions are aggregated into a set $\mathcal{O}_{\text{mono}}$.
+
+\textbf{Stage 2: Volumetric Fusion and Filtering.} The individual occupancy volumes are then fused into a consistent global scene representation $\hat{\mathcal{O}}_{\text{scene}}$ by an embodied model $\mathcal{F}_{\text{embodied}}$, which utilizes the camera parameters to resolve inconsistencies and merge information (Line 8). To obtain a clean and structured representation suitable for building, we compute a density map $\mathcal{D}$ by applying a 3D convolution kernel $\mathbf{K}$ to the fused occupancy (Line 9). Voxel centers with a density value exceeding a threshold $\tau$ are selected as candidate building locations $\mathcal{C}$ (Line 10). A clustering step (Line 11) further refines these candidates by merging those within a small distance $\eta$, reducing redundancy and ensuring structural coherence.
+
+\textbf{Stage 3: Virtual World Generation.} The final stage translates the refined 3D centers $\mathcal{C}'$ into a sequence of Minecraft building commands $\mathcal{M}$ (Line 12). These commands, which specify the placement of specific block types at 3D coordinates, are executed to render the final scene within the Minecraft environment (Line 13), completing the transfer from reality to a semantically decomposed and editable virtual world.
+
+
+\section{Image and Camera Parameter Acquisition}
+\label{appendix:img_and_parameter_acuisition}
+
+As shown in Figure~\ref{fig:fig_dataset_occ}, we use an automated mod tool, \textit{Screen with Coordinates}, to acquire data. This tool simultaneously captures first-person screenshots while recording the virtual camera's pose for each frame, including its 3D position and orientation (Euler angles). From this paired data, we compute the intrinsic and extrinsic matrices of the camera for each image.
+
+\subsection{Intrinsic Camera Matrix}
+The intrinsic matrix $\mathcal{K}$ is determined by the virtual camera's Field of View (FOV) and the image dimensions $(W, H)$.
+\begin{equation}
+    \mathcal{K} = \begin{bmatrix} f_x & 0 & c_x \\ 0 & f_y & c_y \\ 0 & 0 & 1 \end{bmatrix}
+\end{equation}
+Here, the focal lengths $f_x, f_y$ and the principal point $(c_x, c_y)$ are derived from the horizontal FOV, denoted as $\alpha$:
+\begin{equation}
+    f_x = f_y = \frac{W}{2 \tan(\alpha/2)}, \quad c_x = \frac{W}{2}, \quad c_y = \frac{H}{2}
+\end{equation}
+
+\subsection{Extrinsic Camera Matrix}
+The extrinsic matrix $\mathcal{E}$ defines the transformation from the camera coordinate system to the world frame. It is constructed from the camera's position $\mathbf{p} = (x_p, y_p, z_p)^T$ and its orientation, which is defined by a rotation matrix $\mathbf{R}$.
+\begin{equation}
+    \mathcal{E} = \begin{bmatrix}
+    \mathbf{R} & \mathbf{p} \\
+    \mathbf{0}^T & 1
+    \end{bmatrix}
+\end{equation}
+The rotation matrix $\mathbf{R}$ is derived from the yaw ($\theta$) and pitch ($\phi$) angles provided by the game mod. To align the mod's Euler angle convention with a standard right-handed coordinate system (e.g., camera: +X right, +Y down, +Z forward), we apply an offset of $\pi$ to the angles.
+
+The final orientation is achieved by composing two sequential rotations: first, a yaw rotation around the world's Y-axis, followed by a pitch rotation around the camera's local X-axis. This corresponds to an extrinsic YX Euler angle convention.
+
+First, the yaw rotation matrix $\mathbf{R}_{\text{yaw}}$ is defined as a rotation around the Y-axis by an angle of $(\theta + \pi)$:
+\begin{equation}
+    \mathbf{R}_{\text{yaw}} = \mathbf{R}_Y(\theta+\pi) =
+    \begin{bmatrix}
+    \cos(\theta+\pi) & 0 & \sin(\theta+\pi) \\
+    0 & 1 & 0 \\
+    -\sin(\theta+\pi) & 0 & \cos(\theta+\pi)
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+    -\cos\theta & 0 & -\sin\theta \\
+    0 & 1 & 0 \\
+    \sin\theta & 0 & -\cos\theta
+    \end{bmatrix}
+\end{equation}
+Next, the pitch rotation matrix $\mathbf{R}_{\text{pitch}}$ is defined as a rotation around the X-axis by an angle of $(\phi + \pi)$:
+\begin{equation}
+    \mathbf{R}_{\text{pitch}} = \mathbf{R}_X(\phi+\pi) =
+    \begin{bmatrix}
+    1 & 0 & 0 \\
+    0 & \cos(\phi+\pi) & -\sin(\phi+\pi) \\
+    0 & \sin(\phi+\pi) & \cos(\phi+\pi)
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+    1 & 0 & 0 \\
+    0 & -\cos\phi & \sin\phi \\
+    0 & -\sin\phi & -\cos\phi
+    \end{bmatrix}
+\end{equation}
+The final rotation matrix $\mathbf{R}$ is the product of these two matrices, with the yaw rotation applied first:
+\begin{equation}
+    \mathbf{R} = \mathbf{R}_{\text{pitch}} \cdot \mathbf{R}_{\text{yaw}} = 
+    \begin{bmatrix}
+    -\cos\theta & 0 & -\sin\theta \\
+    \sin\theta\sin\phi & -\cos\phi & -\cos\theta\sin\phi \\
+    -\sin\theta\cos\phi & -\sin\phi & \cos\theta\cos\phi
+    \end{bmatrix}
+\end{equation}
+
+
+\section{Viewpoint Projection and Redundancy Removal}
+
+% To further improve label quality, we introduced a redundancy removal mechanism based on camera projection. In early versions of the dataset, the occupancy regions associated with an image occasionally included irrelevant space outside the camera’s field of view, which introduces noise. Therefore, we use the camera's intrinsic and extrinsic parameters to project the 3D voxel grid onto the image plane. Voxels projected outside the image boundaries were removed from the labels to ensure that the final 3D occupancy labels precisely align with the image’s field of view, eliminating redundancy and avoiding label misalignment.
+To further improve label quality, we introduce a \textbf{view frustum culling} mechanism based on camera projection. In early versions of the dataset, the occupancy regions associated with an image occasionally included irrelevant space outside the camera’s field of view, which introduces noise. Therefore, we use the camera's intrinsic and extrinsic parameters to project the 3D voxel grid onto the 2D image plane. Let $\pi: \mathbb{R}^3 \to \mathbb{R}^2$ be the camera projection function, which utilizes the intrinsic $\mathcal{K}$ and extrinsic $\mathcal{E}$ matrices to map a world coordinate point $\mathbf{v}$ to image coordinates $\mathbf{u}$. We retain only those voxels that project within the image boundaries. The final set of visible voxels, $\mathcal{V}_{\text{visible}}$, is defined as:
+\begin{equation}
+\mathcal{V}_{\text{visible}} = \{ \mathbf{v} \in \mathcal{V} \mid \pi(\mathbf{v}, \mathcal{E}, \mathcal{K}) \in [0, W] \times [0, H] \}
+\end{equation}
+By removing voxels that project outside the image, we ensure that the final 3D occupancy labels are precisely aligned with the image's field of view, thereby eliminating redundancy and preventing label misalignment.
+
+
+\section{Dataset Analysis}
+\begin{table}[h]
+\centering
+\caption{Statistical Summary of Instruction Lengths Across Different Tasks and Datasets. The table shows the count, mean, standard deviation (Std. Dev.), and quartiles for the length of navigation instructions.}
+\label{tab:instruction_stats}
+
+% --- 使用 resizebox 将表格宽度强制缩放到与栏宽一致 ---
+% 对于双栏排版，请使用 \columnwidth
+% 对于单栏排版，请使用 \textwidth
+\resizebox{\columnwidth}{!}{%
+    \begin{tabular}{llrrrrrrrr} 
+    \toprule
+    \textbf{Task} & \textbf{Dataset Type} & \textbf{Count} & \textbf{Mean} & \textbf{Std. Dev.} & \textbf{Min} & \textbf{25\%} & \textbf{50\%} & \textbf{75\%} & \textbf{Max} \\
+    \midrule
+    \multirow{3}{*}{Next-Action}  & Base & 769 & 79.01 & 32.87 & 15 & 57.0 & 78.0 & 96.0 & 187 \\
+    & Extend & 1351 & 171.37 & 67.10 & 62 & 117.0 & 156.0 & 232.0 & 334 \\
+     & Combined & 2120 & 137.87 & 72.34 & 15 & 81.0 & 121.0 & 181.0 & 334 \\
+    
+    \midrule
+    \multirow{3}{*}{Next-View}  & Base & 290 & 87.41 & 33.57 & 28 & 64.0 & 87.0 & 99.0 & 187 \\
+    & Extend & 1132 & 173.23 & 66.70 & 62 & 121.0 & 156.0 & 232.0 & 334 \\
+     & Combined & 1422 & 155.73 & 70.48 & 28 & 103.0 & 145.0 & 208.0 & 334 \\
+    
+    \bottomrule
+    \end{tabular}
+}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    % 设定一个合适的图片宽度，例如 0.5\textwidth
+    \includegraphics[width=1\textwidth]{fig/fig_instruction_lenghth.png}
+    
+    % 原来的 `captionof` 已改为标准的 `caption`
+    \caption{A comparison of instruction length distributions across three datasets for the Next-View and Next-Action tasks. The extend dataset clearly contains shorter and more uniform instructions.}
+    \label{fig:instruction_length_dist} % 标签放在 caption 之后
+\end{figure}
+
+
+
+\begin{table}[htbp]
+    \centering
+    \caption{Dataset statistics for Minecraftocc and MinecraftVLN. Minecraftocc is provided at three scales (8k, 50k, 100k), while MinecraftVLN includes three scales (Base, Extend, Combined) with two task settings: Next-View and Next-Action.}
+    \label{tab:dataset_stats}
+    
+    % --- 移除了外层的 \resizebox，让表格以自然宽度呈现 ---
+    \begin{tabular}{l|c|c|c|c|c}
+        \toprule
+        \textbf{Dataset} & \textbf{Scale} & \textbf{Task} & \textbf{Train} & \textbf{Test} & \textbf{All} \\
+        \midrule
+        \multirow{3}{*}{Minecraftocc} 
+          & 8k     & --          & 6,100  & 2,024  & 8,124   \\
+          & 50k    & --          & 39,914 & 10,245 & 50,159  \\
+          & 100k   & --          & 79,799 & 20,366 & 100,165 \\
+        \midrule
+        \multirow{6}{*}{MinecraftVLN} 
+          & Base   & Next-View   & 902    & 230    & 1132    \\
+          &        & Next-Action & 1042   & 309    & 1351    \\
+          \cmidrule(lr){2-6}
+          & Extend & Next-View   & 249    & 41     & 290     \\
+          &        & Next-Action & 594    & 175    & 769     \\
+          \cmidrule(lr){2-6}
+          & Combined & Next-View   & 1151   & 271    & 1422    \\
+          &        & Next-Action & 1636   & 484    & 2120    \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+
+
+% \begin{figure}[htbp]
+%     \begin{minipage}[c]{0.49\linewidth}
+%         % --- 使用 \captionof 来创建带编号的表格标题 ---
+%         \captionof{table}{Dataset statistics for Minecraftocc and MinecraftVLN. Minecraftocc is provided at three scales (8k, 50k, 100k), while MinecraftVLN includes three scales (Base, Extend, Combined) with two task settings: Next-View and Next-Action.}
+%         \label{tab:dataset_stats} % 标签也可以重新使用
+        
+%         % \vspace{1ex} % 保留一点垂直距离
+
+%         % --- 表格内容 ---
+%         \resizebox{\linewidth}{!}{
+%             \begin{tabular}{l|c|c|c|c|c}
+%                 \toprule
+%                 \textbf{Dataset} & \textbf{Scale} & \textbf{Task} & \textbf{Train} & \textbf{Test} & \textbf{All} \\
+%                 \midrule
+%                 \multirow{3}{*}{Minecraftocc} 
+%                   & 8k   & --          & 6,100  & 2,024  & 8,124  \\
+%                   & 50k  & --          & 39,914 & 10,245 & 50,159 \\
+%                   & 100k & --          & 79,799 & 20,366 & 100,165 \\
+%                 \midrule
+%                 \multirow{6}{*}{MinecraftVLN} 
+%                   & Base   & Next-View   & 902    & 230    & 1132 \\
+%                   &        & Next-Action & 1042   & 309    & 1351 \\
+%                   \cmidrule(lr){2-6}
+%                   & Extend & Next-View   & 249    & 41     & 290  \\
+%                   &        & Next-Action & 594    & 175    & 769  \\
+%                   \cmidrule(lr){2-6}
+%                   & Combined   & Next-View   & 1151   & 271    & 1422 \\
+%                   &        & Next-Action & 1636   & 484    & 2120 \\
+%                 \bottomrule
+%             \end{tabular}
+%         }
+%     \end{minipage}
+%     \hfill % 在两者之间产生一个弹性的空白
+%     \begin{minipage}[c]{0.49\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{fig/fig_instruction_lenghth.png}
+%         % \vspace{1ex}
+
+%         % --- 使用 \captionof 来创建带编号的图片标题 ---
+%         \captionof{figure}{A comparison of instruction length distributions across three datasets for the Next-View and Next-Action tasks. The extend dataset clearly contains shorter and more uniform instructions.}
+%         \label{fig:instruction_length_dist} % 标签也可以重新使用
+%     \end{minipage}
+% \end{figure} 
+
+
+
+\section{Semantic Class Mapping for Cross-Dataset Experiments}
+\label{appendix:class_mapping}
+
+To facilitate a fair and meaningful comparison between models trained on our \texttt{MinecraftOcc} dataset and those evaluated on standard benchmarks like NYUv2, we established a many-to-one mapping from our 1,000+ fine-grained, Minecraft-specific classes (including 200 distinct lighting fixtures) to a standardized set of 12 common indoor semantic categories. This process creates a shared semantic ground for consistent evaluation.
+
+The mapping was designed to group Minecraft blocks and items based on their functional and structural roles within an indoor scene. Table~\ref{tab:class_mapping_summary} summarizes this hierarchy, providing the rationale for each target superclass along with a few representative examples from the \texttt{MinecraftOcc} dataset. This standardized taxonomy is used for all cross-dataset experiments.
+
+The complete, exhaustive mapping of all classes is provided as a \texttt{.json} file in our supplementary material to ensure full reproducibility.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Summary of the mapping from our fine-grained \texttt{MinecraftOcc} classes to 12 target superclasses. Representative examples are provided for clarity.}
+    \label{tab:class_mapping_summary}
+    
+    \resizebox{\textwidth}{!}{%
+        \small
+        \setlength{\tabcolsep}{4pt}
+        \renewcommand{\arraystretch}{0.9}
+        
+        \begin{tabular}{@{}l p{6cm} p{5cm}@{}}
+        \toprule
+        \textbf{Target Superclass} & \textbf{Mapping Rationale / Included Concepts} & \textbf{Example \texttt{MinecraftOcc} Classes} \\ \midrule
+        \texttt{empty} & A broad catch-all category for non-structural, transparent, or empty elements. &  \texttt{tmeo\_ultra:chuanglian...} \texttt{tmeo\_ultra:diaodeng...} \\
+        \texttt{ceiling} & Overhead structural surfaces and decorative ceiling elements. & \texttt{tmeo\_ultra:shigaoxian...}  \texttt{minecraft:birch\_planks} \\
+        \texttt{floor} & Horizontal walking surfaces, including stairs, slabs, and floor coverings. & \texttt{tmeo\_ultra:yitishilouti...}  \texttt{minecraft:stone\_brick\_slab} \\
+        \texttt{wall} & Core vertical structural surfaces & \texttt{tmeov:diantimen} \\
+        \texttt{window} & All types of blinds and shutters. &  \texttt{tmeov:baiyechuang} \\
+        \texttt{chair} & All single-person seating, including benches, stools, and dining chairs. & \texttt{tmeo\_ultra:changdeng\_1x\_3}  \texttt{tmeo\_ultra:bataiyizi} \\
+        \texttt{bed} & All types of beds and associated bedding parts. & \texttt{tmeo\_ultra:dachuangban...} \\
+        \texttt{sofa} & Couches and other seating furniture. & \texttt{tmeo\_ultra:shafa\_1x\_2} \\
+        \texttt{table} & Surfaces for placing objects. &  \texttt{tmeo\_ultra:canzhuoyuanxing} \\
+        \texttt{tvs} & All television sets and monitor screens. & \texttt{tmeo\_ultra:diaoguadianshi} \\
+        \texttt{furn} & General non-seating furniture, e.g., cabinets, shelves, sinks, and wardrobes. &  \texttt{tmeo\_ultra:yigui...} \texttt{tmeov:shujia...} \\
+        \texttt{objs} & Miscellaneous functional and decorative items not part of the main structure. &  \texttt{tmeov:penzai} \texttt{tmeo\_ultra:yinxiang...} \\
+        \bottomrule
+        \end{tabular}%
+    }
+\end{table}
+
+
+
+\section{Image Quality Metrics}
+\label{appendix:quality_metrics}
+
+This appendix briefly describes the three no-reference image quality assessment metrics used in our evaluation:
+
+\textbf{Natural Image Quality Evaluator(NIQE).} Measures how closely an image's statistical properties match those of natural images. Lower values indicate better, more natural quality.
+
+\textbf{Perception-based Image Quality Evaluator(PIQE).} Assesses local distortions and artifacts in images based on human visual perception. Lower values indicate fewer distortions and better perceptual quality.
+
+\textbf{Laplacian Variance(LV).} Quantifies image sharpness by measuring the variance of Laplacian-filtered responses. Higher values indicate sharper images with more detail.
+
+These complementary metrics provide a comprehensive assessment of visual quality from different perspectives: NIQE evaluates global naturalness, PIQE detects local artifacts, and LV measures sharpness.
+
+
+\section{Implementation Details}
+\label{appendix:implementation_details}
+
+This section provides a comprehensive overview of the implementation details for the two main experiments conducted in this study: Reinforcement Fine-Tuning (RFT) and Supervised Fine-Tuning (SFT). All experiments used \texttt{Qwen2.5-VL} as the base model.
+
+\subsection{Experiment 1: Reinforcement Fine-Tuning}
+The RFT experiment was conducted using the EasyR1 framework. 
+For this experiment, the vision tower of the model was unfrozen and trained alongside the language components. We employed the Generalized Rejection Policy Optimization (GRPO) algorithm. To regularize the policy, we incorporated a Kullback-Leibler (KL) divergence penalty with a coefficient of $1.0 \times 10^{-2}$, calculated using a low-variance estimator.
+
+\textbf{Dataset and Data Processing.} The training and validation data were sourced from Parquet files, using \texttt{content} for prompts and \texttt{answer} for responses. Prompts were formatted via a custom Jinja template (\texttt{mc.jinja}). The maximum prompt length was set to 4096 tokens, and the maximum response length was 1024 tokens.
+
+\textbf{Hardware and Training Configuration.} The experiment was run on a single node with 8 GPUs, utilizing Fully Sharded Data Parallelism (FSDP) with full parameter sharding and CPU offloading for both model parameters and optimizer states to conserve memory. The rollout phase was accelerated with a tensor parallel size of 2. Key hyperparameters are summarized in Table~\ref{tab:hyperparams_comparison}.
+
+% \begin{table}[h!]
+% \centering
+% \caption{Hyperparameters for the RFT Experiment}
+% \label{tab:hyperparams_rft}
+% \begin{tabular}{@{}ll@{}}
+% \toprule
+% \textbf{Parameter} & \textbf{Value} \\ \midrule
+% \multicolumn{2}{l}{\textit{Optimization}} \\
+% Optimizer & AdamW \\
+% Learning Rate & $1.0 \times 10^{-6}$ \\
+% Weight Decay & $1.0 \times 10^{-2}$ \\
+% Total Epochs & 30 \\
+% \addlinespace
+% \multicolumn{2}{l}{\textit{Batching}} \\
+% Global Batch Size & 128 \\
+% Micro-batch Size per Device (Update) & 4 \\
+% \addlinespace
+% \multicolumn{2}{l}{\textit{RFT Algorithm}} \\
+% Algorithm & GRPO \\
+% KL Coefficient ($\lambda_{\text{KL}}$) & $1.0 \times 10^{-2}$ \\
+% Rollout Samples ($n$) & 5 \\
+% Training Temperature & 1.0 \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+\subsection{Experiment 2: Supervised Fine-Tuning (SFT)}
+The SFT experiment was conducted using the LLaMA Factory framework.
+
+\textbf{Model and Fine-tuning Strategy.}
+In contrast to the RFT experiment, the vision tower and the multi-modal projector were kept frozen during SFT. Fine-tuning was performed only on the parameters of the language model component using a full-parameter approach (\texttt{finetuning\_type: full}).
+
+\textbf{Dataset and Preprocessing.}
+We utilized a custom dataset named \texttt{base\_train\_task1}, limiting the training to a maximum of 1000 samples. The data was formatted with the \texttt{qwen2\_vl} conversation template, and the maximum sequence length was capped at 8192 tokens.
+
+\textbf{Training Configuration.}
+The model was trained for 5 epochs using the DeepSpeed ZeRO Stage 3 strategy and \texttt{bfloat16} mixed precision. We employed a cosine learning rate scheduler with a 10\% warmup period. No validation was performed during training. The detailed hyperparameters are presented in Table~\ref{tab:hyperparams_comparison}.
+
+\begin{table}[h!]
+\centering
+\caption{Comparison of key hyperparameters for the SFT and RFT experiments.}
+\label{tab:hyperparams_comparison}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Parameter} & \textbf{RFT Setting} & \textbf{SFT Setting} \\ \midrule
+\multicolumn{3}{l}{\textit{General Strategy}} \\
+Fine-tuning Type & -- & Full-parameter \\
+Training Precision & -- & bfloat16 \\
+Algorithm & GRPO & -- \\
+\addlinespace
+\multicolumn{3}{l}{\textit{Optimization}} \\
+Optimizer & AdamW & AdamW (implied) \\
+Learning Rate & $1.0 \times 10^{-6}$ & $1.0 \times 10^{-5}$ \\
+Weight Decay & $1.0 \times 10^{-2}$ & -- \\
+LR Scheduler & -- & Cosine \\
+Warmup Ratio & -- & 0.1 \\
+Total Epochs & 30 & 5 \\
+\addlinespace
+\multicolumn{3}{l}{\textit{Batching}} \\
+Global Batch Size & 128 & -- \\
+Per-device Batch Size & -- & 1 \\
+Gradient Accumulation Steps & -- & 2 \\
+Effective Batch Size & 128 (Global) & 2 \\
+\addlinespace
+\multicolumn{3}{l}{\textit{RFT-Specific Details}} \\
+KL Coefficient ($\lambda_{\text{KL}}$) & $1.0 \times 10^{-2}$ & -- \\
+Rollout Samples ($n$) & 5 & -- \\
+Training Temperature & 1.0 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+\section{Interactive Visualization Tool : SceneForge}
+\label{appendix:vis_tool}
+To facilitate the analysis and refinement of occupancy clustering results, we developed an interactive web-based visualization tool names SceneForge that provides Open3D-like 3D exploration capabilities. This tool plays a crucial role in our \textit{World2Minecraft} pipeline by enabling intuitive inspection and manual correction of semantic occupancy predictions.
+
+\subsection*{Tool Overview}
+The visualization tool is implemented as a standalone web application using D3.js for 3D rendering and interaction. It supports the following key functionalities:
+\begin{itemize}
+    \item \textbf{Multi-format Data Loading}: The tool accepts both voxel-wise occupancy data (\texttt{occ.json}) and pre-computed center points (\texttt{centers.json}), with optional demo data for quick testing.
+    
+    \item \textbf{Interactive 3D Exploration}: Users can rotate the view (mouse drag), zoom (scroll wheel), and pan (Shift + drag) to examine the scene from any angle, mimicking the interaction paradigm of Open3D.
+    
+    \item \textbf{Category-aware Visualization}: Twelve semantic categories are color-coded and can be individually toggled on/off via an interactive legend, enabling focused analysis of specific object types.
+    
+    \item \textbf{Real-time Parameter Adjustment}: Dynamic controls allow users to adjust voxel size, transparency, and center point size during visualization to optimize clarity.
+    
+    \item \textbf{Center Point Editing}: An advanced editing mode supports manual refinement of object centers through:
+    \begin{itemize}
+        \item Drag-and-drop repositioning of center points
+        \item Point deletion (right-click) and selective removal
+        \item Point splitting for fine-grained object separation
+        \item Bulk operations by category selection
+    \end{itemize}
+\end{itemize}
+
+\subsection{Integration with Research Workflow}
+
+The tool served two primary purposes in our research:
+
+\begin{enumerate}
+    \item \textbf{Qualitative Analysis}: During method development, we used the tool to visually inspect clustering results, identify failure cases, and understand the limitations of automatic center prediction algorithms.
+    
+    \item \textbf{Data Refinement}: For the \textit{MinecraftVLN} dataset creation, the editing capabilities allowed us to manually correct inaccurately predicted object centers, ensuring higher quality navigation environments.
+\end{enumerate}
+
+\subsection{Technical Implementation}
+
+The tool architecture consists of four modular components:
+\begin{itemize}
+    \item \texttt{config.js} - Configuration constants and color schemes
+    \item \texttt{data.js} - Data loading and processing utilities
+    \item \texttt{projection.js} - 3D projection and rendering engine
+    \item \texttt{ui.js} - User interface event handlers and state management
+\end{itemize}
+
+This web-based implementation ensures cross-platform compatibility without requiring complex dependencies, making it accessible for researchers to reproduce and extend our work. The complete source code is available in our supplementary materials.
+
+% \begin{figure}[h]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{fig/vis_tool.png}
+%     \caption{Screenshot of the interactive 3D occupancy visualization tool showing semantic categories and editable center points.}
+%     \label{fig:vis-tool}
+% \end{figure}
+
+% \section{The distribution of the entire map}
+% \begin{figure*}[!h]
+%     \centering
+%     \includegraphics[width=1.0\textwidth]{fig/fig_whole_map.png}
+% \caption{map}
+%     \label{fig:map_data}
+% \end{figure*}
+
+
+% \bibliography{iclr2026/references}
+\end{document}

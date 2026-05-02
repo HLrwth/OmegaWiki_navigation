@@ -1,0 +1,344 @@
+\begin{thebibliography}{44}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Anderson et~al.(2018)Anderson, Wu, Teney, Bruce, Johnson,
+  S{\"u}nderhauf, Reid, Gould, and Van Den~Hengel]{anderson2018vision}
+Peter Anderson, Qi~Wu, Damien Teney, Jake Bruce, Mark Johnson, Niko
+  S{\"u}nderhauf, Ian Reid, Stephen Gould, and Anton Van Den~Hengel.
+\newblock Vision-and-language navigation: Interpreting visually-grounded
+  navigation instructions in real environments.
+\newblock In \emph{Proceedings of the IEEE conference on computer vision and
+  pattern recognition}, pp.\  3674--3683, 2018.
+
+\bibitem[Avetisyan et~al.(2019)Avetisyan, Dahnert, Dai, Savva, Chang, and
+  Nie{\ss}ner]{avetisyan2019scan2cad}
+Armen Avetisyan, Manuel Dahnert, Angela Dai, Manolis Savva, Angel~X Chang, and
+  Matthias Nie{\ss}ner.
+\newblock Scan2cad: Learning cad model alignment in rgb-d scans.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on computer vision
+  and pattern recognition}, pp.\  2614--2623, 2019.
+
+\bibitem[Bai et~al.(2025)Bai, Chen, Liu, Wang, Ge, Song, Dang, Wang, Wang,
+  Tang, et~al.]{bai2025qwen2}
+Shuai Bai, Keqin Chen, Xuejing Liu, Jialin Wang, Wenbin Ge, Sibo Song, Kai
+  Dang, Peng Wang, Shijie Wang, Jun Tang, et~al.
+\newblock Qwen2. 5-vl technical report.
+\newblock \emph{arXiv preprint arXiv:2502.13923}, 2025.
+
+\bibitem[Cai et~al.(2023)Cai, Zhang, Wang, Ma, Liu, and Liang]{cai2023groot}
+Shaofei Cai, Bowei Zhang, Zihao Wang, Xiaojian Ma, Anji Liu, and Yitao Liang.
+\newblock Groot: Learning to follow instructions by watching gameplay videos.
+\newblock \emph{arXiv preprint arXiv:2310.08235}, 2023.
+
+\bibitem[Cai et~al.(2024{\natexlab{a}})Cai, Mu, He, Zhang, Zheng, Liu, and
+  Liang]{cai2024minestudio}
+Shaofei Cai, Zhancun Mu, Kaichen He, Bowei Zhang, Xinyue Zheng, Anji Liu, and
+  Yitao Liang.
+\newblock Minestudio: A streamlined package for minecraft ai agent development.
+\newblock \emph{arXiv preprint arXiv:2412.18293}, 2024{\natexlab{a}}.
+
+\bibitem[Cai et~al.(2024{\natexlab{b}})Cai, Zhang, Wang, Lin, Ma, Liu, and
+  Liang]{cai2024groot}
+Shaofei Cai, Bowei Zhang, Zihao Wang, Haowei Lin, Xiaojian Ma, Anji Liu, and
+  Yitao Liang.
+\newblock Groot-2: Weakly supervised multi-modal instruction following agents.
+\newblock \emph{arXiv preprint arXiv:2412.10410}, 2024{\natexlab{b}}.
+
+\bibitem[Cai et~al.(2025{\natexlab{a}})Cai, Mu, Xia, Zhang, Liu, and
+  Liang]{cai2025scalable}
+Shaofei Cai, Zhancun Mu, Haiwen Xia, Bowei Zhang, Anji Liu, and Yitao Liang.
+\newblock Scalable multi-task reinforcement learning for generalizable spatial
+  intelligence in visuomotor agents.
+\newblock \emph{arXiv preprint arXiv:2507.23698}, 2025{\natexlab{a}}.
+
+\bibitem[Cai et~al.(2025{\natexlab{b}})Cai, Wang, Lian, Mu, Ma, Liu, and
+  Liang]{cai2025rocket}
+Shaofei Cai, Zihao Wang, Kewei Lian, Zhancun Mu, Xiaojian Ma, Anji Liu, and
+  Yitao Liang.
+\newblock Rocket-1: Mastering open-world interaction with visual-temporal
+  context prompting.
+\newblock In \emph{Proceedings of the Computer Vision and Pattern Recognition
+  Conference}, pp.\  12122--12131, 2025{\natexlab{b}}.
+
+\bibitem[Cao \& De~Charette(2022)Cao and De~Charette]{cao2022monoscene}
+Anh-Quan Cao and Raoul De~Charette.
+\newblock Monoscene: Monocular 3d semantic scene completion.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pp.\  3991--4001, 2022.
+
+\bibitem[{\c{C}}elen et~al.(2024){\c{C}}elen, Han, Schindler, Van~Gool, Armeni,
+  Obukhov, and Wang]{ccelen2024design}
+Ata {\c{C}}elen, Guo Han, Konrad Schindler, Luc Van~Gool, Iro Armeni, Anton
+  Obukhov, and Xi~Wang.
+\newblock I-design: Personalized llm interior designer.
+\newblock In \emph{European Conference on Computer Vision}, pp.\  217--234.
+  Springer, 2024.
+
+\bibitem[Comanici et~al.(2025)Comanici, Bieber, Schaekermann, Pasupat,
+  Sachdeva, Dhillon, Blistein, Ram, Zhang, Rosen, et~al.]{comanici2025gemini}
+Gheorghe Comanici, Eric Bieber, Mike Schaekermann, Ice Pasupat, Noveen
+  Sachdeva, Inderjit Dhillon, Marcel Blistein, Ori Ram, Dan Zhang, Evan Rosen,
+  et~al.
+\newblock Gemini 2.5: Pushing the frontier with advanced reasoning,
+  multimodality, long context, and next generation agentic capabilities.
+\newblock \emph{arXiv preprint arXiv:2507.06261}, 2025.
+
+\bibitem[Ester et~al.(1996)Ester, Kriegel, Sander, Xu,
+  et~al.]{ester1996density}
+Martin Ester, Hans-Peter Kriegel, J{\"o}rg Sander, Xiaowei Xu, et~al.
+\newblock A density-based algorithm for discovering clusters in large spatial
+  databases with noise.
+\newblock In \emph{kdd}, volume~96, pp.\  226--231, 1996.
+
+\bibitem[Feng et~al.(2023)Feng, Zhu, Fu, Jampani, Akula, He, Basu, Wang, and
+  Wang]{NEURIPS2023_3a7f9e48}
+Weixi Feng, Wanrong Zhu, Tsu-Jui Fu, Varun Jampani, Arjun Akula, Xuehai He,
+  S~Basu, Xin~Eric Wang, and William~Yang Wang.
+\newblock Layoutgpt: Compositional visual planning and generation with large
+  language models.
+\newblock In A.~Oh, T.~Naumann, A.~Globerson, K.~Saenko, M.~Hardt, and
+  S.~Levine (eds.), \emph{Advances in Neural Information Processing Systems},
+  volume~36, pp.\  18225--18250. Curran Associates, Inc., 2023.
+\newblock URL
+  \url{https://proceedings.neurips.cc/paper_files/paper/2023/file/3a7f9e485845dac27423375c934cb4db-Paper-Conference.pdf}.
+
+\bibitem[Gao et~al.(2025)Gao, Sun, Liu, Tang, Zeng, Qi, Chen, and
+  Zhao]{gao2025styleshot}
+Junyao Gao, Yanan Sun, Yanchen Liu, Yinhao Tang, Yanhong Zeng, Ding Qi, Kai
+  Chen, and Cairong Zhao.
+\newblock Styleshot: A snapshot on any style.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine
+  Intelligence}, 2025.
+
+\bibitem[Gong et~al.(2021{\natexlab{a}})Gong, Xu, Tan, Song, Qu, Xie, and
+  Ma]{gong2021omni}
+Jingyu Gong, Jiachen Xu, Xin Tan, Haichuan Song, Yanyun Qu, Yuan Xie, and
+  Lizhuang Ma.
+\newblock Omni-supervised point cloud segmentation via gradual receptive field
+  component reasoning.
+\newblock In \emph{Proceedings of the IEEE/CVF conference on computer vision
+  and pattern recognition}, pp.\  11673--11682, 2021{\natexlab{a}}.
+
+\bibitem[Gong et~al.(2021{\natexlab{b}})Gong, Xu, Tan, Zhou, Qu, Xie, and
+  Ma]{gong2021boundary}
+Jingyu Gong, Jiachen Xu, Xin Tan, Jie Zhou, Yanyun Qu, Yuan Xie, and Lizhuang
+  Ma.
+\newblock Boundary-aware geometric encoding for semantic segmentation of point
+  clouds.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~35, pp.\  1424--1432, 2021{\natexlab{b}}.
+
+\bibitem[Gu et~al.(2025)Gu, Li, Wang, Gong, Gong, Zhang, Xie, Ma, and
+  Tan]{gu2025doraemon}
+Tianjun Gu, Linfeng Li, Xuhong Wang, Chenghua Gong, Jingyu Gong, Zhizhong
+  Zhang, Yuan Xie, Lizhuang Ma, and Xin Tan.
+\newblock Doraemon: Decentralized ontology-aware reliable agent with enhanced
+  memory oriented navigation.
+\newblock \emph{arXiv preprint arXiv:2505.21969}, 2025.
+
+\bibitem[G{\"u}meli et~al.(2022)G{\"u}meli, Dai, and
+  Nie{\ss}ner]{gumeli2022roca}
+Can G{\"u}meli, Angela Dai, and Matthias Nie{\ss}ner.
+\newblock Roca: Robust cad model retrieval and alignment from a single image.
+\newblock In \emph{Proceedings of the IEEE/CVF conference on computer vision
+  and pattern recognition}, pp.\  4022--4031, 2022.
+
+\bibitem[Huang et~al.(2025)Huang, Wu, Zhong, Zhao, Nie{\ss}ner, and
+  Lasenby]{huang2025litereality}
+Zhening Huang, Xiaoyang Wu, Fangcheng Zhong, Hengshuang Zhao, Matthias
+  Nie{\ss}ner, and Joan Lasenby.
+\newblock Litereality: Graphics-ready 3d scene reconstruction from rgb-d scans.
+\newblock \emph{arXiv preprint arXiv:2507.02861}, 2025.
+
+\bibitem[Ji et~al.(2025)Ji, Zhu, Tang, Liu, Zhang, Tan, and Xie]{ji2025fastlgs}
+Yuzhou Ji, He~Zhu, Junshu Tang, Wuyi Liu, Zhizhong Zhang, Xin Tan, and Yuan
+  Xie.
+\newblock Fastlgs: Speeding up language embedded gaussians with feature grid
+  mapping.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~39, pp.\  3922--3930, 2025.
+
+\bibitem[Jiang et~al.(2024)Jiang, Cheng, Gao, Zhang, Lin, Liu, and
+  Wang]{jiang2024symphonize}
+Haoyi Jiang, Tianheng Cheng, Naiyu Gao, Haoyang Zhang, Tianwei Lin, Wenyu Liu,
+  and Xinggang Wang.
+\newblock Symphonize 3d semantic scene completion with contextual instance
+  queries.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pp.\  20258--20267, 2024.
+
+\bibitem[Kerbl et~al.(2023)Kerbl, Kopanas, Leimk{\"u}hler, and
+  Drettakis]{kerbl20233d}
+Bernhard Kerbl, Georgios Kopanas, Thomas Leimk{\"u}hler, and George Drettakis.
+\newblock 3d gaussian splatting for real-time radiance field rendering.
+\newblock \emph{ACM Trans. Graph.}, 42\penalty0 (4):\penalty0 139--1, 2023.
+
+\bibitem[Li et~al.(2025)Li, Wang, He, Ma, and Liang]{li2025jarvis}
+Muyao Li, Zihao Wang, Kaichen He, Xiaojian Ma, and Yitao Liang.
+\newblock Jarvis-vla: Post-training large-scale vision language models to play
+  visual games with keyboards and mouse.
+\newblock \emph{arXiv preprint arXiv:2503.16365}, 2025.
+
+\bibitem[Liu et~al.(2023)Liu, Wang, Chen, Yang, Zeng, Chen, and
+  Wang]{liu2023fully}
+Haisong Liu, Haiguang Wang, Yang Chen, Zetong Yang, Jia Zeng, Li~Chen, and
+  Limin Wang.
+\newblock Fully sparse 3d panoptic occupancy prediction.
+\newblock \emph{CoRR}, 2023.
+
+\bibitem[Mildenhall et~al.(2021)Mildenhall, Srinivasan, Tancik, Barron,
+  Ramamoorthi, and Ng]{mildenhall2021nerf}
+Ben Mildenhall, Pratul~P Srinivasan, Matthew Tancik, Jonathan~T Barron, Ravi
+  Ramamoorthi, and Ren Ng.
+\newblock Nerf: Representing scenes as neural radiance fields for view
+  synthesis.
+\newblock \emph{Communications of the ACM}, 65\penalty0 (1):\penalty0 99--106,
+  2021.
+
+\bibitem[Murali et~al.(2017)Murali, Speciale, Oswald, and
+  Pollefeys]{murali2017indoor}
+Srivathsan Murali, Pablo Speciale, Martin~R Oswald, and Marc Pollefeys.
+\newblock Indoor scan2bim: Building information models of house interiors.
+\newblock In \emph{2017 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems (IROS)}, pp.\  6126--6133. IEEE, 2017.
+
+\bibitem[Savva et~al.(2019)Savva, Kadian, Maksymets, Zhao, Wijmans, Jain,
+  Straub, Liu, Koltun, Malik, et~al.]{savva2019habitat}
+Manolis Savva, Abhishek Kadian, Oleksandr Maksymets, Yili Zhao, Erik Wijmans,
+  Bhavana Jain, Julian Straub, Jia Liu, Vladlen Koltun, Jitendra Malik, et~al.
+\newblock Habitat: A platform for embodied ai research.
+\newblock In \emph{Proceedings of the IEEE/CVF international conference on
+  computer vision}, pp.\  9339--9347, 2019.
+
+\bibitem[Silberman et~al.(2012)Silberman, Hoiem, Kohli, and
+  Fergus]{silberman2012indoor}
+Nathan Silberman, Derek Hoiem, Pushmeet Kohli, and Rob Fergus.
+\newblock Indoor segmentation and support inference from rgbd images.
+\newblock In \emph{European conference on computer vision}, pp.\  746--760.
+  Springer, 2012.
+
+\bibitem[Sun et~al.(2025{\natexlab{a}})Sun, Han, Deng, Wang, Qin, and
+  Gould]{sun20253d}
+Chunyi Sun, Junlin Han, Weijian Deng, Xinlong Wang, Zishan Qin, and Stephen
+  Gould.
+\newblock 3d-gpt: Procedural 3d modeling with large language models.
+\newblock In \emph{2025 International Conference on 3D Vision (3DV)}, pp.\
+  1253--1263. IEEE, 2025{\natexlab{a}}.
+
+\bibitem[Sun et~al.(2025{\natexlab{b}})Sun, Liu, Gu, Lim, Bhat, Tombari, Li,
+  Haber, and Wu]{sun2025layoutvlm}
+Fan-Yun Sun, Weiyu Liu, Siyi Gu, Dylan Lim, Goutam Bhat, Federico Tombari,
+  Manling Li, Nick Haber, and Jiajun Wu.
+\newblock Layoutvlm: Differentiable optimization of 3d layout via
+  vision-language models.
+\newblock In \emph{Proceedings of the Computer Vision and Pattern Recognition
+  Conference}, pp.\  29469--29478, 2025{\natexlab{b}}.
+
+\bibitem[Sun et~al.(2024)Sun, Zhang, Tan, Peng, Qu, and Xie]{sun2024uni}
+Tianfang Sun, Zhizhong Zhang, Xin Tan, Yong Peng, Yanyun Qu, and Yuan Xie.
+\newblock Uni-to-multi modal knowledge distillation for bidirectional
+  lidar-camera semantic segmentation.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine
+  Intelligence}, 2024.
+
+\bibitem[Tian et~al.(2025)Tian, Tan, Xie, and Ma]{tian2025drivingforward}
+Qijian Tian, Xin Tan, Yuan Xie, and Lizhuang Ma.
+\newblock Drivingforward: Feed-forward 3d gaussian splatting for driving scene
+  reconstruction from flexible surround-view input.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~39, pp.\  7374--7382, 2025.
+
+\bibitem[Tyszkiewicz et~al.(2022)Tyszkiewicz, Maninis, Popov, and
+  Ferrari]{tyszkiewicz2022raytran}
+Micha{\l}~J Tyszkiewicz, Kevis-Kokitsi Maninis, Stefan Popov, and Vittorio
+  Ferrari.
+\newblock Raytran: 3d pose estimation and shape reconstruction of multiple
+  objects from videos with ray-traced transformers.
+\newblock In \emph{European Conference on Computer Vision}, pp.\  211--228.
+  Springer, 2022.
+
+\bibitem[Wang et~al.(2024)Wang, Bai, Tan, Wang, Fan, Bai, Chen, Liu, Wang, Ge,
+  et~al.]{wang2024qwen2}
+Peng Wang, Shuai Bai, Sinan Tan, Shijie Wang, Zhihao Fan, Jinze Bai, Keqin
+  Chen, Xuejing Liu, Jialin Wang, Wenbin Ge, et~al.
+\newblock Qwen2-vl: Enhancing vision-language model's perception of the world
+  at any resolution.
+\newblock \emph{arXiv preprint arXiv:2409.12191}, 2024.
+
+\bibitem[Wang et~al.(2023)Wang, Cai, Chen, Liu, Ma, and
+  Liang]{wang2023describe}
+Zihao Wang, Shaofei Cai, Guanzhou Chen, Anji Liu, Xiaojian Ma, and Yitao Liang.
+\newblock Describe, explain, plan and select: Interactive planning with large
+  language models enables open-world multi-task agents.
+\newblock \emph{arXiv preprint arXiv:2302.01560}, 2023.
+
+\bibitem[Wu et~al.(2024)Wu, Zheng, Zuo, Huang, Zhou, and Lu]{wu2024embodiedocc}
+Yuqi Wu, Wenzhao Zheng, Sicheng Zuo, Yuanhui Huang, Jie Zhou, and Jiwen Lu.
+\newblock Embodiedocc: Embodied 3d occupancy prediction for vision-based online
+  scene understanding.
+\newblock \emph{arXiv preprint arXiv:2412.04380}, 2024.
+
+\bibitem[Yang et~al.(2024)Yang, Man, Chen, and Wang]{yang2024scenecraft}
+Xiuyu Yang, Yunze Man, Junkun Chen, and Yu-Xiong Wang.
+\newblock Scenecraft: Layout-guided 3d scene generation.
+\newblock \emph{Advances in Neural Information Processing Systems},
+  37:\penalty0 82060--82084, 2024.
+
+\bibitem[Yao et~al.(2023)Yao, Li, Sun, Cai, Li, Ouyang, and Li]{yao2023ndc}
+Jiawei Yao, Chuming Li, Keqiang Sun, Yingjie Cai, Hao Li, Wanli Ouyang, and
+  Hongsheng Li.
+\newblock Ndc-scene: Boost monocular 3d semantic scene completion in normalized
+  device coordinates space.
+\newblock In \emph{2023 IEEE/CVF International Conference on Computer Vision
+  (ICCV)}, pp.\  9421--9431. IEEE Computer Society, 2023.
+
+\bibitem[Yu et~al.(2025)Yu, Duan, Herrmann, Freeman, and Wu]{yu2025wonderworld}
+Hong-Xing Yu, Haoyi Duan, Charles Herrmann, William~T Freeman, and Jiajun Wu.
+\newblock Wonderworld: Interactive 3d scene generation from a single image.
+\newblock In \emph{Proceedings of the Computer Vision and Pattern Recognition
+  Conference}, pp.\  5916--5926, 2025.
+
+\bibitem[Yu et~al.(2024)Yu, Wang, Chen, and Zhang]{yu2024monocular}
+Hongxiao Yu, Yuqi Wang, Yuntao Chen, and Zhaoxiang Zhang.
+\newblock Monocular occupancy prediction for scalable indoor scenes.
+\newblock In \emph{European Conference on Computer Vision}, pp.\  38--54.
+  Springer, 2024.
+
+\bibitem[Zhao et~al.(2024)Zhao, Wang, Jiang, Shen, Song, Li, and
+  Miao]{zhao2024learning}
+Cairong Zhao, Yubin Wang, Xinyang Jiang, Yifei Shen, Kaitao Song, Dongsheng Li,
+  and Duoqian Miao.
+\newblock Learning domain invariant prompt for vision-language models.
+\newblock \emph{IEEE Transactions on Image Processing}, 33:\penalty0
+  1348--1360, 2024.
+
+\bibitem[Zheng et~al.(2025{\natexlab{a}})Zheng, Lin, He, Wang, Fu, Fu, Zheng,
+  and Liang]{zheng2025mcu}
+Xinyue Zheng, Haowei Lin, Kaichen He, Zihao Wang, Qiang Fu, Haobo Fu, Zilong
+  Zheng, and Yitao Liang.
+\newblock Mcu: An evaluation framework for open-ended game agents.
+\newblock In \emph{Forty-second International Conference on Machine Learning},
+  2025{\natexlab{a}}.
+
+\bibitem[Zheng et~al.(2024)Zheng, Zhang, Zhang, Ye, Luo, Feng, and
+  Ma]{zheng2024llamafactory}
+Yaowei Zheng, Richong Zhang, Junhao Zhang, Yanhan Ye, Zheyan Luo, Zhangchi
+  Feng, and Yongqiang Ma.
+\newblock Llamafactory: Unified efficient fine-tuning of 100+ language models.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics (Volume 3: System Demonstrations)}, Bangkok,
+  Thailand, 2024. Association for Computational Linguistics.
+\newblock URL \url{http://arxiv.org/abs/2403.13372}.
+
+\bibitem[Zheng et~al.(2025{\natexlab{b}})Zheng, Lu, Wang, Feng, Kuang, and
+  Xiong]{zheng2025easyr1}
+Yaowei Zheng, Junting Lu, Shenzhi Wang, Zhangchi Feng, Dongdong Kuang, and
+  Yuwen Xiong.
+\newblock Easyr1: An efficient, scalable, multi-modality rl training framework.
+\newblock \url{https://github.com/hiyouga/EasyR1}, 2025{\natexlab{b}}.
+
+\end{thebibliography}
