@@ -1,0 +1,275 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%2345678901234567890123456789012345678901234567890123456789012345678901234567890
+%        1         2         3         4         5         6         7         8
+
+\documentclass[letterpaper, 10 pt, conference]{ieeeconf}  % Comment this line out if you need a4paper
+
+%\documentclass[a4paper, 10pt, conference]{ieeeconf}      % Use this line for a4 paper
+
+\IEEEoverridecommandlockouts                              % This command is only needed if 
+                                                          % you want to use the \thanks command
+
+\overrideIEEEmargins                                      % Needed to meet printer requirements.
+
+
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{pifont}
+\usepackage{tablefootnote}
+\usepackage[abbreviations]{glossaries-extra}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=newest}
+\usepackage{caption}
+\usepackage{tabularx}
+\usepackage{subcaption}
+\usepackage{hyperref}
+
+% \hypersetup{
+%     colorlinks=true,
+%     linkcolor=blue,
+%     filecolor=magenta,      
+%     urlcolor=cyan,
+%     pdftitle={Overleaf Example},
+%     pdfpagemode=FullScreen,
+%     }
+% \urlstyle{same}
+
+
+
+
+% \usepackage{stfloats}
+
+
+\usepackage{graphicx}
+
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+
+\definecolor{mumblue}{RGB}{0,100,222}  
+\definecolor{mumred}{RGB}{220,33,77} 
+\definecolor{mumgreen}{RGB}{0,140,0} 
+\definecolor{mumpurple}{RGB}{102,0,102} 
+\definecolor{mumorange}{RGB}{255,102,0} 
+\definecolor{mumteal}{RGB}{55,200,171} 
+\definecolor{darkgrey}{RGB}{70,70,70} 
+\definecolor{grey}{RGB}{150,150,150} 
+\definecolor{lightgrey}{RGB}{225,225,225} 
+\definecolor{lightgray}{RGB}{225,225,225} 
+\definecolor{mumteallogo}{RGB}{45,198,214} 
+\definecolor{mumbluelogo}{RGB}{24,59,101} 
+
+%In case you encounter the following error:
+%Error 1010 The PDF file may be corrupt (unable to open PDF file) OR
+%Error 1000 An error occurred while parsing a contents stream. Unable to analyze the PDF file.
+%This is a known problem with pdfLaTeX conversion filter. The file cannot be opened with acrobat reader
+%Please use one of the alternatives below to circumvent this error by uncommenting one or the other
+%\pdfobjcompresslevel=0
+%\pdfminorversion=4
+
+% See the \addtolength command later in the file to balance the column lengths
+% on the last page of the document
+
+% The following packages can be found on http:\\www.ctan.org
+%\usepackage{graphics} % for pdf, bitmapped graphics files
+%\usepackage{epsfig} % for postscript graphics files
+%\usepackage{mathptmx} % assumes new font selection scheme installed
+%\usepackage{times} % assumes new font selection scheme installed
+%\usepackage{amsmath} % assumes amsmath package installed
+%\usepackage{amssymb}  % assumes amsmath package installed
+% Define the colors for each person
+\definecolor{finn}{RGB}{255, 0, 0}
+\definecolor{timon}{RGB}{0, 0, 255} 
+\definecolor{quantao}{RGB}{255, 0, 255}
+\definecolor{olov}{RGB}{0, 155, 155}
+
+
+% Define a command for each person to switch to their color
+\newcommand{\finn}[1]{\textcolor{finn}{#1}}
+\newcommand{\timon}[1]{\textcolor{timon}{#1}}
+\newcommand{\quantao}[1]{\textcolor{quantao}{#1}}
+\newcommand{\olov}[1]{\textcolor{olov}{#1}}
+
+
+
+\title{One Map to Find Them All}
+
+
+\author{Finn Lukas Busch, Timon Homberger, Jesús Ortega-Peimbert, Quantao Yang, and Olov Andersson% <-this % stops a space
+\thanks{*This work was partially supported by the Wallenberg AI, Autonomous Systems and Software Program (WASP) funded by the Knut and Alice Wallenberg Foundation.}% <-this % stops a space
+\thanks{The authors are with the Division of Robotics, Perception, and Learning, KTH Royal Institute of Technology, Sweden. Contact: \texttt{\{flbusch, timonh, jgop, quantao, olovand\}@kth.se}{\tt\small}}%
+% \thanks{Contact: \texttt{\{flbusch, timonh, jgop, quantao, olovand\}@kth.se}{\tt\small}}%
+% \thanks{*This work was not supported by any organization}% <-this % stops a space
+% \thanks{$^{1}$Albert Author is with Faculty of Electrical Engineering, Mathematics and Computer Science,
+%         University of Twente, 7500 AE Enschede, The Netherlands
+%         {\tt\small albert.author@papercept.net}}%
+% \thanks{$^{2}$Bernard D. Researcheris with the Department of Electrical Engineering, Wright State University,
+%         Dayton, OH 45435, USA
+%         {\tt\small b.d.researcher@ieee.org}}%
+}
+\renewcommand{\baselinestretch}{0.991}
+\graphicspath{{figures/}} % add /figures to \includegraphics path
+
+\begin{document}
+
+
+
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+% \captionsetup{width=.8\linewidth}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+% Robot navigation in unseen environments remains a challenging problem, particularly in the context of open-vocabulary target objects. In this paper, we introduce an open-vocabulary, spatial-semantic real-time map (OneMap) to find any object within the environment. We propose a probabilistic Bayesian update scheme for semantic features and leverage the resulting beliefs to make informed decisions under uncertainty during semantic exploration. Additionally, we present a new multi-object navigation benchmark designed to assess the semantic memory capabilities of autonomous agents. We evaluate our method on a set of object navigation tasks in both simulation and real-world environments, demonstrating that it outperforms existing state-of-the-art approaches in terms of ...
+%
+The capability to efficiently search for  objects in complex environments is fundamental for many real-world robot applications. Recent advances in open-vocabulary vision models have resulted in semantically-informed object navigation methods that allow a robot to search for an arbitrary object without prior training. However, these zero-shot methods have so far treated the environment as unknown for each consecutive query. In this paper we introduce a new benchmark for zero-shot multi-object navigation,  allowing the robot to leverage information gathered from previous searches to more efficiently find new objects. To address this problem we build a reusable open-vocabulary feature map tailored for real-time object search. We further propose a probabilistic-semantic map update that mitigates common sources of errors in semantic feature extraction and leverage this semantic uncertainty for informed multi-object exploration. We evaluate our method on a set of object navigation tasks in both simulation as well as with a real robot, running in real-time on a Jetson Orin AGX. We demonstrate that it outperforms existing state-of-the-art approaches both on single and multi-object navigation tasks. Additional videos, code and the multi-object navigation benchmark will be available on \url{https://finnbsch.github.io/OneMap}.
+% removed: exploration, resulting in a high-quality semantic feature map for
+%
+% Paper title ideas
+% \begin{itemize}
+    % \item One Map to Find Them All: ... 
+    % \item The Robot That Never Forgets: Real-time Queryable Semantic Maps for Multi-Object Navigation
+    % \item A Robot Never Forgets: Real-time queryable Semantic Maps for Multi-Object Navigation
+    % \item Navigo: Probabilistic Semantic Mapping for Zero-Shot Object Navigation \finn{Too many papers with "Navigo" already}
+    % \item Pilot: \textbf{P}robabil\textbf{i}stic \textbf{L}anguage-Conditioned Mapping for Zero-Shot \textbf{O}bject Naviga\textbf{t}ion
+    % \item Placeholder for abstract length
+    % \item Placeholder for abstract length
+    % \item Placeholder for abstract length
+    % \item Placeholder for abstract length
+    % \item Placeholder for abstract length
+    % \item Placeholder for abstract length
+    % \item Placeholder for abstract length
+    % \item Placeholder for abstract length
+    % \item Placeholder for abstract length
+    % \item Placeholder for abstract length
+    % \item Placeholder for abstract length
+% \end{itemize}
+\end{abstract}
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%
+%\finn{Please use} \verb!\yourname{text}! \finn{to indicate who wrote it when you have comments on stuff others wrote, or notes that you want others to read.}
+\input{01_introduction}
+%
+%%%%% Chapter overview here:
+%
+%
+%% Unique features of our method
+% Previously unknown environment
+% Incremental map building
+% Explicitly multi-object capable
+% No need for large training data, leveraging generalizability of pretrained encoder
+% High granularity due to per patch features in the map
+% 
+%
+%%%%%%%%% CONTENTS TO ADD:
+%
+% vlfm: task driven real time mapping for goal oriented navigation
+%
+% vlMaps: difference but reliance on prebuilding maps
+%
+% We propose: short description and motivation
+%
+% Our Contributions
+%
+% Contents of this paper (short chapter description)
+%
+%%%%%%%%% CONTENTS TO ADD
+%
+% \timon{Path planning for robot locomotion on the basis of geometric maps of the environment as well as semantic information has been extensively studied [][]. Estimating and locating semantics aids to inform a systems path planning module of potential exploration goals or hazards to stay afar from. Traditional approaches to semantic information extraction require the definition of a finite set of objects or places, which limits the diversity of environments that can be safely navigated.}
+
+% \timon{With recent improvements in model generality, the use of zero-shot methods became more common[][]. Their ability to infer concepts that have not been present in the training dataset eliminates the need to pre-define classes or fine-tune to a specific environment or task.}
+% 
+\input{02_related_work}
+\input{03_method}
+\input{04_experiments}
+%
+\vspace{-0.1cm}
+\section{Conclusion}
+%
+In this paper we present a real-time capable, zero-shot, semantic object navigation method that builds a reusable semantic belief map from patch-level language-aligned semantic image features. Leveraging the rich visual-semantic space of CLIP~\cite{radford2021learningtransferablevisualmodels} and performing a probabilistic map update is shown to yield a high-quality semantic representation that provides state-of-the-art performance on single-object as well as multi-object open-vocabulary navigation tasks. Furthermore we demonstrate the method's real-world applicability via successful experiments running onboard a quadruped robot. %featuring noisy data and limited computational resources. 
+
+We found that our method works well with projection to 2D, but future work could include examining suitable 3D map representations. The presented mapping method can readily be adapted to produce a 3D voxel map, though this will introduce additional complexity to the mapping and planning parts. Moreover, means to address noise stemming from the reliance on depth images should be addressed. Lastly, the applicability of the method to outdoor scenarios where semantics might be less meaningful needs to be studied.
+%One limitation of our method is its reliance on the performance of the pretrained object detectors, which affects the overall effectiveness of our approach. Future work could address this limitation by exploring methods to reduce dependency on the object detector performance, such as enhancing the robustness through additional fine-tuning, or exploring ways of using only the map instead.
+%\finn{related to this: could also look into making more advanced decision by using the features. so far, we just do similarity to naive objects, but one could reason about many things in the environment with the information stored in the map somehow I think}
+
+%\finn{connect again contributions to results}
+%
+\addtolength{\textheight}{-0cm}   % This command serves to balance the column lengths
+                                  % on the last page of the document manually. It shortens
+                                  % the textheight of the last page by a suitable amount.
+                                  % This command does not take effect until the next page
+                                  % so it should come on the page before the last. Make
+                                  % sure that you do not shorten the textheight too much.
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{bib}
+\end{document}
+
+
+
+
+%%%%%%%%%% Notes
+
+## Writing:
+### Particular properties: 
+- Open vocabulary queryable map 
+- Real time capable
+- Probabilistic update scheme ((depth) noise modelling) 
+- Per patch feature based
+- Feature map, not similarity map -> map building and then querying is possible (VLFM does query and then builds a similarity map based on one feature per image)
+- Slice from SED approach using image encoder
+- Showing applicability of probabilistically updated map for use of open set semantics based planning
+- Evaluations
+
+### Contributions:
+- Open vocabulary semantic, queryable map for navigation
+- to the best knowledge: first real time method to employ patch level semantic features for probabilistic map updates for navigation
+- Show applicability with a planner and extensive evaluations
+(- Real world experiments, ablation showing utility of probabilistic update)
+
+### Method structure:
+- Small navigation section indicating how the map can be used for planning -> frontier based on observed but not fully seen areas
+- New Query -> new exploration keep the old frontiers but calculate new points of interest (high semantic similarity within the already fully explored map)
+- List of frontiers and points of interest with scores (POI: score of similarity to query, frontier: similarity of perceived but not fully explored adjacent area (breadth first search and similarities, projection to closest non-occluded area and consideration of e.g. walls)
+- 
+
+
+### Evaluations (section in paper):
+- Snippet vs. VLFM showing nice performance of patch level features
+- 
+
+### Conclusions:
+- Patch level allows to capture concepts even if they are perceived in a corner only or from a large distance
+- 
+
+## Evaluations (tests):
+- HM3D single object -> decent [DONE]
+- HM3D multi-object Evaluation [prio1 -> Finn]
+- VLFM multi-object for comparison [prio1 -> Finn]
+- Other methods VLMaps, heatmap comparison -> similar poses to build vlmaps (let ours run, remember poses -> build VLMaps and compare heatmaps based on queries) [prio2 -> Timon]
+- Hardware exp: [prio2 -> Finn/Jesus]
+- - Spot object avoidance optimization
+- - Ablation to show use of probabilistic update on real data
+- - VLFM as comparison
+- Gibson, check why VLFM score so high [low prio]
+
+Open questions for eval:
+= Multi-Object Best path: Shrotest path over all combinations vs. sum of stepwise shortest paths?   
+
+## Related papers:
+- Read VLFM paper [1]
+- Multi Object Navigation with dynamically learned neural implicit representation paper
+- Teaching agents how to map, spatial reasoning... paper [5]
+- OVExp paper 
+- Visual language maps for robot navigation
+- SED paper [3]
+- VLMaps (offline built) [2]
+- MultiON Paper [4]

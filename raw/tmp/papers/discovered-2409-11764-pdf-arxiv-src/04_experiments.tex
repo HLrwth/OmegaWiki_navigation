@@ -1,0 +1,170 @@
+\vspace{-0.1cm}
+\section{Experimental Setup}
+\label{seq:expset}
+\vspace{-0.1cm}
+We evaluate our method on a standard single-object simulation navigation benchmark, on a novel benchmark that we construct for the multi-object navigation problem, as well as on navigation experiments with a real robot. 
+%\textbf{Datasets.} 
+%We evaluate the proposed method on single- and multi-object navigation tasks based on the Habitat Matterport 3D~(HM3D)~\cite{ramakrishnan2021hm3d} dataset.
+\\\textbf{Navigation Tasks.} 
+\textit{Single-Object Navigation}~\cite{batra2020objectnavrevisitedevaluationembodied} requires the agent to navigate from a given initial position to any instance of a target object category.
+We evaluate on the validation split of the Habitat ObjectNav Challenge~\cite{habitatchallenge2022} based on the Habitat Matterport 3D~(HM3D)~\cite{ramakrishnan2021hm3d} dataset. It comprises 2000 single-object episodes in 20 scenes over six object categories. 
+%
+
+\textit{Multi-Object Navigation:} We define multi-object navigation as a sequence of object goals. The agent is asked to navigate to a given object category. Upon successfully finding the object, the agent is informed about the next object goal. The episode concludes if the agent does not succeed in finding a given object.
+Goal navigation is considered successful if the agent terminates the task and if it terminates in a position within $1.5\,\mathrm{m}$ of any instance of the target object category.
+To construct the task, we build on the Habitat ObjectNav challenge: We generate episodes by sampling from starting poses present in the single-object task and then randomly generate a sequence of reachable objects, that are reachable without traversing stairs.
+Our dataset consists of 236 episodes in 20 scenes over six object categories. Each episode consists of a sequence of three goal objects. The dataset generation is further detailed on our project page.
+
+\textbf{Metrics.} For single-object navigation, we report the Success Rate (SR) and Success weighed by Path Length (SPL)~\cite{anderson2018evaluationembodiednavigationagents}. For successful episodes, the SPL is the optimal path length divided by the agent's path length, else zero.
+
+For multi-object navigation, we report the overall success rate (SR), the fraction of episodes in which all objects were found, as well as the overall success weighted by path length (SPL). The SPL is the optimal path length divided by the agent's path length if all objects were found, and zero otherwise. The optimal path is hereby defined as the sum of \textit{sequence-wise} optimal paths, i.e. the shortest path to the next object. This is done to account for the fact that the agent gets informed about the next target object only after succeeding in finding the previous one.
+Moreover, following~\cite{wani2020multion}, we report the progress (PR) and the progress weighed by path length (PPL). The progress is the fraction of found objects per episode. Note that an episode is terminated if the agent fails to find or misidentifies any target object of the episode.
+
+\textbf{Baselines.} For single-object navigation, we compare against two SOTA zero-shot methods: ESC~\cite{zhou2023escexplorationsoftcommonsense}, and VLFM~\cite{yokoyama2023vlfmvisionlanguagefrontiermaps}. Similar to our method, ESC and VLFM perform frontier-based exploration. ESC scores frontiers based on object detections in proximity of the frontier by querying an LLM and VLFM queries BLIP2 to determine promising frontiers. Moreover, we compare against two methods that either require task-specific training or supervision.
+ZSON~\cite{majumdar2023zsonzeroshotobjectgoalnavigation} employs CLIP to transfer a model trained for ImageNav to the ObjectNav task. PIRLNav~\cite{ramrakhya2023pirlnavpretrainingimitationrl} is an end-to-end policy trained on human demonstrations.
+
+To the best of our knowledge, ours is the first method that performs real-time, zero-shot multi-object navigation and without extensive task and environment-specific training.
+Hence, for multi-object navigation, we compare against VLFM as the strongest performing baseline for the single-object task. 
+%To the best of our knowledge, ours is the first method that addresses the zero-shot open-vocabulary multi-object navigation problem without extensive task and environment-specific training. 
+%\timon{To date, to the best of our knowledge, there is no real-time, zero-shot method that shows results on  multi-object, semantic goal navigation. Therefore we compare the multi-object navigation performance to VLFM, the strongest performing baseline on the single object task. (?)}
+\vspace{-0.3cm}
+\section{Results}
+\vspace{-0.1cm}
+%
+% \quantao{We need to cut off some bullet points to save space.}
+%
+Our experiments are designed to answer the following questions: (1) How does our method compare against state of the art methods for single-object navigation? %(2) How effective is our method in multi-object navigation tasks compared to existing approaches? 
+(2) Can our method effectively use its semantic map to improve performance over a sequence of multiple object goals compared to existing approaches? (3) Can our method be successfully be deployed on real robot searching real environments?
+%
+% In this evaluation, we address three core points:
+% \begin{enumerate}
+%     \item We show superior performance over state-of-the-art task-specific trained and zero-shot method both for single-object navigation (Section~\ref{seq:son}) and multi-object navigation (Section~\ref{seq:mon}).
+%     \item We evaluate the effectiveness of our approach in using the map to improve performance over multiple object goals within a single episode (Section~\ref{seq:mon}).
+%     \item We show the method's applicability to real-world tasks by deploying it to a robot using on-board compute.
+% \end{enumerate}
+\subsection{Single-Object Navigation}
+\label{seq:son}
+%
+% sim eval single object, our results in bold
+%
+% multi-object task results
+%
+% real-world experiments
+% - works (sort of) in real-time on the robot
+% - domain shift
+% - (vlfm comparison)
+%
+We compare our approach against all baseline methods on the single object navigation dataset, detailed in Section~\ref{seq:expset}. The corresponding results are presented in Table~\ref{tab:single_object_res}. Our method outperforms the state-of-the-art zero-shot methods, VLFM and ESC, in both success weighed by path length (SPL) and success rate (SR). Specifically, it achieves an SPL of $37.4\%$ and a success rate of $55.8\%$. When comparing with methods that require task- and environment-specific training, our method OneMap still outperforms the baselines PIRLNav and ZSON in terms of SPL, surpassing them by $10.3\%$ and $24.8\%$, respectively. Although PIRLNav demonstrates a $8.3\%$ higher success rate, it requires additional time-consuming training and human demonstrations (77k demonstrations, accounting for ${\sim 2378}$ human annotation hours) for the specific task and environment, whereas our method achieves competitive results zero-shot.
+%
+\begin{table}[h]
+\centering
+\vspace{-0.1cm}
+\begin{tabular}{lcccc}
+\toprule
+\multirow{2}{*}{Approach} & \multicolumn{2}{c}{Training} & \multicolumn{2}{c}{HM3D} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+ & Locom. & Sem. & SPL$\uparrow$ & SR$\uparrow$ \\
+\midrule
+PIRLNav~\cite{ramrakhya2023pirlnavpretrainingimitationrl} & \cmark & \cmark & 27.1 & \textbf{64.1} \\
+ZSON~\cite{majumdar2023zsonzeroshotobjectgoalnavigation} & \cmark & \cmark \tablefootnote{Trained for ImageNav~\cite{krantz2022instancespecificimagegoalnavigation}, and transferred to ObjectNav using CLIP.} & 12.6 & 25.5 \\
+\midrule
+ESC~\cite{zhou2023escexplorationsoftcommonsense} & \xmark & \xmark & 22.3 & 39.2 \\
+VLFM~\cite{yokoyama2023vlfmvisionlanguagefrontiermaps}& \cmark & \xmark & 30.4 & 52.5 \\
+OneMap (Ours) & \xmark & \xmark & \textbf{37.4} & \textbf{55.8} \\
+\bottomrule
+\end{tabular}
+\caption{Single-Object Navigation Results in HM3D. We compare against two methods that require task/environment training  (upper rows), and two zero-shot methods like ours (lower rows). Our method outperforms all other methods in terms of success rate weighted by path length (SPL).}%, and only falls short to PIRLNav in success rate (SR), but remains competitive without any training.}
+\label{tab:single_object_res}
+\vspace{-0.3cm}
+\end{table}
+Our superior performance in SPL indicates that our  proposed semantic feature map provides more informative guidance, resulting in shorter paths to the target object. However, it is interesting that we also outperform VLFM on success rate alone, as this does not factor in path length and we use the same object detector. Moreover, VLFM uses a PointNav locomotion policy trained specifically to better traverse the HM3D domain while we simply compute the shortest path to the frontier on a grid. We suspect that our higher SR compared to VLFM on the single-target task can be attributed to our ability to do consensus-filtering with our high-confidence semantic beliefs as outlined in Section~\ref{seq:nav}, whereas VLFM only uses heuristics to mitigate false detections. 3D reconstruction datasets such as HM3D additionally suffer from artifacts \cite{ramakrishnan2021hm3d} which can exacerbate misdetections. To investigate our surprisingly good results on single-object SR further, we repeat the evaluation without any consensus-filtering or heuristics to mitigate false detections at all. Instead, we just accept all detections from the detector. The results of this ablation shown in Table~\ref{tab:misdetect_ablation} indicate that false positives are a considerable source of error on the ObjectNav task and our filtering can effectively reduce the false positive rate (FP) of the object detector by $7.1\%$. We note that we still achieve higher SPL than VLFM (with its misdetection heuristics and domain-specific locomotion policy). We attribute this to our semantic feature map simply being more informative. Note that our consensus-filtering requires spatially accurate features, which our map provides, as opposed to VLFM, as shown in Fig.~\ref{fig:mapcomp}, and hence would not yield the same benefit if applied to less accurate maps. %As a result, the configuration without map-detector-alignment suffers a loss in overall success rate ($-7.6\%$), and SPL ($-6.3\%$).
+Overall, we conclude that our semantic belief map can more effectively guide an agent for single-object navigation tasks, and moreover it also reduces false positives from the  object detection stage.
+\begin{figure}
+\centering
+\def\svgwidth{0.9\columnwidth}
+\vspace{0.23cm}
+\input{figures/mapcom.pdf_tex}%
+\caption{Comparison of our map (left) vs VLFM's map (right) taken from an episode of the HM3D dataset as the agent enters a new room, with the corresponding RGB observation. VLFM's \textit{similarity} map built for the target object \textit{couch} yields less spatially accurate similarity scores than our \textit{feature} map queried for the same.}%
+\label{fig:mapcomp}%
+\vspace{-0.4cm}%
+\end{figure}%
+%
+%
+\begin{table}[h]
+\vspace{-0.2cm}%
+\centering
+\begin{tabularx}{0.78\columnwidth}{XXXX}
+\toprule
+{} & FP $\downarrow$ & SPL$\uparrow$ & SR$\uparrow$ \\
+\midrule
+With CF & \textbf{19.5} & \textbf{37.4} & \textbf{55.8} \\
+W/o CF & 26.6 & 31.2 & 48.2 \\
+\bottomrule
+\end{tabularx}
+\caption{Single-Object metrics and false positive rate (FP) for our method with vs. without consensus-filtering (CF)}
+\label{tab:misdetect_ablation}
+\vspace{-0.3cm}
+\end{table}
+\subsection{Multi-Object Navigation}
+\label{seq:mon}
+\begin{table}
+\vspace{-0.5cm}%
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+\multirow{2}{*}{Approach} & \multicolumn{2}{c}{Training} & \multicolumn{4}{c}{HM3D} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-7}
+ & Locom. & Sem.  & SPL$\uparrow$ & SR$\uparrow$ & PPL$\uparrow$ & PR$\uparrow$ \\
+\midrule
+% RL\cite{marza2023multi} \cmark & \cmark & - & - & - & - \\
+% \midrule
+VLFM~\cite{yokoyama2023vlfmvisionlanguagefrontiermaps} & \cmark & \xmark & 19.90 & 44.92 & 24.87 & 57.34\\
+OneMap (Ours) & \xmark & \xmark & \textbf{27.77} & \textbf{54.24} &  \textbf{32.68} & \textbf{65.54} \\
+\bottomrule
+\end{tabular}%
+\caption{Multi-Object Navigation Results in HM3D, compared against VLFM.}%
+\label{tab:multi_obj_results}
+\end{table}
+We evaluate the performance of our method OneMap against VLFM on the multi-object navigation task in HM3D. Table~\ref{tab:multi_obj_results} highlights our method's superiority over the baseline VLFM across all metrics. We achieve an average progress (PR) of $65.54\%$, meaning that we successfully find 2 objects per episode on average. Moreover, as expected the performance gap to VLFM grows larger for multi-object tasks than for single-object tasks, indicating that our method can effectively reuse the map for multiple objects.
+%
+We evaluate this further in Fig.~\ref{fig:results_per_seq}, where we compute the average SPL for the first, second, and third object goals of each episode, given that the previous object was successfully found. As evident in the figure, the efficiency (SPL) for our method monotonically increases, whereas it remains relatively constant for VLFM. This can be attributed to our uncertainty-aware exploration resulting in high-quality open-vocabulary navigation maps that can effectively reuse the data from previous object goals, unlike VLFM, which builds a query-specific scoring map that cannot leverage prior searches. As a result, our method sees a relative  increase in efficiency (SPL) by a factor of 1.5x compared to VLFM for the third object, benefiting from the high-quality open-vocabulary semantic map constructed during the search for the first and second objects. We note that $100\%$ SPL here represents perfect (oracle) knowledge of where every object is in advance and is therefore an unattainable upper bound.
+\begin{figure}
+\centering
+{%
+\small%
+\vspace{0.15cm}
+\input{figures/per_seq}%
+}%
+\vspace{-0.25cm}
+\caption{SPL for the first, second, and third object goal. Our method effectively uses the information stored in the map, as evident in improved performance for later object goals.}%
+\label{fig:results_per_seq}%
+\vspace{-0.6cm}
+\end{figure}%
+% \vspace{-0.3cm}
+%
+% To validate the efficacy of our method, we evaluate its performance in terms of SPL with varying numbers of objects to be navigated. We find that...
+%
+%
+% \begin{table}[h]
+% \centering
+% \begin{tabular}{lccccc}
+% \toprule
+% \multirow{2}{*}{Approach} & \multicolumn{2}{c}{Training} & \multicolumn{3}{c}{HM3D} \\
+% \cmidrule(lr){2-3} \cmidrule(lr){4-6}
+%  & Locom. & Sem.  & $\text{SPL}_1\uparrow$ & $\text{SPL}_2\uparrow$ & $\text{SPL}_3\uparrow$\\
+% \midrule
+% VLFM & \cmark & \xmark & 27.50 &  32.61 & 29.13 \\
+%  (Ours) & \xmark & \xmark & \textbf{35.08} &   \textbf{37.44} & \textbf{46.01} \\
+% \bottomrule
+% \end{tabular}
+% \caption{\finn{Per Sequence Multi-Object Navigation Results in HM3D. We observe increased performance over the xxx, indicating effective usage of the map. We might remove this in favor of fig 4.}}
+% \label{tab:per_seq_results}
+% \end{table}
+%
+\vspace{-0.02cm}
+\subsection{Real World Experiments}
+\label{seq:rwe}
+We deploy OneMap on a Boston Dynamics Spot quadruped using only one front-facing Realsense D455 stereo depth camera, and a Livox Mid 360 lidar with Fast-LIO2~\cite{xu2021fastlio2fastdirectlidarinertial} for odometry. We use Yolo-World~\cite{Cheng2024YOLOWorld} instead of YOLOv7 to allow searching arbitrary objects, instead of MS-COCO~\cite{lin2015microsoftcococommonobjects} classes only.
+We run the complete system on-board a Jetson Orin AGX, and achieve an overall update frequency of $2\,\mathrm{Hz}$, which we found to be sufficient for an indoor, legged robot. 
+
+For deploying our method in the real-world, we only adapt the feature localization parameter in Eq.~\ref{eq:depthvariance} to account for larger depth noise, but conduct no additional tuning of method parameters used for the evaluation in simulation. We follow the planned paths with a path-tracking controller and send velocity commands to the robot. Real-world experiments of multi-object navigation tasks can be viewed at \url{https://finnbsch.github.io/OneMap}.

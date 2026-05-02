@@ -1,0 +1,99 @@
+%% Creator: Inkscape 1.3.2 (091e20e, 2023-11-25), www.inkscape.org
+%% PDF/EPS/PS + LaTeX output extension by Johan Engelen, 2010
+%% Accompanies image file 'system_fig_couch.pdf' (pdf, eps, ps)
+%%
+%% To include the image in your LaTeX document, write
+%%   \input{<filename>.pdf_tex}
+%%  instead of
+%%   \includegraphics{<filename>.pdf}
+%% To scale the image, write
+%%   \def\svgwidth{<desired width>}
+%%   \input{<filename>.pdf_tex}
+%%  instead of
+%%   \includegraphics[width=<desired width>]{<filename>.pdf}
+%%
+%% Images with a different path to the parent latex file can
+%% be accessed with the `import' package (which may need to be
+%% installed) using
+%%   \usepackage{import}
+%% in the preamble, and then including the image with
+%%   \import{<path to file>}{<filename>.pdf_tex}
+%% Alternatively, one can specify
+%%   \graphicspath{{<path to file>/}}
+%% 
+%% For more information, please see info/svg-inkscape on CTAN:
+%%   http://tug.ctan.org/tex-archive/info/svg-inkscape
+%%
+\begingroup%
+  \makeatletter%
+  \providecommand\color[2][]{%
+    \errmessage{(Inkscape) Color is used for the text in Inkscape, but the package 'color.sty' is not loaded}%
+    \renewcommand\color[2][]{}%
+  }%
+  \providecommand\transparent[1]{%
+    \errmessage{(Inkscape) Transparency is used (non-zero) for the text in Inkscape, but the package 'transparent.sty' is not loaded}%
+    \renewcommand\transparent[1]{}%
+  }%
+  \providecommand\rotatebox[2]{#2}%
+  \newcommand*\fsize{\dimexpr\f@size pt\relax}%
+  \newcommand*\lineheight[1]{\fontsize{\fsize}{#1\fsize}\selectfont}%
+  \ifx\svgwidth\undefined%
+    \setlength{\unitlength}{1234.33412086bp}%
+    \ifx\svgscale\undefined%
+      \relax%
+    \else%
+      \setlength{\unitlength}{\unitlength * \real{\svgscale}}%
+    \fi%
+  \else%
+    \setlength{\unitlength}{\svgwidth}%
+  \fi%
+  \global\let\svgwidth\undefined%
+  \global\let\svgscale\undefined%
+  \makeatother%
+  \begin{picture}(1,0.43271776)%
+    \lineheight{1}%
+    \setlength\tabcolsep{0pt}%
+    \put(0,0){\includegraphics[width=\unitlength,page=1]{system_fig_couch.pdf}}%
+    \put(0.78945396,0.04150114){\color[rgb]{0.74509804,0.24705882,0.36862745}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle x$\end{tabular}}}}%
+    \put(0.78246996,0.0667422){\color[rgb]{0.88627451,0.32156863,0.45098039}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle y$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=2]{system_fig_couch.pdf}}%
+    \put(0.47436987,0.38457925){\color[rgb]{0.74509804,0.24705882,0.36078431}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle i$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=3]{system_fig_couch.pdf}}%
+    \put(0.42342246,0.3427032){\color[rgb]{0.74509804,0.24705882,0.36078431}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle j$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=4]{system_fig_couch.pdf}}%
+    \put(0.42777409,0.40891869){\color[rgb]{0.6,0.6,0.6}\makebox(0,0)[t]{\lineheight{1.25}\smash{\begin{tabular}[t]{c}$\scriptstyle f$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=5]{system_fig_couch.pdf}}%
+    \put(0.28493044,0.12359992){\color[rgb]{0.6,0.6,0.6}\makebox(0,0)[t]{\lineheight{1.25}\smash{\begin{tabular}[t]{c}$\scriptstyle f$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=6]{system_fig_couch.pdf}}%
+    \put(0.32027734,0.28243981){\color[rgb]{0,0,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}SED\\Feature\\Extraction\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=7]{system_fig_couch.pdf}}%
+    \put(0.62162616,0.24255407){\color[rgb]{0.31372549,0.31372549,0.31372549}\rotatebox{90}{\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Feature Field\\${F}_\mathcal{I}$\end{tabular}}}}}%
+    \put(0.38008387,0.02588676){\color[rgb]{0.31372549,0.31372549,0.31372549}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}\small Convolved Features $\overline{F}_\mathcal{M}, \overline{\sigma}_\mathcal{M}$\end{tabular}}}}%
+    \put(0.93641994,0.22449243){\color[rgb]{0.31372549,0.31372549,0.31372549}\rotatebox{90}{\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Projected Features\end{tabular}}}}}%
+    \put(0.53763002,0.18217786){\color[rgb]{0.56078431,0.56078431,0.56078431}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}\small Image Space $\mathcal{I}$\end{tabular}}}}%
+    \put(0.82972724,0.0154407){\color[rgb]{0.56078431,0.56078431,0.56078431}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}\small 2D Map Space\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=8]{system_fig_couch.pdf}}%
+    \put(0.86743211,0.18261323){\color[rgb]{0.56078431,0.56078431,0.56078431}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}\small 3D Space\end{tabular}}}}%
+    \put(0.39860288,0.39219384){\color[rgb]{0.56078431,0.56078431,0.56078431}\rotatebox{-90}{\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle \dots$\end{tabular}}}}}%
+    \put(0.37710245,0.35358002){\color[rgb]{0.40392157,0.40392157,0.40392157}\rotatebox{90}{\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle F_\mathcal{I}(i, j)$\end{tabular}}}}}%
+    \put(0.59764281,0.37289055){\color[rgb]{0.40392157,0.40392157,0.40392157}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle \sigma_\mathcal{I}(i, j)$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=9]{system_fig_couch.pdf}}%
+    \put(0.49706427,0.21641048){\color[rgb]{0.43921569,0.43921569,0.43921569}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}a)\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=10]{system_fig_couch.pdf}}%
+    \put(0.44243478,0.04091217){\color[rgb]{0.74509804,0.24705882,0.36862745}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle x$\end{tabular}}}}%
+    \put(0.43545078,0.06615324){\color[rgb]{0.88627451,0.32156863,0.45098039}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle y$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=11]{system_fig_couch.pdf}}%
+    \put(0.16494408,0.0757109){\color[rgb]{0,0,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\dots$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=12]{system_fig_couch.pdf}}%
+    \put(0.28385989,0.05828931){\color[rgb]{0,0,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l} Map Update\end{tabular}}}}%
+    \put(0.60739204,0.0550196){\color[rgb]{0,0,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}2DConv$_{\sigma_\mathrm{d}(x, y)}$\end{tabular}}}}%
+    \put(0.68201387,0.31190715){\color[rgb]{0.43921569,0.43921569,0.43921569}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}b)\end{tabular}}}}%
+    \put(0.84430702,0.13388548){\color[rgb]{0.43921569,0.43921569,0.43921569}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}c)\end{tabular}}}}%
+    \put(0.65424267,0.08751233){\color[rgb]{0.43921569,0.43921569,0.43921569}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}d)\end{tabular}}}}%
+    \put(0.2486201,0.06538033){\color[rgb]{0.43921569,0.43921569,0.43921569}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}e)\end{tabular}}}}%
+    \put(0.11992816,0.03212208){\color[rgb]{0.31372549,0.31372549,0.31372549}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}\small Open-Vocabulary\end{tabular}}}}%
+    \put(0.11992816,0.0139388){\color[rgb]{0.31372549,0.31372549,0.31372549}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}\small Belief Map $\mathcal{M}$\end{tabular}}}}%
+    \put(0.72437395,0.13119448){\color[rgb]{0.31372549,0.31372549,0.31372549}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}${F}_\mathcal{M}, {\sigma}_\mathcal{M}$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=13]{system_fig_couch.pdf}}%
+  \end{picture}%
+\endgroup%

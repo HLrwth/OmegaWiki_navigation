@@ -1,0 +1,174 @@
+\section{Method}
+%
+\begin{figure*}[t]
+\centering
+\def\svgwidth{\textwidth}
+\vspace{0.2cm}
+\input{figures/system_fig.pdf_tex}
+\caption{Overview of the map construction. We obtain a dense feature field with corresponding variances (a) from RGB images using the SED encoder~\cite{xie2024sedsimpleencoderdecoderopenvocabulary}, and project the features to 3D (b), and then to the 2D map space (c). We apply a sparse inverse Gaussian convolution (d) to account for uncertainties in the feature locations. Lastly, we update the open-vocabulary belief map (e) with the mapped features and obtain a dense, open-vocabulary queryable belief map.}
+\label{fig:system_overview}
+\vspace{-0.55cm}
+\end{figure*}
+%
+% Some introductory text with problem formulation/goal/overview -> link to overview flowchart figure
+This section describes our proposed method for real-time generation and exploration of open-set semantic belief maps via a probabilistic observation model of semantic features from a VLM. See Fig.~\ref{fig:system_overview} for a system overview. %patch-level features from a language-aligned VLM.
+%
+% \subsection{Open-Vocabulary Belief Map}
+\subsection{Problem Formulation}
+% Overview first
+From a stream of RGB and depth images with associated camera poses we construct a two-dimensional, open-vocabulary belief map $\mathcal{M} = (F, \sigma^2)$ over CLIP-aligned features $F(x, y) \in \mathbb{R}^{n_x \times n_y \times f}$ and a variance per map location $\sigma^2(x, y) \in \mathbb{R}^{n_x \times n_y}$, where $f$ is the CLIP feature dimension.
+We index the map $\mathcal{M}$ with $x \in [0, n_x], y \in [0, n_y]$ and data points in image-space with $i \in [0, H], j \in [0, W]$, where $n_x$, $n_y$ are the map's dimensions in grid cells and $H$, $W$ are the image height and width respectively in pixels. The memory requirements grow linearly with the number of observed cells. For instance, a map of $50\,\mathrm{m} \times 50\,\mathrm{m}$ with 10 cells per meter requires roughly $700\,\mathrm{Mb}$ of memory.
+
+Given an RGB image $\mathcal{I} \in \mathbb{R}^{H \times W \times 3}$ in Fig.~\ref{fig:system_overview}a, we use SED~\cite{xie2024sedsimpleencoderdecoderopenvocabulary} to obtain a per-patch feature field $\mathcal{F} \in  \mathbb{R}^{H_\mathcal{F} \times W_\mathcal{F} \times {f}}$, where $H_\mathcal{F}$ and $W_\mathcal{F}$ are the image dimensions in patches.
+The feature field is projected to 3D using the corresponding depth image $\mathcal{D} \in \mathbb{R}^{H \times W}$ and subsequently fused into the map in a probabilistic fashion, accounting for uncertainties in feature extraction and depth sensing.
+%
+
+The following sections describe the construction of the open-vocabulary belief map $\mathcal{M}(x,y)$ and detail how it is leveraged for effective object-goal navigation.
+%The components of the map construction are detailed in the following.
+% them?
+% \timon{First we generate features by using the image encoder of SED~\cite{xie2024sedsimpleencoderdecoderopenvocabulary} on an RGB image. We project the features into 3D space with the help of a pixel-aligned depth image. Subsequently we perform a probabilistic update based on local confidence estimates integrating the features into a queryable 2D Map. Finally we describe how frontiers waypoints are generated which allow for query-grounded exploration with mobile systems.}
+% \begin{figure}[t]
+%     \centering
+%     \includegraphics[width=0.8\linewidth]{images/apottedplant_acouch_atoilet_arranged_f8_v5_h5.png}
+%     \caption{Similarity maps for the prompts (from top to bottom): "a potted plant", "a couch" and "a toilet". Left: Input image, middle: LSeg, right: SED. \finn{Replace by either comparison: us, Lseg Vlfm, or in map space? Can also be quite a bit smaller}}
+% \label{Fig:pottedplant_vision_model}
+% \end{figure}
+\subsection{Dense Semantic Feature Extraction}
+%
+%
+We extract patch-level descriptive features in the CLIP~\cite{radford2021learningtransferablevisualmodels} feature space by employing the image encoder of SED~\cite{xie2024sedsimpleencoderdecoderopenvocabulary}. SED uses a hierarchical encoder based on the ConvNeXT~\cite{liu2022convnet2020s} architecture. This is motivated by the fact that ConvNeXT has linear complexity with respect to the size of the input data and has been shown to perform  well at capturing the locality of information when compared to plain transformers~\cite{xie2024sedsimpleencoderdecoderopenvocabulary}.
+In SED, CLIP's pre-trained text encoder is frozen while the pipeline is trained to perform semantic segmentation, which produces a strong link between the patch locations and CLIP's multimodal feature space.
+
+Note that the use of this feature extractor stands in contrast to other methods that use less accurate segmentation-level, or image-level features \cite{yokoyama2023vlfmvisionlanguagefrontiermaps}\cite{zhou2023escexplorationsoftcommonsense}, and allows us to construct more accurate, open-vocabulary maps in real-time. 
+%
+% Figure~\ref{Fig:pottedplant_vision_model} shows a comparison of similarity maps between the encoder of SED and the pixel-level encoder of LSeg~\cite{li2022languagedrivensemanticsegmentation}, which is used in~\cite{huang2023visuallanguagemapsrobot}.
+% %The images were extracted from an Isaac Simulator~\cite{liang2018gpuacceleratedroboticsimulationdistributed} and a Habitat Matterport-3D~(HM3D)~\cite{ramakrishnan2021hm3d} scene.
+% The similarity maps are scaled with input. They indicate the cosine-similarity between the feature field and the encoding of the respective text prompt. As can be seen in the bottom example, even though the object is far away and partially obscured, our method is able to highlight its presence.
+%
+% Utilizing the SED encoder yields approximately tenfold faster inference speeds compared to the LSeg encoder. Processing the images of Figure~\ref{Fig:pottedplant_vision_model} on a desktop computer with Nvidia RTX 4090, we measure a mean inference time of 0.367 seconds with the LSeg encoder and 0.032 seconds with the SED encoder.
+%
+%With the images in Figure~\ref{Fig:pottedplant_vision_model} we get a mean inference time of 0.367 s with theLSeg encoder (s): 0.367, mean inference time SED encoder (s): 0.032 (Desktop with Nvidia RTX 4090; color maps scaled with regards to input).
+%
+%
+% Benefit of non-global features again and ref. to statement in vlmaps
+% Description of SED approach and using the encoder
+% Example image and description with different objects
+% Comparison to LSeg
+%
+% \begin{figure} [H]
+%     \centering
+%     \includegraphics[width=\linewidth]{images/acouch_arranged.png}
+%     \caption{Similarity maps for the query: "a couch". Left: Input image, middle: LSeg, right: SED. LSeg inference time (s): 0.365, SED inference time (s): 0.0341 (Desktop with Nvidia RTX 4090; color maps scaled with regards to input).}
+%     \label{Fig:couch_vision_model}
+% \end{figure}
+%
+% \begin{figure} [H]
+%     \centering
+%     \includegraphics[width=\linewidth]{images/atoilet_arranged.png}
+%     \caption{Similarity maps for the query: "a toilet". Left: Input image, middle: LSeg, right: SED. LSeg inference time (s): 0.357, SED inference time (s): 0.0299 (Desktop with Nvidia RTX 4090; color maps scaled with regards to input).}
+%     \label{Fig:toilet_vision_model}
+% \end{figure}
+%
+\subsection{Open-Vocabulary Belief Map Update}
+To fuse the extracted semantic features into $\mathcal{M}(x,y)$, we employ a probabilistic observation model. First, we upsample the patch-level feature field $\mathcal{F}$ to match the dimensions of the image $\mathcal{I}$ using bilinear interpolation and assign each pixel $(i,j)$ of $\mathcal{I}$ the corresponding feature $F_\mathcal{I}(i,j)$. We model three sources of observation uncertainty, assuming independent, zero-mean normal noise distributions:
+\begin{itemize}
+    \item \textbf{Feature Extractor}: The reliability of semantic features varies depending on the distance to the camera. If an object is too far away, the image resolution might not be sufficient to obtain informative features. Conversely, if the camera is too close, the resulting image might lack the scene context needed to disambiguate what is in it.
+    \item \textbf{Projective Feature Patch Leakage}: Large gradients in the depth image indicate sharp changes in environment geometry, e.g. a transition from an object in the foreground to an object in the background. In those areas, we assume the feature patches to be less trustworthy as features that are primarily influenced by the foreground might \textit{leak} to the background and vice versa.
+    \item \textbf{Feature Location Uncertainty}: The accuracy of depth cameras decreases with distance, resulting in less reliable feature projections.
+\end{itemize}
+%For all uncertainties we assume mutually uncorrelated, zero-mean normal noise distributions.
+%
+We incorporate the uncertainties stemming from \textit{Feature Leakage} and \textit{Feature Extraction} by assigning a variance value to pixels of $\mathcal{I}(i,j)$ (Fig.~\ref{fig:system_overview}a):
+% \begin{align*}
+%     \sigma^2 (i, j) = \sigma^2_{\nabla \mathrm{d}}(i, j)  \sigma^2_\mathrm{F}(i, j),
+% \end{align*}
+\begin{align}
+    \sigma_\mathcal{I}^2 (i, j) = \sigma^2_\mathrm{L}(i, j)  \sigma^2_\mathrm{F}(i, j).
+    \label{eq:totalvariance}
+\end{align}
+We model the feature leakage variance as
+\begin{align}
+    \sigma^2_\mathrm{L}(i,j) = \mathrm{tanh}(\nabla_x \mathcal{D}(i, j)^2 + \nabla_y \mathcal{D}(i, j)^2 ),
+    \label{eq:gradvariance}
+\end{align}
+i.e. the standard deviation is linear in the gradient of the depth image. As a result, the system considers features less reliable where the depth image has large gradients. %Note that while we primarily do alleviate problems with leaking features, we found that another effect of this is that features are considered more reliable if we observe them 
+
+We assume the extracted features to be most reliable at an \textit{optimal detection distance} $d_{\mathrm{opt}}$, with their variance rapidly increasing for pixels closer or further to the camera.
+The resulting variance is then given by
+\begin{align}
+    \sigma^2_\mathrm{F} (i, j) = \exp\left(\frac{(d_\mathrm{opt} - \mathcal{D}(i, j))}{2}^2\right),
+    \label{eq:featurevariance}
+\end{align}
+where $d_{\mathrm{opt}}$ is tuned to match the model's performance.
+% Furthermore we associate each pixel with a Feature $F_i$ through linear interpolation from $\mathcal{F}$.
+
+Subsequently, we project each point $(i, j)$ to a 3D pointcloud of uncertain features $\mathcal{P}$ using $\mathcal{D}(i,j)$ and the camera intrinsics (Fig.~\ref{fig:system_overview}b). $\mathcal{P}$ is then projected onto the 2D plane. Features $F_\mathcal{I}(i,j)$ of points that come to lie in the same map cell are combined through a weighted summation approach, with weights $\propto\sigma_\mathcal{I}^2 (i, j)$, and the variances $\sigma_\mathcal{I}^2 (i, j)$ are averaged. As a result, we obtain a feature vector $F_\mathcal{M}(x, y)$ with corresponding variance $\sigma_\mathcal{M}^2 (x, y)$ for each map cell affected by the current observation, as seen in Fig.~\ref{fig:system_overview}c.
+% $\overline{\mathcal{M}}$ is sparse in the sense that a map update step will only affect a small subset of $\mathcal{M}$ as it only contains values within the current frustum of the camera.
+
+Lastly, we incorporate the uncertain locations of projected features, resulting from depth sensing noise, by blurring the features proportional to the location uncertainty. For this, we adopt the stereo camera accuracy model from \cite{grunnet2019subpixel} and model the variance of feature locations as quadratically dependent on the distance $d(x, y)$ between the map position and the camera:
+\begin{align}
+    \sigma^2_\mathrm{d}(x, y) = pd^2(x, y),
+    \label{eq:depthvariance}
+\end{align}
+with $p$ a proportionality factor.%, tuned to match the depth sensor.
+%
+
+We achieve the blurring by convolving each mapped feature $F_\mathcal{M}(x, y)$ with a spatially varying Gaussian blur kernel.
+The Gaussian convolution
+\begin{align}
+    \overline{F}_\mathcal{M}, \,\, \overline{\sigma}_{\mathcal{M}}^2 = \mathrm{2DConv}_{\sigma^2_\mathrm{d}(x, y)}(F_\mathcal{M}, \sigma^2_\mathcal{M})
+\end{align}
+is parameterized by the spatially-varying $\sigma^2_\mathrm{d}(x, y)$ and affects both, features and variances. We obtain the convolved features $\overline{F}_\mathcal{M}(x,y)$ and variances $\overline{\sigma}_{\mathcal{M}}^2(x,y)$ in map space.
+Intuitively, this results in stronger blur for distant geometries, accounting for the loss of accuracy in the spatial grounding of the semantics.
+Conversely, the scene is resolved in higher detail if the camera is close, as visualized in Fig.~\ref{fig:system_overview}d. To ensure real-time feasibility and limit memory usage on-board the robot, we implement this as a custom sparse inverse Gaussian convolution operation, optimized for GPU.
+
+The convolved features are fused into the persistent map $\mathcal{M}$ per grid cell following the scheme of recursive Bayesian estimation (Fig.~\ref{fig:system_overview}e), using the Kalman gain $K$:
+%
+% that a given point should not only affect the mean position resulting from the 3D projection, but also an area around it, with its size dependent on the noise, to account for the uncertain position.
+%
+% Hence, we incorporate this by applying a spatially varying Gaussian blur kernel to the temporary sparse map.
+%The kernel affects both the projected features and variances.
+% This can be implemented efficiently as a spatially varying sparse convolution.~\timon{Implementation details section?}
+%
+% The resulting temporary map $\overline{\mathcal{M}}$ consists of a feature map $\overline{F}$ and associated variance $\overline{\sigma}^2$ and is fused with the existing map $\mathcal{M}$ per grid cell in a recursive Bayesian estimation following
+\begin{align}
+    K &= \frac{{\sigma_t}^2(x, y)}{\overline{\sigma}_\mathcal{M}^2(x, y) + \sigma_t^2(x, y)}, 
+    \label{Eq:bayes1}\\[2pt]
+    F_{t+1}(x, y) &= F_t(x, y) + K (\overline{F}_\mathcal{M} (x, y) - F_t(x, y)),
+    \label{Eq:bayes2}\\[1pt]
+    \sigma^2_{t + 1}(x, y) &= (1 - K) \sigma^2_{t}(x, y).
+    \label{Eq:bayes3}
+\end{align}
+%updating the map's features $F(x, y)$ and variances $\sigma^2(x, y)$.
+\subsection{Object Search}
+\label{seq:nav}
+%
+%\finn{Rough overview of navigation (need to rewrite)}
+For a given text prompt we use the language encoder of CLIP~\cite{radford2021learningtransferablevisualmodels} to produce an embedded object query $Q \in \mathbb{R}^f$.
+We calculate the cosine similarity between $Q$ and each map cell to obtain a query-conditioned similarity map $\mathcal{S}_Q(x, y) \in \mathbb{R}^{n_x \times n_y}$. For the purpose of object exploration we keep track of an additional variance estimate $\sigma_\mathrm{E}(x,y)$, which is analogously updated according to Eq.~\ref{Eq:bayes3}. In contrast to $\sigma(x, y)$, $\sigma_\mathrm{E}(x,y)$ can be reset during the exploration process, as laid out in the following. We introduce the notion of four binary sub-maps, shown in Fig.~\ref{fig:navmap}:
+\begin{itemize}
+    \item \textbf{Observed Map} $\mathcal{O}$: The part of the map that has been observed by any update.
+    \item \textbf{Semantically Explored Map} $\mathcal{E}$: Derived by thresholding $\sigma(x,y)$. It represents the area we consider \textit{semantically explored}, i.e. we assume that the mapped features are spatially accurate and sufficiently descriptive of the environment. It is a subset of the observed map.
+    \item \textbf{Searched Map} $\mathcal{C}$: Derived by thresholding $\sigma_\mathrm{E}(x,y)$. It represents the area we consider explored in the context of the current object search query $Q_i$. Once the system receives a new query $Q_{i+1}$, then $\sigma_\mathrm{E}(x,y)$ is reset.
+    \item \textbf{Navigable Map} $\mathcal{N}$: Subset of the map that is free of obstacles, used by the path planner.
+\end{itemize}
+\begin{figure}[t]
+\centering
+\def\svgwidth{0.65\columnwidth}
+\vspace{0.1cm}
+\input{figures/navmap.pdf_tex}
+\caption{The observed ($\mathcal{O}$), fully explored ($\mathcal{E}$), and non-navigable ($\sim \mathcal{N}$) map with an agent venturing into unknown areas. The blue line $\delta$ marks the frontier between $\mathcal{E}$ and $\mathcal{O}$.}
+\label{fig:navmap}
+\vspace{-0.55cm}
+\end{figure}
+
+With the help of these sub-maps we compute two types of navigation goals: Firstly we compute frontiers $\delta$ on the border between the semantically explored and the observed map, shown in Fig.~\ref{fig:navmap}. We score them based on the highest query-to-feature similarity $\mathrm{max}(\mathcal{S}_Q(x, y))$ in map cells in $\mathcal{O} - \mathcal{E}$ reachable from the frontier, i.e. cells that are observed but not semantically explored.
+
+Secondly we cluster regions with high values of $\mathcal{S}_Q(x, y)$ in the semantically explored, but not searched map, $\mathcal{E} - \mathcal{C}$. Similarly, we score them with respect to the maximum similarity value contained in the cells of a cluster.
+
+Note that the latter type of navigation goals are only obtained if the searched map is different from the semantically explored map, i.e. the searched map has been reset at least once.
+Hence, upon obtaining a new text prompt, e.g. after successfully navigating to a goal, $\sigma_\mathrm{E}(x,y)$ is reset, allowing previously seen high-similarity areas to be eligible as navigation targets again.
+
+We then greedily select the highest-scoring navigation goal and use $A^*$~\cite{hart1968astar} to plan a collision free path.
+We further employ a visual object detector as a second measure to identify a potential target object. We apply consensus-filtering between the map and object detector by only considering an object as detected when 1) the object detector triggers, and 2) the corresponding area in the map $\mathcal{S}_Q(x, y)$ has a similarity score within the top 5-percentile. Upon detection, the agent navigates close to the object and terminates the exploration process. We follow~\cite{yokoyama2023vlfmvisionlanguagefrontiermaps} and employ YOLOv7~\cite{wang2023yolov7} if the object is
+part of the classes in MS-COCO~\cite{lin2015microsoftcococommonobjects} and open-set detector Yolo-World~\cite{Cheng2024YOLOWorld} otherwise.

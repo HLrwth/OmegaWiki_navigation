@@ -1,0 +1,70 @@
+\section{Introduction}
+
+Object search in complex, cluttered environments presents significant challenges for robots, despite being relatively intuitive for humans. Humans can navigate novel environments by remembering semantic information along with the spatial layout of the area. As individuals explore new surroundings, they continuously update both of these while choosing search directions that semantically correlate with the object they are looking for, such as going to what looks like a kitchen when searching for the fridge. Additionally, by maintaining such an internal spatial-semantic representation over time we can also more efficiently guide our search for objects in the future. E.g., we may not have seen the oven, but we remember where the kitchen is. Here we want to similarly enable robots to remember such semantic-spatial information for multi-object search.
+
+% \begin{figure}[t]
+%     \centering
+%     \includegraphics[width=\columnwidth]{images/SpotandthePlant2.png}
+%     \caption{Robot with semantics blended title image. Need to somehow visualize the queryable aspect \timon{draftversion}}
+%     \label{Fig:placeholder2}
+% \end{figure}
+\begin{figure}[t]
+    \centering
+\centering
+\def\svgwidth{\columnwidth}
+\input{figures/episode_simple2.pdf_tex}
+%Illustration of the real-world experiment.
+     \caption{Given a sequence of target object queries, e.g. (\textit{"chair"}, \textit{"toilet"}, \textit{"bed"}), OneMap enables an agent to perform efficient open-vocabulary multi-object navigation.}
+    \label{Fig:placeholder2}
+    \vspace{-0.5cm}
+\end{figure}
+%
+Pre-trained Vision-Language Models (VLMs) have demonstrated the ability to correlate visual appearance and natural language, facilitating perceptual reasoning at increasingly abstract levels. Recent research has highlighted the benefits of using VLMs to inform zero-shot object navigation tasks~\cite{yokoyama2023vlfmvisionlanguagefrontiermaps}\cite{huang2023visuallanguagemapsrobot}.
+% Closest to our proposed method is VLFM~\cite{yokoyama2023vlfmvisionlanguagefrontiermaps} which leverages a VLM to generate a 2D semantic \textit{similarity} map for an open-vocabulary text query, which is used zero-shot to inform frontier selection when searching the environment for a target object. This only stores the similarity score of the specific query instead of reusable semantic features.  Huang et al.~\cite{huang2023visuallanguagemapsrobot} proposes to build a grid map that contains semantic feature vectors through 3D reconstruction and projection onto the 2D plane. They also employ pixel-level image features which allows for localization of concepts in high detail. In contrast to our proposed method, the environment is premapped and the feature map is built offline before starting navigation.
+However, there remains a gap in understanding of how to effectively leverage VLMs to inform search while maintaining reusable semantic-spatial information over consecutive object  navigation queries.
+%
+% Object navigation in complex, cluttered environments is one of the problems that may - while being relatively intuitive for humans - pose significant challenges to automated systems. Estimating and locating diverse semantic concepts aids in spatial reasoning about the arrangement and structure of objects, thereby allowing to infer the presence of exploration targets and potential hazards to avoid.
+%
+%Pre-training on internet-scale data enables to link signals like visual appearance and natural language with general world knowledge, allowing for perceptual reasoning at an increasing level of abstraction.
+% Specifically, a number of recently presented architectures show zero-shot detection, classification or feature extraction capabilities, thus alleviating the need for task specific fine-tuning or pre-defining finite sets of concepts~\cite{radford2021learningtransferablevisualmodels}~\cite{kirillov2023segment}.
+% Such models have been employed in a number of works on open-set semantic goal navigation with mobile systems.
+%
+%
+%
+%It does so, by extracting one semantic similarity value per RGB image and aggregating weighted similarities with increasing weight towards the center of the camera frustum.
+%
+% Other methods like~\cite{sridhar2023nomadgoalmaskeddiffusion} propose supervised end-to-end learning with diffusion policies for generating visual goal conditioned navigation policies based on input images of target objects.
+%
+%
+%
+%LSeg~\cite{li2022languagedrivensemanticsegmentation} model to obtain pixel-level semantic segmentation output. Dense fusion of semantics with geometry allows for fine-grained localization of an arbitrary set of concepts and embodiment-specific obstacle maps.
+
+We propose a novel method to construct a real-time spatial-semantic map \textbf{(OneMap)} for efficient open-vocabulary object search. The contributions of our work include:
+%Our method enables incrementally building queryable 2D open-set semantic maps of previously unseen environments in real-time. %We use the pretrained encoder of a VLM (SED~\cite{xie2024sedsimpleencoderdecoderopenvocabulary}) to provide patch-level image features. This allows for generating fine-grained spatial-semantic representations with tractable computational expense and without the need for data-intensive end-to-end training. The image features are aligned with the CLIP~\cite{radford2021learningtransferablevisualmodels} feature space, \quantao{allowing the map to be queried with arbitrary language inputs.}%which permits querying the map with arbitrary language inputs.
+% Similarly to~\cite{huang2023visuallanguagemapsrobot} our method allows waypoint based exploration, conditioned on multiple object instances, while text prompts can be set and altered during runtime. \finn{I dont really understand this bit, agreed it is a convoluted formulation, maybe we can just remove it, as the contributions will convey this anyways}
+%
+%
+%
+% Version with captions
+% \begin{figure} [t]
+%     \centering
+%     \subcaptionbox{Large image on the left\label{fig:large_image}}{
+%         \includegraphics[width=0.64\columnwidth]{images/Titleimage2ndVersion.png}
+%     }
+%     \hfill
+%     \begin{minipage}[b]{0.31\columnwidth}
+%         \includegraphics[width=\textwidth]{images/Map1Plant.png}%
+        
+%         \vspace{0.627cm}
+        
+%         \includegraphics[width=\textwidth]{images/map2chairs.png}%
+%     \end{minipage}
+%     \caption{Three images arranged with one large on the left and two small on the right}
+%     \label{fig:three_images}
+% \end{figure}
+\begin{enumerate}
+    \item We present an open-vocabulary, spatial-semantic map that is built and queried online, enabling multi-object navigation with retained semantic information across tasks. The method is developed for onboard deployment and we demonstrate it in real-world experiments running on a Jetson Orgin AGX.
+    \item We propose a probabilistic observation model to mitigate common errors when mapping semantic features, and utilize the resulting probabilistic-semantic map to make uncertainty-informed decisions for semantic exploration.
+    \item We introduce a new multi-object navigation benchmark to evaluate the semantic memory capabilities of autonomous agents, and release it as open source.
+    \item We conduct extensive evaluations on benchmarks in the HM3D scene set \cite{ramakrishnan2021hm3d}. The results validate that our method outperforms state-of-the-art approaches both on single and multi-object navigation tasks.
+\end{enumerate}

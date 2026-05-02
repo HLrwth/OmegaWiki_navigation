@@ -1,0 +1,103 @@
+%% Creator: Inkscape 1.3.2 (1:1.3.2+202311252150+091e20ef0f), www.inkscape.org
+%% PDF/EPS/PS + LaTeX output extension by Johan Engelen, 2010
+%% Accompanies image file 'system_fig.pdf' (pdf, eps, ps)
+%%
+%% To include the image in your LaTeX document, write
+%%   \input{<filename>.pdf_tex}
+%%  instead of
+%%   \includegraphics{<filename>.pdf}
+%% To scale the image, write
+%%   \def\svgwidth{<desired width>}
+%%   \input{<filename>.pdf_tex}
+%%  instead of
+%%   \includegraphics[width=<desired width>]{<filename>.pdf}
+%%
+%% Images with a different path to the parent latex file can
+%% be accessed with the `import' package (which may need to be
+%% installed) using
+%%   \usepackage{import}
+%% in the preamble, and then including the image with
+%%   \import{<path to file>}{<filename>.pdf_tex}
+%% Alternatively, one can specify
+%%   \graphicspath{{<path to file>/}}
+%% 
+%% For more information, please see info/svg-inkscape on CTAN:
+%%   http://tug.ctan.org/tex-archive/info/svg-inkscape
+%%
+\begingroup%
+  \makeatletter%
+  \providecommand\color[2][]{%
+    \errmessage{(Inkscape) Color is used for the text in Inkscape, but the package 'color.sty' is not loaded}%
+    \renewcommand\color[2][]{}%
+  }%
+  \providecommand\transparent[1]{%
+    \errmessage{(Inkscape) Transparency is used (non-zero) for the text in Inkscape, but the package 'transparent.sty' is not loaded}%
+    \renewcommand\transparent[1]{}%
+  }%
+  \providecommand\rotatebox[2]{#2}%
+  \newcommand*\fsize{\dimexpr\f@size pt\relax}%
+  \newcommand*\lineheight[1]{\fontsize{\fsize}{#1\fsize}\selectfont}%
+  \ifx\svgwidth\undefined%
+    \setlength{\unitlength}{1231.43373024bp}%
+    \ifx\svgscale\undefined%
+      \relax%
+    \else%
+      \setlength{\unitlength}{\unitlength * \real{\svgscale}}%
+    \fi%
+  \else%
+    \setlength{\unitlength}{\svgwidth}%
+  \fi%
+  \global\let\svgwidth\undefined%
+  \global\let\svgscale\undefined%
+  \makeatother%
+  \begin{picture}(1,0.43373694)%
+    \lineheight{1}%
+    \setlength\tabcolsep{0pt}%
+    \put(0,0){\includegraphics[width=\unitlength,page=1]{system_fig.pdf}}%
+    \put(0.75009689,0.20715537){\color[rgb]{0.58823529,0.58823529,0.58823529}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle x$\end{tabular}}}}%
+    \put(0.76261027,0.22619553){\color[rgb]{0.58823529,0.58823529,0.58823529}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle y$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=2]{system_fig.pdf}}%
+    \put(0.75071945,0.23811614){\color[rgb]{0.58823529,0.58823529,0.58823529}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle z$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=3]{system_fig.pdf}}%
+    \put(0.79131336,0.04182273){\color[rgb]{0.74509804,0.24705882,0.36862745}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle x$\end{tabular}}}}%
+    \put(0.78431291,0.06712324){\color[rgb]{0.88627451,0.32156863,0.45098039}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle y$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=4]{system_fig.pdf}}%
+    \put(0.47548715,0.38566782){\color[rgb]{0.74509804,0.24705882,0.36078431}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle i$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=5]{system_fig.pdf}}%
+    \put(0.42441974,0.34369314){\color[rgb]{0.74509804,0.24705882,0.36078431}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle j$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=6]{system_fig.pdf}}%
+    \put(0.42878162,0.40988182){\color[rgb]{0.6,0.6,0.6}\makebox(0,0)[t]{\lineheight{1.25}\smash{\begin{tabular}[t]{c}$\scriptstyle f$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=7]{system_fig.pdf}}%
+    \put(0.28560153,0.12389103){\color[rgb]{0.6,0.6,0.6}\makebox(0,0)[t]{\lineheight{1.25}\smash{\begin{tabular}[t]{c}$\scriptstyle f$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=8]{system_fig.pdf}}%
+    \put(0.32103169,0.28355273){\color[rgb]{0,0,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}SED\\Feature\\Extraction\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=9]{system_fig.pdf}}%
+    \put(0.62264259,0.24312535){\color[rgb]{0.31372549,0.31372549,0.31372549}\rotatebox{90}{\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Feature Field\\${F}_\mathcal{I}$\end{tabular}}}}}%
+    \put(0.38097908,0.0261649){\color[rgb]{0.31372549,0.31372549,0.31372549}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}\small Convolved Features $\overline{F}_\mathcal{M}, \overline{\sigma}_\mathcal{M}$\end{tabular}}}}%
+    \put(0.9381778,0.22502118){\color[rgb]{0.31372549,0.31372549,0.31372549}\rotatebox{90}{\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Projected Features\end{tabular}}}}}%
+    \put(0.5388963,0.18305462){\color[rgb]{0.56078431,0.56078431,0.56078431}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}\small Image Space $\mathcal{I}$\end{tabular}}}}%
+    \put(0.83168149,0.01574568){\color[rgb]{0.56078431,0.56078431,0.56078431}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}\small 2D Map Space\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=10]{system_fig.pdf}}%
+    \put(0.86947517,0.18349103){\color[rgb]{0.56078431,0.56078431,0.56078431}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}\small 3D Space\end{tabular}}}}%
+    \put(0.39965105,0.39311757){\color[rgb]{0.56078431,0.56078431,0.56078431}\rotatebox{-90}{\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle \dots$\end{tabular}}}}}%
+    \put(0.3777668,0.35441281){\color[rgb]{0.40392157,0.40392157,0.40392157}\rotatebox{90}{\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle F_\mathcal{I}(i, j)$\end{tabular}}}}}%
+    \put(0.59905044,0.37399266){\color[rgb]{0.40392157,0.40392157,0.40392157}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle \sigma_\mathcal{I}(i, j)$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=11]{system_fig.pdf}}%
+    \put(0.498235,0.21692019){\color[rgb]{0.43921569,0.43921569,0.43921569}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}a)\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=12]{system_fig.pdf}}%
+    \put(0.44347685,0.04123238){\color[rgb]{0.74509804,0.24705882,0.36862745}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle x$\end{tabular}}}}%
+    \put(0.4364764,0.06653289){\color[rgb]{0.88627451,0.32156863,0.45098039}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\scriptstyle y$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=13]{system_fig.pdf}}%
+    \put(0.16533257,0.07601959){\color[rgb]{0,0,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}$\dots$\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=14]{system_fig.pdf}}%
+    \put(0.28452846,0.05887428){\color[rgb]{0,0,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l} Map Update\end{tabular}}}}%
+    \put(0.60882263,0.05559688){\color[rgb]{0,0,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}2DConv$_{\sigma_\mathrm{d}(x, y)}$\end{tabular}}}}%
+    \put(0.68362022,0.31264178){\color[rgb]{0.43921569,0.43921569,0.43921569}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}b)\end{tabular}}}}%
+    \put(0.84629561,0.13420082){\color[rgb]{0.43921569,0.43921569,0.43921569}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}c)\end{tabular}}}}%
+    \put(0.6557836,0.08771845){\color[rgb]{0.43921569,0.43921569,0.43921569}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}d)\end{tabular}}}}%
+    \put(0.24920567,0.06553432){\color[rgb]{0.43921569,0.43921569,0.43921569}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}e)\end{tabular}}}}%
+    \put(0.12021063,0.03241491){\color[rgb]{0.31372549,0.31372549,0.31372549}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}\small Open-Vocabulary\end{tabular}}}}%
+    \put(0.12021063,0.0141888){\color[rgb]{0.31372549,0.31372549,0.31372549}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}\small Belief Map $\mathcal{M}$\end{tabular}}}}%
+    \put(0.72608007,0.13174971){\color[rgb]{0.31372549,0.31372549,0.31372549}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}${F}_\mathcal{M}, {\sigma}_\mathcal{M}$\end{tabular}}}}%
+  \end{picture}%
+\endgroup%

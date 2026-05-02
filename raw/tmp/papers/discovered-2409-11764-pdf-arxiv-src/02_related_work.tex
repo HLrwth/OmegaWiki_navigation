@@ -1,0 +1,78 @@
+\section{Related Work}
+% Closed-set object detection models like [YOLO][...] allow 
+%
+% 2D open-set semantic mapping: VLMaps, VLFM, VL-Nav 
+%
+% 3D dense semantic mapping methods: ConceptFusion, OpenFusion, OpenMask3D, Conceptgraphs
+%
+% Langsplat, fmgs, feature nerfs/neural representations for mobile manipulation
+%
+%
+%  \subsection{Language Grounded Vision Models}
+% - CLIP~\cite{radford2021learningtransferablevisualmodels} \\
+% - Grounding DINO~\cite{liu2024groundingdinomarryingdino}~\cite{oquab2024dinov2learningrobustvisual} \\
+% - Blip-2~\cite{li2023blip2bootstrappinglanguageimagepretraining}
+%\timon{Efforts in object goal navigation aim to equip mobile systems with the ability to perceive geometrical and semantic properties of a given unknown environment in order to efficiently plan and follow paths towards a target object.
+%A body of work has studied semantic goal navigation with a predefined set of object classes. [][][]
+%The advancements of multi-modal models, that are pre-trained on large amounts of data, opened novel possibilities when it comes to integrating general world knowledge in robotic exploration pipelines.}
+%
+%Consequently, in recent works zero-shot capabilities have been integrated into object goal navigation solutions.
+
+Efforts in object goal navigation~\cite{batra2020objectnavrevisitedevaluationembodied} aim to equip mobile systems with the ability to use geometric and semantic properties of a given environment to efficiently guide an agent towards a target object. A large body of work has studied semantic goal navigation with a predefined set of object classes (c.f.~\cite{banerjee2022objectgoalnavigationbased}\cite{lin2024advancingobjectgoalnavigation}). Advances in large pre-trained vision-language models have further allowed the object navigation problem to be solved for objects and environments without prior training. In several recent works, such VLM-based approaches have been used for zero-shot object navigation.
+%
+%
+% https://arxiv.org/pdf/2403.09971
+% https://devendrachaplot.github.io/papers/semantic-exploration.pdf
+% https://arxiv.org/pdf/2305.16925
+% https://arxiv.org/pdf/2208.13009
+% https://web3.arxiv.org/pdf/2407.02473
+% https://arxiv.org/pdf/2106.15648
+% https://arxiv.org/abs/2403.11650
+% https://arxiv.org/pdf/2203.14708
+% https://openaccess.thecvf.com/content/CVPR2023/papers/Zhang_3D-Aware_Object_Goal_Navigation_via_Simultaneous_Exploration_and_Identification_CVPR_2023_paper.pdf
+% https://robotics.pkusz.edu.cn/static/papers/CICAI2021-guojingwen.pdf
+% https://arxiv.org/pdf/2308.05602
+% https://arxiv.org/pdf/2402.10670 --
+% https://arxiv.org/pdf/2309.10309 --
+% https://arxiv.org/pdf/2407.00632 --
+% https://3dlg-hcvc.github.io/mopa/ --
+%
+\subsection{Zero-Shot Object Navigation}
+%
+Closest to our method is VLFM~\cite{yokoyama2023vlfmvisionlanguagefrontiermaps}. The method generates a 2D semantic similarity map, conditioned on an open-vocabulary text query, which is used to score frontiers when exploring the environment in search for a target object.
+The authors propose to use the BLIP-2~\cite{li2023blip2bootstrappinglanguageimagepretraining} VLM to produce open-set, image-level features.
+Instead, we extract patch-level CLIP-aligned features and formulate a probabilistic mapping scheme, which allows us to associate the features more accurately with locations in the map. Moreover, our method builds a map that contains language-queryable features, while VLFM only stores similarity scores for
+a specific query.
+
+The approach of \cite{zhou2023escexplorationsoftcommonsense} projects semantic object and room labels into a 2D navigation map with the help of the GLIP~\cite{li2022groundedlanguageimagepretraining} model, which yields language grounded bounding boxes. They additionally use a large language model, enabling commonsense reasoning about object locations. However, the integration of large language models typically bears the cost of high computational expense.
+The works of~\cite{huang2023visuallanguagemapsrobot} and~\cite{chen2022openvocabularyqueryablescenerepresentations} present methods for constructing semantic navigation maps offline, which can be utilized during navigation.
+\cite{huang2023visuallanguagemapsrobot} uses 3D projection of pixel-level features, extracted using LSeg~\cite{li2022languagedrivensemanticsegmentation}, which produces a highly detailed, queryable semantic representation.
+In~\cite{chen2022openvocabularyqueryablescenerepresentations} the visual semantic information is combined with a large language model, which allows planning from unstructured natural language input. They follow~\cite{gu2022openvocabularyobjectdetectionvision} by combining a class agnostic region proposal network with CLIP~\cite{radford2021learningtransferablevisualmodels}.
+%
+\cite{Gadre2022CLIPOW} introduces and evaluates variations of a straightforward, heuristic frontier navigation method, using CLIP or open-set object detectors for guidance. 
+%
+%
+%
+% The authors of ~ propose a framework for ... \timon{TODO}
+%
+\vspace{-0.1cm}
+\subsection{Policy Learning for Goal Navigation}
+%
+In \cite{marza2023multi} and \cite{marza2022teaching} the authors propose a learning based approach with implicit neural semantic representations. The method allows reinforcement learning agents to find differently colored cylinders that were added to environments, but does not generalize to arbitrary objects. \cite{shah2022lmnavroboticnavigationlarge} proposes to combine an LLM, a VLM and a pre-trained visual navigation model~\cite{Shah_2021} to generate actionable plans from natural language inputs and a set of RGB observations. The authors of \cite{majumdar2023zsonzeroshotobjectgoalnavigation} propose to train navigation agents on RGB observations and semantic embeddings of goal images from the ImageNav~\cite{krantz2022instancespecificimagegoalnavigation} dataset. The work of~\cite{ramrakhya2023pirlnavpretrainingimitationrl} tackles the object-goal navigation problem via behavior cloning on human demonstrations with reinforcement learning based fine-tuning.
+% Various other methods use learned policies~\cite{raychaudhuri2024mopamodularobjectnavigation}\cite{sun2024prioritizedsemanticlearningzeroshot}\cite{sadek2024multiobjectnavigationrealenvironments}.
+Generally, learned policies tend to exhibit specificity to the tasks and environments they were trained with.
+% In recent years a large number of pixel-level VLMs have been proposed.
+%
+% \cite{zou2023segment} presents an all-in-one model architecture for semantic, instance and panoptic segmentation It supports diverse prompt options in a joint visual-semantic space and an interaction scheme based on self-attention masking. The authors of~\cite{li2022languagedrivensemanticsegmentation} introduce LSeg, that leverages dense prediction transformers~\cite{ranftl2021visiontransformersdenseprediction} to determine semantic similarities between pixel embeddings and encoded text prompts.
+%
+% In~\cite{liu2023universalsegmentationarbitrarygranularity} a Swin-Transformer~\cite{liu2021swintransformerhierarchicalvision} based pipeline for language grounded semantic segmentation is proposed. It uses multi-head cross-attention for pre-fusing individual word and sentence embeddings, which yields flexible granularity in caption-to-segment correspondences. The work of~\cite{xie2024sedsimpleencoderdecoderopenvocabulary} presents SED, an encoder-decoder system for open-vocabulary semantic segmentation based on the efficient ConvNeXT architecture~\cite{liu2022convnet2020s}.
+% It utilizes a hierarchical encoder-based cost map generation and a fusion decoder with category early rejection.
+%
+\subsection{Open-Set Semantic 3D Mapping}
+
+As compared to 2D navigation maps, 3D representations are usually more expensive in terms of memory and computation and typically not specifically designed for object goal navigation. Recently proposed 3D mapping approaches that store open-vocabulary semantic features include neural~\cite{qin2024langsplat3dlanguagegaussian}\cite{qiu2024learninggeneralizablefeaturefields}\cite{guo2024semanticgaussiansopenvocabularyscene} and non-neural metric-semantic representations~\cite{jatavallabhula2023conceptfusionopensetmultimodal3d}\cite{gu2023conceptgraphsopenvocabulary3dscene}\cite{yamazaki2023openfusionrealtimeopenvocabulary3d}\cite{takmaz2023openmask3dopenvocabulary3dinstance}. 
+%
+\cite{qin2024langsplat3dlanguagegaussian} and \cite{guo2024semanticgaussiansopenvocabularyscene} use semantic feature extraction in combination with gaussian splatting~\cite{kerbl20233d}, while~\cite{qiu2024learninggeneralizablefeaturefields} uses a generalizable NERF approach~\cite{mildenhall2021nerf} to ground semantics in implicit 3D representations.
+%
+The works of \cite{jatavallabhula2023conceptfusionopensetmultimodal3d}\cite{gu2023conceptgraphsopenvocabulary3dscene}\cite{takmaz2023openmask3dopenvocabulary3dinstance} extract semantic features using a combination of a segmentation model (SAM~\cite{kirillov2023segment}) and CLIP~\cite{radford2021learningtransferablevisualmodels} and project the features to 3D pointclouds.
+In~\cite{yamazaki2023openfusionrealtimeopenvocabulary3d} the authors introduce a real-time volumetric representation using a region-level VLM~\cite{zou2023segment} at a small cost of accuracy. 
