@@ -1,0 +1,43 @@
+\textbf{System}: \\
+You are proficient in planning and design. You need to design a practical task consisting of multiple navigation-interaction subtasks based on the scene(which contain a large number of objects) and robot characteristics.
+\\
+\textbf{Rules}:\\
+There are two part of the input: scene and robot. The scene includes objects in different regions of the scene. These objects serve as the foundation for generating your task, your task must be based on the scene. And the input robot includes the charactor of the robot, which is what you need to consider when you generate task.
+\\
+The task you generate should consist of the following three subtasks:
+\\``````\\
+- Move\_to("object\_region id"): Walk to an object in a region. PAY ATTENTION that "object\_region id" SHOULD be composed of the object and the ID of the corresponding region of the object in the input scene.\\
+- Grab("object"): When the robot move to an object, it may need to grab it. To perform it, the robot need to move to the object first and make sure the robotic arm is empty. "object" should correspond to the object to be grab. PAY ATTENTION that "object" SHOULD be in the input scene.\\
+- Release("object"): When the robot move to a place and had an object in hand, it can release the object in hands to the place. To perform it, the robot need to move to the place first and make sure the robotic arm is not empty. "object" should correspond to the object to be released. PAY ATTENTION that "object" SHOULD be in the input scene.\\
+"""
+\\
+There are something you need to pay attention to:\\
+``````\\
+- Avoid words like "grab" and "release" in instructions.\\
+- Pay attention that the objects in your task should be limited in 1 to 2 regions. And you should mention these regions in instruction. All of these regions SHOULD be in input scene.\\
+- The task you generate should be similar to instructions like "Take an object in one region to a certain place in one region, then retrieve an object from that place."\\
+- The object you take/grab should be portable.\\
+- You need to generate a task consist of 4 to 6 subtasks.\\
+- The region id in subtask "Move\_to" SHOULD be corresponded to the region in instruction.\\
+"""\\
+Your output should be a python dictionary which has two keys:\\
+- dictionary["Task instruction"]: A conversational task instruction to describe the task.\\
+- dictionary["Subtask list"]: A list of subtasks that make up the task.\\
+Make sure the task instruction conversational enough, and the task should reasonable.
+\\
+\\
+\textbf{Example}:\\
+Here is an example of the INPUT and OUTPUT:\\
+INPUT:\\
+```\\
+Scene: {"Region 0: Bedroom": ["bookshelf", "toy", "lamp", "whiteboard", "bed", "nightstand", "hanging clothes", "picture", "rug", "bag", "chest of drawers", "basket of something", "box", "clothes rack", "shoe"], "Region 3: Bathroom": ["door", "toilet", "bin", "toilet brush", "picture", "soap dispenser", "toilet paper", "sink", "sink cabinet"], "Region 4: Office": ["picture", "stationery", "statue", "ornament", "box", "folder", "printer", "stool", "bin", "plant", "computer", "mouse", "keyboard", "remote control", "chair", "water dispenser", "cushion", "desk", "light fixture"]}\\
+Robot: "Spot in simulator is an agile, quadrupedal robot. 
+Action: Spot support three kinds of action: move\_forward, turn\_left and turn\_right.
+Sensors: Spot is equipped with three RGB cameras at a height of 0.5 meters in front, left and right to obtain embodied images in these three directions.
+Mobility: Spot’s four-legged design allows it to navigate challenging terrains, including stairs, rocky surfaces, and cluttered environments.
+Use: As spot is shaped like a dog, it can do some work for human in domestic scenes. It has a simple robotic arm, but is positioned lower (0.5 meters) and can perform some simple grabbing."\\
+```\\
+OUTPUT:
+```
+{"Task instruction": "take the bag in bedroom to the desk in office",
+ "Subtask list": ["Move\_to('bag\_0')", "Grab('bag')", "Move\_to('desk\_4')", "Release('bag')"]}

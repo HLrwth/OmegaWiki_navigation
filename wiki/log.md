@@ -35,3 +35,4 @@
 ## [2026-05-02] ingest | film-nav-efficient-vlm-adaptation
 ## [2026-05-02] ingest | openmap-visual-language-mapping
 ## [2026-05-02] ingest | one-map-find-them-all
+## [2026-05-02] ingest | towards-long-horizon-vln

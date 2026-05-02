@@ -1,0 +1,181 @@
+\section{Experiment}
+\label{sec:experiment}
+
+\subsection{Experimental Settings}
+
+%\subsubsection{Simulation Settings}
+% habitat 3
+% sensor
+\noindent \textbf{Simulator:} We conduct experiments in Habitat3~\cite{gupta2017cognitive, kumar2018visual}, which provides a continuous 3D scene platform for VLN. Additionally, we perform experiments in Isaac Sim, which has high-quality scene rendering and physical interactions.
+
+\noindent \textbf{Sensors:} For each action step, the agent receives RGB observations from there directions of front, left (+60°), and right (-60°). Depth images for these three directions can also be customized.
+
+\begin{table*}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{10pt}
+  \begin{tabular}{l|c|ccccc|ccccc}
+    \toprule
+    \multirow{2}{*}{Method} & \multirow{2}{*}{Type} & \multicolumn{5}{c|}{2-3 Subtasks} & \multicolumn{5}{c}{3-4 Subtasks} \\
+
+    && SR$\uparrow$ &  NE$\downarrow$ & ISR$\uparrow$ & CSR$\uparrow$ & CGT$\uparrow$ &SR$\uparrow$  & NE$\downarrow$ & ISR$\uparrow$ & CSR$\uparrow$ & CGT$\uparrow$ \\
+    \midrule
+    % L3MVN \cite{L3MVN_2023} & Zero-shot \\
+    % InstructNav \cite{instructnav_2024}& Zero-shot \\
+    Random & - & 0. &14.09 & 0. & 0. & 0. & 0. & 10.91 & 0. & 0. & 0.\\
+    % ETPNav \cite{etpnav_2024} & Trained\\
+    GLM-4v prompt \cite{glm2024chatglm} & Zero-shot  & 0. & 15.63 & 0. & 0. & 0.& 0.  & 10.97 & 0. & 0. & 0.\\
+    NaviLLM \cite{navillm_2024} & Pretrain & 0. & 12.11 & 0. & 0. & 0.& 0.  & 10.04 & 0. & 0. & 0.\\
+    NaviLLM \cite{navillm_2024} & Finetuned & 0. & 12.24 & 0. & 0. & 0.& 0.  & 9.79 & 3.54 & 2.53 & 5.24\\
+    GPT-4 + NaviLLM & Pretrain & 0. & 12.23 & 0. & 0. & 0.& 0.  & 10.00 & 4.37 & 2.91 & 5.23\\
+    \textbf{MGDM (Ours)} & Finetuned & 0. & \textbf{3.54} & 0. & 0. & 0.& 0.  & \textbf{1.23} & \textbf{4.69} & \textbf{3.30} & \textbf{5.83}\\
+    \bottomrule
+  \end{tabular}
+  \vspace{-10pt}
+  \caption{Performance comparison in LH-VLN Task with different task length.}
+    \vspace{-10pt}
+  \label{tab:result_1}
+\end{table*}
+
+\noindent \textbf{Actions:} We provide atomic actions for the agent, including `move forward' (+0.25), `turn left' (+30°), `turn right' (-30°), and `stop'. When the agent performs the stop action, the current task (or sub-task) is considered complete. We also provide a coordinate-based movement option.
+
+\noindent \textbf{Scene Assets:} Our scene assets are primarily from HM3D~\cite{yadav2023habitat}, which includes 216 large-scale indoor 3D reconstructed scenes with semantic annotations. Besides, we use HSSD~\cite{10657917hssd}, which includes 211 high-quality indoor scenes, to test the data generation with NavGen. 
+
+\noindent \textbf{Robot Configurations:} The robots include the Stretch robot from Hello Robot and the Spot robot from Boston Dynamics. Stretch has a wheeled base and a manipulator with a structural frame, while Spot is a quadruped robot dog capable of mounting a mechanical arm on its back.
+
+%\subsubsection{Model Training Settings}
+\noindent \textbf{Training Settings:} We alternately use imitation learning and trajectory-based supervised learning. 
+The LLM is Vicuna 7B v0~\cite{vicuna2023}, and the visual encoder is the ViT model from EVA-CLIP-02-Large~\cite{sun2023eva}. The visual encoder remains frozen during training. 
+In the training phase, we utilize the Adam optimizer with a learning rate of 3e-5. 
+
+
+%\subsubsection{Metrics}
+\noindent \textbf{Metrics:} Besides our metrics \textbf{ISR}, \textbf{CSR} , and \textbf{CGT}, we also used traditional metrics~\cite{R2R_2018}, including \textbf{SR} (Success Rate), \textbf{SPL} (Success weighted by Path Length), \textbf{OSR} (Oracle Success Rate), and \textbf{NE} (Navigation Error). For SR, OSR and SPL, the task is considered successful only when all sub-tasks in a LH-VLN task are completed correctly in the logical sequence of instructions. For NE, only when the agent takes the action of `stop', the NE counts.
+
+% \begin{figure}[!t]
+%     \centering
+% \includegraphics[width=0.95\linewidth]{sec/img/5-traj.pdf}
+%     \vspace{-10pt}
+%     \caption{Tasks and trajectories generated with NavGen in Habitat and Isaac Sim.}
+%         \vspace{-10pt}
+%     \label{fig:Data-Generation}
+% \end{figure}
+\vspace{-5pt}
+\subsection{Baseline Models}
+\begin{itemize}
+    % \item L3MVN \cite{L3MVN_2023} utilizes zero-shot learning to comprehend long-distance multi-modal navigation tasks.
+    % \item InstructNav \cite{instructnav_2024}: 
+    \item ETPNav \cite{etpnav_2024}: ETPNav is a graph-based navigation model where the agent’s current and historical observations are modeled as graph nodes. %A waypoint predictor identifies navigable waypoints, and based on the graph and candidate nodes, the nav module predicts the next action node and updates the graph, ultimately finding the target.
+    \item GLM-4v prompt \cite{glm2024chatglm}: GLM-4v is a state-of-the-art vision-language model. To evaluate the performance of vision-language models in LH-VLN tasks, we use prompt engineering to guide GLM-4v to produce reasonable outputs and test its actual performance.
+    \item NaviLLM \cite{navillm_2024}: NaviLLM is the state-of-the-art model for navigation in discrete environments. %It uses visual fusion encoding, memory, and language embedding to directly predict the next action through a large language model. 
+    We adapted this approach to continuous environments and fine-tuned it on the dataset to evaluate its performance in LH-VLN.
+    \item GPT-4 + NaviLLM: To evaluate the performance of traditional single-stage models in LH-VLN with the assistance of a LLM to decompose complex tasks, we combined GPT-4 with NaviLLM. GPT-4 first decomposes the complex task into several sub-task, and NaviLLM then executes each sub-task sequentially.
+\end{itemize}
+
+\begin{figure*}[!t]
+    \centering
+\includegraphics[width=0.92\linewidth]{sec/img/5-visual.pdf}
+    \vspace{-10pt}
+    \caption{Visualization of a partially successful long-horizon navigation of our MGDM. We highlight aligned landmarks by colored bounding boxes in images and words in the instruction using the same color. In the first navigation segment, the agent looks for a towel in the bathroom. It successfully finds both the bathroom and the towel but does not enter the bathroom or gets close enough to the towel for the task to be marked as successful. In the next phase, the agent successfully finds the box in the living room.}
+        \vspace{-10pt}
+    \label{fig:visual}
+\end{figure*}
+
+
+% \subsection{Data Generation}
+% We conduct experiments for data generation with NavGen in Habitat and Isaac Sim. Based on NavGen, we use HM3D scene assets and Habitat3's built-in navigation algorithm to generate tasks and trajectories in Habitat3, and HSSD scene assets with a D* Lite-based path planning algorithm to generate trajectories and tasks in Isaac Sim. Tasks and trajectories shown in the Figure \ref{fig:Data-Generation}, and more detailed experimental results are provided in the appendix.
+
+% \subsubsection{Metrics}
+% Success Rate(\textbf{SR}), Oracle Success Rate(\textbf{OSR}),SR penalized by Path Length(\textbf{SPL}) ,Navigation Error(\textbf{NE})
+
+% Independent Success Rate(\textbf{ISR}): The average success rate of independent subtasks
+
+% Conditional Success Rate(\textbf{CSR}): The success rate of conditional execution tasks:
+% \begin{equation}
+%   CSR = \sum_{i=0}^N \frac{s_i(1+(N-1)s_{i-1})}{N^2}
+%   \label{eq:CSR}
+% \end{equation}
+
+% CSR weighted by Path Length(\textbf{CGT}): The success rate of conditional execution tasks weighted by path length:
+% \begin{equation}
+%   CGT = \sum_{i=0}^N \frac{P_i}{P} \cdot \frac{s_i(1+(N-1)s_{i-1})}{N}
+%   \label{eq:CGT}
+% \end{equation}
+\subsection{Result Analysis}
+We test baseline models on LH-VLN task and its corresponding step-by-step trajectories with LHPR-VLN benchmark. Through these tests, we aim to answer the following questions: \textbf{Q1:} Can existing models understand and complete multi-stage complex tasks with limited information? \textbf{Q2:} How to understand the relations between multi-stage complex tasks and single-stage simple tasks? \textbf{Q3:} What is the significance of memory in multi-stage complex tasks?
+
+\textbf{RQ1:} For ETPNav, due to the inherent limitations of its waypoint predictor, even with only three viewpoint RGBD settings, the model still fails to effectively predict navigable points, despite being designed to handle invalid navigation points and deadlock states.  The performance of each model in LH-VLN task is shown in Table \ref{tab:result_1}. As seen, all models perform poorly. In the relatively short LH-VLN tasks with 2-3 subtasks, the SR, ISR, CSR, and CGT of all models are 0. This indicates that these models are unable to complete even a single subtask. In the longer LH-VLN tasks with 3-4 subtasks, only fine-tuned NaviLLM, GPT-4+NaviLLM, and our MGDM can complete some subtasks. This suggests that existing models cannot effectively understand and complete multi-stage complex tasks with limited information.
+
+\textbf{RQ2:} To explore the relation between multi-stage complex tasks and single-stage simple tasks, we test the combination of the single-stage navigation model NaviLLM with GPT-4 task decomposition. By using GPT-4 to decompose complex tasks, NaviLLM can sequentially perform several single-object navigation tasks. In Table \ref{tab:result_1}, it can be seen that the performance of GPT-4+NaviLLM shows some improvement compared to the pre-trained NaviLLM and fine-tuned NaviLLM, especially in ISR, where it improves by 23\% compared to the fine-tuned NaviLLM. This indicates a significant performance improvement on individual subtasks, highlighting its single-stage navigation ability.
+
+\begin{table}\scriptsize
+  \centering
+    \setlength{\tabcolsep}{10pt}
+  \begin{tabular}{l|ccccc}
+    \toprule
+    Method  & SR$\uparrow$ & OSR$\uparrow$ & SPL$\uparrow$ & NE$\downarrow$  \\
+    \midrule
+    % L3MVN \cite{L3MVN_2023}  \\
+    % InstructNav \cite{instructnav_2024} \\
+    Random & 0. & 0 & 0. & 8.59\\
+    % ETPNav \cite{etpnav_2024} \\
+    GLM-4v prompt \cite{glm2024chatglm}& 0. & 11.1 & 0. & 6.50\\
+    NaviLLM \cite{navillm_2024} & 6.67 & 6.67 & 2.86 & 10.17\\
+    \textbf{MGDM (Ours)} & 0. & \textbf{26.92} & 0. & \textbf{1.70} \\
+    \bottomrule
+  \end{tabular}
+    \vspace{-10pt}
+  \caption{Performance comparison in step-by-step LH-VLN task.}
+    \vspace{-20pt}
+  \label{tab:result_2}
+\end{table}
+
+However, the performance of the GPT-4+NaviLLM method is still slightly lower than that of our MGDM, which has been specifically designed for complex tasks, especially in CGT. In fact, the CGT metric for GPT-4+NaviLLM is even lower than that of fine-tuned NaviLLM. Since CGT is weighted based on the length of the ground truth, this result suggests that our MGDM is better at completing longer and more difficult subtasks. The reason may be that our MGDM directly executes complex tasks can maintain more coherent and complete memories, which help it accomplish more complex tasks. Additionally, the advantage in CSR further indicates that MGDM has a better comprehensive understanding of multi-stage LH-VLN tasks. 
+
+Actually, combining task decomposition for complex tasks with single-stage navigation models can improve the performance of single-stage models on complex tasks to some extent. However, this approach also leads to a lack of holistic understanding of complex tasks, as well as incomplete and fragmented memory.
+
+\textbf{RQ3:} Furthermore, all models perform better in ISR, CSR, and CGT on LH-VLN tasks with 3-4 subtasks than on those with 2-3 subtasks. This may be due to the fact that while longer and multi-stage tasks may be more difficult, the memory accumulated from previous stages can help the VLN model complete subtasks in subsequent stages. This may suggest the significance of developing VLN models for multi-stage complex tasks. The tendency of navigation target distribution in the LH-VLN task with different numbers of subtasks and task settings may also influence this result. Relevant details can be found in the supplementary materials. It is worth noting that our MGDM has a relatively low NE. when tasks are so difficult that the model performs poorly, NE reflects the gap between the model performance and success. This suggests that our MGDM may have greater potential for LH-VLN. Additionally, in the step-by-step tasks shown in Table \ref{tab:result_2}, although our MGDM has higher OSR and lower NE, its SR and SPL metrics are both 0. This indicates that our MGDM faces an issue in effectively determining whether the goal has been achieved.
+% \begin{table*}
+%   \centering
+%   \begin{tabular}{l|ccccccc|ccccccc}
+%     \toprule
+%     \multirow{2}{*}{Method} & \multicolumn{7}{c|}{Spot} & \multicolumn{7}{c}{Stretch} \\
+
+%     & SR & OSR & SPL & NE & ISR & CSR & CGT &SR & OSR & SPL & NE & ISR & CSR & CGT \\
+%     \midrule
+%     L3MVN \cite{L3MVN_2023} &  \\
+%     InstructNav \cite{instructnav_2024}&  \\
+%     ETPNav \cite{etpnav_2024} & \\
+%     GPT-4 + EPTNav & \\
+%     HNR \cite{HNR_2024} & \\
+%     GLM-4 prompt \cite{glm2024chatglm} & \\
+%     NaviLLM \cite{navillm_2024} & \\
+%     Ours & \\
+%     \bottomrule
+%   \end{tabular}
+%   \caption{Performance of SOTA models in LH-VLN Task with different view.}
+%   \label{tab:result_2}
+% \end{table*}
+
+\subsection{Ablation Studies}
+\begin{table}
+    \setlength{\tabcolsep}{10pt}
+  \centering\scriptsize
+  \begin{tabular}{l|cccc}
+    \toprule
+    Method & NE$\downarrow$ & ISR$\uparrow$ & CSR$\uparrow$ & CGT$\uparrow$  \\
+    \midrule
+    % L3MVN \cite{L3MVN_2023}  \\
+    % InstructNav \cite{instructnav_2024} \\
+    MGDM w/o Adap Mem & 4.44 & 0. & 0. & 0.\\
+    MGDM w/o LT Mem & 11.13 & 2.20 & 1.27 & 2.08\\
+    % ETPNav \cite{etpnav_2024} \\
+    MGDM w/o CoT & 2.45 & 0. & 0. & 0.\\
+    \textbf{MGDM} & \textbf{1.23} & \textbf{4.69} & \textbf{3.30} & \textbf{5.83}\\
+    \bottomrule
+  \end{tabular}
+    \vspace{-10pt}
+  \caption{Ablation results.}
+    \vspace{-20pt}
+  \label{tab:result_3}
+\end{table}
+We performed ablation studies on multi-granularity dynamic memory module, long term memory module and the chain-of-thought (CoT) feedback module, with results shown in Table \ref{tab:result_3}. As observed, the model's performance is significantly affected whether the CoT feedback module, long term memory module or the multi-granularity dynamic memory module is ablated. This indicates the crucial role of chain-of-thought generation and memory in the model's ability to solve LH-VLN tasks. From the perspective of NE, especially the multi-granularity dynamic memory module, it has significant impact on model's performance. This is also reflected in the visualization analysis of a successful long-horizon navigation example (see Figure \ref{fig:visual}). The agent's actions are very chaotic at the beginning (1-3 steps). It only acts effectively once the memory sequence reaches a certain length. This further underscores the importance of memory module design for LH-VLN tasks.

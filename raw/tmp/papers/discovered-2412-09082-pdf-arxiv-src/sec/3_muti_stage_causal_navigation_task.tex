@@ -1,0 +1,111 @@
+
+
+\section{Platform, Benchmark, and Metrics}
+\label{sec:multi-stage_causal_navigation_task}
+We developed a data generation platform named NavGen, specifically designed to support the data needs of the LH-VLN task. Based on this platform, we created the LHPR-VLN benchmark to evaluate model performance in terms of long-term planning capabilities within this task.
+
+
+\subsection{NavGen} % : Data Generation while Navigation}
+The NavGen platform integrates automated data generation with a bi-directional generation mechanism to produce task instructions and associated trajectory data. The two-pronged approach includes forward data generation, which focuses on complex LH-VLN task creation, and backward data generation, which decomposes multi-stage navigation sub-tasks into granular, actionable steps, shown in Fig. \ref{fig:navgen}.
+
+\subsubsection{Forward Data Generation}
+In the forward data generation phase, we utilize GPT-4 to create task instructions by synthesizing scene assets and robot configurations, as shown in Fig.~\ref{fig:navgen}. Specifically, our scene assets come from the HM3D dataset~\cite{yadav2023habitat}, which offers a rich collection of 3D panoramic scenes annotated semantically across 216 settings, providing an extensive foundation for task creation. Additionally, robot configurations are carefully tailored to different robotic platforms, such as Boston Dynamics' Spot and Hello Robot's Stretch, each with unique camera heights, task spaces, and sensor parameters to accommodate a variety of tasks. 
+% 29.16 1131.8
+\begin{table*}\scriptsize  \setlength{\tabcolsep}{3pt}
+  \centering
+  \begin{tabular}{l|cccccc}
+    \toprule
+    Benchmark & Avg. Instruction Length & Avg. Task Steps & Simulator & Task Type & Scenes & Task Num \\
+    \midrule
+        R2R \cite{R2R_2018} & 29 & $<$8 & Matterport3D & Step-by-step Nav & 90 & 21567 \\
+    REVERIE \cite{REVERIE_2020}& 18 & $<$8 & Matterport3D & Obj Loco-nav & 90 & 21702 \\
+    VLN-CE \cite{vln_ce_2020} & 30 & 55.88 & Habitat & Step-by-step Nav & 90 & 4475 \\
+    FAO \cite{SOON_2021} & 39 & 10 & Matterport3D & Obj Loco-nav & 90 & 3848 \\
+    % IVLN \cite{ivln} & - & - & M3D\&Habitat & Iterative VLN & 72 & 789\\
+    Behavior-1k \cite{BEHAVIOR-1K_2023} & 3.27 & - & OmniGibson & Complex Housework & 50 & 1000 \\
+    IVLN \cite{ivln} & - & - & M3D\&Habitat & Iterative VLN & 72 & 789\\
+    Goat-Bench \cite{khanna2024goatbench} & - & - & Habitat & Iterative VLN & 181 & 725360\\
+    LHPR-VLN (Ours) &  18.17 & 150.95 & Habitat & Multi-stage VLN & 216 & 3260 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{-10pt}
+  \caption{Comparison to VLN benchmarks.}
+    \vspace{-10pt}
+  \label{tab:benchmark}
+\end{table*}
+% , and task goals $G$
+With these assets and configurations as the initial resource pool, a custom-designed prompt serves as the input for GPT-4, which combines scene details $S$ and robot configurations $R$. Then GPT-4 outputs an instruction list $D_{ins}=\mathcal{G}(S,R,\text{prompt}_{1})$, including the sub-task and multi-stage instructions, and $\mathcal{G}$ is denoted the GPT-4. This list is imported into the Habitat3 simulator $Sim$, where an expert model or a well-trained navigation model guides the agent $A$ through the task, which the expert model is a navmesh model and greedy pathfinder algorithm built from Habitat~\cite{gupta2017cognitive, kumar2018visual}. The simulator autonomously generates trajectories $D_{traj}$, the foundational data for subsequent splitting into task segments:
+
+\begin{equation}
+    D_{traj} = Sim(D_{ins}, S, A, \mathbf{OR}(M, E))
+\end{equation}
+where $\mathbf{OR}$ represents that either $M$ or $E$ can be used.
+
+\subsubsection{Backward Data Generation}
+
+After obtaining the trajectory through forward task generation, we decompose the trajectory of complex tasks and create step-by-step VLN tasks for each trajectory segment. The trajectory decomposition algorithm (more detail can be found in the supplementary material) splits complex task trajectories into multiple single-stage navigation task trajectories. Within a single-stage navigation goal trajectory, the algorithm divides the trajectory into segments representing ``move forward,” ``turn left,” ``turn right,” and ``bypass forward.” By using a dynamic sliding window, the algorithm continuously searches for all the longest continuous action segments within the trajectory. These continuous action segments serve as the basic units of action instructions in step-by-step navigation tasks. For each segment, the RAM image annotation model~\cite{zhang2024recognize} provides high-confidence visual annotations. These annotations, coupled with action instructions, are input as prompts into GPT-4 to generate VLN tasks for step-by-step guidance, thereby creating a refined set of decomposed single-stage navigation tasks.
+
+% The backward generation phase splits the generated complex trajectories into fine-grained, stepwise tasks. Each sub-task within a complex trajectory undergoes segmentation through the Trajectory Splitting Algorithm (Algorithm \ref{algorithm:Traj_Split}), which organizes the task into basic action primitives like ``move forward,” ``turn left,” ``turn right,” and ``bypass forward.” This decomposition uses a dynamic sliding window to identify continuous action segments, maintaining coherence within each sub-task. For each segment, the RAM image annotation model provides high-confidence visual annotations. These annotations, coupled with action instructions, are processed to generate descriptive VLN steps, thereby creating a refined set of decomposed single-stage navigation tasks.
+
+% 通用的 MSCN 任务生成框架，训练模型同时源源不断生成数据，模块化，可迁移
+
+
+
+\subsection{The LHPR-VLN Benchmark}
+% 首先讲当前bencmark有哪些不足：
+% 任务过短，复杂度不够高，不足以对应当前大模型发展；
+% 综合场景多样性、任务多样性不足；
+% 指令形式不切合现实（人类无法给出如此细致准确指令）；
+% 在接受具有内在因果关系的任务时，模型会有怎样的表现？是否能够真正理解指令？这是否能够促进具身智能领域的可解释性研究？
+
+% 随后提出任务设置
+
+% 最后与其他benchmark比较
+
+Our LHPR-VLN benchmark defines a complex task that includes multiple single-stage subtasks. For an LHPR-VLN task, the basic format is: ``Find something somewhere, and take it to something somewhere, then…". Each complex task involves locating an object at a specified initial location and transporting it to a designated target location, potentially encompassing two to four sequential navigation sub-tasks. The embodied agent needs to sequentially complete these single-stage navigation tasks to ultimately fulfill the instruction. For each single-stage navigation task, the agent must approach within a 1-meter geodesic distance of the target object, ensuring the object is positioned within a 60-degree horizontal field of view to maintain task fidelity.
+
+%In our proposed LHPR-VLN dataset, we develop a multi-stage task structure that requires the agent to execute a sequence of single-stage navigation sub-tasks. Each complex task involves locating an object at a specified initial location and transporting it to a designated target location, potentially encompassing two to four sequential navigation sub-tasks. The embodied agent needs to sequentially complete these single-stage navigation tasks to ultimately fulfill the instruction. For each single-stage navigation task, the agent must approach within a 1-meter geodesic distance of the target object, ensuring the object is positioned within a 60-degree horizontal field of view to maintain task fidelity.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{sec/img/4-static-all.pdf}
+    \vspace{-10pt}
+    \caption{Overview of the  LHPR-VLN benchmark statistics. In our statistics, Spot and Stretch robot-type tasks account for 50.5\% and 49.5\%, respectively. LH-VLN tasks containing 2, 3, and 4 subtasks account for 39.0\%, 52.4\%, and 8.6\%, respectively.}
+        \vspace{-10pt}
+    \label{fig:enter-label}
+\end{figure}
+% (a) Distribution of the Robot. (b) Distribution of the task length. (c) Distribution of instruction and step length of the task. We consider 2, 3, 4 subtasks as Short, Medium, and Long Task, respectively.
+Throughout navigation, the agent acquires observational data from three perspectives ($+60\degree$, $0\degree$, $-60\degree$) and is permitted to execute fundamental actions: turn left, move forward, turn right, and stop. When the agent selects the ``stop" action, the sub-task is deemed complete, and task success is evaluated based on the agent’s final positional state relative to the target. Table \ref{tab:benchmark} presents a comparison between representative VLN
+benchmarks, our LHPR-VLN is the first LH-VLN benchmark, containing 3,260 multi-stage and step-by-step VLN tasks from 216 complex scenes, with an average of 150 task action steps and 18.17 instruction length. 
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.9\linewidth]{sec/img/4-model.pdf}
+    \vspace{-10pt}
+    \caption{The framework of the Multi-Granularity Dynamic Memory (MGDM) model. The CoT feedback module receives task instructions and, based on historical observation of corresponding memory, generates a chain of thought and constructs language prompts. The short-term memory module aims to minimize the entropy of the confidence vector, using pooling operations to forget and blur the memory sequence. The long-term memory module selects and matches data from the dataset to weight the decisions of the LLM, ultimately determining the action to be executed by the agent.
+    %When a sub-task is completed or after a certain number of steps, the agent will perform CoT feedback. Based on instructions and a sequence of history observations, the agent will carry out instruction comprehension, positioning, and CoT generation to adjust and reflect on the current task progress. When short-term memory reaches a certain length, it minimizes the entropy of the confidence vector for corresponding actions generated by the LLM. The observation representation, short-term memory, and prompts are input to the LLM to obtain action decisions. Long-term memory identifies the most relevant action prompts from the dataset, which are then weighted in the decision-making process to produce the final action.
+    }
+    \vspace{-10pt}
+    \label{fig:method}
+\end{figure*}
+
+\subsection{Reasonable Metrics}
+To rigorously assess model performance in the LH-VLN task, we introduced specialized metrics, complementing the standard evaluation metrics (Success Rate (SR), Oracle Success Rate (OSR), Success weighted by Path Length (SPL), and Navigation Error (NE)). These new metrics include Independent Success Rate (ISR), Conditional Success Rate (CSR), and CSR weighted by Ground Truth (CGT). ISR quantifies the success rate of each sub-task individually, providing insight into independent sub-task completion rates. CSR evaluates the success of the overall complex task, as the outcome of each sub-task impacts the subsequent ones, thus encapsulating interdependencies in the task sequence. 
+\begin{equation}
+    ISR = \sum_{j=0}^M \sum_{i=0}^N \frac{ s_{j,i}}{M \cdot N}
+\end{equation}
+where $M$ is the numble of tasks, and $N$ is the number of sub-tasks in $\textrm{Task}_j$.
+The CSR metric is calculated as follows:
+\begin{equation}
+    CSR = \sum_{j=0}^M \sum_{i=0}^N \frac{s_{j,i}(1+(N-1)s_{i-1})}{M \cdot N^2}
+\end{equation}
+where $s_{j,i}$ denotes the success of the $i$-th sub-task in $\textrm{Task}_j$. 
+
+CGT further refines CSR by incorporating ground truth weighting, to account for deviations in path difficulty. CGT is calculated as:
+\begin{equation}
+    CGT = \sum_{j=0}^M \sum_{i=0}^N \frac{P_i}{P} \cdot \frac{s_{j,i}(1+(N-1)s_{j,i-1})}{M \cdot N}
+\end{equation}
+
+We also designed a metric Target Approach Rate (TAR) based on NE to reflect the model's performance in cases where the navigation success rate is relatively low. The relevant settings can be found in the supplementary materials.
+
+Furthermore, the multi-granularity task instructions generated by the NavGen platform allow us to test the model’s responsiveness to various instruction types within the same trajectory. This testing approach not only facilitates an analysis of the agent’s focus during navigation but also enables a robust evaluation of task comprehension and execution across complex scenarios through these novel metrics. Thus, these new metrics provide a comprehensive evaluation of model performance in LH-VLN tasks.

@@ -1,0 +1,135 @@
+% CVPR 2025 Paper Template; see https://github.com/cvpr-org/author-kit
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE  - PLEASE UPDATE FOR FINAL VERSION
+\usepackage[accsupp]{axessibility}
+\usepackage{cvpr}              % To produce the CAMERA-READY version
+% \usepackage[review]{cvpr}      % To produce the REVIEW version
+\usepackage{booktabs} 
+\usepackage{multirow}
+\usepackage{gensymb}
+\usepackage{tcolorbox} % 导入 tcolorbox 包
+% \usepackage[pagenumbers]{cvpr} % To force page numbers, e.g. for an arXiv version
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage{dblfloatfix}
+\usepackage{caption}
+\usepackage{etoolbox}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{color}
+\usepackage{CJKutf8}
+\usepackage{lineno}
+% Import additional packages in the preamble file, before hyperref
+%\input{preamble}
+\usepackage[accsupp]{axessibility}
+% It is strongly recommended to use hyperref, especially for the review version.
+% hyperref with option pagebackref eases the reviewers' job.
+% Please disable hyperref *only* if you encounter grave issues, 
+% e.g. with the file validation for the camera-ready version.
+%
+% If you comment hyperref and then uncomment it, you should delete *.aux before re-running LaTeX.
+% (Or just hit 'q' on the first LaTeX run, let it finish, and you should be clear).
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+%%%%%%%%% PAPER ID  - PLEASE UPDATE
+\def\paperID{1878} % *** Enter the Paper ID here
+\def\confName{CVPR}
+\def\confYear{2025}
+
+%%%%%%%%% TITLE - PLEASE UPDATE
+\title{Towards Long-Horizon VLN}
+
+%%%%%%%% AUTHORS - PLEASE UPDATE
+\author{Xinshuai Song\\
+Sun Yat-sen University\\
+{\tt\small songxsh@mail2.sysu.edu.cn}
+% For a paper whose authors are all at the same institution,
+% omit the following lines up until the closing ``}''.
+% Additional authors and addresses can be added with ``\and'',
+% just like the second author.
+% To save space, use either the email address or home page, not both
+\and
+Weixing Chen\\
+Sun Yat-sen University\\
+{\tt\small chenwx228@mail2.sysu.edu.cn}
+\and
+Yang Liu\\
+Sun Yat-sen University\\
+{\tt\small liuy856@mail.sysu.edu.cn}
+\and
+Weikai Chen\\
+Tencent America\\
+{\tt\small chenwk891@gmail.com}
+\and
+Guanbin Li\\
+Sun Yat-sen University\\
+{\tt\small liguanbin@mail.sysu.edu.cn}
+\and
+Liang Lin\\
+Sun Yat-sen University\\
+{\tt\small linliang@ieee.org}
+}
+\author{
+Xinshuai Song$^1$\thanks{Equal contribution} \hspace{0.7em} Weixing Chen$^{1*}$ \hspace{0.7em} Yang Liu$^{1,3}$\thanks{Corresponding Author} \hspace{0.7em}  Weikai Chen\thanks{This paper solely reflects the author's personal research and is not associated with the author's affiliated institution.} 
+\hspace{0.7em}  Guanbin Li$^{1,2,3}$ \hspace{0.7em}  Liang Lin$^{1,2,3}$\\
+$^1$Sun Yat-sen University, China $^2$Peng Cheng Laboratory \\$^3$Guangdong Key Laboratory of Big Data Analysis and Processing\\
+{\tt\small \{songxsh,chenwx228\}@mail2.sysu.edu.cn,liuy856@mail.sysu.edu.cn,chenwk891@gmail.com}\\
+{\tt\small liguanbin@mail.sysu.edu.cn,linliang@ieee.org}\\
+{\tt\small \href{https://hcplab-sysu.github.io/LH-VLN}{hcplab-sysu.github.io/LH-VLN}}
+}
+
+\makeatletter
+\patchcmd{\@maketitle}
+  {\end{center}}
+  {%
+    \end{center}%
+    \vspace{-3em}%
+    \begin{center}%
+      \includegraphics[width=0.86\linewidth]{sec/img/1-intro.pdf}\par%
+      \vspace{-1em}%
+      \captionof{figure}{Framework Overview. Different from existing vision language navigation, object loco-navigation, and demand-driven navigation benchmarks, LH-VLN divides navigation into multiple subtasks, requiring the agent to complete these tasks sequentially within the scene. Our data generation framework provides a general LH-VLN task generation pipeline, and the newly built LHPR-VLN benchmark for multi-stage navigation tasks. Our navigation model, based on the chain-of-thought (CoT) feedback and adaptive memory design, achieves efficient navigation by utilizing CoT prompts and dynamic long-term and short-term memories. }%
+      \label{fig:intro}
+      \vspace{0em}%
+    \end{center}%
+  }
+  {}{}
+\makeatother
+
+
+\begin{document}
+\maketitle
+
+% % \twocolumn[{%
+% % % \renewcommand\twocolumn[1][]{#1}%
+% % \maketitle
+% % \centering
+% % \includegraphics[width=0.88\linewidth]{sec/img/1-intro.pdf}
+% %  \vspace{-1em}
+% % \captionof{figure}{Framework Overview. Different from existing vision language navigation, object loco-navigation, and demand-driven navigation benchmarks, LH-VLN divides navigation into multiple subtasks, requiring the agent to complete these tasks sequentially within the scene. Our data generation framework provides a general LH-VLN task generation pipeline, and the newly built LHPR-VLN benchmark for multi-stage navigation tasks. Our navigation model, based on the chain-of-thought (CoT) feedback and adaptive memory design, achieves efficient navigation by utilizing CoT prompts and dynamic long-term and short-term memories. }
+% %  \vspace{0.5em}
+% %     \label{fig:intro}
+% % }]
+
+
+
+\input{sec/0_abstract}    
+\input{sec/1_introduction}
+\input{sec/2_related_work}
+\input{sec/3_muti_stage_causal_navigation_task}
+\input{sec/4_method}
+\input{sec/5_experiment}
+\input{sec/6_conclusion}
+\input{sec/X_suppl}
+%\input{sec/ack}
+\clearpage
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main}
+}
+
+% WARNING: do not forget to delete the supplementary pages from your submission 
+
+
+\end{document}

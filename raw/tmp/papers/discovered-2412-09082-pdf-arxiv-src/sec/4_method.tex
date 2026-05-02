@@ -1,0 +1,81 @@
+\section{Multi-Granularity Dynamic Memory Model} % : Navigate with CoT and Memory} 
+% Baselin需要重新取一个名字
+
+To achieve robust LH-VLN, our Multi-Granularity Dynamic Memory (MGDM) model follows the general VLN pipeline and comprises three essential components: the base model, the Chain-of-Thought (CoT) Feedback module, and Adaptive Memory Integration and Update (AMIU), as shown in Fig. \ref{fig:method}. These components enable robust performance in LH-VLN, addressing challenges related to spatial awareness \cite{luo2025dspnet}, instruction comprehension \cite{chen2025cross}, and task continuity \cite{EXPRESSBench} across long-horizon sequences.
+
+
+\label{sec:method}
+\subsection{Base Model}
+% 基础模型结构。图像编码，自然语言编码，融合编码，输入大模型，输出动作选择
+The base model aligns with the standard structure of VLN models. For scene observation, the model encodes multi-directional visual information using a pre-trained visual encoder vit. Each observed image $I_i$ is processed into visual features $v_i$. To integrate scene information across multiple directions, a Transformer encoder is used for multi-view feature fusion. The directional image features $\{v_i\}_{i=1}^n$ are processed through the Transformer encoder, resulting in contextually enriched representations $\{o_i\}_{i=1}^n$ that capture inter-relational information across views.
+
+Each directional view is distinguished by embedding directional tokens (`left,' `front,' `right') to construct a comprehensive scene representation $S$: 
+\begin{equation} 
+S = [\mathcal{E}(\text{`left'}), o_{\text{left}}, ..., \mathcal{E}(\text{`right'}), o_{\text{right}}] \end{equation} 
+where $\mathcal{E}$ denotes the embedding layer. For historical observations $H_i$, each previous scene is encoded similarly, with stepwise embeddings added to capture temporal relations, establishing sequential order within the observation history:
+\begin{equation} 
+H_{n+1} = [\mathcal{E}(1), h_1, ..., \mathcal{E}(n), h_n] 
+\end{equation} 
+The scene and historical representations are then combined into a unified prompt, which is fed into the large language model (LLM) $\mathcal{G}$ to select the next action:
+\begin{equation} 
+a_{n+1} = \mathcal{G}(\mathcal{E}(\text{prompt}_{3}), S, H_n) 
+\end{equation}
+  
+\subsection{Navigate with CoT and Memory}
+% 行动前任务分解以及思维链生成模块
+% 我觉得这里需要结合记忆来写，应该说是CoM不是CoT，然后下一章是如何增强CoM的M
+To address the limited interpretability and susceptibility to ``hallucinations"~\cite{varma2024ravl} in LLM-based VLN models (wherein the agent completes tasks without true comprehension), we introduce a Chain-of-Thought (CoT) \cite{wei2022chain} Feedback module that receives task instructions and, based on historical observation of corresponding memory, generates a chain of thought and constructs language prompts.  This module aims to enhance the agent's reasoning capability by iteratively refining its task understanding and action planning.
+
+\textbf{CoT Feedback.} At the beginning of each sub-task and periodically during navigation, the CoT Feedback module receives task instructions, current observation, and history visual observations in memory, along with the prompt, are input into GPT-4 to generate the chain of thought $\textrm{CoT}=\textrm{GPT-4}(\textrm{Obs, Hist, Instruction, Prompt})$. GPT-4 uses past observations and task instructions to establish the current task context, which implies comprehensive task understanding. The task is then decomposed based on this understanding, guiding the agent’s immediate actions. This reflective process enables the agent to adjust and refine its interpretations, improving task comprehension and execution.
+
+
+% 记忆模块：短期记忆与长期记忆
+% 记忆模糊
+\textbf{Adaptive Memory Integration and Update.} 
+Previous VLN works often used visual encoding from past observations as memory, which is typically effective. However, in LH-VLN tasks, the lengthy task duration causes an excessive accumulation of memory, making this approach impractical. Moreover, existing methods often discard the oldest memories to maintain a fixed-length memory sequence or just discard some memories that the model thinks inappropriate~\cite{etpnav_2024}, which inadvertently removes critical information. To mitigate these limitations, we design an Adaptive Memory Integration and Update (AMIU) module incorporating short-term memory, long-term memory, and a memory blurring and forgetting process.
+
+Short-term memory $M_{st}$ is structured from historical observation encoding, capturing temporally ordered observations as the agent moves through the environment:
+\begin{equation}
+    M_{st} = \{h_i\}_{i=0}^n
+\end{equation}
+When the memory length $n$ reaches a set maximum $N$, dynamic forgetting is triggered. Each memory element $h_i$ has an associated confidence score $c_i=\mathcal{G}(\cdot)_i$, representing the model's confidence in corresponding action. The memory sequence $M_{st}$ thus has an associated confidence vector $C=\{c_i\}_{i=o}^n$.
+
+The forgetting module employs a ``pooling function" that we define it as $\mathcal{P}$. $\mathcal{P}(C)_i$ represents the pooling operation with a window size of 2 applied to the $i_{th}$ element and its neighboring elements in $C$, which reduces its length by one:
+\begin{equation}
+    \mathcal{P}(C)_i=\{c_1,...,\textrm{AvgPool}(c_{i-1},c_i,c_{i+1}),...,c_n\}=C_i\\
+\end{equation}
+where $C_i \in \mathbb{R}^{n-1}$. We apply the pooling operation to each element in $C$ separately, obtaining $\{C_i\}_{i=0}^n=\{\mathcal{P}(C)_i\}_{i=0}^n$. We then calculate the entropy of each $C_i$ and identify the pooling index with the smallest entropy:
+\begin{equation}
+    \text{arg}\min_i(-\sum_{j=1}^{n-1}s_j\log s_j), s_j = \frac{C_{i,j}}{\sum_{j=0}^{n-1}C_{i,j}}
+\end{equation}
+
+The same pooling operation is applied to the $M_{st}$ elements corresponding to the pooling index and add new short-term memory to maintain the memory sequence.
+\begin{equation}
+    M_{st}=\mathcal{P}(M_{st})_i + h_n^*
+\end{equation}
+% The forgetting module employs a ``pooling function" that selectively blurs adjacent memory elements. It minimizes entropy across the confidence vector, retaining more confident memories while merging less reliable entries:
+% \begin{equation}
+%     \textrm{min}(-\sum_{i=1}^ns_i\log s_i), s_i = \frac{\text{AvgPool}(C)_i}{\sum_{j=0}^n\text{AvgPool}(C)_j}
+% \end{equation}
+
+% Selected confidence elements are pooled with neighboring values, and pooled memories are appended to the short-term memory sequence:
+% \begin{equation}
+%     ST=\{h_1,...,\textrm{AvgPool}(h_{c-1},h_c,h_{c+1}),...,h_n\} + h_n^*
+% \end{equation}
+
+Long-term memory $M_{lt}$ serves as a reinforcement mechanism. As the agent navigates, long-term memory retrieves relevant observations and actions based on target $T$ from the dataset, matching them with the agent's current observation to provide guidance. The retrieval process selects the top $k$ matching observation-action pairs, which are weighted to inform the current decision vector. This memory is sourced from the LHPR-VLN dataset, reinforcing prior learning:
+\begin{equation}
+    M_{lt} = \textrm{Dataset}(T)=\{obs_j, act_j\}^m_{j=1}
+\end{equation}
+Thus, the indices of the selected $M_{lt}$ can be formulated as:
+\begin{equation}
+    I_{k}=\text{argsort}_{t=0}^{k}(\{\frac{obs_j \cdot v}{\sqrt{\sum_{i=1}^{n_v}obs_{j,i}^2} \cdot \sqrt{\sum_{i=1}^{n_v}v_i^2}}\}^m_{j=1})
+\end{equation}
+The action decision $a$ is weighted by averaging the retrieved actions:
+\begin{equation}
+    a = a \cdot \text{avg}(\{act_t\}_{t=0}^{k})
+\end{equation}
+where $a$ is the current decision vector. The final cross-entropy loss is computed between the model's decision $a$ and the expert's decision $e$ at current action:
+\begin{equation}
+\text{arg}\min_{\Theta}\mathcal{L}(a,e) = \text{arg}\min_{\Theta} (-\sum_{i=0}^n a_i\log(e_i))
+\end{equation}

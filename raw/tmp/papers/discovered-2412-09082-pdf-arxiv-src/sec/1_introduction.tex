@@ -1,0 +1,97 @@
+\section{Introduction}
+\label{sec:introduction}
+
+% 缺少数据集 -> 建立数据生成平台：数据利用率低 -> 双向生成： 难以迁移 -> 通用平台
+% 当前基准不合适LH-VLN -> 建立多粒度的评估基准
+% 当前方法对记忆的处理过于粗暴 -> 自适应的动态记忆模块
+
+% 面对真实世界场景，当前的方法在动态环境与多阶段任务存在局限。这种局限来自于缺少长程规划的能力，这是很难从单阶段任务中训练获得的。长程规划能力包括了，在一系列子任务的决策中保持连贯性以及在动态的反馈中纠错。
+
+% \note{第一段应该是引出长程规划对于导航任务的重要性，写得需要更明确一些。}
+
+Current Vision-Language Navigation (VLN) benchmarks and methods primarily focus on single-stage or short-term tasks, which involve simple objectives and limited action sequences, making them suitable for controlled settings but insufficient for real-world applications~\cite{liu2024aligning} (see Figure~\ref{fig:intro}).
+In practical scenarios, agents must handle complex, long-horizon instructions that span multiple sub-tasks, requiring ongoing decision-making, dynamic re-planning, and sustained reasoning across extended periods~\cite{gu2022vision,mishra2023generative,sermanet2024robovqa}.
+These capabilities are crucial for applications like autonomous assistants or service robots where coherent navigation over a long temporal horizon is essential. 
+To address this gap, we propose, for the first time, a new task-coded Long-Horizon VLN (LH-VLN), to evaluate and enhance agents' abilities to manage multi-stage, context-rich navigation tasks that more accurately reflect real-world complexity.
+
+
+% Amid recent advancements in Multi-modal Large Models (MLMs), Vision-Language Navigation (VLN) has made rapid progress towards real-world applications~\cite{liu2024aligning}. VLN tasks require the agent to thoroughly understand natural language instructions, perceive its environment, and reason effectively to chart a path that fulfills the assigned task~\cite{gu2022vision}. 
+% However, agents must navigate complex, dynamic environments in real-world scenarios and follow long-horizon instructions consisting of multiple sub-tasks~\cite{mishra2023generative, sermanet2024robovqa}. 
+% Nevertheless, current methods often lack long-term planning capabilities, leading to suboptimal performance in these extended tasks~\cite{song2022one}.  This limitation stems primarily from the difficulty of re-planning via feedback and maintaining coherent decision-making across long sequences of sub-tasks, a challenge that single-stage navigation tasks fail to model adequately. Moreover, there remains a gap in realistic benchmarks that comprehensively evaluate agents in long-horizon vision-language navigation.
+
+% \note{单阶段导航不依赖长程任务规划能力？}
+% \begin{figure*}
+%   \centering
+% \includegraphics[width=0.9\linewidth]{sec/img/1-intro.pdf}
+% \vspace{-10pt}
+% \caption{Framework Overview. Different from existing vision language navigation, object loco-navigation, and demand-driven navigation benchmarks, LH-VLN divides navigation into multiple subtasks, requiring the agent to complete these tasks sequentially within the scene. Our data generation framework provides a general LH-VLN task generation pipeline, and the newly built LHPR-VLN benchmark for multi-stage navigation tasks. Our navigation model, based on the chain-of-thought (CoT) and memory design, achieves efficient navigation by utilizing CoT prompts and dynamic long-term and short-term memories.} 
+% \label{fig:intro}
+% \end{figure*}
+
+The LH-VLN task is dedicated to push agents beyond simple, short-term navigation by requiring them to deeply comprehend complex task instructions, maintain continuous navigation, and handle sequential sub-tasks seamlessly across a dynamic environment.
+Achieving this goal involves three critical components: 1)  an automated data generation platform to construct benchmarks with complex task structures and improves data utility, 2) a high-quality benchmark capturing the complexity of long-horizon, multi-stage tasks and accurately assess the agent’s task execution and detailed sub-task performance with reasonable metrics, and 3) a specialized method to equip agents with adaptive memory for complex navigation. 
+In this work, we provide a comprehensive solution that addresses these three aspects, laying the foundation for robust LH-VLN in real-world scenarios.
+
+
+%\note{现有的导航都是单阶段的吗？需要一句话过渡一下。}
+% Existing VLN methods are typically modeled as single-stage tasks, where the agent receives a description of a single target including cues about objects, demands, and step-by-step instructions, then navigates accordingly~\cite{R2R_2018}. However, these tasks often involve short action sequences and relatively simple objectives, limiting their capacity to support complex multi-stage operations in real-world applications, as shown in Figure~\ref{fig:intro}. To this end, we propose the Long-Horizon VLN task (LH-VLN), which consists of a sequence of consecutive multi-stage sub-tasks. This task requires the agent to deeply comprehend task instructions and maintain continuous navigation within the environment. Furthermore, we provide a comprehensive solution for the proposed task due to the substantial gap between LH-VLN and current single-stage VLN tasks, including the lack of high-quality LH-VLN data, the inadequacy of benchmark evaluation methods for multi-stage sub-tasks, and the inability of naive memory-based models to meet the demands of complex scenarios. We propose an automated data generation platform, a dedicated multi-stage LH-VLN benchmark, and a reference model that moves beyond graph-memory~\cite{etpnav_2024,zhou2025navgpt} and semantic scene~\cite{wu2024embodied,long2024instructnav} strategies.
+
+
+% \note{现有数据生成方法的缺点是什么？我们提出的数据生成方法命个名。}
+Platform-wise, previous platforms \cite{kolve2017ai2,savva2019habitat,wang2023robogen, yang2024holodeck,wang2024towards} for VLN data generation lack sufficient versatility and depend on a specific simulation platform and assets, resulting in relatively limited generated data~\cite{deitke2023objaverse}. To overcome these limitations, we introduce \textit{NavGen}, a novel data generation platform that automates the construction of complex, multi-stage datasets. 
+NavGen generates data through a bidirectional, multi-granularity approach, producing forward and backward sub-tasks to enrich task diversity and improve data utility. This automated platform allows for the scalable creation of richly varied navigation tasks that support advanced model training and long-horizon VLN evaluation.
+
+% Given that current VLN datasets~\cite{R2R_2018, vln_ce_2020, REVERIE_2020, SOON_2021} suffer from limitations such as simple task structures, low data utilization, and limited flexibility in instructions, all of which constrain model generalization and hinder support for long-horizon tasks. Researchers often resort to labor-intensive manual annotation to compensate, significantly impeding progress in this field~\cite{wang2023robogen, yang2024holodeck}. 
+% To address these issues, we propose a data generation platform NavGen, which automates dataset construction through three main steps: asset sampling, task generation, and trajectory generation. 
+% % (1) sampling from a diverse set of 3D assets, including various scenes and robot models, to generate relevant descriptions; (2) using selected assets to further generate actions and task instructions; and (3) generating trajectory datasets based on these instructions. 
+% To effectively boost data usability and improve model generalization, we introduce a bi-directional multi-granularity data generation method, which generates backward sub-tasks based on forward-generated trajectory data. These backward-generated tasks are related to the forward-generated ones but introduce fine-grained variations. 
+
+Benchmark-wise, existing VLN benchmarks \cite{vln_ce_2020,SOON_2021,BEHAVIOR-1K_2023} are limited by their simple task structures, low data diversity, and constrained instructional flexibility, which restrict model generalization and hinder support for complex, long-horizon tasks. 
+These benchmarks often rely on manual annotation, making them labor-intensive to create and less scalable for handling multi-stage tasks~\cite{zheng2023ddcot,li2024mvbench}. To overcome these challenges, we build Long-Horizon Planning and Reasoning in VLN (LHPR-VLN) based on the NavGen platform. \textit{LHPR-VLN} is the first LH-VLN benchmark that consists of 3,260 tasks with an average of 150 task steps.
+This large-scale benchmark captures the depth and variety required for evaluating long-horizon VLN, encompassing a wide range of sub-task structures and navigation complexities.
+Additionally, traditional coarse-grained success rates (SR) are inadequate for complex tasks, as task complexity makes it difficult for overall success rates to accurately reflect model capabilities. 
+Therefore, we propose three new metrics for more thorough evaluation: Conditional Success Rate (CSR), CSR weighted by Ground Truth (CGT), and Independent Success Rate (ISR), to assess success for each subtasks, capturing the model’s performance at each step and offering a more detailed evaluation of execution across the full scope of LH-VLN challenges. 
+
+
+% : Conditional Success Rate (CSR), CSR weighted by Ground Truth (CGT), and Independent Success Rate (ISR), to assess success for each subtasks, capturing the model’s performance at each step and offering a more detailed evaluation of execution across different stages. 
+
+% To further verify a model’s ability to accurately understand and execute instructions across long, multi-stage task sequences, we designed a dynamically granular benchmark, Dynamic LH-VLN \note{跟前面Navgen那一段的关系是什么，是否可以合在一起讲？}. This benchmark modifies subtask requirements or the current environment state during navigation, testing whether the model truly understands language instructions and navigates based on them rather than relying on path inertia. This refined evaluation approach not only reveals the model’s adaptability and dependence on instructions in complex scenarios but also provides a new perspective and effective metric for future LH-VLN performance improvements.
+
+%% 需要方法图确定了再改
+Existing VLN methods typically rely on discretizing the environment into static points for path prediction, limiting adaptability in complex, dynamic settings~\cite{etpnav_2024, zhou2025navgpt,wu2024embodied,long2024instructnav}. 
+To bridge this gap and enhance real-world applicability in LH-VLN tasks, we introduce a Multi-Granularity Dynamic Memory (MGDM) module to enhance the model's adaptability and memory handling. 
+The MGDM module operates by integrating both short-term and long-term memory mechanisms. 
+While short-term memory blurring and forgetting functions help the model focus on recent, relevant information, long-term memory retrieval pulls in key historical data from previous navigation steps~\cite{song2023llm}.
+This combination allows the model to adjust to environmental changes and retain context over extended sequences, addressing the challenges of sustained reasoning and adaptive re-planning in dynamic environments. 
+With MGDM, we achieve state-of-the-art performance on the LH-VLN task, demonstrating its effectiveness in maintaining coherent decision-making and robust navigation over long, multi-stage tasks. Our contributions can be summarized as follows:
+
+% we designed a Multi-Granularity Dynamic Memory (MGDM) module based on the CoT feedback. MGDM incorporates adaptive short-term memory blurring and forgetting mechanisms, alongside a long-term memory retrieval system. By integrating relevant examples from the dataset (long-term memory) with historical information from the current task (short-term memory), MGDM enables the model to adjust to environmental changes. 
+
+
+
+%To balance memory demands with computational efficiency, we introduce an adaptive blurring strategy. Specifically, when short-term memory reaches a set capacity threshold, the model gradually attenuates non-essential information, retaining only critical content rather than completely discarding the oldest memory. This flexible memory management approach reduces computational load while enhancing model efficiency and performance in complex LH-VLN tasks. 
+
+\begin{itemize}
+    \item We propose the LH-VLN task, a new task designed to evaluate agents in complex, multi-stage navigation tasks requiring sustained reasoning and adaptability.
+    \item We develop NavGen, an automated data generation platform that produces a high-quality, long-horizon dataset, enabling scalable task diversity and improved data utility.
+    \item We introduce the LHPR-VLN benchmark with 3,260 tasks, each averaging 150 steps, and propose three new metrics for detailed, sub-task-level evaluation.
+    \item We present the MGDM model, designed to enhance model adaptability in dynamic settings through combined short-term and long-term memory mechanisms.
+\end{itemize}
+
+
+% \begin{itemize}
+%     \item To mitigate the lack of high-quality data and improve data utilization efficiency for LH-VLN, we propose an automated data generation platform, named NavGen, which constructs datasets with complex task structures through a bidirectional, multi-granularity generation approach.
+%     \item To comprehensively evaluate the long-horizon vision-language navigation task, we propose the first large-scale benchmark Long-Horizon Planning and Reasoning in VLN (LHPR-VLN) and introduce three new metrics. 
+%     \item To achieve robust LH-VLN,  we propose a novel Multi-Granularity Dynamic Memory (MGDM) module based on the CoT feedback, which integrates short-term memory blurring with long-term memory retrieval to enable flexible navigation in dynamic environments.
+% \end{itemize}
+
+% 简要介绍当前具身导航发展
+% 说明当前具身导航面临问题：
+% 高质量数据的缺少以及现有benchmark老旧
+% 在更加通用、复杂场景表现不佳
+% 过于依赖大模型性能，以及基于waypoint predictor的方法带来不够”真实“的性能
+% 一些更加具体的说明可以参考这篇论文：Navigating the Nuances: A Fine-grained Evaluation of Vision-Language Navigation
+% 我们要设计更加通用、面向需求的框架
+% 设计更加复杂、贴近现实需求的任务，探索任务间因果关系对模型的影响
+% 类似 RoboGen，可以持续生成数据
+% 记忆的设计是当前复杂任务模型设计的重点，思维链引入，可解释性

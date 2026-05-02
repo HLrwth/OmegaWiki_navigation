@@ -1,0 +1,391 @@
+\begin{thebibliography}{51}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[An et~al.(2024{\natexlab{a}})An, Wang, Wang, Wang, Huang, He, and
+  Wang]{an2024etpnav}
+Dong An, Hanqing Wang, Wenguan Wang, Zun Wang, Yan Huang, Keji He, and Liang
+  Wang.
+\newblock Etpnav: Evolving topological planning for vision-language navigation
+  in continuous environments.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine
+  Intelligence}, 2024{\natexlab{a}}.
+
+\bibitem[An et~al.(2024{\natexlab{b}})An, Wang, Wang, Wang, Huang, He, and
+  Wang]{etpnav_2024}
+Dong An, Hanqing Wang, Wenguan Wang, Zun Wang, Yan Huang, Keji He, and Liang
+  Wang.
+\newblock Etpnav: Evolving topological planning for vision-language navigation
+  in continuous environments.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine
+  Intelligence}, 2024{\natexlab{b}}.
+
+\bibitem[Anderson et~al.(2018)Anderson, Wu, Teney, Bruce, Johnson, Sunderhauf,
+  Reid, Gould, and van~den Hengel]{R2R_2018}
+Peter Anderson, Qi Wu, Damien Teney, Jake Bruce, Mark Johnson, Niko Sunderhauf,
+  Ian Reid, Stephen Gould, and Anton van~den Hengel.
+\newblock Vision-and-language navigation: Interpreting visually-grounded
+  navigation instructions in real environments.
+\newblock In \emph{2018 IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition}, 2018.
+
+\bibitem[Chen et~al.(2025)Chen, Liu, Chen, Su, Zheng, and Lin]{chen2025cross}
+Weixing Chen, Yang Liu, Binglin Chen, Jiandong Su, Yongsen Zheng, and Liang
+  Lin.
+\newblock Cross-modal causal relation alignment for video question grounding.
+\newblock \emph{arXiv preprint arXiv:2503.07635}, 2025.
+
+\bibitem[Chiang et~al.(2023)Chiang, Li, Lin, Sheng, Wu, Zhang, Zheng, Zhuang,
+  Zhuang, Gonzalez, Stoica, and Xing]{vicuna2023}
+Wei-Lin Chiang, Zhuohan Li, Zi Lin, Ying Sheng, Zhanghao Wu, Hao Zhang, Lianmin
+  Zheng, Siyuan Zhuang, Yonghao Zhuang, Joseph~E. Gonzalez, Ion Stoica, and
+  Eric~P. Xing.
+\newblock Vicuna: An open-source chatbot impressing gpt-4 with 90\%* chatgpt
+  quality, 2023.
+
+\bibitem[Deitke et~al.(2023)Deitke, Schwenk, Salvador, Weihs, Michel,
+  VanderBilt, Schmidt, Ehsani, Kembhavi, and Farhadi]{deitke2023objaverse}
+Matt Deitke, Dustin Schwenk, Jordi Salvador, Luca Weihs, Oscar Michel, Eli
+  VanderBilt, Ludwig Schmidt, Kiana Ehsani, Aniruddha Kembhavi, and Ali
+  Farhadi.
+\newblock Objaverse: A universe of annotated 3d objects.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pages 13142--13153, 2023.
+
+\bibitem[GLM et~al.(2024)GLM, Zeng, Xu, and Wang]{glm2024chatglm}
+Team GLM, Aohan Zeng, Bin Xu, and Zihan Wang.
+\newblock Chatglm: A family of large language models from glm-130b to glm-4 all
+  tools, 2024.
+
+\bibitem[Gu et~al.(2022)Gu, Stefani, Wu, Thomason, and Wang]{gu2022vision}
+Jing Gu, Eliana Stefani, Qi Wu, Jesse Thomason, and Xin Wang.
+\newblock Vision-and-language navigation: A survey of tasks, methods, and
+  future directions.
+\newblock In \emph{Proceedings of the 60th Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 7606--7623,
+  2022.
+
+\bibitem[Gupta et~al.(2017)Gupta, Davidson, Levine, Sukthankar, and
+  Malik]{gupta2017cognitive}
+Saurabh Gupta, James Davidson, Sergey Levine, Rahul Sukthankar, and Jitendra
+  Malik.
+\newblock Cognitive mapping and planning for visual navigation.
+\newblock In \emph{Proceedings of the IEEE Conference on Computer Vision and
+  Pattern Recognition}, 2017.
+
+\bibitem[Hong et~al.(2022)Hong, Wang, Wu, and Gould]{hong2022bridging}
+Yicong Hong, Zun Wang, Qi Wu, and Stephen Gould.
+\newblock Bridging the gap between learning in discrete and continuous
+  environments for vision-and-language navigation.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pages 15439--15449, 2022.
+
+\bibitem[Hong et~al.(2024)Hong, Zheng, Chen, Wang, Li, and
+  Gan]{hong2024multiply}
+Yining Hong, Zishuo Zheng, Peihao Chen, Yian Wang, Junyan Li, and Chuang Gan.
+\newblock Multiply: A multisensory object-centric embodied large language model
+  in 3d world.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pages 26406--26416, 2024.
+
+\bibitem[Jain et~al.(2019)Jain, Magalhaes, Ku, Vaswani, Ie, and
+  Baldridge]{jain2019stay}
+Vihan Jain, Gabriel Magalhaes, Alexander Ku, Ashish Vaswani, Eugene Ie, and
+  Jason Baldridge.
+\newblock Stay on the path: Instruction fidelity in vision-and-language
+  navigation.
+\newblock \emph{arXiv preprint arXiv:1905.12255}, 2019.
+
+\bibitem[Jiang et~al.(2025)Jiang, Liu, Chen, Luo, Chen, Pan, Li, and
+  Lin]{EXPRESSBench}
+Kaixuan Jiang, Yang Liu, Weixing Chen, Jingzhou Luo, Ziliang Chen, Ling Pan,
+  Guanbin Li, and Liang Lin.
+\newblock Beyond the destination: A novel benchmark for exploration-aware
+  embodied question answering.
+\newblock \emph{arXiv preprint arXiv:2503.11117}, 2025.
+
+\bibitem[Khanna et~al.(2024)Khanna, Mao, Jiang, Haresh, Shacklett, Batra,
+  Clegg, Undersander, Chang, and Savva]{10657917hssd}
+Mukul Khanna, Yongsen Mao, Hanxiao Jiang, Sanjay Haresh, Brennan Shacklett,
+  Dhruv Batra, Alexander Clegg, Eric Undersander, Angel~X. Chang, and Manolis
+  Savva.
+\newblock Habitat synthetic scenes dataset (hssd-200): An analysis of 3d scene
+  scale and realism tradeoffs for objectgoal navigation.
+\newblock In \emph{2024 IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, pages 16384--16393, 2024.
+
+\bibitem[Khanna* et~al.(2024)Khanna*, Ramrakhya*, Chhablani, Yenamandra,
+  Gervet, Chang, Kira, Chaplot, Batra, and Mottaghi]{khanna2024goatbench}
+Mukul Khanna*, Ram Ramrakhya*, Gunjan Chhablani, Sriram Yenamandra, Theophile
+  Gervet, Matthew Chang, Zsolt Kira, Devendra~Singh Chaplot, Dhruv Batra, and
+  Roozbeh Mottaghi.
+\newblock Goat-bench: A benchmark for multi-modal lifelong navigation.
+\newblock In \emph{CVPR}, 2024.
+
+\bibitem[Koenig and Likhachev(2002)]{Koenig2002Dlite}
+Sven Koenig and Maxim Likhachev.
+\newblock D*lite.
+\newblock In \emph{AAAI/IAAI}, 2002.
+
+\bibitem[Kolve et~al.(2017)Kolve, Mottaghi, Han, VanderBilt, Weihs, Herrasti,
+  Deitke, Ehsani, Gordon, Zhu, et~al.]{kolve2017ai2}
+Eric Kolve, Roozbeh Mottaghi, Winson Han, Eli VanderBilt, Luca Weihs, Alvaro
+  Herrasti, Matt Deitke, Kiana Ehsani, Daniel Gordon, Yuke Zhu, et~al.
+\newblock Ai2-thor: An interactive 3d environment for visual ai.
+\newblock \emph{arXiv preprint arXiv:1712.05474}, 2017.
+
+\bibitem[Krantz et~al.(2020)Krantz, Wijmans, Majumdar, Batra, and
+  Lee]{vln_ce_2020}
+Jacob Krantz, Erik Wijmans, Arjun Majumdar, Dhruv Batra, and Stefan Lee.
+\newblock Beyond the nav-graph: Vision-and-language navigation in continuous
+  environments.
+\newblock In \emph{Computer Vision – ECCV 2020,Lecture Notes in Computer
+  Science}, page 104–120, 2020.
+
+\bibitem[Krantz et~al.(2023)Krantz, Banerjee, Zhu, Corso, Anderson, Lee, and
+  Thomason]{ivln}
+Jacob Krantz, Shurjo Banerjee, Wang Zhu, Jason Corso, Peter Anderson, Stefan
+  Lee, and Jesse Thomason.
+\newblock Iterative vision-and-language navigation.
+\newblock In \emph{2023 IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, pages 14921--14930, 2023.
+
+\bibitem[Kumar et~al.(2018)Kumar, Gupta, Fouhey, Levine, and
+  Malik]{kumar2018visual}
+Ashish Kumar, Saurabh Gupta, David Fouhey, Sergey Levine, and Jitendra Malik.
+\newblock Visual memory for robust path following.
+\newblock In \emph{Advances in Neural Information Processing Systems}, 2018.
+
+\bibitem[Li et~al.(2022)Li, Zhan, Wong, and Fei-Fei]{BEHAVIOR-1K_2023}
+Chengshu Li, Ruohan Zhan, Josiah Wong, and Li Fei-Fei.
+\newblock Behavior-1k: A human-centered, embodied ai benchmark with 1,000
+  everyday activities and realistic simulation.
+\newblock In \emph{Conference on Robot Learning (CoRL) 2022}, 2022.
+
+\bibitem[Li et~al.(2024)Li, Wang, He, Li, Wang, Liu, Wang, Xu, Chen, Luo,
+  et~al.]{li2024mvbench}
+Kunchang Li, Yali Wang, Yinan He, Yizhuo Li, Yi Wang, Yi Liu, Zun Wang, Jilan
+  Xu, Guo Chen, Ping Luo, et~al.
+\newblock Mvbench: A comprehensive multi-modal video understanding benchmark.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pages 22195--22206, 2024.
+
+\bibitem[Liu et~al.(2024{\natexlab{a}})Liu, Wang, and Yang]{liu2024volumetric}
+Rui Liu, Wenguan Wang, and Yi Yang.
+\newblock Volumetric environment representation for vision-language navigation.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pages 16317--16328, 2024{\natexlab{a}}.
+
+\bibitem[Liu et~al.(2024{\natexlab{b}})Liu, Chen, Bai, Liang, Li, Gao, and
+  Lin]{liu2024aligning}
+Yang Liu, Weixing Chen, Yongjie Bai, Xiaodan Liang, Guanbin Li, Wen Gao, and
+  Liang Lin.
+\newblock Aligning cyber space with physical world: A comprehensive survey on
+  embodied ai.
+\newblock \emph{arXiv preprint arXiv:2407.06886}, 2024{\natexlab{b}}.
+
+\bibitem[Long et~al.(2024{\natexlab{a}})Long, Cai, Wang, Zhan, and
+  Dong]{instructnav_2024}
+Yuxing Long, Wenzhe Cai, Hongcheng Wang, Guanqi Zhan, and Hao Dong.
+\newblock Instructnav: Zero-shot system for generic instruction navigation in
+  unexplored environment.
+\newblock \emph{CoRR}, abs/2406.04882, 2024{\natexlab{a}}.
+
+\bibitem[Long et~al.(2024{\natexlab{b}})Long, Cai, Wang, Zhan, and
+  Dong]{long2024instructnav}
+Yuxing Long, Wenzhe Cai, Hongcheng Wang, Guanqi Zhan, and Hao Dong.
+\newblock Instructnav: Zero-shot system for generic instruction navigation in
+  unexplored environment.
+\newblock \emph{arXiv preprint arXiv:2406.04882}, 2024{\natexlab{b}}.
+
+\bibitem[Luo et~al.(2025)Luo, Liu, Chen, Li, Wang, Li, and Lin]{luo2025dspnet}
+Jingzhou Luo, Yang Liu, Weixing Chen, Zhen Li, Yaowei Wang, Guanbin Li, and
+  Liang Lin.
+\newblock Dspnet: Dual-vision scene perception for robust 3d question
+  answering.
+\newblock \emph{arXiv preprint arXiv:2503.03190}, 2025.
+
+\bibitem[Meta(2024)]{llama}
+Meta.
+\newblock Llama 3, 2024.
+
+\bibitem[Min et~al.()Min, Chaplot, Ravikumar, Bisk, and Salakhutdinov]{minfilm}
+So~Yeon Min, Devendra~Singh Chaplot, Pradeep~Kumar Ravikumar, Yonatan Bisk, and
+  Ruslan Salakhutdinov.
+\newblock Film: Following instructions in language with modular methods.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[Mishra et~al.(2023)Mishra, Xue, Chen, and Xu]{mishra2023generative}
+Utkarsh~Aashu Mishra, Shangjie Xue, Yongxin Chen, and Danfei Xu.
+\newblock Generative skill chaining: Long-horizon skill planning with diffusion
+  models.
+\newblock In \emph{Conference on Robot Learning}, pages 2905--2925. PMLR, 2023.
+
+\bibitem[Qi et~al.(2020)Qi, Wu, Anderson, Wang, Wang, Shen, and van~den
+  Hengel]{REVERIE_2020}
+Yuankai Qi, Qi Wu, Peter Anderson, Xin Wang, William~Yang Wang, Chunhua Shen,
+  and Anton van~den Hengel.
+\newblock Reverie: Remote embodied visual referring expression in real indoor
+  environments.
+\newblock In \emph{2020 IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, 2020.
+
+\bibitem[Savva et~al.(2019)Savva, Kadian, Maksymets, Zhao, Wijmans, Jain,
+  Straub, Liu, Koltun, Malik, et~al.]{savva2019habitat}
+Manolis Savva, Abhishek Kadian, Oleksandr Maksymets, Yili Zhao, Erik Wijmans,
+  Bhavana Jain, Julian Straub, Jia Liu, Vladlen Koltun, Jitendra Malik, et~al.
+\newblock Habitat: A platform for embodied ai research.
+\newblock In \emph{Proceedings of the IEEE/CVF international conference on
+  computer vision}, pages 9339--9347, 2019.
+
+\bibitem[Sermanet et~al.(2024)Sermanet, Ding, Zhao, Xia, Dwibedi,
+  Gopalakrishnan, Chan, Dulac-Arnold, Maddineni, Joshi,
+  et~al.]{sermanet2024robovqa}
+Pierre Sermanet, Tianli Ding, Jeffrey Zhao, Fei Xia, Debidatta Dwibedi,
+  Keerthana Gopalakrishnan, Christine Chan, Gabriel Dulac-Arnold, Sharath
+  Maddineni, Nikhil~J Joshi, et~al.
+\newblock Robovqa: Multimodal long-horizon reasoning for robotics.
+\newblock In \emph{2024 IEEE International Conference on Robotics and
+  Automation (ICRA)}, pages 645--652. IEEE, 2024.
+
+\bibitem[Song et~al.(2023)Song, Wu, Washington, Sadler, Chao, and
+  Su]{song2023llm}
+Chan~Hee Song, Jiaman Wu, Clayton Washington, Brian~M Sadler, Wei-Lun Chao, and
+  Yu Su.
+\newblock Llm-planner: Few-shot grounded planning for embodied agents with
+  large language models.
+\newblock In \emph{Proceedings of the IEEE/CVF International Conference on
+  Computer Vision}, pages 2998--3009, 2023.
+
+\bibitem[Sun et~al.(2023)Sun, Fang, Wu, Wang, and Cao]{sun2023eva}
+Quan Sun, Yuxin Fang, Ledell Wu, Xinlong Wang, and Yue Cao.
+\newblock Eva-clip: Improved training techniques for clip at scale.
+\newblock \emph{arXiv preprint arXiv:2303.15389}, 2023.
+
+\bibitem[Thomason et~al.(2020)Thomason, Murray, Cakmak, and
+  Zettlemoyer]{thomason2020vision}
+Jesse Thomason, Michael Murray, Maya Cakmak, and Luke Zettlemoyer.
+\newblock Vision-and-dialog navigation.
+\newblock In \emph{Conference on Robot Learning}, pages 394--406. PMLR, 2020.
+
+\bibitem[Varma et~al.(2024)Varma, Delbrouck, Chen, Chaudhari, and
+  Langlotz]{varma2024ravl}
+Maya Varma, Jean-Benoit Delbrouck, Zhihong Chen, Akshay Chaudhari, and Curtis
+  Langlotz.
+\newblock Ravl: Discovering and mitigating spurious correlations in fine-tuned
+  vision-language models.
+\newblock \emph{arXiv preprint arXiv:2411.04097}, 2024.
+
+\bibitem[Wang et~al.(2024{\natexlab{a}})Wang, Yang, Wang, Kwan, Chen, Wu, Li,
+  Liao, and Liu]{wang2024towards}
+Xiangyu Wang, Donglin Yang, Ziqin Wang, Hohin Kwan, Jinyu Chen, Wenjun Wu,
+  Hongsheng Li, Yue Liao, and Si Liu.
+\newblock Towards realistic uav vision-language navigation: Platform,
+  benchmark, and methodology.
+\newblock \emph{arXiv preprint arXiv:2410.07087}, 2024{\natexlab{a}}.
+
+\bibitem[Wang et~al.(2023)Wang, Xian, Chen, Wang, Wang, Fragkiadaki, Erickson,
+  Held, and Gan]{wang2023robogen}
+Yufei Wang, Zhou Xian, Feng Chen, Tsun-Hsuan Wang, Yian Wang, Katerina
+  Fragkiadaki, Zackory Erickson, David Held, and Chuang Gan.
+\newblock Robogen: Towards unleashing infinite data for automated robot
+  learning via generative simulation.
+\newblock \emph{arXiv preprint arXiv:2311.01455}, 2023.
+
+\bibitem[Wang et~al.(2024{\natexlab{b}})Wang, Li, Yang, Liu, Hu, Jiang, and
+  Jiang]{wang2024lookahead}
+Zihan Wang, Xiangyang Li, Jiahao Yang, Yeqi Liu, Junjie Hu, Ming Jiang, and
+  Shuqiang Jiang.
+\newblock Lookahead exploration with neural radiance representation for
+  continuous vision-language navigation.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pages 13753--13762, 2024{\natexlab{b}}.
+
+\bibitem[Wei et~al.(2022)Wei, Wang, Schuurmans, Bosma, Xia, Chi, Le, Zhou,
+  et~al.]{wei2022chain}
+Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Fei Xia, Ed Chi, Quoc~V
+  Le, Denny Zhou, et~al.
+\newblock Chain-of-thought prompting elicits reasoning in large language
+  models.
+\newblock \emph{Advances in neural information processing systems},
+  35:\penalty0 24824--24837, 2022.
+
+\bibitem[Wu et~al.(2024)Wu, Wang, Xu, Lu, and Yan]{wu2024embodied}
+Zhenyu Wu, Ziwei Wang, Xiuwei Xu, Jiwen Lu, and Haibin Yan.
+\newblock Embodied instruction following in unknown environments.
+\newblock \emph{arXiv preprint arXiv:2406.11818}, 2024.
+
+\bibitem[Yadav et~al.(2023)Yadav, Ramrakhya, Ramakrishnan, Gervet, Turner,
+  Gokaslan, Maestre, Chang, Batra, Savva, et~al.]{yadav2023habitat}
+Karmesh Yadav, Ram Ramrakhya, Santhosh~Kumar Ramakrishnan, Theo Gervet, John
+  Turner, Aaron Gokaslan, Noah Maestre, Angel~Xuan Chang, Dhruv Batra, Manolis
+  Savva, et~al.
+\newblock Habitat-matterport 3d semantics dataset.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pages 4927--4936, 2023.
+
+\bibitem[Yang et~al.(2024)Yang, Sun, Weihs, VanderBilt, Herrasti, Han, Wu,
+  Haber, Krishna, Liu, et~al.]{yang2024holodeck}
+Yue Yang, Fan-Yun Sun, Luca Weihs, Eli VanderBilt, Alvaro Herrasti, Winson Han,
+  Jiajun Wu, Nick Haber, Ranjay Krishna, Lingjie Liu, et~al.
+\newblock Holodeck: Language guided generation of 3d embodied ai environments.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pages 16227--16237, 2024.
+
+\bibitem[Yenamandra et~al.(2023)Yenamandra, Ramachandran, Yadav, Wang, Khanna,
+  Gervet, Yang, Jain, Clegg, Turner, Kira, Savva, Chang, Chaplot, Batra,
+  Mottaghi, Bisk, and Paxton]{OVMM_2023}
+Sriram Yenamandra, Arun Ramachandran, Karmesh Yadav, Austin Wang, Mukul Khanna,
+  Theophile Gervet, Tsung-Yen Yang, Vidhi Jain, AlexanderWilliam Clegg, John
+  Turner, Zsolt Kira, Manolis Savva, Angel Chang, DevendraSingh Chaplot, Dhruv
+  Batra, Roozbeh Mottaghi, Yonatan Bisk, and Chris Paxton.
+\newblock Homerobot: Open-vocabulary mobile manipulation.
+\newblock \emph{arXiv:2306.11565}, 2023.
+
+\bibitem[Zhang et~al.(2024{\natexlab{a}})Zhang, Wang, Xu, Zhou, Hong, Fang, Wu,
+  Zhang, and Wang]{zhang2024navid}
+Jiazhao Zhang, Kunyu Wang, Rongtao Xu, Gengze Zhou, Yicong Hong, Xiaomeng Fang,
+  Qi Wu, Zhizheng Zhang, and He Wang.
+\newblock Navid: Video-based vlm plans the next step for vision-and-language
+  navigation.
+\newblock \emph{arXiv preprint arXiv:2402.15852}, 2024{\natexlab{a}}.
+
+\bibitem[Zhang et~al.(2024{\natexlab{b}})Zhang, Huang, Ma, Li, Luo, Xie, Qin,
+  Luo, Li, Liu, et~al.]{zhang2024recognize}
+Youcai Zhang, Xinyu Huang, Jinyu Ma, Zhaoyang Li, Zhaochuan Luo, Yanchun Xie,
+  Yuzhuo Qin, Tong Luo, Yaqian Li, Shilong Liu, et~al.
+\newblock Recognize anything: A strong image tagging model.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pages 1724--1732, 2024{\natexlab{b}}.
+
+\bibitem[Zheng et~al.(2024)Zheng, Huang, Zhao, Zhong, and Wang]{navillm_2024}
+Duo Zheng, Shijia Huang, Lin Zhao, Yiwu Zhong, and Liwei Wang.
+\newblock Towards learning a generalist model for embodied navigation.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pages 13624--13634, 2024.
+
+\bibitem[Zheng et~al.(2023)Zheng, Yang, Tang, Zhou, and Yang]{zheng2023ddcot}
+Ge Zheng, Bin Yang, Jiajin Tang, Hong-Yu Zhou, and Sibei Yang.
+\newblock Ddcot: Duty-distinct chain-of-thought prompting for multimodal
+  reasoning in language models.
+\newblock \emph{Advances in Neural Information Processing Systems},
+  36:\penalty0 5168--5191, 2023.
+
+\bibitem[Zhou et~al.(2025)Zhou, Hong, Wang, Wang, and Wu]{zhou2025navgpt}
+Gengze Zhou, Yicong Hong, Zun Wang, Xin~Eric Wang, and Qi Wu.
+\newblock Navgpt-2: Unleashing navigational reasoning capability for large
+  vision-language models.
+\newblock In \emph{European Conference on Computer Vision}, pages 260--278.
+  Springer, 2025.
+
+\bibitem[Zhu et~al.(2021)Zhu, Liang, Zhu, Yu, Chang, and Liang]{SOON_2021}
+Fengda Zhu, Xiwen Liang, Yi Zhu, Qizhi Yu, Xiaojun Chang, and Xiaodan Liang.
+\newblock Soon: Scenario oriented object navigation with graph-based
+  exploration.
+\newblock In \emph{2021 IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, 2021.
+
+\end{thebibliography}

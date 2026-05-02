@@ -1,0 +1,302 @@
+\clearpage
+\setcounter{page}{1}
+\maketitlesupplementary
+
+
+\section{Symbol Table}
+\label{sec:Symbol Table}
+\vspace{-10pt}
+\begin{table}[!h]
+  \centering\small% \scriptsize
+  \begin{tabular}{c|l}
+    \toprule
+    \textbf{Symbol} & \textbf{Explanation}  \\
+    \midrule
+    % L3MVN \cite{L3MVN_2023}  \\
+    % InstructNav \cite{instructnav_2024} \\
+    $I_i$ & Observed image from \textbf{view} $i$ \\
+    % ETPNav \cite{etpnav_2024} \\
+    $v_i$ & Visual features of \textbf{view} $i$\\
+    $o_i$ & Fusion visual features of \textbf{view} $i$ \\
+    $S$ & Scene representation of \textbf{current observation} \\
+    $\mathcal{E}$ & Tokenizer \\
+    $ h_i$ & History representation of \textbf{step} $i$\\
+    $ H_{n+1} $ & The memory set of the previous $n$ steps obtained \\
+    & at the $n+1_{th}$ step\\
+    $ \mathcal{G}$ & Large language model\\
+    $a_n$ & Model decision action at \textbf{step} $n$\\
+    $e_n$ & Expert decision action at \textbf{step} $n$\\
+    $n_v$ & The number of viewpoints in the observation.\\
+    $I_{k}$ & The indices of the $k$ selected elements\\
+    $M_{st}$ & Short term memory\\
+    $M_{lt}$    & Long term memory\\
+    $C$ &   Confidence vector generated from $\mathcal{G}$\\
+    $\mathcal{P}$   & Pooling function\\
+    \bottomrule
+  \end{tabular}
+    \vspace{-7pt}
+  \caption{Symbol Table}
+    \vspace{-15pt}
+  \label{tab:Symbol_Table}
+\end{table}
+
+\section{Benchmark}
+\label{sec:benchmark}
+\subsection{Trajectory Splitting Algorithm}
+We design a Trajectory Splitting Algorithm \ref{algorithm:Traj_Split} for NavGen to backward-generate Step-by-Step Navigation Task from Navigation Trajectory.
+
+\begin{algorithm}[!h]
+\caption{Trajectory Splitting Algorithm }
+\KwIn{Navigation trajectory $D_{traj}$, Image annotation model $Ram$}
+\KwOut{Trajectory segments $Seg$}
+$actions=[turn\ left, turn\ right], s=[]$;\\
+\For{action in actions}{
+    $i=0$;\\
+    \While{$i < D_{traj}.length-3$}{
+        $window = D_{traj}[i:i+3]$;\\
+        \eIf{$window.count(action) \geq 2$}{
+            $indices = window.index(action)$;\\
+            $s.append((index[0], index[-1], action))$;\\
+            $i = index[-1]+1$;\\
+        }{$i=i+1$}
+    }
+}
+$s.sort()$;\\
+$merge\_s=[], c\_start, c\_end, c\_label = s[0]$;\\
+\For{$s_i\ in\ s[1:]$}{
+    $start, end, label = s_i$;\\
+    \eIf{$start \leq c\_end + 3$ and $label == c\_label$}{
+        $c\_end = max(c\_end, end)$;\\
+    }{
+        $merge\_s.append((c\_start, c\_end, c\_label))$;\\
+        $c\_start, c\_end, c\_label = s_i$;\\
+    }
+}
+$merge\_s.append((c\_start, c\_end, c\_label))$;\\
+$Seg = [], last\_end=-1$;\\
+\For{$strat, end, act\ in\ merge\_s$}{
+    \If{$last\_end+2 < start$}{
+        $Seg.append((move\ forward, Ram(D_{traj}[last\_end + 1, start - 1])$;\\
+        }
+    $Seg.append((act, Ram(D_{traj}[start - 1, end + 1])$;\\
+    $last\_end = end$;\\
+}
+
+\label{algorithm:Traj_Split}
+\end{algorithm}
+\begin{figure*}[!t]
+    \centering
+\includegraphics[width=1\linewidth]{sec/img/x-statics.pdf}
+\vspace{-20pt}
+    \caption{Statistic of the LH-VLN dataset distribution based on task length and robot configuration. We consider
+2, 3, 4 subtasks as Short, Medium, and Long Task, respectively.}
+\vspace{-7pt}
+    \label{fig:statics}
+\end{figure*}
+\subsection{Dataset Statistics}
+We conducted statistical analysis based on the complex task training set of the LH-VLN dataset, and the results are shown in Figure \ref{fig:statics}.
+
+We also conducted statistical analysis on more detailed data regarding task goals at different stages in the dataset, as shown in Table. \ref{tab:benchmark}.
+\begin{table*}[t]\scriptsize
+  \centering
+    \setlength{\tabcolsep}{10pt}
+  \begin{tabular}{l|cccccc}
+    \toprule
+    Type  & Task Steps & Nav Dis & Obj Num & Floor Span & Reentry Rate & Area Association \\
+    \midrule
+    % L3MVN \cite{L3MVN_2023}  \\
+    % InstructNav \cite{instructnav_2024} \\
+    2 subtasks & 68.39 & 11.60, 11.23, -, - & 288.43 & 1.05 &27.44\%  & 1.02\\
+    % ETPNav \cite{etpnav_2024} \\
+    3 subtasks & 53.30 & 10.32, 11.47, 4.74, -&357.05&1.44&42.11\% & 1.89\\
+    4 subtasks & 51.23 & 9.75, 10.45, 4.14, 9.39&273.37&1.88&48.84\% & 2.12\\
+    % spot \\
+    % stretch \\
+    \bottomrule
+  \end{tabular}
+    \vspace{-7pt}
+  \caption{Detailed dataset statistics. \emph{Task Steps} represents the average steps for each subtask. \emph{Nav Dis} refers to the average geodesic distance between the agent and the target at the start of each stage, \emph{Obj Num} is the average number of objects in the scene, \emph{Floor Span} represents the average number of floors the task spans, \emph{Reentry Rate} is the ratio of tasks where the agent needs to retrace its steps, indicating that the agent may have previously observed the target of the current subtask in prior tasks, and \emph{Area Association} refers to the average number of identical subtask areas.
+  }
+    \vspace{-14pt}
+  \label{tab:benchmark}
+\end{table*}
+
+\subsection{Extra Metric}
+We designed a metric Target Approach Rate (TAR) based on NE to reflect the model’s performance in cases where the navigation success rate is relatively low. 
+For the $i$-th subtask of the $j$-th task, we calculate the \textbf{Target Approach Rate (TAR)}: 
+\begin{equation}
+tar_{j,i}=1-\frac{max(NE_{j,i}-D_s,\ 0)}{max(NE_{j,i}, GT_{j,i})}
+\end{equation}
+where $NE_{j,i}$ is NE of the $i$-th subtask of the $j$-th task, $D_s$ is the distance to be considered success, $GT_{j,i}$ is ground truth of the $i$-th subtask of the $j$-th task.
+
+\subsection{Cases Study}
+In the Figure \ref{fig:case}, we present two cases for analysis.
+
+For Case A, the agent quickly found the living room and identified the item on the table in Observation 3 as the target. However, in Observation 4, it determined that it was not a "bag", prompting a strategy change and further exploration of the scene (Observations 5–12). After completing the scene exploration, the agent resumed the search for the target.
+
+For Case B, the agent was initially unable to determine the current scene and decided to rotate in place (Observations 1–4). It then tentatively searched for the living room. Upon realizing the current direction did not lead to the living room, it turned around (Observations 6–7) and moved toward the living room area (Observations 8–10). Since it did not find the "device" in the living room, the agent chose to explore another direction (Observations 11–12).
+
+\begin{figure*}[!t]
+    \centering
+\includegraphics[width=0.95\linewidth]{sec/img/x-traj.pdf}
+\vspace{-10pt}
+    \caption{Part of trajectories of two Task.}
+    \vspace{-10pt}
+    \label{fig:case}
+\end{figure*}
+
+\section{Extra Experiments}
+
+\subsection{Prompt Used}
+We present our NavGen forward task generation prompt ($prompt_1$ \ref{fig:prompt1}), backward task generation prompt ($prompt_2$ \ref{fig:prompt2}), and MGDM model prompt ($prompt_3$ \ref{fig:prompt3}). $Prompt_3$ is designed with reference to ~\cite{navillm_2024}.
+% \input{sec/prompts/prompt1}
+
+\subsection{Data Generation}
+We conduct experiments for data generation with NavGen in Habitat and Isaac Sim. Based on NavGen, we use HM3D scene assets and Habitat3's built-in greedy pathfinder algorithm to generate tasks and trajectories in Habitat3, and HSSD scene assets with a D* Lite-based~\cite{Koenig2002Dlite} path planning algorithm to generate trajectories and tasks in Isaac Sim. Tasks and trajectories shown in the Figure \ref{fig:Data-Generation}.
+\begin{figure*}[!h]
+    \centering
+\includegraphics[width=0.95\linewidth]{sec/img/5-traj.pdf}
+\vspace{-10pt}
+    \caption{Tasks and trajectories generated with NavGen in Habitat and Isaac Sim.}
+    \vspace{-10pt}
+    \label{fig:Data-Generation}
+\end{figure*}
+
+
+\subsection{More details on the experimental setup}
+Specifically, we designed two training approaches. One involves alternating between supervised learning and imitation learning at each step during the training of the main section. The other is the two-stage~\cite{navillm_2024} training approach: pre-training with supervised learning for the first stage, followed by further training using reinforcement learning.
+
+For supervised learning, we train on the trajectory dataset from the LH-VLN dataset. The agent obtains observations, location information, and action labels from the dataset without being directly deployed in the simulator. In imitation learning, the agent is deployed in the simulator, where it acts based on task instructions within the simulated environment. Expert actions are provided by Habitat 3's greedy pathfinder algorithm, and the agent learns to mimic these expert actions.
+
+For additional experiments, we tested the state-of-the-art zero-shot model, InstructNav~\cite{instructnav_2024}. InstructNav decomposes instructions into dynamic chain-of-navigation using GPT-4. Based on DCoN, InstructNav optimizes navigation strategies from various perspectives using a simple numerical map and ultimately generates action decisions. Compared to other models, InstructNav utilizes additional information, including depth maps of the current viewpoint, top-down maps of the scene, and partial use of Habitat 3's greedy pathfinding interface.
+
+\begin{table*}[!t]
+  \centering
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{l|ccccc|ccccc}
+    \toprule
+    \multirow{2}{*}{Method} & \multicolumn{5}{c|}{Spot} & \multicolumn{5}{c}{Stretch} \\
+
+    & SR$\uparrow$ &  NE$\downarrow$ & ISR$\uparrow$ & CSR$\uparrow$ & CGT$\uparrow$ &SR$\uparrow$  & NE$\downarrow$ & ISR$\uparrow$ & CSR$\uparrow$ & CGT$\uparrow$ \\
+    \midrule
+    Random  & 0. & 14.97 & 0. & 0. & 0.& 0.  & 10.48 & 0. & 0. & 0.\\
+    InstructNav \cite{instructnav_2024}  & 0. & 11.48 & 0. & 0. & 0.& 0.  & 7.70 & 0. & 0. & 0.\\
+    GLM-4v prompt \cite{glm2024chatglm}  & 0. & 15.97 & 0. & 0. & 0.& 0.  & 10.55 & 0. & 0. & 0.\\
+    NaviLLM (Pretrain) \cite{navillm_2024} & 0. & 10.27 & 0. & 0. & 0.& 0.  & 11.43 & 0. & 0. & 0.\\
+    NaviLLM \cite{navillm_2024}  & 0. & 10.97 & 2.19 & 1.31 & 2.72 & 0.  & - & 0 & 0 & 0\\
+    GPT-4 + NaviLLM  & 0. & 10.15 & \textbf{3.85} & \textbf{2.00} & \textbf{3.96} & 0.  & 11.59 & 2.33 & 1.59 & 2.47\\
+    \textbf{MGDM (Ours)} & 0. & \textbf{3.44} & 3.73 & 1.92 & 3.81 & 0.  & \textbf{1.37} & \textbf{2.82} & \textbf{2.06} & \textbf{3.25}\\
+    \bottomrule
+  \end{tabular}
+  \vspace{-7pt}
+  \caption{Performance of SOTA models in LH-VLN Task under different Robot configurations.}
+  \vspace{-5pt}
+  \label{tab:result_robot}
+\end{table*}
+
+\begin{table*}[!t]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{10pt}
+  \begin{tabular}{l|c|ccccc|ccccc}
+    \toprule
+    \multirow{2}{*}{Method} & \multirow{2}{*}{Type} & \multicolumn{5}{c|}{2-3 Subtasks} & \multicolumn{5}{c}{3-4 Subtasks} \\
+
+    && SR$\uparrow$ &  NE$\downarrow$ & ISR$\uparrow$ & CSR$\uparrow$ & CGT$\uparrow$ &SR$\uparrow$  & NE$\downarrow$ & ISR$\uparrow$ & CSR$\uparrow$ & CGT$\uparrow$ \\
+    \midrule
+    % L3MVN \cite{L3MVN_2023} & Zero-shot \\
+    % InstructNav \cite{instructnav_2024}& Zero-shot \\
+    % ETPNav \cite{etpnav_2024} & Trained\\
+    Random & - & 0. &14.09 & 0. & 0. & 0. & 0. & 10.91 & 0. & 0. & 0.\\
+    % ETPNav \cite{etpnav_2024} & Trained\\
+    InstructNav \cite{instructnav_2024} & Zero-shot  & 0. & 10.80 & 0. & 0. & 0.& 0.  & 8.38 & 0. & 0. & 0.\\
+    GLM-4v prompt \cite{glm2024chatglm} & Zero-shot  & 0. & 15.63 & 0. & 0. & 0.& 0.  & 10.97 & 0. & 0. & 0.\\
+    NaviLLM \cite{navillm_2024} & Pretrain & 0. & 12.11 & 0. & 0. & 0.& 0.  & 10.04 & 0. & 0. & 0.\\
+    NaviLLM \cite{navillm_2024} & Finetuned & 0. & 12.24 & 0. & 0. & 0.& 0.  & 9.79 & 3.54 & 2.53 & 5.24\\
+    GPT-4 + NaviLLM & Pretrain & 0. & 12.23 & 0. & 0. & 0.& 0.  & 10.00 & 4.37 & 2.91 & 5.23\\
+    MGDM (Llama3/Two Stage) & Finetuned & 0. & 13.20 & 0. & 0. & 0.& 0.  & 10.02 & 4.60 & 3.07 & 5.38\\
+    MGDM (Vicuna/Alternate) & Finetuned & 0. & \textbf{3.54} & 0. & 0. & 0.& 0.  & \textbf{1.23} & 4.69 & 3.30 & 5.83\\
+    MGDM (Vicuna/Two Stage) & Finetuned & 0. & 10.44 & 0. & 0. & 0.& 0.  & 8.78 & \textbf{5.13} & \textbf{3.42} & \textbf{6.00}\\
+    \bottomrule
+  \end{tabular}
+  \vspace{-7pt}
+  \caption{Performance comparison in LH-VLN Task with different task length. We add InstructNav, MGDM (Llama3/Two Stage), MGDM (Vicuna/Two Stage) for r comparison. (Vicuna/Two Stage) stands for LLM and training set used.}
+  \vspace{-7pt}
+  \label{tab:result_add}
+\end{table*}
+
+Furthermore, we replaced the large language model in MGDM to test its compatibility with different large models and the impact of these models on test results, following the two-stage training approach. The model used for replacement testing is Llama 3.1 8B Instruct~\cite{llama}. Due to GPU memory constraints, we froze the first five layers of the model's language layers.
+
+\subsection{More experimental results}
+First, we supplement the test results under different robot configurations (Spot, Stretch) in Table \ref{tab:result_robot}.
+
+Based on the Random results, the difficulty of tasks executed by the Spot and Stretch robots differs. The NE (Navigation Error) for Spot is greater than that for Stretch, indicating that the agent, on average, is farther from the objects in tasks involving the Spot robot. Under this premise, the data in the table \ref{tab:result_robot} shows that, apart from the zero-shot model InstructNav and GLM-4v prompt, which perform relatively evenly across both types of tasks, other models generally perform better on Spot robot tasks compared to Stretch robot tasks. Given that the LH-VLN training set has a relatively balanced distribution of both types of tasks, and the NaviLLM pretrain model (which was not trained on the LH-VLN dataset) exhibits the same trend, we believe the performance difference may stem from the lower viewpoint of the Spot robot. This configuration excludes the influence of smaller objects, making it easier for the agent to approach the target area.
+
+Additionally, in tasks with the Spot robot configuration, MGDM's performance is slightly lower than NaviLLM+GPT-4. Notably, for tests involving NaviLLM-related models, their performance shows a significant advantage under the Spot robot configuration. This suggests that the NaviLLM model is relatively better suited for Spot-related tasks. This advantage may stem from NaviLLM's pretraining data being more closely aligned with the Spot robot configuration, giving it a certain edge in this aspect. In contrast, MGDM, due to the design of its memory module, is more likely to "remember" small objects in the scene. This may reduce the performance gap between the Spot and Stretch robot configurations, leading to more balanced results across both setups.
+
+Furthermore, we include InstructNav from the additional experiments, as well as MGDM models employing different large language models and training strategies, for comparison. As shown in Table \ref{tab:result_add}, due to its Dynamic Chain-of-Navigation module's ability to comprehend and decompose complex tasks, InstructNav performs exceptionally well among zero-shot models. However, some of InstructNav's configurations, such as trajectory value maps that avoid historical paths, are not well-suited for multi-stage complex tasks.
+
+The impact of replacing Llama 3 is limited, which may be attributed to the performance differences between Vicuna 1.5 and Llama 3, as well as the effects of varying training configurations on the model. MGDM trained with the two-stage setup achieved better performance on ISR, CSR, and CGT metrics compared to alternating training but performed relatively worse on the NE metric. This suggests that different training setups were not effective in addressing the model's difficulty in determining whether the target has been successfully reached.
+
+For the issue where tasks with fewer subtasks yield worse results, we consider the following reasons:
+
+The first reason that the model performs worse in shorter tasks is that the model needs sufficient steps to warm up, i.e., setting up correct initial direction and locate targets. 
+Though shorter tasks may seem easier, they leave fewer steps after initialization, making it more challenging for the agent to complete the task, thus leading to worse performance.
+
+In our dataset analysis, as the number of subtasks in complex tasks increases, the average ground truth steps per subtask decrease (68.39, 53.30, 51.23), while the average maximum number of identical regions in the task increases (1.02, 1.89, 2.12), the probability of the agent observing critical information about subsequent subtasks during current subtasks increases(27.44\%, 42.11\%, 48.84\%). This suggests that with more subtasks, the probability of different subtask targets appearing in the same region increases, the average number of steps required for each subtask decreases, and the average difficulty of each subtask decreases. 
+
+This is also reflected in the distances between subtask goals. In Table. \ref{tab:benchmark}, the navigation distance for the third subtask (i.e., the distance between the second and third goals) is always significantly smaller than the navigation distances at other stages. (4.74, 4.14 to 10.32, 11.47 and 9.74, 10.45) This indicates that in complex tasks with three or more subtasks, once the second goal is found, it becomes much easier to locate the third goal.
+
+\begin{figure*}[!t] % 使用 figure* 环境占据双栏宽度
+\centering
+\begin{tcolorbox}[
+    colback=gray!10,      % 设置背景色为10%的灰度
+    colframe=black,       % 边框颜色为黑色
+    width=\textwidth,     % 宽度为整栏
+    boxrule=0.5pt,        % 边框线宽
+    arc=4mm,              % 边框圆角半径
+    left=2mm, right=2mm,  % 左右内边距
+    top=2mm, bottom=2mm   % 上下内边距
+]
+\input{sec/prompts/prompt1}
+\end{tcolorbox}
+\vspace{-8pt}
+\caption{$prompt_1$ for forward task generation}
+\label{fig:prompt1}
+\end{figure*}
+
+\begin{figure*}[!t] % 使用 figure* 环境占据双栏宽度
+\centering
+\begin{tcolorbox}[
+    colback=gray!10,      % 设置背景色为10%的灰度
+    colframe=black,       % 边框颜色为黑色
+    width=\textwidth,     % 宽度为整栏
+    boxrule=0.5pt,        % 边框线宽
+    arc=4mm,              % 边框圆角半径
+    left=2mm, right=2mm,  % 左右内边距
+    top=2mm, bottom=2mm   % 上下内边距
+]
+\input{sec/prompts/prompt2}
+\end{tcolorbox}
+\vspace{-8pt}
+\caption{$prompt_2$ for backrward task generation}
+\label{fig:prompt2}
+\end{figure*}
+
+\begin{figure*}[!t] % 使用 figure* 环境占据双栏宽度
+\centering
+\begin{tcolorbox}[
+    colback=gray!10,      % 设置背景色为10%的灰度
+    colframe=black,       % 边框颜色为黑色
+    width=\textwidth,     % 宽度为整栏
+    boxrule=0.5pt,        % 边框线宽
+    arc=4mm,              % 边框圆角半径
+    left=2mm, right=2mm,  % 左右内边距
+    top=2mm, bottom=2mm   % 上下内边距
+]
+\input{sec/prompts/prompt3}
+\end{tcolorbox}
+\vspace{-8pt}
+\caption{$prompt_3$ for MGDM.}
+\label{fig:prompt3}
+\end{figure*}
+
