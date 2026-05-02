@@ -1,0 +1,3 @@
+{"from": "memory-over-maps-3d-object-localization", "to": "scene-graph", "type": "contradicts", "evidence": "Memory Over Maps argues map-free keyframe approach can replace 3D scene graphs for object localization", "date": "2026-05-02"}
+{"from": "memory-over-maps-3d-object-localization", "to": "open-vocabulary-perception", "type": "extends", "evidence": "Uses CLIP retrieval + VLM re-ranking on keyframes for open-vocabulary object localization", "date": "2026-05-02"}
+{"from": "memory-over-maps-3d-object-localization", "to": "map-free-keyframe-memory-replaces-reconstruction-for-objectnav", "type": "supports", "evidence": ">100x faster indexing; strong ObjectNav performance; no task-specific training", "date": "2026-05-02"}
