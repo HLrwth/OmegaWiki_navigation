@@ -1,0 +1,101 @@
+\vspace{-0.2cm}
+\section{Experimental Setup}
+
+We evaluate our method for multi-object navigation tasks given in natural language in the MultiON Challenge 2024 benchmark~\cite{multion2024}, as well as through real-robot navigation experiments. We use Phi-4-multimodal-instruct \cite{microsoft2025phi4minitechnicalreportcompact} as our LVLM model. For object detection, see Sec.~\ref{sec:method_nav}, we follow \cite{busch2025mapallrealtimeopenvocabulary} and use YOLOv7~\cite{yolov7} for MS-COCO~\cite{mscoco} classes, and an open-set detector Yolo-World~\cite{yoloworld} otherwise.
+%
+
+% \paragraph*{Models Used}
+% \quantao{Do we need such space to explain a model? Maybe firsly introduce experiments and mention these models.} \jesus{Maybe at the end? after baselines/before results}
+% We use Phi-4-multimodal-instruct \cite{microsoft2025phi4minitechnicalreportcompact} as our VLM model due to its strong instruction-following capabilities, small size to run locally, and its multimodal capabilities to jointly reason over language and visual input during validation. For object detection, see Sec.~\ref{sec:method_nav}, we follow OneMap and use YOLOv7~\cite{yolov7} for MS-COCO~\cite{mscoco} classes, and an open-set detector Yolo-World~\cite{yolov7}
+
+
+%
+\textbf{Multi-Object Navigation in HSSD:} 
+%
+The MultiON 2024 challenge extends the traditional object navigation framework presented in \cite{wani2020multion} by including navigation targets described by language instructions, such as \textit{`find the red short pillar candle on the grey nightstand'}. Each of these language instructions may contain fine-grained descriptions of the target (e.g. \textit{`find the mini spa candle'}) or may also contain spatial relations between objects, such as \textit{`the mantel clock on the chest of drawers'}.
+
+The task requires agents to navigate to a sequence of three objects located within realistic 3D environments %(see fig. \ref{fig:example}) %
+from the Habitat Synthetic Scenes Dataset (HSSD) \cite{habitat19iccv}. Each episode begins with the agent at a random starting position and orientation within an unseen environment. The agent receives a sequence of three natural language descriptions corresponding to target objects that must be found in sequence, but is only informed about the subsequent target once the previous has been found. Navigation is considered successful when the agent calls the FOUND action within $0.5\,\mathrm{m}$ of each target object. The episode terminates either when all objects are successfully found or when an incorrect FOUND action is called. We evaluate on the minival split of the MultiON challenge, which consists of 100 episodes with a sequence of three target objects in 20 scenes.
+%
+%
+%
+% \begin{figure}[htbp]
+%     \centering
+%     \setlength{\tabcolsep}{0.3pt} % remove column separation
+%     \renewcommand{\arraystretch}{0.3} % remove row separation
+%     \begin{tabular}{cc}
+%         \includegraphics[width=0.20\textwidth]{figures/multion1.png} &
+%         \includegraphics[width=0.20\textwidth]{figures/multion2.png} \\
+%         \includegraphics[width=0.20\textwidth]{figures/multion3.png} &
+%         \includegraphics[width=0.20\textwidth]{figures/multion4.png} \\
+%     \end{tabular}
+%     \caption{Habitat Synthetic Scenes Dataset scene examples}
+%     \label{fig:example}
+% \end{figure}
+%
+% %Horrible figures lol 
+%
+The agent has access to RGB-D camera observations, providing 256×256 resolution images with a $79^\circ$\ horizontal field of view, and a noiseless GPS+Compass sensor that provides location and orientation of the agent relative to the agent's initial position at episode start. The action space consists of discrete navigation primitives: move forward $0.25\,\mathrm{m}$, turn left/right $15^\circ$\, and the FOUND action to indicate object discovery. 
+
+\textbf{Multi-Object Navigation in the Real World:}
+We deploy our DIV-Nav system on a Boston Dynamics Spot quadruped robot. For observations, the system uses a single front-facing RealSense D455 stereo depth camera and a Livox Mid 360 lidar running Fast-LIO2 \cite{DBLP:journals/corr/abs-2107-06829} for odometry. While LiDAR is utilized here to ensure robust odometry via Fast-LIO2, we emphasize that the DIV-Nav framework is sensor-agnostic regarding pose estimation. The choice of odometry source affects the global consistency of the metric map but does not alter the fundamental algorithmic approach to semantic mapping or spatial relationship reasoning.
+For real-world experiments, we adapt the feature localization parameters of the mapping to account for depth noise.
+Except for GPT-4o-mini, we run the entire stack on-board a Jetson Orin AGX, with the robot following a path-tracking controller publishing standard velocity commands. The full stack runs at 1.6 Hz map update rate; LVLM decomposition averages 1.046 s and LVLM validation averages 1.757 s per candidate, both infrequent relative to the map update cycle.
+
+Inspired by the Multi-On challenge episode setup, we conduct 15 Multi-Object navigation experiments across four different scenes: an office waiting room, a robotics lab, a kitchen area, and an office lounge. The selected real-world scenes encompass significant variety in layout and illumination, ranging from naturally lit office lounges to artificially lit laboratory environments. This variety allows us to evaluate the robustness of the underlying CLIP-based semantic features to lighting variations and structural differences, such as open floor plans and narrow corridors. The targets cover both simple objects and more complex target descriptions with spatial relationships. In contrast to the MultiON benchmark, we do not terminate an episode if the robot incorrectly identifies a target and allow it to always attempt all three targets per episode. Note that we report the success rate (SR) \textit{per object}. 
+
+
+%
+% \textbf{Metrics} For multi-object navigation, we report Progress, the fraction of found objects from the total number of targets in the evaluation run, as well as PPL, the overall progress weighted by path length. Additionally, we report \textbf{Success}, the percentage of episodes where the agent successfully finds all target objects in the sequence, and Success Weighted by Path Length \textbf{SPL}. These metrics effectively measure if the agent was able to navigate to goals and the path efficiency of the agent.
+
+\textbf{Metrics}: For multi-object navigation, we report \textit{Progress} (Pr), the average fraction of found objects from the total number of targets per episode, as well as \textit{Success} (SR), the percentage of episodes where the agent successfully finds all target objects in the sequence.  We further define \textit{Success Rate per Attempted Target} (SRAT) as the success rate only for attempted object goals. 
+
+\textbf{Baselines}: We compare against the two MultiON challenge submissions, i.e. MOPA \cite{raychaudhuri2024mopa} and IntelliGO Labs \cite{multion2024} which were trained for the task using RL.
+
+We include~\cite{busch2025mapallrealtimeopenvocabulary} as 
+an additional baseline to isolate our spatial reasoning 
+contribution; since it handles only simple object queries, 
+we provide it with the primary target via our decomposition 
+module (Sec.~~\ref{sec:decomposition}).
+
+To characterize query complexity, we define three dimensions: (1) the number of target objects extracted by the decomposition step, (2) the number of spatial relationships present, and (3) the relationship type: proximity/containment (e.g., \textit{`on'}, \textit{`in'}, \textit{`near'}) versus non-proximity (e.g., \textit{`far from'}, \textit{`not in'}). Notably, fine-grained single-object descriptions without relational structure challenge CLIP's feature space rather than the spatial reasoning pipeline, and represent a distinct failure mode from relational queries.
+
+The map covers a 60×60 m area discretized into a uniform grid of 600×600 cells (0.1 m/cell) for simulation, and 300×300 cells (0.2 m/cell) for real-world deployment.
+
+%
+% \subsection{Multi-ObjectNavigation in the Real World}
+% We deploy our (pending name) system on a Boston Dynamics Spot quadruped robot. For observations, the system uses a single front-facing Realsense D455 stereo depth camera and a Livox Mid 360 lidar running Fast-LIO2 \cite{DBLP:journals/corr/abs-2107-06829} for odometry. For real-world experiments, we adapt the feature localization parameters of the mapping to account for depth noise and we replace the open source Phi-4-multimodal-instruct model with GPT-4 as our reasoning VLM. This choice was made to relax on-board computing but highlights that the system is designed to be model-agnostic. The complete system is then run on-board a Jetson Orin AGX, with the robot following a path-tracking controller publishing standard velocity commands. 
+%
+%
+%
+% \subsection{Figures and Tables}
+%
+% Positioning Figures and Tables: Place figures and tables at the top and bottom of columns. Avoid placing them in the middle of columns. Large figures and tables may span across both columns. Figure captions should be below the figures; table heads should appear above the tables. Insert figures and tables after they are cited in the text. Use the abbreviation ÒFig. 1Ó, even at the beginning of a sentence.
+
+% \begin{table}[h]
+% \caption{An Example of a Table}
+% \label{table_example}
+% \begin{center}
+% \begin{tabular}{|c||c|}
+% \hline
+% One & Two\\
+% \hline
+% Three & Four\\
+% \hline
+% \end{tabular}
+% \end{center}
+% \end{table}
+%
+%
+%    \begin{figure}[thpb]
+%       \centering
+%       \framebox{\parbox{3in}{We suggest that you use a text box to insert a graphic (which is ideally a 300 dpi TIFF or EPS file, with all fonts embedded) because, in an document, this method is somewhat more stable than directly inserting a picture.
+% }}
+%       %\includegraphics[scale=1.0]{figurefile}
+%       \caption{Inductance of oscillation winding on amorphous
+%        magnetic core versus DC bias magnetic field}
+%       \label{figurelabel}
+%    \end{figure}
+%  
+%
+% Figure Labels: Use 8 point Times New Roman for Figure labels. Use words rather than symbols or abbreviations when writing Figure axis labels to avoid confusing the reader. As an example, write the quantity ÒMagnetizationÓ, or ÒMagnetization, MÓ, not just ÒMÓ. If including units in the label, present them within parentheses. Do not label axes only with units. In the example, write ÒMagnetization (A/m)Ó or ÒMagnetization {A[m(1)]}Ó, not just ÒA/mÓ. Do not label axes with a ratio of quantities and units. For example, write ÒTemperature (K)Ó, not ÒTemperature/K.Ó

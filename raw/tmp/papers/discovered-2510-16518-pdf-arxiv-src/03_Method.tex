@@ -1,0 +1,146 @@
+\section{Method}
+\label{sec:method}
+\vspace{0.1cm}
+\begin{figure*}[!t]
+    \centering
+    \vspace{6mm}
+    \def\svgwidth{0.78\textwidth}
+    \input{figures/figure_2_iros.pdf_tex}
+    \vspace{-0.1cm}
+    \caption{Overview of DIV-Nav. (1) We \textbf{D}ecompose spatially-constrained instructions into object-level queries on a semantic map (a-b); (2) Compute Intersections to create a joint belief map that actively guides online frontier exploration toward regions where objects likely co-exist (c-d); (3) \textbf{V}alidate high-similarity regions by approaching the region, and via LVLM reasoning to confirm individual objects and their spatial relationships (e).}
+    \label{fig:fig_abc}
+    \vspace{-0.6cm}
+\end{figure*}
+
+
+Our proposed approach addresses the problem of guiding a robot towards a navigation goal that is characterized by targets with spatial relationships, inferred from a natural language input. While the traditional ObjectNav problem typically targets simple object categories, such as \textit{`a chair'}, our method enables inferring objects from abstract descriptions and searching for distinct object instances by accounting for spatial relationship constraints.
+
+The proposed pipeline involves leveraging a compact LVLM like multimodal Phi4 5.6B \cite{microsoft2025phi4minitechnicalreportcompact} (capable of running onboard robots) to decompose the natural language inputs into multiple navigation targets that can be queried against online-constructed semantic maps, combining the resulting similarity maps to identify locations where spatial relationships are likely satisfied, and employing visual validation to confirm goal achievement.
+In the following, we will refer to such models that can both process and produce natural language, as well as process visual inputs as LVLMs. Note that this differs from language-aligned vision models such as CLIP~\cite{radford2021learning} which cannot produce and process language in the same way.
+
+
+\subsection{Problem Formulation}
+
+The system is provided with a continuous stream of posed RGB-D observations $\{I_t, D_t\}$ where $I_t \in \mathbb{R}^{H \times W \times 3}$ are RGB images and $D_t \in \mathbb{R}^{H \times W}$ contains corresponding depth information. Furthermore, it is provided with an input in the form of a natural language target description $L$. $L$ either explicitly or implicitly indicates targets as well as inter-target spatial relationships. The desired output consists of navigation actions that guide the agent to the primary target that satisfies both, the target type and the spatial relationships specified in $L$.
+
+%
+\subsection{System Overview}
+
+An overview of the proposed system is given in Fig.~\ref{fig:fig_abc}.
+Our approach involves exploring a previously unseen environment and incrementally building a semantic representation (Fig.~\ref{fig:fig_abc} (b)), to guide a robot towards a specified navigation target. 
+To this end, we adopt the uncertainty-aware semantic belief mapping and navigation framework of \cite{busch2025mapallrealtimeopenvocabulary}. This system leverages patch-level image embeddings produced by encoding the RGB frames $I_t$ using the backbone of a CLIP-aligned segmentation model ~\cite{xie2024sedsimpleencoderdecoderopenvocabulary}\cite{radford2021learning} and grounds them on a 2D grid map using depth frames $D_t$ and corresponding poses.
+A Gaussian blurring kernel is applied during the integration of features to account for depth sensing noise. Querying the resulting semantic map with a text embedding yields a 2D map $S$ of similarity values.
+
+While this similarity map provides rich spatial-semantic information, it can only be queried using relatively simple object classes that align with CLIP's feature space, limiting its applicability to complex language instructions that contain spatial relationships.
+We bridge this gap by employing an LVLM as an intermediary reasoning layer that translates natural language queries into sets of basic object queries $Q$ compatible with the semantic map's CLIP-based representation (Fig.~\ref{fig:fig_abc} (a)).
+The basic object queries are determined under consideration of their spatial relationships.
+Hereby, we focus on \textit{proximity} relationships, which allows us to model natural language descriptions such as \textit{`inside'}, \textit{`on top of'}, \textit{`near'}, etc. Moreover, this enables us to use the LVLM to infer higher-level concepts (e.g. \textit{`towel'} $\rightarrow$ \textit{`bathroom'}), readily capturing their relationship as proximity, which can help provide guidance early on when the environment has only been sparsely explored.
+
+Similarity maps $S_i$ that result from querying the semantic map with $q_i \in Q$ are combined to produce a joint similarity map $S_\mathrm{comb}$ (Fig.~\ref{fig:fig_abc} (c)).
+High-similarity regions in $S_\mathrm{comb}$ indicate locations where the targets corresponding to $q_i$ are likely located close to each other and are used to guide the navigation module (Fig.~\ref{fig:fig_abc} (d)) inherited from \cite{busch2025mapallrealtimeopenvocabulary}. Crucially, rather than treating this as a static search, our framework incorporates $S_\mathrm{comb}$ into the online frontier exploration objective. By weighting unexplored boundaries (frontiers) with these similarity scores, the system actively biases the search process toward spatially relevant regions even before all objects have been explicitly observed in the environment.
+Upon reaching such a location, we utilize the LVLM to validate discovered objects against the original spatial constraint specifications in $L$ (Fig.~\ref{fig:fig_abc} (e)).
+If the validation does not confirm object presence or spatial relation, the search continues.
+
+%
+% The following sections detail each component of our approach.
+\subsection{Decomposing Natural Language Queries}
+\label{sec:decomposition}
+To decompose a given natural language query into object and location targets for which the semantic map can be queried, we prompt the LVLM to reason over the given command and extract the following information:
+\begin{enumerate}
+    \item Identify all objects and locations explicitly mentioned in the instructions, $T_\mathrm{expl}$.
+    \item Infer reasonable higher-level concepts or locations if not explicitly stated, $T_\mathrm{inferred}$. For \textit{`a towel'}, the LVLM might infer \textit{`kitchen'} or \textit{`bathroom'}.
+    \item Infer possible objects if the prompt is a demand rather than an explicit target $T_\mathrm{impl}$. For \textit{`the room is on fire!'}, the LVLM extracts \textit{`fire extinguisher'}.
+    \item Identify the primary target $\hat{T}$, and the spatial relationship of all other extracted targets with the primary target, $R(\cdot, \hat{T})$. For \textit{`the blue rug in the bathroom'}, \textit{`rug'} becomes the primary target, and the relationship is \textit{`in'}.
+\end{enumerate}
+As a result, we obtain a primary target $\hat{T}$, and a list of other relevant targets $T_{\text{all}} = \hat{T} \cup T_{\text{expl}} \cup T_{\text{inferred}} \cup T_{\text{impl}}$.
+We further filter this list to retain only targets $t \in T_{\text{all}}$ where $R(t, \hat{T})$ can be understood as a proximity relationship.
+For instance, we retain proximity relationships such as \textit{`in'}, \textit{`on top'}, \textit{`near'},  but discard non-proximity relationships such as \textit{`not in'}, \textit{`far from'}.
+As a result, for \textit{`the rug \textbf{not} in the bathroom'}, we would discard \textit{`bathroom'} from the list.
+We denote the resulting filtered target set $Q$.
+
+
+%
+% \subsection{Querying the Map}
+% The goal of this module is to identify regions in the map that are likely to contain our extracted set of queries $Q$.
+
+% We follow \cite{busch2025mapallrealtimeopenvocabulary} to query the map and start by encoding each query $q_i \in Q$ using the CLIP~\cite{radford2021learning} text encoder to obtain an embedding $q_{\mathrm{CLIP},i} \in \mathbb{R}^f$.
+% We then compute the cosine similarity with the features of each map cell and obtain a query-specific similarity map $S_i(x, y)$ per query $i$.
+
+% To identify regions where all targets are most likely to be present, we are interested in the intersection of probable regions for all objects. Inspired by ConceptFusion~\cite{jatavallabhula2023conceptfusion}, we combine the different similarity responses. But different from \cite{jatavallabhula2023conceptfusion}, we do not threshold the similarity values and choose to formulate a continuous value intersection score. We compute it as
+% \begin{align}
+%     S_\mathrm{int} = \min_i S_i(x,y).
+% \end{align}
+% We do this for two reasons: 1) thresholding in 2D-map-space is difficult to tune; and 2) we are primarily interested in guidance for search, rather boolean labels.
+
+% This resulting map allows to infer regions where all targets are likely located close to each other (e.g., where both "the blue rug" and "the bathroom'" are present).
+% We found that this operation is sufficient to capture relationships like \textit{"next to"}, even though this does not necessarily correspond to an intersection.
+% We attribute this to the fact that the mapped features are generally somewhat "blurred" spatially, in part due to OneMap's feature blurring procedure, which it performs during mapping to account for depth sensing noise and feature extraction uncertainty.
+
+% At certain stages of the search, some targets might not have been observed yet (e.g. we might have seen the bathroom, but not yet the sink in the bathroom). To still allow for meaningful guidance, we incorporate a maximum term to obtain the final similarity map
+% \begin{align}
+% S_{\text{comb}}(x,y) = \alpha \cdot S_{\text{int}}(x,y) + (1 - \alpha) \cdot \max_i S_i(x,y),
+% \end{align}
+% where the weight $\alpha$ is a parameter. In practice, we select $\alpha$ to clearly prioritize $S_{\text{int}}$. An example of the natural language decomposition and the resulting queried similarity maps is depicted in Fig.~\ref{fig:fig_abc}
+
+% Note that for simple navigation goals, the list of targets is simply $\hat{T}$ if the LVLM cannot extract meaningful higher-level concepts, and the resulting similarity map is thus just $S_{\hat{T}}$.
+
+
+\subsection{Querying the Map}
+\label{sec:method_query}
+Given the decomposed target set $Q$, the goal of this module is to identify map regions where all constituent objects are likely to co-exist in physical space. Each query $q_i \in Q$ is encoded with the CLIP~\cite{radford2021learning} text encoder to obtain an embedding $q_{\mathrm{CLIP},i} \in \mathbb{R}^f$, and its cosine similarity against every map cell yields a per-query similarity map $S_i(x, y)$.
+
+To aggregate these individual maps into a single \emph{spatial co-existence score}, we require a score that is high only where \emph{all} objects are simultaneously likely to be present, which is the defining condition for proximity relationships such as \textit{`on'}, \textit{`inside'}, and \textit{`next to'}. We formulate this as a continuous-valued intersection, i.e. $S_\mathrm{int} = \min_i S_i(x,y)$.
+%
+The minimum has a clear geometric interpretation: a cell scores highly only if every constituent object has high semantic similarity there, and is suppressed as soon as any one object is unlikely to be present. This is strictly tighter than alternatives such as a sum or average, which can yield high scores even when individual object matches are weak. Crucially, the operation is applied over \emph{continuous} similarity values rather than binary thresholds, which avoids per-object threshold tuning in 2D map space and preserves graded navigation guidance throughout exploration.
+
+A useful property of this formulation is its interaction with the spatial blurring inherent to the semantic map, which applies a Gaussian kernel during feature integration to account for depth noise and FOV boundary uncertainty. This blurring causes similarity responses for spatially adjacent objects to overlap, so $S_\mathrm{int}$ correctly highlights their shared vicinity even for relationships like \textit{`next to'} that do not correspond to a strict geometric intersection.
+
+At early stages of exploration, unobserved targets produce near-uniform low similarity across the map, which would suppress $S_\mathrm{int}$ and leave the robot without directional guidance. We address this by blending the intersection with the strongest individual match:
+%
+\begin{align}
+S_{\text{comb}}(x,y) = \alpha \cdot S_{\text{int}}(x,y) + (1 - \alpha) \cdot \max_i S_i(x,y),
+\label{eq:scomb}
+\end{align}
+%
+where $\alpha$ = 0.9 is fixed throughout our navigation, strongly prioritizing $S_\mathrm{int}$ once sufficient coverage exists, while the $\max$ term helps the robot toward the most semantically relevant observed region during sparse early exploration. For queries where no additional context targets are extracted, $Q = \{\hat{T}\}$ and $S_\mathrm{comb}$ reduces to $S_{\hat{T}}$, recovering standard single-object behavior. An example of the decomposition and resulting similarity maps is shown in Fig.~\ref{fig:fig_abc}.
+
+
+\subsection{Navigation and Validation}
+\label{sec:method_nav}
+
+% We use the combined similarity map $S_\mathrm{comb}$ to guide the robot to regions that are most likely to contain the target object described by the natural language query. Our navigation approach builds upon the OneMap navigation approach~\cite{busch2025mapallrealtimeopenvocabulary}. We adapt it to work with our combined similarity map that integrates multiple target queries. Besides the mapped features, OneMap maintains an estimate of uncertainty, and natively provides several derived binary maps that track the robot's exploration state:
+% \begin{itemize}
+%     \item \textbf{Observed Map $\mathcal{O}$}: Regions that have been observed by any sensor update
+%     \item \textbf{Semantically Explored Map $\mathcal{E}$}: Areas where the map uncertainty falls below a threshold (0.2 by default), indicating sufficiently reliable semantic features. 
+%     \item \textbf{Searched Map $\mathcal{C}$}: Areas where the uncertainty falls below a threshold for the current query (0.2 by default), reset when a new query begins. 
+%     \item \textbf{Navigable Map $\mathcal{N}$}: Obstacle-free regions available for path planning.
+% \end{itemize}
+
+% We identify frontiers on the boundary between the semantically explored map $\mathcal{E}$ and the observed map $\mathcal{O}$. However, instead of scoring these frontiers using single-object similarity maps as in the original OneMap approach, we score them using our combined similarity map $S_{\text{comb}}(x,y)$. For each frontier, we compute the maximum similarity score $\max(S_{\text{comb}}(x,y))$ in reachable cells within $\mathcal{O} - \mathcal{E}$ (observed but not semantically explored regions). This guides exploration toward areas where all components of the spatial query are likely to co-exist.
+
+% We also cluster regions with high $S_{\text{comb}}(x,y)$ values within the semantically explored but not searched map ($\mathcal{E} - \mathcal{C}$). These represent previously observed areas that warrant revisiting under the current query context. Each cluster is scored by its maximum similarity value.
+
+% We greedily select the highest-scoring navigation goal from either frontier-based or cluster-based candidates. Path planning uses A* on the navigable map $\mathcal{N}$ to compute collision-free trajectories.
+
+% During navigation, we employ object detection with consensus filtering, requiring both detector activation and high $S_{\text{comb}}(x,y)$ values (top 5-percentile) for positive identification.
+% Upon successful detection, the robot approaches the target location, which we obtain by projecting the detection into 3D space using the depth image.
+% Moreover, we extend the validation step by prompting the LVLM to confirm that 1) the primary target is present and 2) the overall natural language prompt is satisfied.
+% If the LVLM confirms that the conditions are satisfied, we approach the object within $0.5\,\mathrm{m}$ and terminate the search. We reset the searched map, and receive a new natural language query if available.
+
+The navigation strategy, including the map representations and frontier-scoring mechanism, is adopted directly from \cite{busch2025mapallrealtimeopenvocabulary} and extended here to operate on the multi-object combined map $S_\mathrm{comb}$, which directs the robot toward regions most likely to satisfy the full spatial arrangement specified in the query. The system maintains four binary maps derived from the uncertainty estimates of the semantic map: the \textbf{Observed Map} $\mathcal{O}$ (regions reached by at least one sensor update), the \textbf{Semantically Explored Map} $\mathcal{E}$ (regions where uncertainty falls below 0.2, indicating reliable semantic features), the \textbf{Searched Map} $\mathcal{C}$ (same threshold, but for the current query; reset at each new query), and the \textbf{Navigable Map} $\mathcal{N}$ (obstacle-free regions available for path planning).
+
+Navigation candidates are drawn from two sources. \textbf{Frontier candidates} lie on the boundary between $\mathcal{E}$ and $\mathcal{O}$, representing areas observed but not yet semantically reliable; each frontier is scored by $\max(S_\mathrm{comb}(x,y))$ over reachable cells in $\mathcal{O} - \mathcal{E}$. \textbf{Cluster candidates} are high $S_\mathrm{comb}$ regions within ($\mathcal{E} - \mathcal{C}$), representing previously explored areas that warrant revisiting under the current query. Each cluster is scored by its peak $S_\mathrm{comb}$ value.
+
+A key property of this frontier scoring is that $S_\mathrm{comb}$, through its intersection term, biases exploration toward regions where \emph{all} decomposed sub-targets are likely to co-exist. This steers the robot away from isolated instances of any single object and toward the specific location where the full spatial relationship can be verified, a behavior that single-object navigation scores cannot produce.
+
+The robot greedily selects the highest-scoring candidate from either source, and A* on $\mathcal{N}$ computes a collision-free path. During navigation, object detections are gated by a consensus filter: a candidate is accepted only when the detector fires \emph{and} the current cell falls in the top 5-percentile of $S_\mathrm{comb}$, suppressing detections of objects that match the target type but are in the wrong spatial context.
+
+Upon a passing detection, the robot approaches within $0.5\,\mathrm{m}$ and triggers LVLM validation, prompting it to confirm (1) that the primary target is present and (2) that the original spatial constraint is satisfied. If the LVLM confirms that the conditions are satisfied, we terminate the search. We reset the searched map, and receive a new natural language query if available.
+
+The Decompose-Intersect-Validate framework addresses three key challenges in spatial relationship navigation. First, 
+decomposition via LVLM enables translation from complex natural language (which CLIP cannot directly encode) into simpler object-level queries 
+compatible with semantic maps. Second, continuous-valued intersection provides spatial reasoning without requiring explicit 3D instance 
+segmentation or object pose estimation—high-scoring regions in the intersection map indicate where multiple object beliefs overlap, 
+suggesting spatial proximity. Third, LVLM validation is necessary because semantic maps may have high similarity scores for objects that match the 
+type but not the specific instance or spatial arrangement (e.g., multiple tables in a room). Together, these components enable efficient spatial 
+search (via map-based reasoning) while maintaining accuracy (via visual validation).

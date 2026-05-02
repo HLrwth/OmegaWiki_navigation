@@ -1,0 +1,10 @@
+\section{Conclusion}
+In this work, we presented DIV-Nav, a multi-object navigation method that extends zero-shot navigation frameworks to handle spatially-constrained targets specified through natural language commands. By decomposing spatial queries into simpler semantic components via LVLMs and combining the resulting similarity maps, our approach enables robots to navigate to objects defined not just by what they are, but by where they are found relative to other objects.
+
+Several limitations point to future directions. The semantic mapping struggles with small or occluded objects due to CLIP feature space limitations and map resolution constraints, VLM validation occasionally fails even when the semantic map correctly identifies target locations, and our approach is currently limited to proximity-based spatial relationships — generalizing to \textit{`far from'}, \textit{`between'}, or directional relationships would broaden applicability. Finally, integrating more advanced local planners to handle dynamic obstacles remains an avenue beyond the semantic reasoning framework proposed here.
+
+%
+% We found that our method works effectively for identifying regions where multiple concepts co-exist, providing improved navigation performance over traditional object navigation approaches when handling spatially-constrained queries. The system demonstrates its real-world applicability through successful deployment on a Boston Dynamics Spot quadruped robot running on embedded hardware, achieving an 88\% success rate in multi-object navigation tasks.
+%
+% We also find that .. future work?
+%\finn{This needs work}

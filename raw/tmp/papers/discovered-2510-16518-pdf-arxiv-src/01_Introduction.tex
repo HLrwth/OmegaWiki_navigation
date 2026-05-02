@@ -1,0 +1,55 @@
+\section{Introduction}
+Effective robot navigation in human environments requires an understanding of natural language, where targets are often defined by their spatial relationships.
+While a command like \textit{`find a chair'} only requires identifying a single object, real-world instructions often include spatial proximity constraints such as \textit{`the chair next to the desk'} or \textit{`the book on the nightstand'}. These queries are intuitive for humans, who naturally decompose them into constituent objects and reason about their arrangements. However, enabling robots to perform this reasoning in real-time during exploration remains a significant challenge.
+
+This challenge is central to Object Goal Navigation (ObjectNav), the task where an agent must autonomously localize and navigate to a specific instance of an object category. Recent advances in Vision-Language Models (VLMs) have improved semantic understanding and 2D visual reasoning. Despite these gains, even large state-of-the-art models typically struggle with sufficient 3D understanding to robustly steer a robot over long-range navigation tasks by themselves \cite{ma2025spatialreasoner}. %Consequently, researchers have integrated lightweight models like CLIP into spatial representations for open-vocabulary navigation. Yet, existing methods typically fail on multi-object spatial constraints. In this work, we distinguish between Language-aligned Vision Models (VLMs), like CLIP, which provide contrastive embeddings, and Large Vision-Language Models (LVLMs), which possess generative reasoning and dialogue capabilities. 
+
+\begin{figure}[!t]
+  \begin{center}
+    \includegraphics[width=0.4\textwidth]{figures/overview_final.png}
+  \end{center}
+  \vspace{-0.35cm}
+  \caption{Given a spatially-constrained natural language query, our system: (a) uses an LVLM to decompose the query into simpler proximity queries, (b) projects these into an online semantic belief map and intersects per-target similarity maps to localize regions where all objects likely co-exist, and (d) continuously validates candidate objects against the original constraints via an LVLM.}
+  \label{fig:overview_99}
+  \vspace{-0.5cm}
+\end{figure}
+
+% Fig. 1: Overview of the object searching process. From
+% a spatially-constrained navigation query given in natural
+% language, our system: (a) employs an LVLM module to
+% reduce the complex query into simpler spatial proximity
+% queries, (b) projects these targets into a reusable semantic
+% belief map to guide the search towards regions in the physical
+% space where these targets are more likely to co-exist, (c)
+% detects potential targets through open-set object detection,
+% and (d) continuously validates candidate objects against the
+% complex spatial query via visual inference of an LVLM.
+
+
+To enable robust object navigation, current robotics research focuses mainly on hybrid approaches with conventional metric map exploration (e.g., frontier-based search) where the search objective is based on semantic similarity from a lightweight contrastive vision-language model such as CLIP \cite{radford2021learning}. Such contrastive vision-language models differ from modern large vision-language models (LVLMs) by having a simpler text encoder and only outputting a similarity score for each image and text query. Nevertheless, for simple objects these are capable of directing robotic search towards semantically promising directions (e.g., a kitchen if you are looking for a coffee machine) while retaining the robustness properties of conventional map-based navigation.
+%To achieve reliable object navigation, much of current robotics research adopts hybrid approaches that combine conventional metric maps with semantic representations. In these approaches, lightweight VLMs such as CLIP \cite{clip} provide open-vocabulary embeddings that guide classical exploration and planning strategies (e.g., frontier-based navigation) during semantic object search.
+
+Initially, these approaches focused on single object queries \cite{yokoyama2024vlfm}. More recently, online semantic mapping has been proposed that maintains open-set semantic embedding vectors in the map, so that accumulated semantic information can be reused for multiple, consecutive search queries of single objects \cite{busch2025mapallrealtimeopenvocabulary}. However, neither of these handles queries with spatial relationship constraints, the gap DIV-Nav addresses.
+
+
+%semantic information can be re-used over multiple, consecutive object searches. \cite{busch2025mapallrealtimeopenvocabulary} embed open-set semantic vectors in the map such that they can be reused for future consecutive object searches. However, these to date do not support queries with spatial constraints between objects. 
+
+We present DIV-Nav, a real-time navigation system that bridges this gap by combining LVLM-based reasoning with online semantic mapping. Our framework utilizes a three-stage process: (1) Decomposing complex instructions into simpler proximity queries via an LVLM, (2) identifying regions where objects likely co-exist through a continuous-valued Intersection operation on semantic belief maps, and (3) Validating candidate regions in image space to confirm both object presence and spatial arrangements. This loop enables real-time semantic object navigation with complex spatial relationship queries in free-text form without requiring offline 3D reconstruction while maintaining real-time performance.
+
+
+The contributions of our work include:
+\begin{itemize}
+
+\item We propose a robust map-based method for online open-vocabulary object search with spatial constraints. By using an LVLM to decompose the constraints into individual object queries with relaxed proximity relationships, we show that these can be efficiently searched for online with a spatial-semantic belief map, and resulting candidates later verified against the original spatial constraint in image-space.
+
+%\item We introduce a semantic intersection operation (Eq. 1–2) to combine individual similarity maps from the decomposed object queries into a joint belief map, identifying regions where all queried objects are likely to co-exist. We further investigate how to incorporate this combined map into the frontier exploration objective of an online semantic mapping system, guiding active exploration toward spatially relevant regions without overly constraining the search before all objects have been observed.
+
+\item We introduce a semantic intersection operation for combining individual similarity maps from the decomposed object queries into a joint belief map, identifying regions where all queried objects are likely to co-exist. We investigate how to incorporate this combined map into the frontier exploration objective of an online semantic mapping system, guiding active exploration toward spatially relevant regions without overly constraining the search before all objects have been observed.
+
+\item We demonstrate the system's effectiveness through comprehensive evaluation on a public benchmark and via quantitative real-world experiments with a Boston Dynamics Spot robot across four indoor environments. We make the code available to the community.\footnote{We make the code available on acceptance.}
+
+\end{itemize}
+%
+%
+% \cite{busch2025mapallrealtimeopenvocabulary}
+

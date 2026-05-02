@@ -1,0 +1,286 @@
+\section{Results}
+%
+Our experiments were designed to answer two key questions: (1) Can our semantic intersection approach handle spatially-constrained navigation queries better than traditional zero-shot object-navigation approaches? (2) Can our method be successfully deployed on a real robot for natural language command search in real environments?
+%
+\subsection{Multi-Object Navigation in HSSD}
+%
+We evaluate DIV-Nav against several baselines on the MultiON challenge minival split. 
+Table~\ref{tab:cf_results_asr_progress_sr} presents our results compared to MOPA~\cite{raychaudhuri2024mopa}, IntelliGO Labs (the winning submission from the 2024 challenge)~\cite{multion2024}, and OneMap~\cite{busch2025mapallrealtimeopenvocabulary} provided with the primary target.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{l c c c | c c}
+\toprule
+Approach & SRAT $\uparrow$ & Pr $\uparrow$ & SR $\uparrow$ & FP ($\downarrow$) & TNF ($\downarrow$)\\
+\midrule
+MOPA~\cite{raychaudhuri2024mopa} & 0.05 & 0.02 & 0.00 & - & -\\
+IntelliGO Labs~\cite{multion2024} & 0.23 & 0.10 & 0.03 & - & -\\
+OneMap~\cite{busch2025mapallrealtimeopenvocabulary} & 0.24 & 0.10 & 0.03 & 0.76 & 0.0\\
+DIV-Nav (Ours) & \textbf{0.30} & \textbf{0.14} & \textbf{0.04} & 0.44 & 0.25\\
+\bottomrule
+\end{tabular}
+\caption{Comparison of navigation performance across Success Rate per Attempted Target (SRAT), Progress (Pr), and Success Rate (SR). To further understand different failure cases, we report the False Positive Rate (FP), where the agent called the FOUND action on a wrong target, and the Terminate-Not-Found Rate (TNF) where the agent terminates the search without calling the found action.}
+\label{tab:cf_results_asr_progress_sr}
+\end{table}
+
+DIV-Nav achieves the best performance across all metrics, with a 30\% improvement in SRAT over the baselines and a 40\% improvement in Progress. While absolute performance remains challenging due to the complexity of the benchmark, our approach demonstrates advantages in handling spatially-constrained queries.
+We further observe that our method reduces false positives compared to \cite{busch2025mapallrealtimeopenvocabulary}, which we attribute to our method being able to reason about spatial constraints, instead of just searching for the primary target.
+In contrast to that, \cite{busch2025mapallrealtimeopenvocabulary} might call the FOUND action on a target that matches the primary target, but does not satisfy the full constraint.
+
+
+The relatively low absolute performance across all methods can be attributed to several factors: (1) Low-resolution observations: The 256×256 RGB-D images limit detailed object recognition; (2) LVLM performance in simulation: Vision-language models show reduced effectiveness on the simple graphics used in the benchmark compared to real-world images; (3) Highly challenging queries: Using our complexity characterization from Section IV, the benchmark's hardest queries are predominantly fine-grained single-object descriptions (one target, zero spatial relationships) such as \textit{`Find the freestanding bath/shower mixer'} and \textit{`find the cream chair by Joanna Gaines'}, which challenge CLIP's fine-grained discrimination capacity rather than the spatial reasoning pipeline, and represent limitations of the underlying semantic map rather than the DIV-Nav framework itself. Lastly, our semantic map struggles with small or occluded objects in the feature space.
+
+Despite these challenges, our semantic intersection approach shows consistent improvements over baselines, validating our core hypothesis that decomposing complex spatial queries and combining similarity maps leads to better navigation performance.
+%
+%
+% \begin{table}[h]
+% \centering
+% \begin{tabular}{l c}
+% \toprule
+% Approach & Success Rate$\uparrow$ \\
+% \midrule
+% OneMap\cite{busch2025mapallrealtimeopenvocabulary}               & 6  \\
+% OneMap+ & 23 \\
+% Ours                & \textbf{31} \\
+% \bottomrule
+% \end{tabular}
+% \caption{Success rate comparison between OneMap, OneMap with multi-query, and our method.}
+% \label{tab:sr_comparison}
+% \end{table}
+
+\subsection{Real World Experiments}
+%
+
+
+\begin{figure}[ht]
+    \centering
+    % Top row
+    \vspace{0.2cm}
+    \begin{subfigure}[t]{0.2\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/scenes/scene_1_3.jpeg}
+        \vspace{-0.45cm}
+        \caption{The office waiting room.}
+        \vspace{0.15cm}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.2\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/scenes/scene_2_1.jpeg}
+        \vspace{-0.45cm}
+        \caption{The robotics lab.
+        % with a red car and a yellow ladder.
+        }
+        \vspace{0.15cm}
+    \end{subfigure}
+    % Bottom row
+    \begin{subfigure}[t]{0.2\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/scenes/scene_2_5.jpeg}
+        \vspace{-0.45cm}
+        \caption{The kitchen area.}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.2\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/scenes/scene_3_4.jpeg}
+        \vspace{-0.45cm}
+        \caption{The office lounge.}
+    \end{subfigure}
+%
+    \caption{Four real-world experiment scenes. We conducted 15 multi-object navigation episodes across these environments.}
+    \label{fig:realworld}
+\end{figure}
+
+We conducted 15 multi-object navigation episodes across four realistic environments as described in the evaluation setup. The environments are shown in Fig.~\ref{fig:realworld}. Table~\ref{tab:real_world} compares our method against \cite{busch2025mapallrealtimeopenvocabulary} on real-world navigation tasks.
+
+\begin{table}[h]
+\centering
+\vspace{6mm}
+\begin{tabular}{l c | c c}
+\toprule
+Approach & SR\,/\,\# Found ($\uparrow$)  & FP ($\downarrow$) & TNF ($\downarrow$) \\
+\midrule
+OneMap\cite{busch2025mapallrealtimeopenvocabulary} & 53\%\,/\,24 & 40\% & 6.66\%\\
+DIV-Nav (Ours) & \textbf{88\%}\,/\,\textbf{40} & 0\% & 11.11\% \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of real-world performance. Metrics: Success rate (SR) per object, number of objects found (\# Found), false positive rate (FP), and rate of attempts where the robot terminates the search without finding the object (TNF).}
+\label{tab:real_world}
+\vspace{-0.7cm}
+\end{table}
+
+Our system achieves an 88\% success rate, successfully finding 40 out of 45 total targets across all experimental runs. This represents a 66\% relative improvement over the OneMap baseline \cite{busch2025mapallrealtimeopenvocabulary} (and is statistically significant, 95\% Clopper-Pearson bounds).
+We further report the false positive rate (FP), which shows that \cite{busch2025mapallrealtimeopenvocabulary} fails a substantial number of attempts due to misidentifying wrong objects, which we attribute to it not accounting for the spatial relationships. As a consequence, \cite{busch2025mapallrealtimeopenvocabulary} might call the FOUND action on objects that match the primary object, but do not satisfy the spatial constraints, leading to false positives.
+We also observe significantly increased performance on real-world experiments for both methods, which we attribute to the challenges encountered in the benchmark that are not present in real-world.
+Moreover, the performance gap between \cite{busch2025mapallrealtimeopenvocabulary} and DIV-Nav is larger in real-world experiments, since the proportion of queries containing spatial relationships is larger, which requires the system to possess capabilities to take spatial constraints into account.
+The 11.11\% TNF rate has two contributing causes. First, LVLM validation occasionally rejects correct detections, as in the case of the red car in the robotics lab (Fig.~3b). Second, when a stated spatial relationship is factually unsatisfied in the environment, for instance when no television is present near any blue rug, $S_\mathrm{comb}$ (Eq.~1) never produces a high-scoring region satisfying both targets simultaneously. Note that while the maximum term in Eq.~1 still guides the robot toward the individually highest-scoring object, the subsequent LVLM validation will reject it as the spatial constraint remains unmet. Both cases result in a TNF outcome, and handling unsatisfiable spatial constraints remains an important direction for future work.
+
+While the quantitative gains in Tables I and II represent the combined framework, our real-world experiments highlight the distinct role of the Intersection module in driving search efficiency. Specifically, by identifying regions of proximity where sub-targets likely co-exist, the system creates a focused search area that allows the robot to bypass isolated object instances. This is evidenced by the \textit{`birthday robot'} task, where the robot was directly guided towards the intersection region rather than naively validating every detected instance of a robot or tree in the environment. 
+
+% \jesus{IGNORE THIS I WILL FIX IT IN A BIT
+% Failure cases:
+% Ours: 
+% the volleyball, small, occluded
+% the electric kettle, same, small and occluded
+% the red car (red robot), insane high similarity and yolo detected, but the validation never accepted it as a red car. 
+% a red chair: too many chairs in the space, sim map gets saturated, detection triggers for everything, validation never succeeds cause navigation sucks
+% }
+% \jesus{Onemap: orange plant, blue ottoman, yellow ladder
+% most spatial queries, as target called found without validating it was the correct targer (yellow ladder next to fire extinguisher as opposed to any other one in the scene
+% and same failures as ours, small occluded objects}
+% \jesus{full list of targets:
+% Toilet, 2. Yellow ladder, 3. Fire extinguisher, 4. Orange plant, 5. Blue ottoman, 6. Grey ladder, 7. Electric kettle, 8. Potted plant, 9. Volleyball, 10. Cream stool, 11. Black office chair, 12. Refrigerator, 13. Television, 14. Ottoman in the kitchen, 15. Backpack in the office chair, 16. Red car, 17. Ladder behind the white box, 18. Christmas tree next to the robot, 19. Blue robot, 20. Blue sofa, 21. Electric kettle in the stool, 22. Man on the green sweater, 23. Red chair, 24. Black chair, 25. Gamer chair, 26. Coffee in the table, 27. Potted plant hidden in a chair, 28. Robot with his Christmas tree.}%
+%%
+%
+
+
+For one of the experiments in the environment depicted in Fig.~\ref{fig:realworld} (d), we provide the system with the query: \textit{`Find me the birthday robot with his Christmas tree'}.
+In the experiment, the system correctly: (1) \textbf{Decomposes the query}: Identifies \textit{`robot'}, \textit{`Christmas tree'}, and their proximity relationship; (2) \textbf{Builds combined similarity map}: Creates intersection regions where both objects are likely to co-exist; and (3) \textbf{Validates spatially}: Confirms both the presence of individual objects and their spatial relationship through LVLM reasoning.
+
+To illustrate the capability of our value intersection scoring module to highlight specific object instances based on spatial proximity, Fig.~\ref{fig:fig_4} shows data collected during this experiment. We compute similarity maps for the queries: \textit{`plant'} and \textit{`robot'},  (Fig.~\ref{fig:fig_4} (a) and (b)) and the corresponding value intersection score (Fig.~\ref{fig:fig_4} (c)).
+
+% for the command: \textit{``Find me the birthday robot with his Christmas tree.''}
+
+
+
+%%%%
+%
+% \begin{figure}[ht]
+%     \centering
+%     % Top row
+%     \begin{subfigure}[t]{0.235\textwidth}
+%         \centering
+%         \includegraphics[width=\textwidth]{figures/scenes/scene_3_2.jpeg}
+%         \caption{Presence of several different plants and a different robot}
+%     \end{subfigure}
+%     \begin{subfigure}[t]{0.235\textwidth}
+%         \centering
+%         \includegraphics[width=\textwidth]{figures/scenes/scene_3_4.jpeg}
+%         \caption{Overview of the experiment scene}
+%     \end{subfigure}
+
+%     % Bottom row
+%     \begin{subfigure}[t]{0.235\textwidth}
+%         \centering
+%         \includegraphics[width=\textwidth]{figures/RealWorldPlant.png}
+%         \caption{Similarity map plant}
+%     \end{subfigure}
+%     \begin{subfigure}[t]{0.235\textwidth}
+%         \centering
+%         \includegraphics[width=1.01\textwidth]{figures//scenes/christmas_birthday.png}
+%         \caption{Successfully found the correct target}
+%     \end{subfigure}
+
+%     % \begin{subfigure}[t]{0.235\textwidth}
+%     %     \centering
+%     %     \includegraphics[width=\textwidth]{figures/RealWorldRobot.png}
+%     %     \caption{Similarity map robot}
+%     % \end{subfigure}
+%     % \begin{subfigure}[t]{0.235\textwidth}
+%     %     \centering
+%     %     \includegraphics[width=\textwidth]{figures/RealWorldJoint.png}
+%     %     \caption{Joint Similarity}
+%     % \end{subfigure}
+
+%     \caption{A successful real-world navigation task.\timon{This figure will be improved}}
+%     \label{fig:christmass_bd}
+% \end{figure}
+
+% \setlength{\fboxrule}{0.8pt}  % Thicker border (default is 0.4pt)
+% \setlength{\fboxsep}{0pt}     % Remove padding - border touches image edges
+
+% \begin{figure}[ht]
+%     \centering
+%     \begin{subfigure}[t]{0.15\textwidth}
+%         \centering
+%         \fbox{\includegraphics[width=0.99\textwidth]{figures/RealWorldRobotRot.png}}
+%         \caption{Similarity map for query "robot"}
+%     \end{subfigure}%
+%     \hfill
+%     \begin{subfigure}[t]{0.15\textwidth}
+%         \centering
+%         \fbox{\includegraphics[width=0.99\textwidth]{figures/RealWorldPlantRot.png}}
+%         \caption{Similarity map for query "plant".}
+%     \end{subfigure}%
+%     \hfill
+%     \begin{subfigure}[t]{0.15\textwidth}
+%         \centering
+%         \fbox{\includegraphics[width=0.99\textwidth]{figures/RealWorldJointRot.png}}
+%         \caption{Joint similarity map}
+%     \end{subfigure}
+%     \caption{Similarity maps of real world experiments.}
+%     \label{fig:christmass_bd}
+% \end{figure}
+
+% \setlength{\fboxrule}{0.6pt}  % Thicker border 
+% \setlength{\fboxsep}{0pt}     % Remove padding
+
+% \begin{figure}[ht]
+%     \centering
+%     % Top row - 2 subfigures
+%     \begin{subfigure}[t]{0.236\textwidth}
+%         \centering
+%         \includegraphics[width=\textwidth]
+%         {figures/scenes/tree_bbox2.png}
+%         %\vspace{-0.45cm}
+%         \caption{Detection for: \textit{``Find me the birthday robot with his Christmas tree''}.}
+%     \end{subfigure}%
+%     \hfill
+%     \begin{subfigure}[t]{0.2435\textwidth}
+%         \centering
+%         \includegraphics[width=\textwidth]
+%         {figures/scenes/false_bbox.png}
+%         %\vspace{-0.45cm}
+%         \caption{Presence of several different plants and a different robot.}
+%     \end{subfigure}
+    
+%     %\vspace{0.2cm} % Add some vertical space between rows
+    
+%     % Bottom row - 3 subfigures (your existing ones)
+%     \begin{subfigure}[t]{0.154\textwidth}
+%         \centering
+%         \fbox{\includegraphics[width=0.99\textwidth]{figures/RWRobot_bbox.png}}
+%         \vspace{-0.45cm}
+%         \caption{Similarity map for query: \textit{``robot''}.}
+%         \vspace{0.15cm}
+%     \end{subfigure}%
+%     \hfill
+%     \begin{subfigure}[t]{0.154\textwidth}
+%         \centering
+%         \fbox{\includegraphics[width=0.99\textwidth]{figures/scenes/RWPlant_bbox.png}}
+%         \vspace{-0.45cm}
+%         \caption{Similarity map for query: \textit{``plant''}.}
+%         \vspace{0.15cm}
+%     \end{subfigure}%
+%     \hfill
+%     \begin{subfigure}[t]{0.154\textwidth}
+%         \centering
+%         \fbox{\includegraphics[width=0.99\textwidth]{figures/RWJoint_bbox.png}}
+%         \vspace{-0.45cm}
+%         \caption{Value intersection score for queries: \textit{``robot''} and \textit{``plant''}.}
+%         \vspace{0.15cm}
+%     \end{subfigure}
+%     \caption{Real World Similarity maps}
+%     \label{fig:christmass_bd}
+% \end{figure}
+
+
+\begin{figure}[t]
+    \centering
+    \vspace{6mm}
+    % \vspace{0.2cm}
+    \includegraphics[width=0.4\textwidth]{figures/bbox_img.png}
+    \vspace{-0.2cm}
+    \caption{Data of a real world experiment: (top) RGB frames, (a) similarity map for query \textit{`plant'} , (b) similarity map for query \textit{`robot'} (c) and the resulting map of value intersection scores.}
+    \vspace{-0.7cm}
+    \label{fig:fig_4}
+\end{figure}
+
+We identified two primary failure modes in our real-world experiments. First, \textbf{small or hidden objects}: Objects like a volleyball hidden in the waiting room or an electric kettle on a shelf failed to be detected due to limited visibility or small size in the semantic map's feature space. Second, \textbf{LVLM validation failures}: In some cases, objects with high similarity scores in the semantic map failed LVLM validation. For example, the red car in the robotics lab (Fig.~\ref{fig:realworld}b) was correctly mapped but incorrectly rejected during the visual validation step.
+
+
+% Finally, we added two rounds of demand-driven instructions to the navigation experiments, where the robot was given \textit{I am on fire! Help me!}, and \textit{I am bored, find me something to play with} as navigation commands. In these cases the robot successfully identified proper navigation targets [A ball, A game] and [A fire extinguisher, an emergency kit]. This can be seen  \finn{What do we do with this? We don't have numbers for this, so will we add qualitative examples?}
+
+
+
+
+
