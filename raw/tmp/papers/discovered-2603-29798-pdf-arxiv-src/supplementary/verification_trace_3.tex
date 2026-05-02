@@ -1,0 +1,54 @@
+
+\clearpage
+\subsubsection*{Report \#3: Adult in LivingDiningRoom-8799}
+
+
+\begin{table}[htbp]
+\centering
+\begin{minipage}[c]{0.45\textwidth}
+    \raggedright
+    \textbf{Scene:} \texttt{LivingDiningRoom-8799} \\ [0.6em]
+    \includegraphics[width=\textwidth]{supplementary/figures/qualitative/report_3.pdf}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.5\textwidth}
+    \raggedright
+    \textbf{Agent:} \textsc{adult} \\[1.2em]
+    \textbf{Task:} ``Retrieve an item from the bookshelf, walk to the armchair and sit down, then place the item on the corner side table.''
+\end{minipage}
+\end{table}
+
+
+\paragraph{Overall Success:} \fail
+
+\paragraph{Execution Trace:}
+\begin{enumerate}
+\item \textbf{Step 1:} (\texttt{navigate\_to}, \texttt{bookshelf}) [ID: 0] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\item \textbf{Step 2:} (\texttt{pickup\_from}, \texttt{bookshelf}) [ID: 0] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+    \item \texttt{is\_Reachable}: \textcolor{green!70!black}{Pass} - \textit{Object is reachable. Required distance: 0.21m, Agent's reach: 0.70m.}
+\end{itemize}
+\item \textbf{Step 3:} (\texttt{navigate\_to}, \texttt{armchair}) [ID: 5] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\item \textbf{Step 4:} (\texttt{sit\_on}, \texttt{armchair}) [ID: 5] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\item \textbf{Step 5:} (\texttt{release\_on}, \texttt{corner\_side\_table}) [ID: 6] --- \textcolor{red}{\textbf{FAIL}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{red}{Fail} - \textit{Agent and target zones are in different, disconnected walkable areas (Agent area: 1, Target areas: [0 2]).}
+    \item \texttt{is\_Reachable}: \textcolor{red}{Fail} - \textit{Object not reachable. Required distance: 0.78m, exceeds Agent's reach: 0.70m.}
+\end{itemize}
+\end{enumerate}
+
+
+\begin{tcolorbox}[boxrule=0.5pt, colframe=cvprblue, sharp corners, left=2mm, right=2mm, top=2mm, bottom=2mm, title=\textbf{Actionable Insight}]
+The plan fails because the agent cannot \texttt{release\_on} the \texttt{corner\_side\_table} after sitting on the armchair. The primary issue is a lack of connectivity; the agent is located in a disconnected walkable area from the table's interaction zones. Furthermore, even if the agent could approach, the table remains physically unreachable at a distance of 0.78m, which exceeds the agent's 0.70m reach limit.
+\end{tcolorbox}
+\vspace{2em}

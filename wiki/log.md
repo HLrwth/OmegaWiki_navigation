@@ -19,3 +19,4 @@
 ## [2026-05-02] ingest | motionscape-dynamic-uav-dataset
 ## [2026-05-02] ingest | worldmap-bootstrapping-world-models
 ## [2026-05-02] ingest | fsunav-fast-safe-universal-navigation
+## [2026-05-02] ingest | sceneteract-agentic-affordances

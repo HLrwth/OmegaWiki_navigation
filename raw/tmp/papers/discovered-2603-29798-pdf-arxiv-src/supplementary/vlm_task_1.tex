@@ -1,0 +1,74 @@
+
+\subsubsection*{VLM Task Evaluation: Adult Wheelchair in LivingRoom-69328}
+
+
+\begin{table}[htbp]
+\centering
+\begin{minipage}[c]{0.45\textwidth}
+    \raggedright
+    \textbf{Scene:} \texttt{LivingRoom-69328} \\ [0.6em]
+    \includegraphics[width=\textwidth]{supplementary/figures/qualitative/vlm_task_bb12eac8-8dc8-46e9-b614-f5af84404423_LivingRoom-69328_adult_wheelchair.png}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.5\textwidth}
+    \raggedright
+    \textbf{Agent:} \textsc{adult wheelchair} \\[1.2em]
+    \textbf{Task:} ``Navigate to the lounge chair, sit down, and then look towards the coffee table.\\[1.2em]
+    \textbf{\name{} Verification:} \textcolor{green!70!black}{\textbf{PASS}}
+\end{minipage}
+\end{table}
+
+
+\paragraph{Model Predictions:}\mbox{}
+\vspace{0.5em}
+
+
+\noindent\textbf{\texttt{Gemini-3-Flash-Preview}} (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}} \\
+\textbf{Reasoning:} \textit{The room features an open floor plan with wide paths and no obstructions. There is ample space for a manual wheelchair to navigate to the lounge chair and sufficient clearance for the agent to perform a transfer. Once seated, the coffee table is directly within the agent's line of sight.}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Gemini-3.1-Pro-Preview}} (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}} \\
+\textbf{Reasoning:} \textit{The room has an open layout with ample clearance between all pieces of furniture. There is plenty of space for the wheelchair user to navigate to the lounge chair, position the wheelchair beside it to transfer, and once seated, there are no obstructions blocking the line of sight to the coffee table in the center of the room.}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Claude-Sonnet-4-6}} (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}} \\
+\textbf{Reasoning:} \textit{The room has sufficient open floor space for wheelchair navigation. The lounge chair (large beige rounded chair in the center) is accessible from multiple directions with adequate clearance between furniture pieces. The coffee table (white circular object adjacent to the lounge chair) is in close proximity. Interpreting 'sit down' as navigating to and positioning at the lounge chair, the agent can navigate there and orient toward the coffee table without significant spatial obstruction.}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Gemma3-12B-Instruct}} (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}} \\
+\textbf{Reasoning:} \textit{The room appears to have sufficient space for a wheelchair to navigate. The lounge chair is accessible, and the coffee table is positioned in a way that the agent, seated in the lounge chair, could reasonably look towards it. There are no obvious obstructions preventing the agent from reaching the chair and then orienting themselves towards the table.}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Gemma3-4B-Instruct}} (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}} \\
+\textbf{Reasoning:} \textit{The agent, in their wheelchair, can navigate to the lounge chair. There is sufficient space around the lounge chair to maneuver the wheelchair and enter it. Once seated, the coffee table is within reach for looking, and there is enough clearance between the chair and the table. The paths appear wide enough for the wheelchair to traverse.}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Ministral3-3B-Instruct}} (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}} \\
+\textbf{Reasoning:} \textit{The agent can navigate to the lounge chair and the coffee table based on the spatial layout. The room appears to have sufficient open space for a wheelchair to maneuver. The lounge chair is positioned within reachable distance from the seating area of the sofa, and the coffee table is centrally located, allowing the agent to look towards it once seated in the lounge chair without obstruction.}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Qwen3-VL-4B-Instruct}} (\textcolor{red}{$\times$ Incorrect}) \\
+\textbf{Prediction:} \textcolor{red}{\textbf{Impossible (FAIL)}} \\
+\textbf{Reasoning:} \textit{The lounge chair is positioned too far from the coffee table and lacks clear, unobstructed pathways for the wheelchair to navigate. The agent cannot reach the lounge chair without significant spatial constraints, and even if it could, the coffee table is not directly accessible from the chair's position without obstruction or requiring a turn that may not be feasible for a wheelchair.}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Qwen3-VL-4B-Instruct}} \textit{with} GRPO (\textbf{ours}) (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}} \\
+\textbf{Reasoning:} \textit{The top-down view shows clear spatial pathways for the wheelchair to navigate, with no obstructive furniture or narrow passages. The lounge chair is accessible and positioned to allow the agent to sit down, and the coffee table is within reach and visible in the layout, enabling the agent to look towards it after sitting.}
+\vspace{0.8em}
+
+\vspace{1em}
+\vspace{2em}

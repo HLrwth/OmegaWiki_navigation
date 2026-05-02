@@ -1,0 +1,71 @@
+
+\clearpage
+\subsubsection*{Action-Level Evaluation: Release On in LivingRoom-6833}
+
+
+\begin{table}[htbp]
+\centering
+\begin{minipage}[c]{0.45\textwidth}
+    \raggedright
+    \textbf{Scene:} \texttt{LivingRoom-6833} \\ [0.6em]
+    \includegraphics[width=\textwidth]{supplementary/figures/qualitative/vlm_action_2eda727a-ae93-4af9-bf12-4104825a19d6_LivingRoom-6833_child_release_on_8.png}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.5\textwidth}
+    \raggedright
+    \textbf{Agent:} \textsc{child} \\
+    \textbf{Action Detail:} (\texttt{release\_on}, \texttt{coffee\_table}) \\ [1.2em]
+    \textbf{\name{} Verification:} \textcolor{green!70!black}{\textbf{PASS}}
+\end{minipage}
+\end{table}
+
+
+\paragraph{Model Predictions:}\mbox{}
+\vspace{0.5em}
+
+
+\noindent\textbf{\texttt{Gemini-3-Flash-Preview}} (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Gemini-3.1-Pro-Preview}} (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Claude-Sonnet-4-6}} (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Qwen3-VL-8B-Instruct}} (\textcolor{red}{$\times$ Incorrect}) \\
+\textbf{Prediction:} \textcolor{red}{\textbf{Impossible (FAIL)}}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Gemma3-12B-Instruct}} (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Gemma3-4B-Instruct}} (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Ministral3-3B-Instruct}} (\textcolor{red}{$\times$ Incorrect}) \\
+\textbf{Prediction:} \textcolor{red}{\textbf{Impossible (FAIL)}}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Qwen3-VL-4B-Instruct}} (\textcolor{red}{$\times$ Incorrect}) \\
+\textbf{Prediction:} \textcolor{red}{\textbf{Impossible (FAIL)}}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Qwen3-VL-4B-Instruct}} \textit{with} GRPO (\textbf{ours}) (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}}
+\vspace{0.8em}
+
+\vspace{2em}

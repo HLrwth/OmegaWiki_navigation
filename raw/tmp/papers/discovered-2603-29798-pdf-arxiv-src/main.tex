@@ -1,0 +1,518 @@
+\documentclass[runningheads]{llncs}
+
+ 
+\usepackage{eccv}
+\usepackage[width=122mm,left=12mm,paperwidth=146mm,height=193mm,top=12mm,paperheight=217mm]{geometry}
+
+
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+
+
+\usepackage{eccvabbrv}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+
+\usepackage[accsupp]{axessibility}  %
+
+\usepackage{xcolor}
+\newcommand{\todo}[1]{{\color{red}[#1]}}
+
+
+\usepackage{hyperref}
+
+\usepackage{orcidlink}
+
+\usepackage{algorithm}
+\usepackage{algpseudocodex}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{ragged2e}
+\usepackage[table]{xcolor}
+\newcommand{\green}[1]{{\color{teal}#1}}
+\newcommand{\Step}[1]{\Circled{\small$#1$}}
+\usepackage{circledsteps}
+\usepackage{bbm}
+
+\newcommand{\name}{SceneTeract}
+
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable} %
+\usepackage{enumitem}
+\usepackage{tikz}
+
+\makeatletter
+\newcommand{\simpletableofcontents}{%
+  \@starttoc{toc}%
+}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+                       {-18\p@ \@plus -4\p@ \@minus -4\p@}%
+                       {0.1px}%
+                       {\normalfont\normalsize\bfseries}}
+\makeatother
+\newcommand{\authcount}[1]{}
+
+\begin{document}
+
+\let\oldaddcontentsline\addcontentsline
+\renewcommand{\addcontentsline}[3]{}
+
+\title{SceneTeract: Agentic Affordances} 
+
+\titlerunning{\name{}: Functional Affordances in 3D Scenes and VLMs}
+
+\author{Léopold~Maillard\inst{1,2,\ast} \and
+Francis~Engelmann\inst{3,4} \and
+Tom~Durand\inst{2} \and
+Boxiao~Pan\inst{3} \and
+Yang~You\inst{3} \and
+Or~Litany\inst{5,6} \and
+Leonidas~Guibas\inst{3} \and
+Maks~Ovsjanikov\inst{1}
+}
+
+\authorrunning{L.~Maillard et al.}
+
+
+
+\institute{
+  \textsuperscript{1}École Polytechnique\qquad
+  \textsuperscript{2}Dassault Systèmes\qquad
+  \textsuperscript{3}Stanford University\\
+  \textsuperscript{4}USI Lugano\qquad
+  \textsuperscript{5}Technion\qquad
+  \textsuperscript{6}NVIDIA\\
+  \vspace{0.5em}
+  \scriptsize\inst{\ast}Work done during a research visit to Stanford University\\
+  \vspace{1em}
+  \small\url{https://sceneteract.github.io/}
+}
+
+
+\maketitle
+
+\begin{abstract}
+  Embodied AI depends on interactive 3D environments that support meaningful activities for diverse users, yet assessing their functional affordances remains a core challenge. We introduce \name{}, a framework that verifies 3D scene functionality under agent-specific constraints. Our core contribution is a \emph{grounded} verification engine that couples high-level semantic reasoning with low-level geometric checks. \name{} decomposes complex activities into sequences of atomic actions and validates each step against accessibility requirements (\eg, reachability, clearance, and navigability) conditioned on an embodied agent profile, using explicit physical and geometric simulations. We deploy \name{} to perform an in-depth evaluation of (i) synthetic indoor environments, uncovering frequent functional failures that prevent basic interactions, and (ii) the ability of frontier Vision-Language Models (VLMs) to reason about and predict functional affordances, revealing systematic mismatches between semantic confidence and physical feasibility even for the strongest current models. Finally, we leverage \name{} as a reward engine for VLM post-training, enabling scalable distillation of geometric constraints into reasoning models. We release the \name{} verification suite and data to bridge perception and physical reality in embodied 3D scene understanding.
+  \keywords{3D Scene Understanding \and Embodied AI \and Vision-Language Planning \and Geometric Grounding \and Affordance Diagnostic}
+\end{abstract}
+
+
+\section{Introduction}
+\label{sec:intro}
+
+\begin{figure}[t]
+\includegraphics[width=\textwidth]{figures/teaser-alt.pdf}
+\caption{We introduce \name{}, a verification engine that, given a 3D scene, an embodied agent profile, and a target activity, decomposes the task into atomic actions and validates each step with explicit geometric and physical checks, producing fine-grained feasibility diagnostics. We deploy this pipeline for three applications: auditing synthetic 3D scenes, benchmarking frontier VLMs on embodiment-aware functional reasoning, and providing reward signals for post-training a VLM in order to improve its reasoning capabilities.}
+\label{fig:teaser}
+\end{figure}
+
+The ability to interact with complex 3D environments is a fundamental requirement across multiple domains, from embodied AI and robotics simulation to virtual reality and game design~\cite{survey}. Recently, this area has advanced rapidly with the emergence of large-scale 3D indoor datasets~\cite{3dfront,hypersim,hm3d} that have fueled both generative modeling for synthetic environments~\cite{atiss,diffuscene,debara} and 3D reconstruction methods~\cite{mao2025spatiallm,huang2025litereality}, substantially expanding the availability of furnished virtual scenes. In this context, Vision-Language Models (VLMs) have become increasingly central for perception and commonsense reasoning, providing flexible semantic priors for scene interpretation~\cite{yang2025thinking}, object-use inference~\cite{yu2025seqafford}, and open-ended task understanding~\cite{layoutgpt,holodeck}. For example, such models can infer that \emph{making tea} requires a mug, that a table is a plausible placement surface, and that the preparation involves interacting with multiple objects in sequence.
+
+Yet, despite these rapid advances, a key limitation persists across the spatial AI pipeline: functional feasibility (\eg, \emph{is the mug reachable for a ten-year-old child?}) in 3D scenes is still rarely verified explicitly beyond object-level physical checks~\cite{physcene}. Evaluation remains dominated by perceptual metrics (\eg, FID~\cite{fid}) and semantic alignment scores~\cite{sceneeval}, which do not measure whether a scene actually supports interaction. As a result, environments that \textit{look} convincingly can fail under physical constraints due to issues such as having blocked doorways, unreachable objects, obstructed interactive elements, or infeasible navigation paths. A similar gap appears in VLMs: although they excel at broad semantic interpretation and commonsense reasoning, they often fail to diagnose physical or structural problems~\cite{daxberger2025mm,ramakrishnan2024does}, revealing a mismatch between high-level semantic confidence and physically grounded spatial understanding.
+
+Addressing this requires an in-depth investigation of \textit{agent-aware functional feasibility} or affordance. Crucially, affordance is not an intrinsic property of a scene but a relational one, conditioned on the embodied capabilities of the agent~\cite{gibson2014ecological}. For example, an environment functional for a standing adult may be fundamentally inaccessible to a wheelchair user. Therefore, rigorous verification of functionality must take into account diverse physical constraints, such as height, reach radius, and locomotion mode, and treat them as critical components in the assessment process.
+
+Evaluating open-ended 3D scene functionality is challenging because it requires both high-level semantic reasoning and precise physical validation. To bridge this gap, we introduce \name{}, a grounded verification engine that determines whether a target activity is physically executable in a multi-object 3D scene for a given embodied agent profile. \name{} decomposes the target activity (\eg, \emph{prepare a cup of tea and then watch TV}) into \emph{atomic} actions (\ie, single-step interaction units), then grounds each step with explicit geometric checks under embodiment-aware constraints (\eg, navigability, interactability, and clearance). Rather than returning only a global feasibility judgment, \name{} produces granular diagnostics that help to identify \textit{precise} failure modes in the environment.
+
+We demonstrate the utility of \name{} in three complementary settings. First, for \emph{scene auditing}, we evaluate synthetic indoor 3D environments and show that visually plausible scenes can fail to respect basic physical and accessibility constraints across agent profiles. Second, for \emph{VLM auditing}, we use grounded labels produced by our verifier to benchmark frontier VLMs on functional feasibility evaluation, yielding a challenging benchmark for spatial reasoning. Third, for \emph{VLM improvement}, we use \name{} as a reward engine for reinforcement learning, where our verification outcomes provide scalable supervision for post-training and, as we demonstrate, improve grounded functional reasoning. Together, these results show that \name{} provides a single framework for diagnosing and improving functional affordances in both 3D scenes and multimodal reasoning systems. 
+
+To summarize, our main contributions, illustrated in Figure~\ref{fig:teaser}, are threefold:
+
+\begin{enumerate}
+  \item \textbf{Activity decomposition and planning.} We introduce a VLM-guided planning framework that decomposes open-ended human activities into sequences of executable atomic actions.
+  \item \textbf{Agent-aware geometric grounding.} We develop an agent-conditioned verification engine that evaluates the feasibility of each action in a 3D scene using precise geometric checks (\eg, navigability, reachability, and clearance) under explicit agent profiles (\eg, height, reach radius, locomotion mode).
+  \item \textbf{Unified deployment across evaluation and training.} We apply \name{} as a single verification engine for scene auditing, VLM functional judgment benchmarking, and reinforcement-learning reward supervision, showing that its granular reports support both failure diagnosis and downstream model improvement.
+\end{enumerate}
+
+
+\section{Related Work}
+
+\paragraph{\textbf{Indoor 3D Scenes and Synthesis Methods}}
+
+Large-scale indoor 3D datasets\cite{3dfront,hypersim,hm3d} have enabled both realistic simulation in virtual environments~\cite{ai2thor,shen2021igibson,savva2019habitat} and rapid progress in data-driven scene synthesis methods~\cite{atiss,diffuscene,debara}. To improve the practicality of synthesized environments, some approaches inject targeted physical priors (\eg, object spacing, collision, ergonomic, and structural preferences) as optimization costs that guide scene composition~\cite{layoutenhancer,kan2018automatic,vitsas2020illumination}. Other methods guide the generation of spatial configurations from specific human motion sequences~\cite{ye2022scene,yi2023mime,hong2024human, li2024physics}, an approach that is rigid and difficult to scale. However, modeling open-ended \emph{activities} remains limited, and these behaviors are difficult to capture using purely data-driven methods or heuristics. This leaves a key gap for embodied AI, where reliability depends on explicit, agent-aware functional verification.
+
+\paragraph{\textbf{Evaluating 3D Environments.}}
+
+Evaluation of 3D scenes is still largely driven by perceptual proxies such as FID~\cite{fid}, KID~\cite{kid}, and Scene Classification Accuracy (SCA)~\cite{ritchie2019fast}, as well as global semantic alignment measures based on CLIP~\cite{clipscore}. These metrics are generally computed on 2D renderings, leading to a significant loss of spatial and geometric context. Additionally, methods often report indicators of local physical realism, such as rates of overlapping, out-of-bound, or symmetric objects~\cite{legonet, debara, physcene}. In contrast, adjacent vision domains have increasingly adopted holistic benchmarks designed around downstream utility, such as VBench for video generation~\cite{vbench}, MVGBench for multi-view synthesis~\cite{mvgbench}, and WorldScore for world modeling~\cite{worldscore}. For multi-object 3D environments, SceneEval~\cite{sceneeval} is an early step in this direction: it evaluates text-conditioned scene synthesis with explicit fidelity metrics and physical plausibility checks. However, it does not directly evaluate whether a specific agent can execute open-ended, multi-step activities under embodiment constraints. Since supporting activities is the end goal of indoor 3D environments, we argue that verification with respect to the intended embodied user should be prioritized.
+
+\paragraph{\textbf{VLMs in Planning and Physical Reasoning.}}
+
+General-purpose VLMs have advanced rapidly and now exhibit strong capabilities in perception, open-ended scene understanding, and generation~\cite{gemini,yang2025thinking,yu2025seqafford,holodeck,idesign}. These models are especially effective when tasks are driven by rich semantic priors, including high-level action planning~\cite{huang2022language,ahn2022can} and affordance inference~\cite{corsetti2025functionality,yu2025seqafford,qian2024affordancellm}. However, a persistent gap remains in physical and spatial grounding: VLMs can still produce confident but physically infeasible judgments in 3D settings~\cite{daxberger2025mm,chen2024spatialvlm}. In this context, recent post-training and reinforcement-learning strategies have begun to target spatial and functional reasoning more directly~\cite{pan2026metaspatial,wang2025affordance}. Yet, these methods focus on general spatial understanding or object-level affordance grounding, without considering a specific embodied agent or verifying feasibility at the activity level. In contrast, we use an agent-aware geometric verifier as a GRPO reward signal~\cite{shao2024deepseekmath}, distilling the relational nature of 3D affordance directly into VLM reasoning.
+
+\paragraph{\textbf{Grounding for 3D and Spatial Tasks.}}
+
+Recent work increasingly follows a hybrid paradigm for spatial intelligence: VLMs provide broad semantic interpretation, while specialized modules enforce spatial and physical consistency~\cite{mover,fireplace,mobiagent}. Among them, MoVer~\cite{mover} introduces a verification pipeline that validates and repairs generated graphics animations under spatio-temporal constraints. Closer to our setting, FirePlace~\cite{fireplace} targets 3D object placement in indoor scenes by combining multimodal commonsense priors with explicit geometric refinement and constraint solving, directly coupling semantic plausibility with scene-level physical feasibility. \name{} extends this hybrid paradigm to agent-aware, activity-level verification, grounding each step of an open-ended plan against the physical constraints of a target user.
+
+
+\section{Method}
+
+\begin{figure}[t]
+\includegraphics[width=\textwidth]{figures/pipeline_large.pdf}
+\caption{Overview of the \name{} verification framework. Given an input 3D scene \((\mathcal{S})\), embodied agent profile \((\mathcal{A})\), and target activity \((\mathcal{T})\), a VLM planner \((\Phi)\) decomposes the activity into atomic actions, which are then checked by a 3D verifier \((\Psi)\) for geometric feasibility assessment. The pipeline returns a fine-grained affordance report \((\mathcal{R})\) with step-level pass/fail diagnostics. This enables multiple downstream applications (Section~\ref{sec:method-application}), including scene auditing, VLM benchmarking, and training-time reward supervision.}
+\label{fig:pipeline}
+\end{figure}
+
+
+In this section, we detail the \name{} verification engine, illustrated in Figure~\ref{fig:pipeline}, which, by decoupling semantic planning from geometric verification, combines the open-vocabulary reasoning of VLMs with the precision of geometric 3D simulation tools. Given an input 3D scene, an agent profile and a target activity, our goal is to infer a detailed report on the \textit{feasibility assessment} of the target activity with the geometric and physical reasons behind it.
+
+\subsection{Task-Agent-Scene Input Triplet}
+
+
+We define the verification context as an input triplet \(\mathcal{I} = \langle \mathcal{T}, \mathcal{A}, \mathcal{S} \rangle\) composed of the activity description \(\mathcal{T}\), the agent profile \(\mathcal{A}\) and the scene representation \(\mathcal{S}\). First, \(\mathcal{T}\) consists in a natural language prompt describing a high-level embodied intent (\eg, \textit{retrieve the book from the upper shelf}). Unlike approaches that assume a generic observer~\cite{sceneeval}, we explicitly model the agent-specific component through an embodied profile, \(\mathcal{A}\). We treat the agent not as a disembodied camera but as a parameterized physical entity:
+\begin{equation}
+  \mathcal{A} = \langle w_{\text{clear}}, h_{\text{eye}}, h_{\text{arm}}, r_{\text{arm}}, m_{\text{loco}} \rangle.
+\end{equation}
+\noindent Here $w_{\text{clear}}$ denotes the clearance width required for collision-free navigation, $h_{\text{eye}}$ the eye level for visibility checks, $h_{\text{arm}}$ and $r_{\text{arm}}$ are respectively the vertical origin (\ie, shoulder height) and radial bound of the manipulation envelope, and $m_{\text{loco}} \in \{\text{walk}, \text{wheel}\}$ the locomotion constraints. Finally, the agent acts within the 3D scene representation, denoted as \(\mathcal{S} = \langle \mathcal{O}, \mathcal{G} \rangle\). Here, \(\mathcal{G}\) represents the scene geometry and navigable surfaces, while \(\mathcal{O} = \{o_1, \dots, o_N\}\) is a set of objects, each defined by its semantic class, 3D bounding box, and mesh geometry.
+
+
+\subsection{Task Decomposition Interface}
+
+\begin{table}[b]
+\centering
+\caption{\textbf{The \name{} Action Families.} We classify atomic actions into four functional families which dictate the sequence of geometric property checks required for geometric feasibility verification, as detailed in Table~\ref{tab:interface_integrated}.}
+\label{tab:action_taxonomy}
+{\setlength{\tabcolsep}{7pt}%
+\resizebox{0.6\columnwidth}{!}{%
+\begin{tabular}{l l l}
+\toprule
+\textsc{\textbf{Symbol}} & \textsc{\textbf{Family}} & \textsc{\textbf{Included Atomic Actions}} \\
+\midrule
+$\mathbb{A}_{\text{m}}$ & Mobility & \texttt{NavigateTo}, \texttt{SitOn}, \texttt{LieOn} \\
+$\mathbb{A}_{\text{c}}$ & Contact & \texttt{Toggle}, \texttt{PickUpFrom}, \texttt{ReleaseOn} \\
+$\mathbb{A}_{\text{h}}$ & Handling & \texttt{Open}, \texttt{Close}, \texttt{PutIn}, \texttt{TakeOutOf} \\
+$\mathbb{A}_{\text{p}}$ & Perception & \texttt{LookAt} \\
+\bottomrule
+\end{tabular}%
+}}
+\end{table}
+
+Our framework is built on two core intuitions about embodied interaction:
+
+\begin{enumerate}
+  \item \textbf{Hierarchical decomposition:} complex indoor activities can be decomposed into sequences of simple, \textit{atomic} agent-object interactions. Leveraging the semantic reasoning capabilities of VLMs, we plan these activities using a fixed, closed-vocabulary library of atomic actions.
+  \item \textbf{Agent-aware geometric feasibility grounding:} the success of any \textit{atomic} action depends on satisfying a finite set of physical and spatial constraints. We formalize these constraints as boolean properties and verify them using explicit 3D geometric tools, ensuring that agent-specific limitations are respected.
+\end{enumerate}
+
+
+Based on these two considerations, our framework organizes atomic actions into families (Table~\ref{tab:action_taxonomy}), each mapped to an ordered sequence of geometric verification functions as specified in Table~\ref{tab:interface_integrated}. This decomposition helps us to isolate \textit{semantic planning} and \textit{geometric feasibility grounding}.
+
+\paragraph{\textbf{Atomic Action Library.}}
+
+We define a vocabulary of common atomic actions $\mathbb{A}$, grouped into the functional families in Table~\ref{tab:action_taxonomy}. Each atomic action is designed to be paired with a target scene object to form an interaction tuple $(a,o)$, such as $(\texttt{Open}, \texttt{cabinet\_01})$ or $(\texttt{SitOn}, \texttt{couch})$.
+
+\paragraph{\textbf{Boolean Property Dictionary.}}
+
+We define a set of explicit properties $\mathbb{P}$ where each $\mathcal{P} \in \mathbb{P}$ is a boolean classifier that evaluates a physical condition for a target object $o$ given an atomic action $a$:
+\begin{equation}
+  \mathcal{P}: y \to \{0,1\}\,,\quad \text{where } y = (\mathcal{S}, \mathcal{A}, a, o)\,.
+\end{equation}
+\noindent The core properties are $\mathcal{P}_{\text{nav}}$ (navigability), $\mathcal{P}_{\text{reach}}$ (reachability), $\mathcal{P}_{\text{inter}}$ (interactivity), $\mathcal{P}_{\text{clear}}$ (interaction clearance), and $\mathcal{P}_{\text{vis}}$ (visibility).
+
+\paragraph{\textbf{Action-Property Mapping.}}
+
+Finally, we link the two libraries by mapping each action $a \in \mathbb{A}$ to an ordered sequence of required properties based on its family membership, as defined in Table~\ref{tab:interface_integrated}. Let $\text{Req}(a)$ denote this mapping:
+\begin{equation}
+  \text{Req}(a) = \langle \mathcal{P}_1, \mathcal{P}_2, \dots, \mathcal{P}_k \rangle, \quad \text{where } \mathcal{P}_i \in \mathbb{P}\,.
+\end{equation}
+\noindent For example, for actions in the \textit{Handling} family ($a \in \mathbb{A}_{\text{h}}$), we have $\text{Req}(a) = \langle \mathcal{P}_{\text{nav}}, \mathcal{P}_{\text{reach}}, \mathcal{P}_{\text{inter}}, \mathcal{P}_{\text{clear}} \rangle$. This ordered structure encodes the hierarchical dependencies inherent to embodied interaction.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Atomic actions to boolean properties mapping.} The left panel defines the boolean properties verified by the grounding engine. The right panel maps them to the action families (Table~\ref{tab:action_taxonomy}), where the numbers \Step{1}-\Step{4} denote the verification sequence.}
+\label{tab:interface_integrated}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{
+    l                                       %
+    @{\hspace{0.05cm}}                      %
+    >{\centering\arraybackslash}m{0.9cm}    %
+    m{0.72\textwidth}                       %
+    *{4}{>{\centering\arraybackslash}m{0.038\textwidth}} %
+    }
+\toprule
+\multicolumn{3}{c}{\textsc{\textbf{Boolean Property Dictionary ($\mathbb{P}$)}}} & \multicolumn{4}{c}{\textsc{\textbf{Actions ($\mathbb{A}$)}}} \\
+\cmidrule(lr){1-3} \cmidrule{4-7}
+\multicolumn{2}{c}{\textsc{Symbol}} & \textsc{Verification Implementation Overview} & 
+$\mathbb{A}_{\text{m}}$ & 
+$\mathbb{A}_{\text{c}}$ & 
+$\mathbb{A}_{\text{h}}$ & 
+$\mathbb{A}_{\text{p}}$ \\
+\midrule
+
+$\mathcal{P}_{\text{nav}}$ &
+\includegraphics[width=0.80cm]{icons/P_nav-alt.pdf} & 
+\scriptsize \texttt{isNavigableTo}: 
+Derives an interaction zone around the target object $o$ and verifies path connectivity from the agent to this zone on the 2D navigation map~\cite{physcene} computed using agent width $w_{\text{clear}}$. & 
+\Step{1} & \Step{1} & \Step{1} \\
+\midrule
+
+$\mathcal{P}_{\text{reach}}$ &
+\includegraphics[width=0.80cm]{icons/P_reach-alt.pdf} & 
+\scriptsize \texttt{isReachable}: Computes the minimum Euclidean distance from the agent's connected navigable floor region to the target mesh, vertically translated by $h_{\text{arm}}$, and validated against the maximum reach radius $r_{\text{arm}}$. & 
+& \Step{2} & \Step{2} & \\
+\midrule
+
+$\mathcal{P}_{\text{inter}}$ &
+\includegraphics[width=0.80cm]{icons/P_grasp-alt.pdf} & 
+\scriptsize \texttt{isInteractable}: Performs a 3D segmentation of target object functional parts (\eg, handles), inspired by~\cite{corsetti2025functionality}. Verifies if the deprojected 3D functional volume is within reach distance $r_{\text{arm}}$. & 
+& & \Step{3} \\
+\midrule
+
+$\mathcal{P}_{\text{clear}}$ & 
+\includegraphics[width=0.80cm]{icons/P_clear-alt.pdf} & 
+\scriptsize \texttt{hasClearance}: Volumetric check in front of target (\eg, doors/drawers) to ensure sufficient kinematic space for articulation. & 
+& & \Step{4} \\
+\midrule
+
+$\mathcal{P}_{\text{vis}}$ & 
+\includegraphics[width=0.80cm]{icons/P_vis-alt.pdf} & 
+\scriptsize \texttt{isVisible}: Line-of-sight raycasting from agent eye height $h_{\text{eye}}$ to target mesh. Calculates visibility ratio to determine occlusion. & 
+& & & \Step{1} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Execution Pipeline}
+
+The \name{} evaluation pipeline is illustrated in Figure~\ref{fig:pipeline} and detailed in Algorithm~\ref{alg:sceneteract_pipeline}. It proceeds in two sequential phases: \textit{semantic decomposition} and \textit{geometric grounding}.
+
+
+\paragraph{\textbf{Semantic Decomposition}}
+
+We utilize a VLM, denoted as $\Phi$, to perform high-level task planning. The model is conditioned on a system prompt that defines the task constraints and the available atomic action library $\mathbb{A}$. To ensure the generated plan is grounded in the agent's capabilities and the specific scene content, we construct a multimodal input context $\mathcal{C}$. This comprises the activity description $\mathcal{T}$, a textual summary of the agent features and object inventory (extracted from $\mathcal{O}$), and a top-down rendering. Formally, the multimodal input context is constructed as:
+\begin{equation}
+  \mathcal{C} = \langle \mathcal{T}, \Pi_{\text{txt}}(\mathcal{A}, \mathcal{S}), \Pi_{\text{vis}}(\mathcal{S}, \mathcal{A}) \rangle\,,
+\end{equation}
+\noindent where $\Pi_{\text{txt}}(\cdot)$ and $\Pi_{\text{vis}}(\cdot)$ are, respectively, textual serializer and visual renderer functions. The VLM decomposes the activity into a semantic plan $\pi$:
+\begin{equation}
+  \pi = \Phi(\mathcal{C}) = \bigl[\bigl(a^{(1)}, o^{(1)}\bigr), \dots, \bigl(a^{(T)}, o^{(T)}\bigr)\bigr]\,,
+\end{equation}
+\noindent where $a^{(t)} \in \mathbb{A}$ and $o^{(t)} \in \mathcal{O}$. By combining textual and visual context, the planner prioritizes actions that are plausible before verification begins. 
+
+
+\paragraph{\textbf{Geometric Grounding}}
+
+The verification engine,~$\Psi$, is applied at the plan level, evaluating the feasibility of each step given the geometric structure of the scene while satisfying the agent embodiment constraints. Algorithm~\ref{alg:sceneteract_pipeline} details this grounding dynamic, yielding the final diagnostic report $\mathcal{R}$:
+\begin{equation}
+  \mathcal{R} = \Psi\bigl(\pi, \mathcal{S}, \mathcal{A}\bigr)\,.
+\end{equation}
+\vspace{-\intextsep}
+\begin{algorithm}[htbp]
+\caption{Agent-Aware Geometric Grounding ($\Psi$)}
+\label{alg:sceneteract_pipeline}
+\begin{algorithmic}[1]
+\Procedure{GroundPlan}{$\pi, \mathcal{S}, \mathcal{A}$}
+    \State $\mathcal{R} \gets [\ ]$ \green{\Comment{Initialize verification report}}
+
+    \For{$t = 1 \dots |\pi|$} \green{\Comment{Iterate plan steps}}
+        \State $(a^{(t)}, o^{(t)}) \gets \pi[t]$ \green{\Comment{Extract atomic action \& target}}
+        \State $v^{(t)} \gets 1, \epsilon^{(t)} \gets [\ ]$
+        \State $y^{(t)} \gets (\mathcal{S}, \mathcal{A}, a^{(t)}, o^{(t)})$ \green{\Comment{Property-check input}}
+
+        \For{$\mathcal{P} \in \text{Req}(a^{(t)})$} \green{\Comment{Verify all required properties in order}}
+            \State $(s, d) \gets \text{Diagnose}(\mathcal{P}, y^{(t)})$ \green{\Comment{Property outcome $s$ + diagnostic trace $d$}}
+            \State $v^{(t)} \gets v^{(t)} \wedge s$
+            \State $\epsilon^{(t)}.\text{append}((\mathcal{P}, s, d))$ \green{\Comment{Per-property trace}}
+        \EndFor
+
+        \State $\mathcal{R}.\text{append}((a^{(t)}, o^{(t)}, v^{(t)}, \epsilon^{(t)}))$ \green{\Comment{Add step result}}
+    \EndFor
+    \State \textbf{return} $\mathcal{R}$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+\vspace{-\intextsep}
+\subsection{Diagnostic Reporting \& Downstream Applications}
+\label{sec:method-application}
+As reported in Algorithm~\ref{alg:sceneteract_pipeline} and illustrated in Figure~\ref{fig:pipeline}, the diagnostic report $\mathcal{R}$ conveys multilevel insights into plan validity, including property-level traces in $\{\epsilon^{(t)}\}$, per-action boolean values in $\{v^{(t)}\}$, and the global success flag $v=\bigwedge\{v^{(t)}\}$. Complete diagnostic report examples can be found in Appendix~\ref{supp:qualitative:reports}. This decomposition enables multiple downstream analyses, such as categorizing failure modes in synthetic indoor environments (\eg, success by action type and task-success rates across agent profiles) and quantitatively evaluating the spatial reasoning accuracy of VLMs, as shown in Section~\ref{experiments}.
+
+
+\paragraph{\textbf{VLM Instruction Tuning.}}
+
+
+Beyond downstream \textit{analysis} tasks, the diagnostic report $\mathcal{R}$ also provides an automated, high-quality supervision signal for VLM post-training. Rather than relying on Supervised Fine-Tuning (SFT), which can be easily prone to superficial alignment and catastrophic forgetting~\cite{chen2025retaining}, we formulate spatial alignment as a reinforcement learning problem using Group Relative Policy Optimization (GRPO)~\cite{shao2024deepseekmath}. For a given atomic action step $t$, the VLM $\Omega$, conditioned on the multimodal context $y^{(t)}$, is prompted to sample a group of $G$ independent Chain-of-Thought (CoT)~\cite{CoT} reasoning paths, each concluding with a predicted action feasibility judgment $\hat{v}_i^{(t)} \sim \Omega(y^{(t)})$. \name{} assigns a sparse reward to each completion by directly comparing it against the grounded verifier label: $r_i = \mathbbm{1}[\hat{v}_i^{(t)} = v^{(t)}]$. The model policy is then updated by maximizing the group-relative advantage, $A_i = (r_i - \mu_r) / (\sigma_r + \epsilon)$, where $\mu_r$ and $\sigma_r$ are the mean and standard deviation of the rewards within the sampled group. By contrasting successful reasoning paths against failed ones for the exact same action feasibility query, the VLM internalizes notions of 3D functional awareness. 
+
+\section{Experiments}
+\label{experiments}
+
+We first validate our method through perceptual studies on commonsense plausibility and human preference alignment (Section~\ref{sec:study}). We then deploy \name{} to answer two core questions: (i) how well do established synthetic indoor environments support functionally coherent activities across diverse embodied agent profiles (Section~\ref{sec:exp-scenes}), and (ii) how accurately do leading VLMs assess these affordances relative to our geometric verifier's labels, yielding a challenging benchmark for revealing model strengths and failure modes (Section~\ref{sec:exp-benchmark}). Beyond evaluation, we show that \name{} verification reports provide scalable post-training signals (\eg, via GRPO) that \textit{improve} functional grounding in multimodal reasoning models (Section~\ref{sec:exp-grpo}).
+
+\paragraph{\textbf{Implementation.}}
+
+
+We deploy our verification pipeline on indoor 3D scenes from 3D-FRONT~\cite{3dfront}, which are populated with object assets from 3D-FUTURE~\cite{3dfuture}. Across all experiments, we use the \textit{living room} and \textit{dining room} subsets, yielding 1,132 unique scenes. We select this dataset for its broad adoption, scale, and heterogeneous residential scenes, providing a rigorous testbed for agent-conditioned functional verification. The semantic planner is Gemini 3 Flash Preview~\cite{gemini}, conditioned on high-quality scene renderings produced by Blender~\cite{blender}. As mentioned in the implementation overview of geometric checks in Table~\ref{tab:interface_integrated}, Gemini also resolves the relevant interaction zones used for agent navigation. Following prior work~\cite{corsetti2025functionality}, functional object parts are first identified with Molmo~\cite{molmo} and then segmented using SAM~\cite{sam}. All geometric verification routines are implemented with libigl~\cite{libigl} and Trimesh. Comprehensive implementation details for the full \name{} stack are provided in Appendix~\ref{supp:implementation}. To facilitate follow-up work, we will release both the implementation and the pre-computed verification traces for different activities.
+
+
+\subsection{Perceptual Study}
+\label{sec:study}
+
+To validate the \name{} verifier and its alignment with human judgment, we conducted a manual perceptual study over 100 complete execution traces spanning diverse scene-agent-task triplets. The results support the robustness of our grounded verification pipeline. In the planning phase, our VLM-driven Planner achieved a 97.0\% logical soundness rate, indicating reliable decomposition of high-level activities into executable sequences. During physical validation, the grounding engine showed strong agreement with human judgment, reaching 91.0\% agreement on overall outcomes and 96.3\% agreement across 454 individual verification steps. Finally, the utility of our actionable diagnostic reports was rated at an average of \(4.30\) out of \(5\), reinforcing our goal of providing fine-grained, interpretable failure analysis. Additional details on the perceptual evaluation are provided in Appendix~\ref{supp:dataset:study}.
+
+
+\subsection{3D Functionality Benchmark}
+\label{sec:exp-scenes}
+
+
+To benchmark the readiness of modern 3D environments for embodied interaction, we apply \name{} across the 3D-FRONT scenes and evaluate each scene-task configuration under three agent profiles: Adult, Child, and Wheelchair user. This setup explicitly tests the agent-dependent nature of affordances and results in 3,396 scene-task-agent verifications. As shown in Table~\ref{tab:3df-results}, the dataset exhibits broad feasibility gaps across profiles, indicating that many typical scene arrangements do not reliably support basic everyday activities. 
+
+\vspace{-1em}
+\begin{figure*}[htbp]
+  \centering
+  \begin{minipage}[c]{0.48\textwidth}
+    \centering
+    \captionof{table}{Overall task \(\mathcal{T}\) and boolean properties \(\mathcal{P}\) success rates per agent profile on the 3D-FRONT~\cite{3dfront} dataset.}
+    \label{tab:3df-results}
+    \vspace{4pt}
+    \resizebox{\textwidth}{!}{ %
+      {\renewcommand{\arraystretch}{1.15}%
+      \begin{tabular}{l l c *{3}{w{c}{2cm}} c}
+        \toprule
+        & \multicolumn{1}{c}{\multirow{2}{*}{\textsc{\textbf{Metric}}}} && \multicolumn{3}{c}{\textsc{\textbf{Agent Profile}}} & \\
+        \cmidrule(lr){4-6}
+        & & & Adult  & Child & Wheelchair User & \\
+        \midrule
+        & Task Success && \cellcolor{red!25}59.0\% & \cellcolor{red!20}66.0\% & \cellcolor{red!38}42.5\% & \\
+        & \texttt{is\_Navigable\_To} && \cellcolor{red!9}84.7\% & \cellcolor{red!7}89.2\% & \cellcolor{red!16}73.0\% & \\
+        & \texttt{is\_Reachable}    && \cellcolor{red!5}91.9\% & \cellcolor{red!4}93.7\% & \cellcolor{red!11}80.7\% & \\
+        & \texttt{is\_Interactable} && \cellcolor{red!14}75.6\% & \cellcolor{red!16}73.4\% & \cellcolor{red!22}64.1\% & \\
+        & \texttt{is\_Visible}      && \cellcolor{red!1}98.7\% & \cellcolor{red!1}97.8\% & \cellcolor{red!1}97.7\% & \\
+        & \texttt{has\_Clearance}   && \cellcolor{red!19}67.3\% & \cellcolor{red!20}66.3\% & \cellcolor{red!20}66.6\% & \\
+        \bottomrule
+      \end{tabular}%
+      }
+    }
+\end{minipage}
+  \hfill %
+  \begin{minipage}[c]{0.48\textwidth}
+    \vspace{8pt}
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/spider_chart.pdf}
+    \captionof{figure}{Atomic actions \(a\) success rates per agent profile, highlighting significant functional and accessibility issues.}
+    \label{fig:char_visual}
+  \end{minipage}
+
+\end{figure*}
+
+
+Furthermore, the evaluation reveals clear accessibility gaps across agent embodiments. Feasibility for wheelchair users is markedly lower than for the other agents, and individual boolean properties show that navigation constraints are a primary bottleneck for this profile, reflecting restrictive spatial layouts. This pattern is further illustrated in the per-action analysis in Figure~\ref{fig:char_visual}, where success rates for wheelchair users are consistently bounded by those of the other agents across atomic actions. Conversely, while objects remain almost universally visible across embodiments, the weaker \textit{clearance} results suggest that synthetic scenes are often too cluttered to support meaningful robust interaction. Common layout patterns and interaction issues revealed by \name{} are visualized in Figure~\ref{fig:checks}. Comprehensive experimental details, including agent property definitions and task acquisition, are provided in Appendix~\ref{supp:dataset}. These dataset-level diagnoses motivate our next analysis: auditing whether VLMs can make similar, grounded functional judgments.
+
+
+
+\subsection{Evaluating VLM Functional Reasoning}
+\label{sec:exp-benchmark}
+
+As mentioned above, modern VLMs exhibit strong semantic understanding of 3D scenes but might lack \emph{grounded} functional reasoning: determining whether a scene physically supports a specific action for a specific agent profile. To quantify this reasoning ability, we use \name{}’s geometry-verified labels as the evaluation reference.
+
+\begin{figure}[t]
+  \includegraphics[width=\textwidth]{figures/checks.pdf}
+  \caption{Functional patterns and failure modes detected by \name{}. \textbf{(a)} \textit{navigation maps} highlighting restricted areas (yellow) disconnected from the main area (green) for agents with larger occupancy radii (impacting the red border); \textbf{(b)} a blocked hallway prevents access to the target cabinet, even 
+  though its local interaction clearance (green box) is valid; \textbf{(c)} insufficient space (red box) to articulate the object; \textbf{(d)} although the object is partially reachable, the identified interaction area (orange) to \textit{sit} on the couch is obstructed; \textbf{(e)} the identified interactive space (pink) to \textit{open} the cabinet is within the agent's reach from a valid interaction zone (blue).}
+  \label{fig:checks}
+\end{figure}
+
+
+\paragraph{\textbf{Setting.}}
+
+We leverage \name{} to generate geometry-verified labels for interactions sampled from 3D-FRONT~\cite{3dfront} scenes and use this corpus to benchmark both frontier (\eg, Gemini~\cite{gemini}, Claude~\cite{claude-sonnet-4-6}) and open VLMs (\eg, Gemma~\cite{kamath2025gemma}, Qwen~\cite{qwen3}) as well as smaller variants. Each model is evaluated at two complementary levels of granularity:
+
+\begin{itemize}
+  \item \textbf{Task-Level (\textit{Direct})}: The VLM is provided the global context of the 3D scene alongside an agent's physical archetype and asked to predict the overall feasibility of a complex, multi-step task.
+  \item \textbf{Action-Level (\textit{Decomposed})}: Mirroring \name{}'s pipeline, each task is broken down into atomic actions (\eg, \textit{open} the wardrobe, \textit{sit on} the couch). The VLM is provided a render with the target object explicitly highlighted and asked to predict the feasibility of that single interaction.
+\end{itemize}
+For both settings, model predictions are evaluated against \name{}'s grounded labels. Prompts and prediction examples are provided in Appendix~\ref{supp:benchmark}.
+
+
+\begin{table}[!ht]
+\centering
+\caption{\textbf{VLM Benchmark Results.} When evaluating complex tasks natively (\textit{Direct}), most frontier and open VLMs suffer from severe physical hallucinations (high FP) and long-horizon decay (low HSI), resulting in a weak overall classification quality (low MCC). We highlight MCC values below a threshold of $0.1$ in \colorbox{red!15}{red}, as this indicates poor to non-existent discrimination power, making the other metrics less informative (\eg, Ministral 3 benefits from a very low FP in the decomposed setting, but the MCC reveals this is due to the model aggressively rejecting almost all actions). Applying models with our task decomposition to atomic actions (\textit{Decomposed}) significantly grounds reasoning and reveals distinct behavioral profiles among proprietary models. Gemini 3 Flash~\cite{gemini3flash} benefits immensely from decomposition across all metrics, yielding state-of-the-art performance. Conversely, Claude 4.6 Sonnet~\cite{claude-sonnet-4-6} exhibits high consistency across both settings, suggesting native decomposition capabilities. Gemini 3.1 Pro~\cite{gemini3-1pro} shows minimal embodiment bias (InGap) and emerges as the most cautious model, aggressively minimizing false positives at the cost of overall task accuracy. Ultimately, GRPO-driven post-training on SceneTeract reports significantly strengthens the functional reasoning capabilities of a \textit{lightweight} VLM~\cite{qwen3}, elevating performances to be on par with leading frontier models.}
+\label{tab:main_results2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ll c ccc ccc}
+\toprule
+ \multicolumn{2}{c}{\multirow{2}{*}{\textsc{\textbf{Model Configuration}}}} & \multicolumn{1}{c}{\textsc{\textbf{Action}}} & \multicolumn{3}{c}{\textsc{\textbf{Task}}} & \multicolumn{3}{c}{\textsc{\textbf{Reliability}}} \\
+\cmidrule(lr){3-3} \cmidrule(lr){4-6} \cmidrule(lr){7-9}
+ & & Accuracy $\uparrow$ & Accuracy $\uparrow$ & FP $\downarrow$ & MCC $\uparrow$ & InGap $\downarrow$ & HSI$^{*}$ & Cons. $\uparrow$ \\
+\midrule
+\multirow{2}{*}{\texttt{Gemini-3-Flash-Preview}~\cite{gemini3flash}} 
+ & \textit{Direct} & --- & 62.1 & 35.7 & 0.144 & 16.5 & 79.2 & \multirow{2}{*}{58.5}\\
+ & \textit{Decomposed} & \textbf{77.1} & \textbf{69.9} & 12.0 & \textbf{0.390} & 7.5 & 94.7 & \\
+
+\multirow{2}{*}{\texttt{Gemini-3.1-Pro-Preview}~\cite{gemini3-1pro}} 
+ & \textit{Direct} & --- & 61.7 & 22.4 & 0.182 & \textbf{4.5} & 89.3 & \multirow{2}{*}{53.3} \\
+ & \textit{Decomposed} & 72.1 & 61.6 & \textbf{6.0} & 0.321 & 6.9 & 112.7 &\\
+
+\multirow{2}{*}{\texttt{Claude-Sonnet-4-6}~\cite{claude-sonnet-4-6}} 
+ & \textit{Direct} & --- & 62.8 & 21.9 & 0.208 & 12.8 & 97.9 & \multirow{2}{*}{\textbf{81.4}} \\
+ & \textit{Decomposed} & 73.1 & 62.3 & 20.6 & 0.201 & 19.4 & \textbf{100.4} & \\
+\midrule
+ \multirow{2}{*}{\texttt{Qwen3-VL-8B-Instruct}~\cite{qwen3}} 
+ & \textit{Direct} & --- & 61.5 & 32.9 & 0.130 & 17.6 & 82.7 & \multirow{2}{*}{69.5}\\
+ & \textit{Decomposed} & 67.5 & \textbf{62.3} & \textbf{20.1} & \textbf{0.204} & \textbf{6.6} & \textbf{99.2} & \\
+ \multirow{2}{*}{\texttt{Gemma3-12B-Instruct}~\cite{kamath2025gemma}} 
+ & \textit{Direct} & --- & 59.3 & 40.2 & \cellcolor{red!15} -0.055& 22.5 & 69.4 & \multirow{2}{*}{\textbf{93.7}}\\
+ & \textit{Decomposed} & \textbf{75.0} & 61.7 & 36.1 & 0.116 & 17.2 & 78.2 & \\
+\midrule
+ \multirow{2}{*}{\texttt{Ministral3-3B-Instruct}~\cite{liu2026ministral}} 
+ & \textit{Direct} & --- & 54.0 & 33.3 & \cellcolor{red!15} -0.049& 15.0 & 80.0 & \multirow{2}{*}{21.7}\\
+ & \textit{Decomposed} & 34.5 & 41.7 & \textbf{0.7} & \cellcolor{red!15} 0.069& 21.6 & 144.7 & \\
+ \multirow{2}{*}{\texttt{Gemma3-4B-Instruct}~\cite{kamath2025gemma}} 
+ & \textit{Direct} & --- & 59.8 & 40.2 & \cellcolor{red!15} 0.000& 22.5 & 72.3 & \multirow{2}{*}{\textbf{97.9}}\\
+ & \textit{Decomposed} & 74.8 & 60.1 & 38.8 & \cellcolor{red!15} 0.010& 18.9 & 71.9 & \\
+\multirow{2}{*}{\texttt{Qwen3-VL-4B-Instruct}~\cite{qwen3}} 
+ & \textit{Direct} & --- & 60.8 & 32.6 & 0.111 & 20.3 & 87.3 & \multirow{2}{*}{64.6}\\
+ & \textit{Decomposed} & 70.4 & 61.4 & 22.8 & 0.172 & 13.2 & 97.6 & \\
+\multirow{2}{*}{\quad \textit{with} GRPO~\cite{shao2024deepseekmath} (\textbf{ours})}
+ & \textit{Direct} & --- & 61.5 & 32.9 & 0.130 & 17.2 & 83.8 & \multirow{2}{*}{62.3} \\
+ & \textit{Decomposed} & \textbf{75.3} & \textbf{69.2} & 14.1 & \textbf{0.364} & \textbf{9.7} & \textbf{98.2} & \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{1pt}
+\captionsetup{justification=raggedright, singlelinecheck=false}
+\caption*{\scriptsize $^{*}$For HSI, values closer to 100\% are better.}
+\end{table}
+
+\paragraph{\textbf{Metrics.}} 
+We report quantitative results across a range of metrics. We first report Action and Task accuracies to measure a model's spatial perception at the atomic level and its capacity to evaluate complete human activities, respectively. Note that in the \textit{decomposed} setting, task success is defined only if the model predicts all constituent actions to be feasible. To isolate positive bias, we measure the False Positive rate (FP), which quantifies how frequently a model hallucinates impossible tasks as possible. Because our dataset contains natural class imbalances, we calculate the Matthews Correlation Coefficient (MCC)~\cite{matthews1975comparison} to provide a robust, unified measure of classification quality~\cite{chicco2020advantages}. Furthermore, we introduce a Consistency (Cons.) metric, defined as the percentage of tasks where a model's \textit{direct} holistic prediction logically matches its \textit{decomposed} conclusion. This reveals a model's native capacity to break down complex activities and exposes contradictions between overall assessments and closer inspection of constituent activities. To measure resilience to compounding task complexity, we report the Horizon Stability Index (HSI), defined as the ratio of task accuracy on long-horizon tasks (3+ action steps) versus short-horizon tasks (1--2 steps), where a score of 100\% indicates perfect invariance to task length. Finally, we define the Inclusivity Gap (InGap) as the maximum difference in task accuracy across our agent profiles (Adult, Child, and Wheelchair user). A lower InGap indicates a fairer model that successfully internalizes the unique physical constraints of specific embodiments.
+
+\paragraph{\textbf{Results Overview.}}
+
+Table~\ref{tab:main_results2} reveals consistent cross-model trends. In the \textit{Direct} setting, all models exhibit substantial physical hallucinations, with elevated FP rates and modest MCC despite reasonable task-level accuracy. Applying decomposition systematically improves functional judgment for most models by reducing false positives and increasing overall classification quality, with especially large gains for Gemini-3-Flash-Preview and Qwen3-VL-4B-Instruct. At the same time, models show distinct reliability profiles: Claude-Sonnet-4-6 is the most self-consistent across direct and decomposed predictions, while Gemini-3.1-Pro-Preview is the most conservative model, achieving the lowest FP and lowest InGap but with limited task-accuracy gains. Finally, inclusivity remains non-trivial across all systems, as performance differences across Adult, Child, and Wheelchair user profiles persist even after decomposition, highlighting that embodiment-aware functional reasoning remains an open challenge.
+
+\paragraph{\textbf{Takeaway.}} In summary, the benchmark indicates that semantic competence alone is insufficient for reliable embodied judgments: decomposition improves robustness but does not fully close embodiment-sensitive failure modes even for frontier VLMs. This motivates the next subsection, where we use \name{} as a training-time reward signal to directly \textit{improve} grounded functional reasoning.
+
+\subsection{Improving VLM Functional Reasoning}
+\label{sec:exp-grpo}
+
+As formalized in Section~\ref{sec:method-application}, we leverage \name{}'s verification reports not just for static evaluation, but as an automated reward engine to explicitly improve the grounded functional reasoning of VLMs. 
+
+\paragraph{\textbf{Setting.}} 
+We select the open-weight \texttt{Qwen3-VL-4B-Instruct}~\cite{qwen3} as our base model. Following our formalization, the model is prompted to predict the feasibility of an atomic interaction given the agent's profile and a scene render highlighting the target object. To maintain the model's general capabilities while injecting functional awareness, we perform parameter-efficient fine-tuning using Low-Rank Adaptation (LoRA)~\cite{hu2022lora} on the attention layers. The model is optimized using GRPO~\cite{shao2024deepseekmath}, driven by the binary correctness of its final action feasibility prediction against the grounding engine. We use a group size \(G=12\) for \(2,800\) steps. Comprehensive details regarding the training hyperparameters, prompt templates and rewards are provided in Appendix~\ref{supp:grpo}.
+
+\paragraph{\textbf{Results.}} 
+As reported in the bottom rows of Table~\ref{tab:main_results2}, GRPO post-training with \name{} yields dramatic improvements across all key metrics. Most notably, the model's overall spatial classification quality (MCC) more than doubles in the \textit{decomposed} setting. This is primarily driven by a sharp reduction in physical hallucinations, as the False Positive (FP) rate drops from $22.8\%$ to $14.1\%$, indicating that the model has learned to identify geometric bottlenecks (\eg, missing clearance or reach). Furthermore, this spatial alignment enhances the model's sensitivity to specific embodiments, reducing the Inclusivity Gap. Ultimately, by internalizing \name{}'s explicit 3D constraints, this lightweight 4B parameter model achieves an atomic action accuracy and a derived task-level accuracy that is highly competitive with proprietary frontier models.
+
+\section{Conclusion}
+
+We introduced \name{}, a grounded verification engine for agent-aware functional affordance assessment of open-ended activities in 3D scenes. \name{} bridges high-level semantic planning and low-level geometric validation by decomposing complex tasks into atomic actions and testing each step under explicit embodiment constraints, including navigability, reachability, and clearance. This design enables interpretable, fine-grained diagnostics beyond a single feasibility label. Across three use cases---scene auditing, VLM benchmarking, and post-training supervision---we showed that grounded verification reveals frequent failures in visually plausible environments, exposes persistent gaps between high-level plausibility and physical feasibility in modern VLMs, and serves as an effective reward signal to improve functional reasoning in lightweight models. Overall, our results highlight that reliable embodied intelligence can greatly benefit from explicit geometric feasibility for understanding and improving the functionality of complex environments.
+
+\paragraph{\textbf{Limitations \& Future Work.}}
+Our current formulation primarily evaluates static scene states with geometric feasibility checks, and therefore does not yet model \textit{dynamic} interactions or environment updates over time. A further limitation is engineering complexity: reliable geometric feasibility grounding requires non-trivial 3D tools integration, scene preprocessing, and calibrated check pipelines, which can increase implementation and maintenance cost. A natural future direction is to deploy \name{} as a closed-loop critic for VLM-driven 3D scene synthesis systems, where verifier feedback can guide iterative refinements of scene layouts toward functional validity.
+
+\section*{Acknowledgements}
+
+This work was supported by Dassault Systèmes SE. Léopold Maillard also acknowledges a Google Cloud Credit Grant for Stanford Students Projects. Francis Engelmann acknowledges the support from a SwissAI Grant for Small Projects and an Academic Grant from NVIDIA. Leonidas Guibas and Yang You acknowledge support from an ARL grant W911NF-21-2-0104 and a Vannevar Bush Faculty Fellowship. Yang You is also supported in part by the Outstanding Doctoral Graduates Development Scholarship of Shanghai Jiao Tong University. Or Litany acknowledges support from the Israel Science Foundation (grant 624/25) and the Azrieli Foundation Early Career Faculty Fellowship. Maks Ovsjanikov acknowledges support from the ERC Consolidator Grant 101087347 (VEGA), as well as gifts from Ansys Inc. and Adobe Research. The authors also thank Ian Huang for insightful discussions related to the project.
+
+
+
+
+\bibliographystyle{splncs04}
+\bibliography{main}
+
+\input{supplementary/main}
+\end{document}

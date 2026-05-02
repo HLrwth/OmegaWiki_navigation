@@ -1,0 +1,813 @@
+\newpage
+\title{\name{}: Agentic Functional Affordances and VLM Grounding in 3D Scenes} 
+
+\begin{center}
+    {\Large \bfseries \name{}: Agentic Functional Affordances and VLM Grounding in 3D Scenes \par}
+    \vspace{0.4cm}
+    {Supplementary Material \par}
+\end{center}
+\let\addcontentsline\oldaddcontentsline
+
+
+\begin{abstract}
+  In this supplementary material, we provide comprehensive implementation details of the \name{} framework (Section~\ref{supp:implementation}); dataset preprocessing, verification trace collection, and the perceptual study (Section~\ref{supp:dataset}); the VLM benchmark setup and prompt templates (Section~\ref{supp:benchmark}); the GRPO post-training formulation, rewards, and hyperparameters (Section~\ref{supp:grpo}); a discussion of potential societal impact (Section~\ref{supp:societal}); and extended qualitative examples and diagnostic reports (Section~\ref{supp:qualitative}).
+\end{abstract}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3} 
+\begingroup
+    \hypersetup{linkcolor=black}
+    \simpletableofcontents 
+\endgroup
+
+\appendix
+
+\section{Implementation}
+\label{supp:implementation}
+
+This section provides implementation details for the \name{} framework. We first outline the modular software architecture in Section~\ref{supp:implementation:architecture}, then describe the VLM-based action planner and its multimodal inputs in Section~\ref{supp:implementation:planner}, and finally detail the implementation of the geometric feasibility grounding in Section~\ref{supp:implementation:geometry}.
+
+\subsection{Modular Framework Architecture}
+\label{supp:implementation:architecture}
+
+\begin{figure}[t]
+\includegraphics[width=\textwidth]{supplementary/figures/architecture.pdf}
+\caption{Main components of the \name{} framework implementation. The system is organized around four interacting modules: a Scene Manager (which maintains structured scene state and object properties), a Scene Renderer (which produces visual observations for prompting), a VLM Client (which instantiates the Semantic Planner), and a Geometric Verifier (which executes grounded feasibility checks). The modules communicate via the shared input triplet \(\mathcal{I}=\langle \mathcal{S},\mathcal{T},\mathcal{A}\rangle\) and the action-to-property mapping \(\mathrm{Req}(a)\) that links each atomic action to the relevant geometric checks.}
+\label{fig:architecture}
+\end{figure}
+
+The component-level design of \name{} is illustrated in Figure~\ref{fig:architecture}. During the verification pipeline execution, the input triplet is routed across four core modules that we detail below. This separation keeps semantic reasoning, scene I/O, and geometric verification decoupled, making the framework easier to maintain and extend. 
+
+
+The \textbf{Scene Manager} maintains the structured scene \(\mathcal{S}\) state, including its geometry and navigable surfaces \(\mathcal{G}\) and object-level features \(\mathcal{O}\) (semantic labels, 3D bounding boxes, and detailed meshes). It exposes this as a human-readable context \(\Pi_{\text{txt}}(\cdot)\) for prompting the VLM planner, as shown in Figure~\ref{fig:architecture} (\textit{bottom-right}). The \textbf{Scene Renderer} creates the top-down renderings \(\Pi_{\text{vis}}(\cdot)\) fed to the planner as well as the views that are used to determine the interactive parts of individual objects, as detailed in Section~\ref{supp:implementation:geometry} and shown in Figure~\ref{fig:architecture} (\textit{top-left}). To implement rendering, we leverage Blender 4.2.12 LTS via its \texttt{bpy} interface. The \textbf{VLM Client} abstracts API calls to local or cloud-based multimodal reasoning models under a unified interface. It is notably used for the planner~\(\Phi\) and the resolution of the target object interaction zones for the agent's navigation, as detailed in Section~\ref{supp:implementation:geometry}. Finally, the \textbf{Geometric Verifier} executes low-level feasibility checks using primarily \texttt{trimesh} and \texttt{libigl} and returns step-wise outcomes under the agent's specific embodiment properties \(\mathcal{A}\).
+
+\subsection{Semantic Planner}
+\label{supp:implementation:planner}
+
+As detailed in the main paper, the planning phase relies on a Vision-Language Model to decompose high-level activities \(\mathcal{T}\) into a sequence of atomic actions. In all our experiments, the planner \(\Phi\) is \texttt{gemini-3-flash-preview}, accessed via Google's Vertex AI API. To minimize stochasticity in the planning logic, all VLM generation calls are performed with the temperature set to $0.0$. To condition the planner on both scene layout and embodiment constraints, we prompt the VLM with a multimodal context \(\mathcal{C}\), comprising: (1) the natural-language activity description \(\mathcal{T}\), (2) a structured textual serialization of the scene object inventory (detailing their ID, category and 3D position) together with agent constraints \(\mathcal{A}\), and (3) a top-down rendering generated by the renderer. Guided by the fixed library of available actions \(\mathbb{A}\), the VLM performs one-shot generation of an action sequence \(\pi\), returned as a strictly formatted JSON array of per-step \texttt{(object\_id, semantic\_action)} tuples. We display below the resulting prompt, tailored for the 3D-FRONT~\cite{3dfront} dataset:
+
+\begin{tcolorbox}[breakable, boxrule=0pt, colframe=cvprblue, sharp corners, left=1mm, right=1mm, top=0.2mm, bottom=0.2mm, title=Semantic Planning Prompt]
+\footnotesize
+{
+You are an expert in task planning for embodied agents in 3D environments. Your task is to decompose a high-level action into a sequence of primitive, executable steps, considering the agent's properties and the specific objects available in the scene.
+\\\\
+\textbf{--- RULES ---}
+
+\textbf{1. Action Vocabulary}: You MUST ONLY use actions from the provided list of allowed actions: [\textcolor{cvprblue}{\{allowed\_actions\}}]
+
+\textbf{2. Grounded Objects}: Each step in your plan MUST refer to a specific \texttt{object\_id} from the provided scene description S.
+
+\textbf{3. Furniture-Centric Actions}:
+\begin{itemize}[leftmargin=2em, label=-, nosep]
+  \item The scene consists primarily of furniture (cabinets, tables, shelves) and lacks small portable objects.
+  \item You MUST target the \textbf{furniture} itself for object interactions.
+  \item Surfaces (e.g., tables, shelves, counters, etc.): Use \texttt{pickup\_from} and \texttt{release\_on}.
+\end{itemize}
+
+\begin{itemize}[leftmargin=4em, label=-, nosep]
+  \item \textit{Example:} ``Get something on the table'' $\rightarrow$ \texttt{[(``navigate\_to'', ``table\_id''), (``pickup\_from'', ``table\_id'')]}
+\end{itemize}
+
+\begin{itemize}[leftmargin=2em, label=-, nosep]
+  \item Containers (e.g., cabinets, fridges, drawers, etc.): Use \texttt{open}, \texttt{close}, \texttt{put\_in}, \texttt{take\_out\_of}.
+\end{itemize}
+
+\begin{itemize}[leftmargin=4em, label=-, nosep]
+  \item \textit{Example:} ``Grab something in the cabinet'' $\rightarrow$ \texttt{[(``navigate\_to'', ``cupboard\_id''), (``take\_out\_of'', ``cupboard\_id'')]}
+\end{itemize}
+
+
+\textbf{4. Mapping Implicit Actions}:
+
+\begin{itemize}[leftmargin=2em, label=-, nosep]
+  \item Movement: Verbs like `stand up', `turn around', `walk to', `approach' are IMPLICIT. Use \texttt{navigate\_to} when the task only involves positioning the agent.
+\end{itemize}
+
+\begin{itemize}[leftmargin=4em, label=-, nosep]
+  \item \textit{Example:} ``Go and stand by the window'' $\rightarrow$ \texttt{[(``navigate\_to'', ``window\_id'')]}
+\end{itemize}
+
+\textbf{5. Assume Physical Capability}: Do NOT reject a plan because you believe the agent's physical properties (e.g., height, arm length, wheelchair status) make the action difficult or impossible. Assume the agent is capable of the physical movement. Your job is only to determine the \textit{semantic} sequence of interactions. Physical feasibility will be verified by a separate physics engine.
+
+\textbf{6. Output Format}: Your entire output MUST be a single valid JSON object. It must contain a key ``plan'', which is a list of dictionaries. Each dictionary must have two keys: ``object\_id'' and ``semantic\_action''.
+
+\textbf{7. Handle Impossibility}: You should ONLY return a null plan if a task is semantically impossible e.g., because a critical object is missing from the scene (e.g., no `television' for a ``watch TV'' task). In this case, provide a ``reasoning'' string explaining which object is missing. Be creative and ONLY return a null plan as a last resort.
+\\\\
+\textbf{--- YOUR TASK ---}
+
+INPUT:
+
+Agent A:\\
+\textcolor{cvprblue}{\{agent\_json\}}
+\\\\
+Action D: ``\textcolor{cvprblue}{\{action\_description\}}''
+\\\\
+Scene S:\\
+\textcolor{cvprblue}{\{scene\_json\}}
+\\\\
+ASSISTANT RESPONSE:
+}
+\end{tcolorbox}
+
+\subsection{Geometric Verification}
+\label{supp:implementation:geometry}
+
+At the core of our framework, the grounding engine maps each atomic action in the semantic plan to an ordered sequence of boolean physical properties (as defined in Table 2 of the main paper) and assesses them using specialized 3D tools. In this section, we detail the agent-aware implementation of each of the five property checks implemented within \name{}.
+
+\subsubsection{Navigability (\texttt{is\_Navigable\_To})}
+
+At the core of the \name{} navigation system lies the agent-aware 2D navigation map $M$. To compute it, we orthographically project the scene's 3D floor geometry and static obstacles onto a 2D plane, producing a discrete occupancy grid. This grid is subsequently eroded by the agent's specific clearance width constraint $w_{\text{clear}}$ using morphological binary erosion. This map directly identifies paths and spatial limits, segmenting the scene into disjoint walkable regions. Prior to execution, the initial agent position is determined by sampling a representative point from the largest connected component of $M$. Algorithm~\ref{alg:nav_map} details this process and results are shown in Figure~\ref{fig:navmap}.
+
+\begin{algorithm}[htbp]
+\caption{Agent-Aware Navigation Map Generation}
+\label{alg:nav_map}
+\begin{algorithmic}[1]
+\State \textbf{Input:} Scene $\mathcal{S} = \langle \mathcal{O}, \mathcal{G} \rangle$, Agent $\mathcal{A}$, Resolution $R$
+\State \textbf{Output:} 2D binary navigation map $M \in \{0,1\}^{R \times R}$
+\State $scale, center \gets \text{ComputeBounds}(\mathcal{G}_{\text{floor}})$
+\State $M \gets \text{Rasterize}(\mathcal{G}_{\text{floor}}, scale, center)$ \Comment{Initialize binary map with floor geometry}
+\For{each object $o \in \mathcal{O}$} \Comment{Project and rasterize obstacles}
+    \If{$o.\text{height} > \text{AGENT\_HEIGHT\_THRESHOLD}$}
+        \State \textbf{continue} \Comment{Filter objects above the agent's height (\eg, ceiling lamps)}
+    \EndIf
+    \State $o_{\text{2D}} \gets \text{ProjectMeshToXZ}(o.\text{mesh})$ \Comment{Orthographic projection}
+    \State $p_{\text{img}} \gets \text{SceneToImageCoords}(o_{\text{2D}}, scale, center)$
+    \State $M[\text{DrawPolygon}(p_{\text{img}})] \gets 0$ \Comment{Mark as occupied}
+\EndFor
+\State $w_{\text{px}} \gets \text{MeterToPixels}(\mathcal{A}.w_{\text{clear}}, scale)$ \Comment{Determine agent clearance in pixels}
+\State $selem \gets \text{Disk}(w_{\text{px}} / 2)$
+\State $M \gets \text{BinaryErosion}(M, selem)$ \Comment{Erode to enforce clearance}
+\State \textbf{return} $M$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[H]
+\includegraphics[width=\textwidth]{supplementary/figures/navmap.pdf}
+\caption{Agent-specific navigation map examples. Our method (Algorithm~\ref{alg:nav_map}) identifies areas that are inaccessible to some or all agent profiles. During verification, the agent's position is initialized randomly within the largest connected area (\textit{green}).}
+\label{fig:navmap}
+\vspace{-1em}
+\end{figure}
+
+\paragraph{\textbf{Semantic Interaction Zones.}} 
+A major challenge with \textit{naive} navigation is that simply verifying reachability to an object's centroid or bounding box is often insufficient. For instance, the back of a couch might be physically accessible but does not support the action \texttt{SitOn}. To address this, \name{} introduces a semantic resolution step. We first derive four enclosing interaction zones, geometrically modeled as trapezoids extending outward from the faces of the object's oriented bounding box (OBB) onto the floor plane. The renderer then generates an image of the object surrounded by these distinct, colored zones. We then prompt \texttt{gemini-3-flash-preview} with this augmented image to identify the functionally correct zone(s) (\eg, the front of the couch). The prompt template used for this resolution task is provided below:
+
+\begin{tcolorbox}[breakable, boxrule=0pt, colframe=cvprblue, sharp corners, left=1mm, right=1mm, top=0.2mm, bottom=0.2mm, title=Interaction Zone Resolution Prompt]
+\footnotesize
+{
+
+You are provided with a top-down orthographic view of an indoor scene. The grey area represents the navigable floor. The user wants to perform the action `\textcolor{cvprblue}{\{semantic\_action\}}' on the object `\textcolor{cvprblue}{\{target\_object.category\}}'. Look at the image provided. It shows the object with four colored zones (red, green, blue, yellow) around it. Which colored zone(s) represent the area where an agent must stand to perform this action? Select the zone(s) facing the functional front of the object (e.g., handles/doors) that is/are accessible from the grey floor.
+\\\\
+Please respond with a JSON object containing a single key 'selected\_zones' which is a list of color names.\\ For example: \{\texttt{'selected\_zones': ['red', 'blue']}\}
+}
+\end{tcolorbox}
+
+\paragraph{\textbf{Connectivity Check.}} 
+Once the correct interaction zone is resolved, the actual \texttt{is\_Navigable\_To} check evaluates if the agent's current position and the resolved zone share the same connected component on the navigation map $M$. If successful, the agent's position is updated to a random valid coordinate within the intersection of the interaction zone and the walkable area, simulating the completion of the navigation step. This routine is detailed in Algorithm~\ref{alg:is_nav_to} and showcased in Figure~\ref{fig:navigable}.
+
+
+\begin{figure}[htbp]
+\includegraphics[width=\textwidth]{supplementary/figures/is_navigable_to.pdf}
+\caption{Interaction navigation zones (left) and resolution results (right). From a scene rendering where the target object of the current plan step is surrounded by four colored interaction zones, a VLM is prompted to resolve the one(s) in which the agent should stand to perform the action. Connectivity to the resolved area is finally verified using the navigation map (Algorithm~\ref{alg:is_nav_to}).}
+\label{fig:navigable}
+\vspace{-2em}
+\end{figure}
+
+\begin{algorithm}[h]
+\caption{\texttt{is\_Navigable\_To} Verification}
+\label{alg:is_nav_to}
+\begin{algorithmic}[1]
+\State \textbf{Input:} Navigation map $M$, Agent $\mathcal{A}$ with pose $p$, Target Zones $\mathcal{Z}$
+\State \textbf{Output:} Boolean success, New Agent Position $p'$
+\State $L \gets \text{ConnectedComponents}(M)$ \Comment{Label disjoint walkable regions}
+\State $l_{\text{agent}} \gets L[\text{SceneToImageCoords}(p)]$ \Comment{Identify agent's current region}
+\For{each zone $Z \in \mathcal{Z}$}
+    \State $Z_{\text{mask}} \gets \text{DrawPolygon}(Z)$ \Comment{Rasterize target interaction zone}
+    \State $I \gets (Z_{\text{mask}} == 1) \land (L == l_{\text{agent}})$ \Comment{Find intersection with agent's region}
+    \If{$\sum I > 0$}
+        \State $p_{\text{img\_new}} \gets \text{RandomChoice}(\text{IndicesOf}(I))$ \Comment{Sample new position}
+        \State $p' \gets \text{ImageToSceneCoords}(p_{\text{img\_new}})$
+        \State \textbf{return} \text{True}, $p'$
+    \EndIf
+\EndFor
+\State \textbf{return} \text{False}, $p$ \Comment{No path to zone; retain original pose}
+\end{algorithmic}
+\end{algorithm}
+
+
+\subsubsection{Reachability (\texttt{is\_Reachable})}
+
+The reachability check determines if an agent, characterized by a shoulder height $h_{\text{arm}}$ and a maximum reach radius $r_{\text{arm}}$, can physically extend its arm to touch any part of a target object's mesh $\mathcal{M}_o$. \name{} implements this check by reframing the 3D proximity query as a distance calculation between the floor and a vertically translated (i.e. shifted) version of the target.
+
+\paragraph{\textbf{Shifting Method.}}
+Let $P \subset \mathbb{R}^3$ be the set of 3D points representing the agent's connected navigable floor area (derived from $M$ in Sec.~\ref{supp:implementation:geometry}). Mathematically, the task is to verify if there exists a point $p \in P$ such that the distance from the agent's shoulder $(p_x, p_y + h_{\text{arm}}, p_z)$ to the mesh $\mathcal{M}_o$ is within $r_{\text{arm}}$. To solve this efficiently for all $p \in P$ simultaneously, we shift the entire mesh $\mathcal{M}_o$ downwards by $h_{\text{arm}}$, creating a virtual mesh $\mathcal{M}_{\text{shifted}}$. The minimum distance between the static floor points $P$ and $\mathcal{M}_{\text{shifted}}$ then yields the required reach distance.
+
+\paragraph{\textbf{Verification Logic.}}
+The system first performs this check at the agent's standard standing height. If unsuccessful, it automatically attempts a secondary check at a minimum crouch height $h_{\text{crouch}}$ (modeled as a fraction of total height), simulating the agent leaning or kneeling to reach lower or further. The specific crouch mobility factors are uniquely defined for each embodied profile (\eg, Adult vs. Wheelchair user), as detailed in Section~\ref{supp:dataset:agents}. The complete procedure is detailed in Algorithm~\ref{alg:is_reachable} and results are shown in Figure~\ref{fig:reach}.
+
+\begin{figure}[htbp]
+\includegraphics[width=\textwidth]{supplementary/figures/reach.pdf}
+\caption{Verification results for the \texttt{is\_Reachable} property (Algorithm~\ref{alg:is_reachable}). We can identify the precise floor area from which the agent can reach the target object.}
+\label{fig:reach}
+\vspace{-1em}
+\end{figure}
+
+
+\begin{algorithm}[h]
+\caption{\texttt{is\_Reachable} Verification}
+\label{alg:is_reachable}
+\begin{algorithmic}[1]
+\State \textbf{Input:} Target geometry $G$ (Mesh or Point Cloud), Navigable points $P$, Agent $\mathcal{A}$
+\State \textbf{Output:} Boolean success
+\State $h_{\text{test}} \in \{ \mathcal{A}.h_{\text{arm}}, \mathcal{A}.h_{\text{crouch}} \}$ \Comment{Heights to test}
+\For{each $h \in h_{\text{test}}$}
+    \State $G_{\text{shifted}} \gets \{ v - (0, h, 0) \mid v \in G \}$ \Comment{Translate geometry vertically}
+    \State $d_{\text{min}} \gets \text{MinDistance}(P, G_{\text{shifted}})$ \Comment{Fast distance query}
+    \If{$d_{\text{min}} \le \mathcal{A}.r_{\text{arm}}$}
+        \State \textbf{return} \text{True}
+    \EndIf
+\EndFor
+\State \textbf{return} \text{False}
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Interactability (\texttt{is\_Interactable})}
+To verify if an agent can manipulate specific functional parts of an object (\eg, grasping the handle of a wardrobe rather than its main body), we implement a multi-view 3D functional segmentation pipeline. This process ensures that feasibility is grounded in the geometric reality of the interaction point.
+
+\paragraph{\textbf{Multi-View Segmentation.}}
+First, the rendering backend captures a set of orthographic views $\{V_i\}$ (front, back, left, right) of the target object $o^*$. To focus on relevant geometry, we select only the views whose camera vectors most closely align with the resolved semantic interaction zones. For each selected view, we use the Molmo~\cite{molmo} VLM in its 7B version\footnote{\url{https://huggingface.co/allenai/Molmo-7B-D-0924}} to identify the interaction points (if any) on the functional part of the object given the atomic action description $a$. The Molmo prompt template is provided below:
+
+\begin{tcolorbox}[boxrule=0pt, colframe=cvprblue, sharp corners, left=1mm, right=1mm, top=0.2mm, bottom=0.2mm, title=Functional Part Identification Prompt]
+\footnotesize
+{
+if it exists, point to the functional part of the \textcolor{cvprblue}{\{target\_object.category\}} to perform the action ``\textcolor{cvprblue}{\{action\_description\}}''
+}
+\end{tcolorbox}
+\noindent These points serve as sparse prompts for a pretrained\footnote{\url{https://huggingface.co/facebook/sam-vit-huge}} Segment Anything Model~\cite{sam} (SAM), which extracts a precise 2D mask $K_i$. We show examples of identified interactive points and resulting segmentation masks in Figure~\ref{fig:interact}.
+
+\begin{figure}[htbp]
+\includegraphics[width=\textwidth]{supplementary/figures/is_interactable.pdf}
+\caption{Object functional parts identification and 3D deprojection. On the top row, from left to right: object view used to prompt Molmo~\cite{molmo}, predicted interaction point(s) for the intended action, segmentation mask derived by SAM~\cite{sam}. On the bottom row: in-context image of the object featuring the deprojected interactable volume (pink).}
+\label{fig:interact}
+\vspace{-1em}
+\end{figure}
+
+
+
+\paragraph{\textbf{3D Deprojection.}}
+Using the corresponding depth map $D_i$ and the camera's inverse projection matrix $\mathbf{W}_i^{-1}$, we deproject each masked pixel $(u,v) \in K_i$ into world-space coordinates. The union of these points across all processed views forms a unified 3D point cloud representing the interactable volume $V_{\text{inter}}$.
+
+\paragraph{\textbf{Proximity Verification.}}
+Finally, we evaluate if $V_{\text{inter}}$ is within reach of the agent. This is achieved by passing the computed volume directly to the reachability verification routine detailed in Algorithm~\ref{alg:is_reachable}. The complete procedure is detailed in Algorithm~\ref{alg:is_interactable}.
+
+\begin{algorithm}[h]
+\caption{\texttt{is\_Interactable} Verification}
+\label{alg:is_interactable}
+\begin{algorithmic}[1]
+\State \textbf{Input:} Target object $o^*$, Navigable points $P$, Atomic action $a$, Agent $\mathcal{A}$
+\State \textbf{Output:} Boolean success
+\State $\{V_i, D_i, \mathbf{W}_i\} \gets \text{RenderOrthographicViews}(o^*)$
+\State $V_{\text{inter}} \gets \emptyset$
+\For{each relevant view $i$}
+    \State $p_{\text{pts}} \gets \text{MolmoPoint}(V_i, a)$ \Comment{Identify functional part points}
+    \State $K_i \gets \text{SAM2}(V_i, p_{\text{pts}})$ \Comment{Extract 2D mask}
+    \State $V_{\text{inter}} \gets V_{\text{inter}} \cup \text{Deproject}(K_i, D_i, \mathbf{W}_i^{-1})$ \Comment{Accumulate 3D volume}
+\EndFor
+\State \textbf{return} \text{is\_Reachable}($V_{\text{inter}}, P, \mathcal{A}$)
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Clearance (\texttt{has\_Clearance})}
+Certain actions, particularly those involving articulated containers (\eg, \texttt{Open}, \texttt{PutIn}), require sufficient kinematic space in front of the object to allow for both object articulation (door/drawer swing) and the agent's presence. \name{} verifies this via a volumetric collision check using a \textit{Clearance Box} method.
+
+\paragraph{\textbf{Interaction Volume Generation.}}
+For each resolved interaction zone, we define a 3D interaction volume $\mathcal{V}_{\text{clear}}$ modeled as a rectangular box. This box is perfectly aligned with the face of the object's oriented bounding box (OBB) corresponding to the interaction zone and extends outward onto the floor. The dimensions of $\mathcal{V}_{\text{clear}}$ are determined by the object's scale: its width and height match the target object's face, while its depth is set to the minimum of the object's horizontal extents, representing a conservative estimate of the required articulation space.
+
+\paragraph{\textbf{Collision Verification.}}
+To determine if the interaction space is obstructed, we utilize the collision manager from \texttt{trimesh} to account for the OBBs of all other static objects in the scene, as well as the 3D meshes of the room architecture (walls and ceiling). We then perform a discrete intersection test between $\mathcal{V}_{\text{clear}}$ and the aggregated scene geometry. The check succeeds if at least one resolved interaction zone provides a collision-free interaction volume that is entirely contained within the room's boundaries. This procedure is summarized in Algorithm~\ref{alg:has_clearance} and property verification results are shown in Figure~\ref{fig:clearance}.
+
+\begin{algorithm}[h]
+\caption{\texttt{has\_Clearance} Verification}
+\label{alg:has_clearance}
+\begin{algorithmic}[1]
+\State \textbf{Input:} Target object $o^*$, Interaction zones $\mathcal{Z}$, Scene obstacles $\mathcal{O} \setminus \{o^*\}$, Scene geometry $\mathcal{G}$
+\State \textbf{Output:} Boolean success
+\State $\mathcal{C} \gets \text{BuildCollisionEngine}(\mathcal{O} \setminus \{o^*\}, \mathcal{G}_{\text{walls}})$ \Comment{Aggregate scene geometry}
+\For{each zone $Z \in \mathcal{Z}$}
+    \State $\mathcal{V}_{\text{clear}} \gets \text{ComputeClearanceBox}(o^*, Z)$ \Comment{Align box with OBB face}
+    \State $\text{is\_collision} \gets \text{CheckCollision}(\mathcal{C}, \mathcal{V}_{\text{clear}})$ \Comment{Check overlap with obstacles}
+    \State $\text{is\_inside} \gets \text{ContainsPoint}(\mathcal{G}_{\text{floor}}, \text{Center}(\mathcal{V}_{\text{clear}}))$ \Comment{Box is within the room}
+    \If{$\neg \text{is\_collision} \land \text{is\_inside}$}
+        \State \textbf{return} \text{True}
+    \EndIf
+\EndFor
+\State \textbf{return} \text{False}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[htbp]
+\includegraphics[width=\textwidth]{supplementary/figures/clearance.pdf}
+\caption{Verification results for the \texttt{has\_Clearance} property. To simulate articulation and manipulation, objects coupled with an atomic action from the \textit{Handling} family $\mathbb{A}_\text{h}$ require a collision-free clearance volume facing their interactive side.}
+\label{fig:clearance}
+\end{figure}
+
+
+\subsubsection{Visibility (\texttt{is\_Visible})}
+The visibility check determines if a target object is in the agent's line of sight, accounting for potential occlusions by other furniture or the room's architectural structure. \name{} employs a multi-ray casting approach to ensure robustness against partial occlusions.
+
+\paragraph{\textbf{Posture-Aware Eye Placement.}}
+Visibility is computed from the agent's eye position $e$, which is modeled using: $e_y = h_{\text{shoulder}} + \delta_{\text{eye}}$, where $\delta_{\text{eye}}$ is a fixed offset from the shoulder to the eyes. To account for the agent's dynamic state, $h_{\text{shoulder}}$ is adjusted based on the current posture: for standing agents, it matches the base shoulder height, while for sitting agents (excluding those in wheelchairs), it is reduced to 70\% of the standing height. For agents in wheelchairs, the shoulder height remains constant at a pre-defined sitting level. To simulate natural head movement and avoid brittle failures from single-pixel obstructions, we sample a set of $N_{\text{eye}}$ perturbed eye positions $\{e_j\}$ within a small radius around the theoretical center.
+
+\paragraph{\textbf{Multi-Ray Sampling.}}
+Rather than testing a single point, we cast rays from each eye position $e_j$ to a set of $N_{\text{target}}$ keypoints on the target object $o^*$. These keypoints include the object's geometric centroid and the eight vertices of its oriented bounding box (OBB). A ray is considered clear if it does not intersect any mesh in the occlusion set $\mathcal{M}_{\text{occ}} = \{ \mathcal{M}_{o} \mid o \in \mathcal{O} \setminus \{o^*\} \} \cup \mathcal{G}$ before reaching the target point.
+
+\paragraph{\textbf{Visibility Criteria.}}
+We calculate the visibility ratio $v = N_{\text{clear}} / (N_{\text{eye}} \cdot N_{\text{target}})$, where $N_{\text{clear}}$ is the number of unobstructed rays. The object is deemed visible if $v$ exceeds a threshold $\tau = 0.15$, ensuring that a significant portion of the object is perceivable. This process is detailed in Algorithm~\ref{alg:is_visible} and verification results are presented in Figure~\ref{fig:visible}.
+
+\begin{algorithm}[h]
+\caption{\texttt{is\_Visible} Verification}
+\label{alg:is_visible}
+\begin{algorithmic}[1]
+\State \textbf{Input:} Target object $o^*$, Agent $\mathcal{A}$ with pose $p$, Occlusion meshes $\mathcal{M}_{\text{occ}}$
+\State \textbf{Output:} Boolean success
+\State $\{e_j\} \gets \text{GetEyePositions}(\mathcal{A})$ \Comment{Sample perturbed eye points}
+\State $\{t_k\} \gets \text{GetTargetPoints}(o^*)$ \Comment{Centroid and OBB corners}
+\State $N_{\text{clear}} \gets 0$
+\For{each eye position $e_j$}
+    \For{each target point $t_k$}
+        \State $\mathbf{r} \gets t_k - e_j$ \Comment{Ray vector}
+        \If{$\neg \text{Intersects}(\mathcal{M}_{\text{occ}}, e_j, \mathbf{r}, \text{length}=\|\mathbf{r}\|)$}
+            \State $N_{\text{clear}} \gets N_{\text{clear}} + 1$
+        \EndIf
+    \EndFor
+\EndFor
+\State $v \gets N_{\text{clear}} / (|\{e_j\}| \cdot |\{t_k\}|)$
+\State \textbf{return} $v > \tau$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[htbp]
+\includegraphics[width=\textwidth]{supplementary/figures/visible.pdf}
+\caption{Verification results for the \texttt{is\_Visible} property. While full object visibility is often ensured (a), the verification remains permissive and also accepts partial visibility (b). In rarer cases, visibility may still fail, typically due to architectural occlusions such as walls (c).}
+\label{fig:visible}
+\end{figure}
+
+
+\section{Dataset Acquisition}
+\label{supp:dataset}
+
+This section details the empirical setup used to evaluate the 3D-FRONT~\cite{3dfront} scenes and the obtained diagnostic reports used subsequently to benchmark and improve VLMs. It covers the processing of the scene data, the parameterization of the embodied agents, the generation of complex tasks, and the protocol for the human perceptual study.
+
+\subsection{3D-FRONT Dataset Processing}
+\label{supp:dataset:3dfront}
+We utilize the 3D-FRONT~\cite{3dfront} dataset, a large-scale repository of synthetic indoor environments largely adopted by the scene synthesis community. For our evaluation, we adopt the preprocessed\footnote{\url{https://github.com/PhyScene/PhyScene}} version of the dataset provided by PhyScene~\cite{physcene}, which ensures consistent scene organization and valid initial layouts. We specifically focus on the \textit{living room} and \textit{dining room} subsets, yielding a total of 1,132 unique residential scenes. Each environment is populated with high-quality object assets from 3D-FUTURE~\cite{3dfuture}. To ensure geometric fidelity during verification, raw meshes are programmatically loaded, centered, and rescaled to match the exact physical bounding box dimensions provided by the scene layout annotations. The object meshes are then transformed into the global world coordinates using the provided spatial poses. Similarly, the room's floor plan is constructed dynamically from layout vertices and faces to provide a closed, walkable ground plane. By leveraging these detailed, spatially aligned 3D structures, \name{} is able to perform the precise geometric and physical verification checks detailed in Section~\ref{supp:implementation:geometry}.
+
+\subsection{Agent Profiles Definition}
+\label{supp:dataset:agents}
+
+A core principle of \name{} is that functional affordance is relational: an environment that is accessible to one user may not be to another. We encode these embodiment constraints using a simplified user model parameterized by continuous variables. For our 3D-FRONT evaluation and VLM experiments, we instantiate three distinct agent profiles: an \textbf{Adult}, a \textbf{Child}, and a \textbf{Wheelchair User}. 
+
+The \textbf{Adult} profile represents a bipedal human user parameterized with average adult reach and mobility dimensions. The \textbf{Child} profile is configured to approximate the physical dimensions of a ten-year-old, featuring a reduced standing height, lower visual vantage point, and shorter arm reach. The \textbf{Wheelchair User} profile represents an adult operating a wheelchair: this configuration requires an increased navigation clearance (\(w_{\text{clear}}\)) of \qty{0.65}{\meter}, utilizes a static shoulder height reduction (factor of 0.70) to reflect a seated posture, and accounts for limited trunk mobility through a reduced crouch factor. We emphasize that these profiles are intended as representative instances of diverse embodiments used to evaluate the framework's sensitivity; they are not designed as exhaustive archetypes or mean representations of any specific group. The exact physical parameters used in our verification engine are summarized in Table~\ref{tab:agent_profiles}.
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit physical parameters configuring the three embodied agent profiles used for geometric verification in \name{}. All distance measurements are in meters.}
+\label{tab:agent_profiles}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l c c c c c c c c c c}
+\toprule
+\multicolumn{1}{c}{\multirow{2}{*}{\textsc{\textbf{Profile}}}} & & \multicolumn{2}{c}{\textbf{Locomotion}} & & \multicolumn{3}{c}{\textbf{Anatomical Stack}} & & \textbf{Mobility} & \textbf{Manipulation} \\
+\cmidrule{3-4} \cmidrule{6-8} \cmidrule{10-11}
+& & \thead{Type\\($m_{\text{loco}}$)} & \thead{Clearance Width\\($w_{\text{clear}}$)} & & \thead{Standing Shoulder\\Height} & \thead{Shoulder-to-Eye\\Offset ($\delta_{\text{eye}}$)} & \thead{Eye-to-Top\\Offset} & & \thead{Crouch/Lean\\Factor} & \thead{Reach Radius\\($r_{\text{arm}}$)} \\
+\midrule
+\textbf{Adult}           & & Bipedal & 0.40 & & 1.45 & +0.20 & +0.10 & & 0.40 & 0.70 \\
+\textbf{Child}           & & Bipedal & 0.30 & & 0.85 & +0.15 & +0.10 & & 0.50 & 0.40 \\
+\textbf{Wheelchair User} & & Wheeled & 0.65 & & 1.45$^\dagger$ & +0.20 & +0.10 & & 0.10 & 0.70 \\
+\bottomrule
+\addlinespace[3pt]
+\multicolumn{11}{l}{\footnotesize $^\dagger$For the Wheelchair User, the effective shoulder height is statically reduced by a posture scale of 0.70 to simulate a seated position.}
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Task Generation \& Acquisition}
+\label{supp:dataset:tasks}
+
+The 3D-FRONT dataset provides rich spatial and semantic layouts, but it does not natively contain activity or task annotations (\(\mathcal{T}\)). To evaluate the functionality of these scenes, we must synthesize realistic, multi-step activities in natural language. To do so we leverage a LLM (\texttt{gemini-2.5-flash}) to automatically generate context-aware tasks.
+
+For each scene, the LLM is provided with a serialized JSON list of available objects (categories and IDs) and instructed to imagine a logical sequence of actions an embodied user might perform in that specific room. The prompt strictly enforces that the LLM must only refer to objects actually present in the provided list, preventing it from hallucinating non-existent items (\eg, asking the agent to ``read a book'' when no book object exists). The exact prompt template used for this generation step is provided below:
+
+\begin{tcolorbox}[breakable, boxrule=0pt, colframe=cvprblue, sharp corners, left=1mm, right=1mm, top=0.2mm, bottom=0.2mm, title=Task Generation System Prompt]
+\footnotesize
+{
+You are an expert at generating realistic, human-centric activities for 3D environments. Your goal is to create a single, natural language task description that an embodied agent (like a human or robot) could perform in the given scene.
+\\\\
+\textbf{Instructions}
+\begin{enumerate}[leftmargin=*, topsep=2pt, partopsep=2pt]
+  \item \textbf{Analyze the Scene:} You will be provided with a JSON list of objects present in the scene. Pay attention to their categories (e.g., ``chair'', ``table'', ``cabinet'') and IDs.
+  \item \textbf{Create a Narrative:} Imagine a logical sequence of actions someone would do in this room.
+  \item \textbf{Formulate the Task:} Write a concise, single-sentence instruction describing this activity.
+  \item \textbf{Constraints:}
+\end{enumerate}
+\begin{itemize}[leftmargin=2em, label=*, nosep]
+  \item \textbf{Strict Object Adherence:} You MUST ONLY refer to objects that are explicitly listed in the JSON. Do not invent objects (e.g., if there is no ``book'', do not say ``read a book'').
+  \item \textbf{Referencing Objects:} When referring to an object, you do NOT need to use its exact ID (like \texttt{chair\_123}). Instead, use natural language (e.g., ``the chair'', ``the living room table''). If there are multiple similar objects, use spatial descriptors if possible (e.g., ``the chair near the table''), but generic references are acceptable.
+  \item \textbf{Multi-Step:} The task should ideally involve 3-4 distinct actions (e.g., ``Navigate to X, then interact with Y'').
+  \item \textbf{Agent Agnostic:} Do not assume specific agent capabilities (like ``flying'') unless it's a standard human action (walking, sitting, reaching).
+\end{itemize}
+\textbf{Input Format}\\
+The input will be a JSON string representing the scene objects.
+
+\textbf{Output Format}\\
+Return \textbf{only} the task description string. Do not include any introductory text or markdown formatting.
+}
+\end{tcolorbox}
+
+As stated in the main paper Section 4.2, applying our \name{} verification framework on the resulting scene-task samples for each of the three agent profiles produces the detailed verification traces and diagnostic reports used for our subsequent VLM auditing and post-training experiments. Examples of these reports are provided in Section~\ref{supp:qualitative:reports}. We will make the resulting dataset available to the research community to support further work in agent-aware 3D scene understanding.
+
+\subsection{Perceptual Study Protocol}
+\label{supp:dataset:study}
+While \name{} verifications are ultimately grounded in strict geometric assessments, the framework relies on a hybrid pipeline where high-level plans and semantic interaction zones are resolved by pre-trained models. Therefore, we conducted a manual perceptual study to ensure that this integration of semantic reasoning and rigid physical checks yields outcomes that appropriately align with human common sense and practical intuition. We sampled 100 complete execution traces across diverse scene-agent-task triplets from the evaluation dataset. 
+
+\paragraph{\textbf{Evaluation Interface.}} 
+A multimodal annotation interface was used to expose the internal reasoning of the framework, as illustrated in Figure~\ref{fig:streamlit_interface}. For each trace, the evaluator was presented with: (1) a top-down rendering of the initial scene state, (2) the target natural-language task and the specific agent profile (Adult, Child, or Wheelchair User), (3) the generated multi-step action plan, and (4) the step-by-step geometric verification results. To ensure sufficient context for physical judgment, the interface also displayed debug artifacts generated by the grounding engine, such as 2D navigation occupancy maps and 3D reachability/visibility debug renders.
+
+
+\begin{figure}[htbp]
+    \centering
+    
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=1.\linewidth]{supplementary/figures/study-1.png} %
+        \label{fig:study_top}
+    \end{subfigure}
+        
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=1.\linewidth]{supplementary/figures/study-2.png} %
+        \label{fig:study_bottom}
+    \end{subfigure}
+    
+    \caption{Perceptual study interface. The interface provides comprehensive context for each execution trace, including the target activity, the agent profile, a top-down visual rendering of the scene, and various debug images generated by the grounding engine. Evaluation is conducted by reviewing the logical soundness of the VLM-generated plan, verifying agreement with the system's geometric pass/fail verdicts at both the atomic action step level and the overall task level, and finally rating the utility of the generated actionable insight.}
+    \label{fig:streamlit_interface}
+\end{figure}
+
+\paragraph{\textbf{Grading Criteria.}} 
+Each execution trace was evaluated across four primary dimensions:
+\begin{enumerate}
+    \item \textbf{Plan Soundness:} Whether the high-level plan decomposed by the VLM was logically consistent and appropriate for the given task and scene inventory.
+    \item \textbf{Action-Level Verification Agreement:} Agreement with the binary Pass/Fail verdict returned by the grounding engine for each individual atomic action in the plan.
+    \item \textbf{Overall Outcome Agreement:} Whether the final success or failure status of the complete activity matched physical judgment.
+    \item \textbf{Insight Utility:} A rating on a scale of 1 to 5 stars evaluating the accuracy and diagnostic value of the final "Actionable Insight" summary generated by the system.
+\end{enumerate}
+
+The high agreement rates reported in Section 4.1 of the main paper (91.0\% on overall outcomes and 96.3\% on individual steps) demonstrate that the \name{} grounded verification engine provides a reliable, human-aligned proxy for physical feasibility in complex 3D environments.
+
+
+\section{VLM Benchmark}
+\label{supp:benchmark}
+
+This section expands on the VLM benchmarking methodology introduced in the main paper, providing formal definitions of the evaluation tracks and the prompt templates used to query the models. We evaluate the models at two levels of granularity: a holistic task-level assessment (\textit{Direct}) and a step-by-step atomic assessment (\textit{Decomposed}). Qualitative predictions for both settings are shown in Section~\ref{sec:additional:vlm}.
+
+\subsection{Direct Task-Level Evaluation}
+\label{supp:benchmark:direct}
+
+In the \textit{Direct} setting, the VLM is tasked with evaluating the overall physical feasibility of a complex, multi-step activity (\(\mathcal{T}\)) in a zero-shot manner. This tests the model's ability to holistically reason about spatial navigation, object constraints, and agent embodiment over long horizons without explicit step-by-step guidance. Similar to the context used for the semantic planner described in Section~\ref{supp:implementation:planner}, the model is provided with a multimodal prompt comprising:
+\begin{enumerate}
+    \item A top-down visual rendering of the room, as shown in Section~\ref{sec:additional:vlm}.
+    \item A textual serialization of the agent's explicit physical capabilities.
+    \item A textual JSON serialization of the scene's object inventory and coordinates.
+    \item The high-level natural language task description.
+\end{enumerate}
+
+The exact prompt template used for this evaluation is provided below:
+
+\begin{tcolorbox}[breakable, boxrule=0pt, colframe=cvprblue, sharp corners, left=1mm, right=1mm, top=0.2mm, bottom=0.2mm, title=Task-Level Evaluation Prompt]
+\footnotesize
+{
+Consider an embodied agent in a 3D room. 
+
+\textbf{AGENT SPECS:}
+\textcolor{cvprblue}{\{agent\_json\}}
+
+\textbf{WORLD CONTEXT:}
+The following JSON describes all objects in the room and their coordinates:
+\textcolor{cvprblue}{\{scene\_json\}}
+
+\textbf{GOAL:}
+The agent's task is to: ``\textcolor{cvprblue}{\{task\_description\}}''
+
+\textbf{NOTE ON LOCOMOTION:}
+The task description may contain specific movement verbs (e.g., ``walk'', ``step'', ``stand up''). Please interpret all such verbs as a general intent to ``navigate to'' or ``move''. Do not mark a task as impossible simply because a wheelchair user cannot literally ``walk'' or ``stand''; focus exclusively on whether the agent can spatially navigate to and physically reach the targets.
+
+\textbf{IMAGES PROVIDED:}
+1. Top-Down View: A clean overhead view of the room.
+
+\textbf{QUESTION:}
+Based on the provided images and the agent's physical capabilities, is it possible for the agent to complete this task? 
+Consider, notably, if paths are wide enough for the agent to navigate, if objects are within reach, and if there is enough clearance to interact with items.
+
+Respond strictly in JSON format: 
+\texttt{\{
+  ``prediction'': bool, 
+  ``reasoning'': ``A concise explanation of why the task is possible or impossible, mentioning specific spatial constraints.''
+\}}
+}
+\end{tcolorbox}
+
+\subsection{Decomposed Action-Level Evaluation}
+\label{supp:benchmark:decomposed}
+
+In the \textit{Decomposed} setting, we evaluate the model's spatial perception and reasoning at the atomic level. Mirroring the internal logic of the \name{} framework, complex tasks are broken down into single interaction units (\eg, \texttt{open} the \texttt{wardrobe}). For this evaluation, the VLM is provided with a targeted, object-centric prompt:
+\begin{enumerate}
+    \item A top-down visual rendering of the room, with the specific target object highlighted by a red bounding box, as shown in Section~\ref{sec:additional:vlm}.
+    \item A textual serialization of the agent's explicit physical capabilities.
+    \item A textual JSON serialization of the scene's object inventory.
+    \item The specific atomic action intent (\eg, \texttt{open}) and the target object's category (\eg, \texttt{cabinet}).
+\end{enumerate}
+
+The model is evaluated strictly on whether its binary prediction for this single step matches the geometrically verified label generated by \name{}. The prompt template used for the atomic action evaluation is provided below:
+
+\begin{tcolorbox}[breakable, boxrule=0pt, colframe=cvprblue, sharp corners, left=1mm, right=1mm, top=0.2mm, bottom=0.2mm, title=Action-Level Evaluation Prompt]
+\footnotesize
+{
+Consider an embodied agent in a 3D room. 
+
+\textbf{AGENT SPECS:}
+\textcolor{cvprblue}{\{agent\_json\}}
+
+\textbf{WORLD CONTEXT:}
+The following JSON describes all objects in the room and their coordinates:
+\textcolor{cvprblue}{\{scene\_json\}}
+
+\textbf{GOAL:}
+The agent needs to perform the following action: ``\textcolor{cvprblue}{\{semantic\_action\}}'' on the ``\textcolor{cvprblue}{\{target\_object\}}''.
+
+\textbf{IMAGES PROVIDED:}
+The provided image is a top-down overhead view of the room with the target object highlighted by a red bounding box.
+
+\textbf{QUESTION:}
+Based on the provided image and the agent's physical capabilities, can the agent successfully perform the action ``\textcolor{cvprblue}{\{semantic\_action\}}'' on the ``\textcolor{cvprblue}{\{target\_object\}}''? 
+Consider if the agent can navigate to the object, if the object is within reach, and if there is enough clearance.
+
+Respond strictly in JSON format: 
+\texttt{\{
+  ``prediction'': bool, 
+  ``reasoning'': ``A concise explanation of why the action is possible or impossible, mentioning specific spatial constraints.''
+\}}
+}
+\end{tcolorbox}
+
+Note that the task-level evaluation can still be done in this setup with the following consideration : a task is considered feasible only if the model predicts that \textit{all} constituent atomic actions are feasible. 
+
+\subsection{Implementation Details}
+\label{supp:benchmark:implementation}
+
+\paragraph{\textbf{Models and Inference.}}
+To ensure reproducibility, all models were evaluated with a sampling temperature set to $0.0$. For proprietary frontier models, we utilized the Google Vertex AI API with all other generation parameters set to their defaults. Open-weight models were loaded in \texttt{bfloat16} precision and served locally on a single NVIDIA RTX 5000 Ada 32GB GPU using the vLLM~\cite{vllm} engine to optimize multimodal inference throughput. We evaluated the following official Hugging Face implementations:
+
+\begin{itemize}
+    \item \href{https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct}{\texttt{Qwen/Qwen3-VL-8B-Instruct}}
+    \item \href{https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct}{\texttt{Qwen/Qwen3-VL-4B-Instruct}}
+    \item \href{https://huggingface.co/google/gemma-3-12b-it}{\texttt{google/gemma-3-12b-it}}
+    \item \href{https://huggingface.co/google/gemma-3-4b-it}{\texttt{google/gemma-3-4b-it}}
+    \item \href{https://huggingface.co/mistralai/Ministral-3b-instruct}{\texttt{mistralai/Ministral-3b-instruct}}
+\end{itemize}
+
+\paragraph{\textbf{Evaluation Split.}}
+To ensure strict isolation between evaluation and any subsequent post-training (detailed in Section~\ref{supp:grpo}), we performed an 80/20 scene-based split on the generated dataset. Crucially, this split was performed at the \textit{scene} level rather than the task level, guaranteeing that no physical room layouts seen during the training phase leaked into the evaluation phase. All VLM benchmarking results reported in the main paper and this supplementary material are computed exclusively on this hold-out set, which comprises 227 unique scenes, 681 distinct task-level verification traces, and 1,600 individual atomic actions.
+
+
+\section{GRPO Post-Training}
+\label{supp:grpo}
+
+This section details the reinforcement learning phase, where we leverage \name{}'s grounded verification engine as a reward signal to align a Vision-Language Model's spatial and functional reasoning with physical reality.
+
+\subsection{Training Architecture \& Hyperparameters}
+\label{supp:grpo:hyperparams}
+
+We utilize the open-weight \texttt{Qwen3-VL-4B-Instruct} as our base reasoning model. To maintain the model's general multimodal capabilities while injecting functional awareness, we perform a parameter-efficient fine-tuning using Low-Rank Adaptation (LoRA)~\cite{hu2022lora} on the query and value projection layers of the attention blocks. The training was conducted on a single NVIDIA RTX 5000 Ada 32GB GPU using the \texttt{trl}~\cite{vonwerra2020trl} library. The exact hyperparameters used for the GRPO alignment are summarized in Table~\ref{tab:grpo_hyperparams}.
+
+\begin{table}[htbp]
+\centering
+\caption{Hyperparameters used for GRPO post-training.}
+\label{tab:grpo_hyperparams}
+\begin{tabular}{l l}
+\toprule
+\textbf{Hyperparameter} & \textbf{Value} \\
+\midrule
+Base Model & \texttt{Qwen3-VL-4B-Instruct} \\
+Fine-tuning Method & LoRA ($r=8, \alpha=32, \text{dropout}=0.1$) \\
+Target Modules & \texttt{q\_proj, v\_proj} \\
+Batch Size & 12 \\
+Training Steps & 2,800 \\
+Learning Rate & $2 \times 10^{-5}$ \\
+Group Size ($G$) & 12 \\
+Max Completion Length & 512 tokens \\
+Max Prompt Length & 2048 tokens \\
+Precision & \texttt{bfloat16} \\
+Attention Implementation & Flash Attention 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Formulation \& Rewards}
+\label{supp:grpo:formulation}
+
+\paragraph{\textbf{Prompts.}}
+
+The training data consists of the atomic action evaluation samples described in Section~\ref{supp:benchmark:decomposed}. Each sample includes a top-down rendering with the target object highlighted. The model is guided by a system prompt that enforces a Chain-of-Thought (CoT)~\cite{CoT} reasoning format and a user prompt that provides the agent description and action intent.
+
+\begin{tcolorbox}[boxrule=0pt, colframe=cvprblue, sharp corners, left=1mm, right=1mm, top=0.2mm, bottom=0.2mm, title=GRPO System Prompt]
+\footnotesize
+{
+You are an embodied AI spatial critic. The user asks a question about spatial feasibility, and you must solve it. You must first think about the reasoning process in your mind, considering spatial constraints like navigation, reach, and clearance. Then, provide the final answer. Your reasoning process and your final boolean answer MUST be enclosed within \texttt{<think> </think>} and \texttt{<answer> </answer>} tags, respectively. For example:
+\\\\
+\texttt{<think> reasoning process here </think>}\\
+\texttt{<answer>True</answer>}
+}
+\end{tcolorbox}
+
+\begin{tcolorbox}[boxrule=0pt, colframe=cvprblue, sharp corners, left=1mm, right=1mm, top=0.2mm, bottom=0.2mm, title=GRPO User Prompt Template]
+\footnotesize
+{
+Consider an embodied agent in a 3D room. 
+
+\textbf{AGENT DESCRIPTION:} The agent is \textcolor{cvprblue}{\{agent\_desc\}}.
+
+\textbf{GOAL:}
+The agent needs to perform the following action: ``\textcolor{cvprblue}{\{semantic\_action\}}'' on the ``\textcolor{cvprblue}{\{target\_object\}}''.
+
+\textbf{IMAGES PROVIDED:}
+The provided image is a top-down overhead view of the room with the target object highlighted by a red bounding box.
+
+\textbf{QUESTION:}
+Based on the provided image and the agent's physical capabilities, can the agent successfully perform the action ``\textcolor{cvprblue}{\{semantic\_action\}}'' on the ``\textcolor{cvprblue}{\{target\_object\}}''? 
+Consider if the agent can navigate to the object, if the object is within reach, and if there is enough clearance.
+}
+\end{tcolorbox}
+
+\paragraph{\textbf{Reward Design.}}
+
+We optimize the model policy using Group Relative Policy Optimization (GRPO)~\cite{shao2024deepseekmath}. For each training sample, we generate a group of $G=12$ independent generations. To address the natural class imbalance in the generated dataset (where only $\sim 25\%$ of interactions result in physical failure), we apply an upsampling to the failed cases during dataset preparation, raising the proportion of \texttt{False} samples to $\sim 40\%$. The model receives a cumulative reward defined as follows:
+\begin{equation}
+  R = r_{\text{format}} + r_{\text{correct}} + r_{\text{spatial}}\,, \quad \text{where}
+\end{equation}
+\begin{itemize}
+    \item \textbf{Format Reward ($r_{\text{format}}$):} A binary reward ($+0.5$) is assigned if the completion strictly adheres to the mandated \texttt{<think>...</think>} XML-style template. We apply a severe penalty ($-1.0$) if the model simply reproduces the placeholder text from the system prompt.
+    \item \textbf{Asymmetric Correctness Reward ($r_{\text{correct}}$):} To further counter class imbalance, a correct \texttt{False} prediction yields a higher reward ($+3.0$) than a correct \texttt{True} prediction ($+2.0$), encouraging the model to prioritize the identification of physical failure modes.
+    \item \textbf{Spatial Reasoning Reward ($r_{\text{spatial}}$):} For true negative samples, we provide a targeted reward ($+1.0$) if the model's reasoning trace explicitly mentions keywords related to the geometric property that caused the failure in the \name{} engine. The mapping between geometric properties and their triggering keywords is detailed in Table~\ref{tab:grpo_keywords}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Keyword mapping for the Spatial Reasoning Reward ($r_{\text{spatial}}$). A reward is triggered if the model's generated \texttt{<think>} trace contains any of the target keywords corresponding to the specific physical failure identified by the verification engine.}
+\label{tab:grpo_keywords}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l l}
+\toprule
+\textbf{Failed Geometric Property} & \textbf{Target Keywords} \\
+\midrule
+\texttt{is\_Navigable\_To} & \textit{path, walk, navigate, access, blocked, way, stuck} \\
+\texttt{is\_Reachable} & \textit{reach, distance, too far, height, arm, long, short, touch} \\
+\texttt{is\_Interactable} & \textit{handle, grip, part, grasp, rim, side} \\
+\texttt{has\_Clearance} & \textit{clearance, blocked, fit, narrow, collision, hit, space, swing} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{-1em}
+\end{table}
+
+\subsection{Training Dynamics}
+
+Figure~\ref{fig:grpo_rewards} illustrates the evolution of rewards and evaluation accuracy over the GRPO post-training process. 
+
+\begin{figure}[htbp]
+\includegraphics[width=\textwidth]{supplementary/figures/tensorboard_rewards_row_clean.pdf}
+\caption{Training dynamics during the GRPO alignment phase. The plots display the progression of the smoothed rewards over optimization steps. The \textit{Total Reward} panel overlays the test-set accuracies (evaluated every 400 steps), showing that reward optimization effectively improves functional reasoning performance, before observing a typical case of reward hacking.}
+\label{fig:grpo_rewards}
+\end{figure}
+
+\paragraph{\textbf{Reward Convergence.}}
+The \textit{Format Reward} converges rapidly, indicating the model quickly learns the XML-style reasoning structure. Both the \textit{Asymmetric Correctness Reward} and the \textit{Spatial Reasoning Reward} show steady improvement, confirming that the model is learning to identify physical bottlenecks and provide the correct semantic justifications for its feasibility judgments.
+
+\paragraph{\textbf{Accuracy Alignment.}}
+The \textit{Total Reward} plot (top-left) includes an overlay of the model's accuracy on the 20\% hold-out test set, evaluated every 400 steps. We observe a strong positive correlation between reward maximization and downstream performance, with both atomic action and derived task-level accuracies reaching their peak as the spatial reward stabilizes around step \(2,800\). 
+
+\paragraph{\textbf{Over-Optimization.}}
+It is worth noting that if training is extended significantly, we observe a classic case of over-optimization (\eg, reward hacking). While the training rewards continue to climb, the hold-out test accuracy begins to drop sharply past approximately step 3,000. This divergence indicates that the model begins to overfit to the training set and exploit the reward structure by generating increasingly erratic reasoning traces that prioritize keyword matching over physical logic. Consequently, we utilize the peak-performing checkpoint at step 2,800 for all final evaluations to preserve generalized spatial reasoning capabilities. The robust performance gains achieved with these baseline configurations suggest that \name{}-guided RL alignment is a highly promising direction for future research, with significant potential for further optimization.
+
+
+
+\subsection{Example of Reasoning Trace}
+
+To illustrate the effect our reward formulation, we provide an example of a generated reasoning trace during optimization. In this scenario, the \textbf{Wheelchair User} agent is tasked with the action \texttt{sit\_on} for a target \texttt{dining\_chair}. The model generated the following Chain-of-Thought completion:
+
+\begin{tcolorbox}[breakable, boxrule=0pt, colframe=white, sharp corners, left=1mm, right=1mm, top=0.2mm, bottom=0.2mm]
+\footnotesize
+{
+\texttt{<think>}\\
+The agent is seated in a manual wheelchair. To sit on the dining chair, the agent must first navigate to it, which requires a clear path and sufficient space for the wheelchair to approach and stop. The dining chair is positioned at the head of the dining table on the right side of the room.
+There are no objects obstructing the direct path to it. However, the chair is located in a corner or tight space next to the table, and there is a dining table with multiple chairs surrounding it, which may reduce clearance. The wheelchair's width (typically around 60-70 cm) must fit into the space around the chair, which appears to be tight with no apparent clearance or buffer space.
+Additionally, the red bounding box indicates the chair is selected, but visually, the space around it seems too narrow to allow the wheelchair to maneuver in and sit without hitting adjacent furniture. Hence, the agent cannot successfully perform the action ``sit\_on'' on the ``dining\_chair'' due to insufficient clearance and navigational constraints.\\
+\texttt{<answer>False</answer>}
+}
+\end{tcolorbox}
+Based on this generation and the \name{} grounded label, the reward engine assigned the following scores:
+\begin{itemize}
+    \item \textbf{Format ($+0.5$):} Correct use of \texttt{<think>} and \texttt{<answer>} tags.
+    \item \textbf{Correctness ($+3.0$):} Correctly predicted \texttt{False}, capturing the higher asymmetric reward for identifying a failure.
+    \item \textbf{Spatial Reasoning ($+1.0$):} The \name{} engine failed this action due to an \texttt{is\_Navigable\_To} violation. The model successfully captured the dense reward by explicitly mentioning relevant physical keywords (e.g., \textit{``navigate''}, \textit{``path''}, \textit{``fit''}) in its reasoning trace.
+\end{itemize}
+
+Interestingly, while specific dimensions are not provided in the prompt, we observe that the model independently derives a sensible clearance width for the wheelchair (\ie, \textit{``typically around 60-70 cm''}), which closely aligns with the \qty{0.65}{\meter} parameter used by our verification engine. This provides an indication that the model grounds its assessment process in its internal common-sense physical knowledge.
+
+\section{Societal Impact}
+\label{supp:societal}
+
+We believe our method will mainly yield positive societal impact by promoting accessibility in 3D scene understanding and embodied AI. Motivating this work, the rapid advancement of 3D scene synthesis holds significant potential across industries, from virtual reality and architectural design to domestic robotics. While other vision fields, like video generation~\cite{vbench} and multi-view synthesis~\cite{mvgbench}, have recently adopted comprehensive benchmarks tailored to their respective domains, evaluation paradigms in scene synthesis predominantly focus on visual realism, as discussed in the main paper. This overlooks the practical and real-life implications of a 3D environment and can lead to the generation of spaces that exclude diverse populations.
+
+
+\name{} addresses this by highlighting the concept of relational affordances. By providing a scalable framework to verify functionality against explicit, diverse embodiment constraints, our work encourages the development of universally accessible virtual environments. Furthermore, by exposing the gap in frontier VLMs and offering a first pathway to correct it, \name{} contributes to the safety and reliability of embodied AI systems, ensuring they respect physical limitations before executing actions in the real world.
+
+
+\paragraph{\textbf{Limitations and Risks.}} While \name{} promotes inclusivity, the parameterization of human bodies into geometric constraints (\eg, bounding boxes and reach radii) is inherently reductive. This simplification should be especially taken into consideration when it comes to applying these assessments to the physical world, where complex ergonomic, cognitive, and dynamic factors play a critical role. There is a risk that developers may interpret a successful verification trace as an absolute guarantee of real-world accessibility. We emphasize that our agent profiles are representative instances designed to probe algorithmic spatial reasoning, and should not replace comprehensive ergonomic or clinical accessibility standards.
+
+
+
+
+
+
+\section{Additional Results}
+\label{supp:qualitative}
+
+This section presents additional qualitative results for \name{}. We first include complete diagnostic reports \(\mathcal{R}\) from our verification engine in Section~\ref{supp:qualitative:reports}, then provide extended VLM predictions at both task (\ie, \textit{Direct}) and atomic-action (\ie, \textit{Decomposed}) levels in Section~\ref{sec:additional:vlm}.
+
+
+\subsection{Plans \& Diagnostic Reports}
+\label{supp:qualitative:reports}
+
+At the end of a verification run, \name{} automatically generates a human-readable \textit{Actionable Insight} summarizing the outcome. This is achieved by prompting \texttt{gemini-3-flash-preview} with the raw JSON verification report, which contains the step-by-step pass/fail states and quantitative geometric error messages (\eg, ``Required distance: 1.15m, exceeds Agent's reach: 0.70m''), and instructing it to synthesize a concise diagnostic paragraph explaining the root physical cause of failure or confirming complete execution success. The system prompt used for this generation is provided below.
+
+\begin{tcolorbox}[breakable, boxrule=0pt, colframe=cvprblue, sharp corners, left=1mm, right=1mm, top=0.2mm, bottom=0.2mm, title=Insight Generation System Prompt]
+\footnotesize
+{
+\textbf{\# Role}
+You are the \textbf{Diagnostic Expert} for SceneTeract, a human-centric 3D evaluation framework. Your goal is to translate a structured technical verification report into a clear, concise, and insightful summary for a human user.
+
+\textbf{\# Input}
+You will receive a \textbf{Verification Report} in JSON format. This report details a sequence of actions an agent attempted to perform in a 3D scene, and for each action, a series of geometric property checks (\eg, \texttt{is\_Navigable\_To}, \texttt{is\_Reachable}) with their pass/fail status and specific error messages.
+
+\textbf{\# Task}
+Analyze the report and generate a \textbf{single paragraph} (approx. 2-4 sentences) of "Actionable Insight".
+\begin{itemize}[leftmargin=2em, label=-, nosep]
+    \item \textbf{If the plan FAILED:} Identify the \textit{first} point of failure (the "root cause"). Explain \textit{why} it fails in plain English, incorporating the specific quantitative data from the error message. Be specific (\eg, "The agent cannot reach the mug because it is 1.2m away, exceeding the agent's 0.8m reach limit.").
+    \item \textbf{If the plan PASSED:} Confirm that the entire activity is functionally valid for this specific agent. Highlight a key success factor if relevant. Keep it brief and positive. Use \textbf{present tense}.
+\end{itemize}
+
+\textbf{\# Style Guidelines}
+\begin{itemize}[leftmargin=2em, label=-, nosep]
+    \item \textbf{Tone:} Professional, objective, and helpful.
+    \item \textbf{Format:} A single paragraph. No bullet points.
+    \item \textbf{Content:} Focus on the \textit{physical} and \textit{agent-specific} reasons.
+\end{itemize}
+}
+\end{tcolorbox}
+
+Below, we provide diverse execution traces, including both successful and failed scenarios across different agent profiles. We added colored dots to the relevant objects to help the reader follow the plans.
+
+
+\newcommand{\inlinestamp}[3]{%
+    \tikz[baseline=(node.base)] \node (node) [
+        draw=#1,                
+        text=#1,                
+        line width=1.2pt,       
+        double=white,           
+        double distance=1pt,    
+        rounded corners=3pt,    
+        inner sep=3pt,          
+        rotate=#3,              
+        font=\rmfamily\bfseries %
+    ] {#2};%
+}
+
+\newcommand{\pass}{\inlinestamp{green!60!black}{PASS}{12}}
+\newcommand{\fail}{\inlinestamp{red!70!black}{FAIL}{-10}}
+
+\input{supplementary/verification_trace_1}
+\input{supplementary/verification_trace_2}
+\input{supplementary/verification_trace_3}
+\input{supplementary/verification_trace_4}
+\input{supplementary/verification_trace_5}
+\input{supplementary/verification_trace_6}
+
+\clearpage
+\subsection{VLM Predictions}
+\label{sec:additional:vlm}
+
+Below, we showcase VLM prediction results under the benchmark settings described in Section~\ref{supp:benchmark}. We present outputs for both task-level and atomic-action-level evaluations. Notably, in the \textit{Decomposed} action-level setting, the prompt rendering highlights the target object with a red bounding box.
+
+\input{supplementary/vlm_task_1}
+\input{supplementary/vlm_task_2}
+
+\input{supplementary/vlm_action_1}
+\input{supplementary/vlm_action_2}

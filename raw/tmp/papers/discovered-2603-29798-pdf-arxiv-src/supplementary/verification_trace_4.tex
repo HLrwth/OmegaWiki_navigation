@@ -1,0 +1,48 @@
+
+\clearpage
+\subsubsection*{Report \#4: Adult Wheelchair in LivingDiningRoom-24410}
+
+
+\begin{table}[htbp]
+\centering
+\begin{minipage}[c]{0.45\textwidth}
+    \raggedright
+    \textbf{Scene:} \texttt{LivingDiningRoom-24410} \\ [0.6em]
+    \includegraphics[width=\textwidth]{supplementary/figures/qualitative/report_4.pdf}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.5\textwidth}
+    \raggedright
+    \textbf{Agent:} \textsc{adult wheelchair} \\[1.2em]
+    \textbf{Task:} ``Walk to the armchair, sit down, then move to the dining table and sit on a dining chair.''
+\end{minipage}
+\end{table}
+
+
+\paragraph{Overall Success:} \pass
+
+\paragraph{Execution Trace:}
+\begin{enumerate}
+\item \textbf{Step 1:} (\texttt{navigate\_to}, \texttt{armchair}) [ID: 0] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\item \textbf{Step 2:} (\texttt{sit\_on}, \texttt{armchair}) [ID: 0] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\item \textbf{Step 3:} (\texttt{navigate\_to}, \texttt{dining\_table}) [ID: 8] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\item \textbf{Step 4:} (\texttt{sit\_on}, \texttt{dining\_chair}) [ID: 9] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\end{enumerate}
+
+
+\begin{tcolorbox}[boxrule=0.5pt, colframe=cvprblue, sharp corners, left=2mm, right=2mm, top=2mm, bottom=2mm, title=\textbf{Actionable Insight}]
+The plan is fully executable, as the agent can successfully navigate to and interact with all specified furniture items. The scene layout provides collision-free paths to the armchair, dining table, and dining chair, confirming that the spatial arrangement and interaction zones are well-suited for this agent's movement and seating requirements.
+\end{tcolorbox}
+\vspace{2em}

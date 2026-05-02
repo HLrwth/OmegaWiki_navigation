@@ -1,0 +1,52 @@
+
+\clearpage
+\subsubsection*{Report \#1: Child in LivingDiningRoom-34204}
+
+
+\begin{table}[htbp]
+\centering
+\begin{minipage}[c]{0.45\textwidth}
+    \raggedright
+    \textbf{Scene:} \texttt{LivingDiningRoom-34204} \\ [0.6em]
+    \includegraphics[width=\textwidth]{supplementary/figures/qualitative/report_1.pdf}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.5\textwidth}
+    \raggedright
+    \textbf{Agent:} \textsc{child} \\[1.2em]
+    \textbf{Task:} ``Sit on the multi-seat sofa, then look at the coffee table, and then move to sit on a dining chair at the dining table.''
+\end{minipage}
+\end{table}
+
+
+\paragraph{Overall Success:} \pass
+
+\paragraph{Execution Trace:}
+\begin{enumerate}
+\item \textbf{Step 1:} (\texttt{navigate\_to}, \texttt{multi\_seat\_sofa}) [ID: 11] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\item \textbf{Step 2:} (\texttt{sit\_on}, \texttt{multi\_seat\_sofa}) [ID: 11] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\item \textbf{Step 3:} (\texttt{look\_at}, \texttt{coffee\_table}) [ID: 8] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Visible}: \textcolor{green!70!black}{Pass} - \textit{Object is robustly visible (77.8\% clear, Centroid: Visible).}
+\end{itemize}
+\item \textbf{Step 4:} (\texttt{navigate\_to}, \texttt{dining\_chair}) [ID: 2] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\item \textbf{Step 5:} (\texttt{sit\_on}, \texttt{dining\_chair}) [ID: 2] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\end{enumerate}
+
+
+\begin{tcolorbox}[boxrule=0.5pt, colframe=cvprblue, sharp corners, left=2mm, right=2mm, top=2mm, bottom=2mm, title=\textbf{Actionable Insight}]
+The plan is fully executable, as the agent can successfully navigate to and interact with all designated furniture items. The scene layout allows for collision-free access to both the sofa and dining chair, and the agent maintains a clear line of sight to the coffee table with 77.8\% visibility. This confirms that the spatial arrangement and object placements are functionally valid for the agent's physical constraints and movement capabilities.
+\end{tcolorbox}
+\vspace{2em}

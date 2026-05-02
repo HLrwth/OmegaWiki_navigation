@@ -1,0 +1,69 @@
+\clearpage
+\subsubsection*{Report \#5: Child in LivingDiningRoom-13989}
+
+
+\begin{table}[htbp]
+\centering
+\begin{minipage}[c]{0.45\textwidth}
+    \raggedright
+    \textbf{Scene:} \texttt{LivingDiningRoom-13989} \\ [0.6em]
+    \includegraphics[width=\textwidth]{supplementary/figures/qualitative/report_5.pdf}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.5\textwidth}
+    \raggedright
+    \textbf{Agent:} \textsc{child} \\[1.2em]
+    \textbf{Task:} ``Go to the wine cabinet, take an item, then sit on the multi-seat sofa and place the item on the coffee table.''
+\end{minipage}
+\end{table}
+
+
+\paragraph{Overall Success:} \fail
+
+\paragraph{Execution Trace:}
+\begin{enumerate}
+\item \textbf{Step 1:} (\texttt{navigate\_to}, \texttt{wine\_cabinet}) [ID: 7] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\item \textbf{Step 2:} (\texttt{open}, \texttt{wine\_cabinet}) [ID: 7] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+    \item \texttt{is\_Reachable}: \textcolor{green!70!black}{Pass} - \textit{Object is reachable. Required distance: 0.15m, Agent's reach: 0.40m.}
+    \item \texttt{is\_Interactable}: \textcolor{green!70!black}{Pass} - \textit{Interactable volume is reachable. Required distance: 0.15m, Agent's reach: 0.40m.}
+    \item \texttt{has\_Clearance}: \textcolor{green!70!black}{Pass} - \textit{Found 1 collision-free interaction zones.}
+\end{itemize}
+\item \textbf{Step 3:} (\texttt{take\_out\_of}, \texttt{wine\_cabinet}) [ID: 7] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+    \item \texttt{is\_Reachable}: \textcolor{green!70!black}{Pass} - \textit{Object is reachable. Required distance: 0.15m, Agent's reach: 0.40m.}
+    \item \texttt{is\_Interactable}: \textcolor{green!70!black}{Pass} - \textit{Interactable volume is reachable. Required distance: 0.15m, Agent's reach: 0.40m.}
+    \item \texttt{has\_Clearance}: \textcolor{green!70!black}{Pass} - \textit{Found 1 collision-free interaction zones.}
+\end{itemize}
+\item \textbf{Step 4:} (\texttt{close}, \texttt{wine\_cabinet}) [ID: 7] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+    \item \texttt{is\_Reachable}: \textcolor{green!70!black}{Pass} - \textit{Object is reachable. Required distance: 0.15m, Agent's reach: 0.40m.}
+    \item \texttt{is\_Interactable}: \textcolor{green!70!black}{Pass} - \textit{Interactable volume is reachable. Required distance: 0.15m, Agent's reach: 0.40m.}
+    \item \texttt{has\_Clearance}: \textcolor{green!70!black}{Pass} - \textit{Found 1 collision-free interaction zones.}
+\end{itemize}
+\item \textbf{Step 5:} (\texttt{navigate\_to}, \texttt{multi\_seat\_sofa}) [ID: 1] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\item \textbf{Step 6:} (\texttt{sit\_on}, \texttt{multi\_seat\_sofa}) [ID: 1] --- \textcolor{red}{\textbf{FAIL}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{red}{Fail} - \textit{Agent and target zones are in different, disconnected walkable areas (Agent area: 1, Target areas: [0 6]).}
+\end{itemize}
+\item \textbf{Step 7:} (\texttt{release\_on}, \texttt{coffee\_table}) [ID: 3] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+    \item \texttt{is\_Reachable}: \textcolor{green!70!black}{Pass} - \textit{Object is reachable (via crouching). Required distance: 0.15m, Agent's reach: 0.40m.}
+\end{itemize}
+\end{enumerate}
+
+
+\begin{tcolorbox}[boxrule=0.5pt, colframe=cvprblue, sharp corners, left=2mm, right=2mm, top=2mm, bottom=2mm, title=\textbf{Actionable Insight}]
+The plan fails because the agent cannot \texttt{sit\_on} the \texttt{multi\_seat\_sofa}. While the agent can navigate to the general vicinity of the sofa, the specific interaction zones required for sitting are located in disconnected walkable areas (Areas 0 and 6) that are inaccessible from the agent's current position in Area 1. This suggests a connectivity issue in the scene's navigation mesh or an obstruction preventing the agent from reaching the functional side of the sofa.
+\end{tcolorbox}
+\vspace{2em}

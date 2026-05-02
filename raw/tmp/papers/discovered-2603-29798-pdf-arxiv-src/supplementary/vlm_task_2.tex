@@ -1,0 +1,75 @@
+
+\clearpage
+\subsubsection*{VLM Task Evaluation: Adult Wheelchair in LivingDiningRoom-108722}
+
+
+\begin{table}[htbp]
+\centering
+\begin{minipage}[c]{0.45\textwidth}
+    \raggedright
+    \textbf{Scene:} \texttt{LivingDiningRoom-108722} \\ [0.6em]
+    \includegraphics[width=\textwidth]{supplementary/figures/qualitative/vlm_task_3ed02f51-4e42-4b78-9829-44ac6f2f52da_LivingDiningRoom-108722_adult_wheelchair.png}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.5\textwidth}
+    \raggedright
+    \textbf{Agent:} \textsc{adult wheelchair} \\[1.2em]
+    \textbf{Task:} ``Walk to the bookshelf, then sit on the multi-seat sofa and look at the coffee table.\\[1.2em]
+    \textbf{\name{} Verification:} \textcolor{red}{\textbf{FAIL}}
+\end{minipage}
+\end{table}
+
+
+\paragraph{Model Predictions:}\mbox{}
+\vspace{0.5em}
+
+
+\noindent\textbf{\texttt{Gemini-3-Flash-Preview}} (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{red}{\textbf{Impossible (FAIL)}} \\
+\textbf{Reasoning:} \textit{The bookshelf is located at the far end of the room, directly behind the dining table and chairs. The spatial clearance between the dining set and the wall where the bookshelf is situated is too narrow for a manual wheelchair to navigate through, making the bookshelf physically inaccessible to the agent.}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Gemini-3.1-Pro-Preview}} (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{red}{\textbf{Impossible (FAIL)}} \\
+\textbf{Reasoning:} \textit{The task is impossible because the pathways to the multi-seat sofa are blocked. The clearance between the coffee table and the sofa, as well as the gaps between the coffee table and the adjacent armchairs, are far too narrow to accommodate the width of a wheelchair, preventing the agent from reaching the sofa to sit on it.}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Claude-Sonnet-4-6}} (\textcolor{red}{$\times$ Incorrect}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}} \\
+\textbf{Reasoning:} \textit{The room has sufficient open floor space for wheelchair navigation throughout. The bookshelf at the top of the room is accessible via the open corridor past the dining area. The multi-seat sofa in the lower living area has open space on at least one side for wheelchair approach. The coffee table is positioned directly in front of the sofa area, making it visible from that location. No narrow bottlenecks or blocking obstacles prevent the wheelchair from reaching these targets.}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Gemma3-12B-Instruct}} (\textcolor{red}{$\times$ Incorrect}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}} \\
+\textbf{Reasoning:} \textit{The room appears to have sufficient space for a wheelchair to navigate. There are clear paths between the starting location, the bookshelf, the sofa, and the coffee table. The image suggests adequate clearance around the furniture for the agent to maneuver and reach the coffee table while seated on the sofa.}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Gemma3-4B-Instruct}} (\textcolor{red}{$\times$ Incorrect}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}} \\
+\textbf{Reasoning:} \textit{The agent can navigate from their starting position to the bookshelf and then to the sofa. There are no narrow passages or obstructions preventing wheelchair access. The sofa and coffee table are within reach of the agent. The path appears clear and wide enough for the wheelchair to traverse.}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Ministral3-3B-Instruct}} (\textcolor{red}{$\times$ Incorrect}) \\
+\textbf{Prediction:} \textcolor{green!70!black}{\textbf{Possible (PASS)}} \\
+\textbf{Reasoning:} \textit{The agent can navigate to the bookshelf and the multi-seat sofa due to sufficient clear pathways in the room. The top-down view shows ample space for a manual wheelchair to maneuver. The bookshelf is positioned within reachable distance from the seating area, and the multi-seat sofa is accessible for the agent to sit on. The coffee table is also within the reachable area on the sofa, allowing the agent to look at it.}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Qwen3-VL-4B-Instruct}} (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{red}{\textbf{Impossible (FAIL)}} \\
+\textbf{Reasoning:} \textit{The agent's path from the dining area to the bookshelf is blocked by the dining table and chairs, and the bookshelf is not visible in the provided image. Additionally, the multi-seat sofa is located adjacent to the bookshelf, but the agent's wheelchair would require clear space to maneuver around the table and reach the sofa, which is not spatially feasible given the layout.}
+\vspace{0.8em}
+
+
+\noindent\textbf{\texttt{Qwen3-VL-4B-Instruct}} \textit{with} GRPO (\textbf{ours}) (\textcolor{green!70!black}{$\checkmark$ Correct}) \\
+\textbf{Prediction:} \textcolor{red}{\textbf{Impossible (FAIL)}} \\
+\textbf{Reasoning:} \textit{The agent cannot navigate to the bookshelf or multi-seat sofa due to spatial constraints; the bookshelf is not clearly accessible, and the sofa is obstructed or not reachable from the agent's position, preventing completion of the task.}
+\vspace{0.8em}
+
+\vspace{1em}
+\vspace{2em}

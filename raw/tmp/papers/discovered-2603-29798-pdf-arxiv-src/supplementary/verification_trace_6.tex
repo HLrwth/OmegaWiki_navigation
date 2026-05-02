@@ -1,0 +1,65 @@
+
+\clearpage
+\subsubsection*{Report \#6: Adult in LivingDiningRoom-25741}
+
+
+\begin{table}[htbp]
+\centering
+\begin{minipage}[c]{0.45\textwidth}
+    \raggedright
+    \textbf{Scene:} \texttt{LivingDiningRoom-25741} \\ [0.6em]
+    \includegraphics[width=\textwidth]{supplementary/figures/qualitative/report_6.pdf}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.5\textwidth}
+    \raggedright
+    \textbf{Agent:} \textsc{adult} \\[1.2em]
+    \textbf{Task:} ``Go to the wine cabinet, take an item, then walk to the multi-seat sofa and sit down.''
+\end{minipage}
+\end{table}
+
+
+\paragraph{Overall Success:} \pass
+
+\paragraph{Execution Trace:}
+\begin{enumerate}
+\item \textbf{Step 1:} (\texttt{navigate\_to}, \texttt{wine\_cabinet}) [ID: 11] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\item \textbf{Step 2:} (\texttt{open}, \texttt{wine\_cabinet}) [ID: 11] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+    \item \texttt{is\_Reachable}: \textcolor{green!70!black}{Pass} - \textit{Object is reachable. Required distance: 0.18m, Agent's reach: 0.70m.}
+    \item \texttt{is\_Interactable}: \textcolor{green!70!black}{Pass} - \textit{Interactable volume is reachable. Required distance: 0.18m, Agent's reach: 0.70m.}
+    \item \texttt{has\_Clearance}: \textcolor{green!70!black}{Pass} - \textit{Found 1 collision-free interaction zones.}
+\end{itemize}
+\item \textbf{Step 3:} (\texttt{take\_out\_of}, \texttt{wine\_cabinet}) [ID: 11] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+    \item \texttt{is\_Reachable}: \textcolor{green!70!black}{Pass} - \textit{Object is reachable. Required distance: 0.18m, Agent's reach: 0.70m.}
+    \item \texttt{is\_Interactable}: \textcolor{green!70!black}{Pass} - \textit{Interactable volume is reachable. Required distance: 0.18m, Agent's reach: 0.70m.}
+    \item \texttt{has\_Clearance}: \textcolor{green!70!black}{Pass} - \textit{Found 1 collision-free interaction zones.}
+\end{itemize}
+\item \textbf{Step 4:} (\texttt{close}, \texttt{wine\_cabinet}) [ID: 11] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+    \item \texttt{is\_Reachable}: \textcolor{green!70!black}{Pass} - \textit{Object is reachable. Required distance: 0.18m, Agent's reach: 0.70m.}
+    \item \texttt{is\_Interactable}: \textcolor{green!70!black}{Pass} - \textit{Interactable volume is reachable. Required distance: 0.18m, Agent's reach: 0.70m.}
+    \item \texttt{has\_Clearance}: \textcolor{green!70!black}{Pass} - \textit{Found 1 collision-free interaction zones.}
+\end{itemize}
+\item \textbf{Step 5:} (\texttt{navigate\_to}, \texttt{multi\_seat\_sofa}) [ID: 4] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\item \textbf{Step 6:} (\texttt{sit\_on}, \texttt{multi\_seat\_sofa}) [ID: 4] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\end{enumerate}
+
+
+\begin{tcolorbox}[boxrule=0.5pt, colframe=cvprblue, sharp corners, left=2mm, right=2mm, top=2mm, bottom=2mm, title=\textbf{Actionable Insight}]
+The plan is fully executable, as the agent can successfully navigate the environment and interact with all target objects. The agent maintains ample physical clearance for the wine cabinet, with a required reach of only 0.18m against a 0.70m capacity, and can transition smoothly from the cabinet to sitting on the sofa. This confirms that the scene layout and object spacing are well-optimized for this agent's specific reach and mobility constraints.
+\end{tcolorbox}
+\vspace{2em}

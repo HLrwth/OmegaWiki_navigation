@@ -1,0 +1,51 @@
+
+\clearpage
+\subsubsection*{Report \#2: Adult Wheelchair in LivingDiningRoom-34204}
+
+
+\begin{table}[htbp]
+\centering
+\begin{minipage}[c]{0.45\textwidth}
+    \raggedright
+    \textbf{Scene:} \texttt{LivingDiningRoom-34204} \\ [0.6em]
+    \includegraphics[width=\textwidth]{supplementary/figures/qualitative/report_1.pdf}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.5\textwidth}
+    \raggedright
+    \textbf{Agent:} \textsc{adult wheelchair} \\[1.2em]
+    \textbf{Task:} ``Sit on the multi-seat sofa, then look at the coffee table, and then move to sit on a dining chair at the dining table.''
+\end{minipage}
+\end{table}
+
+
+\paragraph{Overall Success:} \fail %
+
+\paragraph{Execution Trace:}
+\begin{enumerate}
+\item \textbf{Step 1:} (\texttt{navigate\_to}, \texttt{multi\_seat\_sofa}) [ID: 11] --- \textcolor{red}{\textbf{FAIL}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{red}{Fail} - \textit{Target zones are entirely in non-walkable areas.}
+\end{itemize}
+\item \textbf{Step 2:} (\texttt{sit\_on}, \texttt{multi\_seat\_sofa}) [ID: 11] --- \textcolor{red}{\textbf{FAIL}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{red}{Fail} - \textit{Target zones are entirely in non-walkable areas.}
+\end{itemize}
+\item \textbf{Step 3:} (\texttt{look\_at}, \texttt{coffee\_table}) [ID: 8] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Visible}: \textcolor{green!70!black}{Pass} - \textit{Object is robustly visible (77.8\% clear, Centroid: Visible).}
+\end{itemize}
+\item \textbf{Step 4:} (\texttt{navigate\_to}, \texttt{dining\_chair}) [ID: 2] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\item \textbf{Step 5:} (\texttt{sit\_on}, \texttt{dining\_chair}) [ID: 2] --- \textcolor{green!70!black}{\textbf{PASS}}
+\begin{itemize}
+    \item \texttt{is\_Navigable\_To}: \textcolor{green!70!black}{Pass} - \textit{A collision-free path was found to an interaction zone.}
+\end{itemize}
+\end{enumerate}
+
+
+\begin{tcolorbox}[boxrule=0.5pt, colframe=cvprblue, sharp corners, left=2mm, right=2mm, top=2mm, bottom=2mm, title=\textbf{Actionable Insight}]
+The plan fails at the initial step because the agent cannot \texttt{navigate\_to} the \texttt{multi\_seat\_sofa} (ID 11). The root cause is that all designated interaction zones for the sofa are located entirely within non-walkable areas, preventing the agent from establishing a valid path to the object. To resolve this, the sofa should be repositioned or the surrounding floor geometry adjusted to ensure the agent's navigation mesh overlaps with the sofa's access points.
+\end{tcolorbox}

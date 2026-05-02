@@ -1,0 +1,207 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{ahn2022can}
+Ahn, M., Brohan, A., Brown, N., Chebotar, Y., Cortes, O., David, B., Finn, C., Fu, C., Gopalakrishnan, K., Hausman, K., et~al.: Do as i can, not as i say: Grounding language in robotic affordances. arXiv preprint arXiv:2204.01691  (2022)
+
+\bibitem{claude-sonnet-4-6}
+{Anthropic}: System card: Claude sonnet 4.6 (2026), \url{https://www-cdn.anthropic.com/78073f739564e986ff3e28522761a7a0b4484f84.pdf}
+
+\bibitem{kid}
+Bi{\'n}kowski, M., Sutherland, D.J., Arbel, M., Gretton, A.: Demystifying mmd gans. arXiv preprint arXiv:1801.01401  (2018)
+
+\bibitem{blender}
+{Blender Online Community}: Blender - a 3D modelling and rendering package. Blender Foundation, Blender Institute, Amsterdam (2024), \url{http://www.blender.org}
+
+\bibitem{idesign}
+{\c{C}}elen, A., Han, G., Schindler, K., Van~Gool, L., Armeni, I., Obukhov, A., Wang, X.: I-design: Personalized llm interior designer. In: European Conference on Computer Vision. pp. 217--234. Springer (2024)
+
+\bibitem{chen2024spatialvlm}
+Chen, B., Xu, Z., Kirmani, S., Ichter, B., Sadigh, D., Guibas, L., Xia, F.: Spatialvlm: Endowing vision-language models with spatial reasoning capabilities. In: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition. pp. 14455--14465 (2024)
+
+\bibitem{chen2025retaining}
+Chen, H., Razin, N., Narasimhan, K., Chen, D.: Retaining by doing: The role of on-policy data in mitigating forgetting. arXiv preprint arXiv:2510.18874  (2025)
+
+\bibitem{chicco2020advantages}
+Chicco, D., Jurman, G.: The advantages of the matthews correlation coefficient (mcc) over f1 score and accuracy in binary classification evaluation. BMC genomics  \textbf{21}(1), ~6 (2020)
+
+\bibitem{corsetti2025functionality}
+Corsetti, J., Giuliari, F., Fasoli, A., Boscaini, D., Poiesi, F.: Functionality understanding and segmentation in 3d scenes. In: Proceedings of the Computer Vision and Pattern Recognition Conference. pp. 24550--24559 (2025)
+
+\bibitem{daxberger2025mm}
+Daxberger, E., Wenzel, N., Griffiths, D., Gang, H., Lazarow, J., Kohavi, G., Kang, K., Eichner, M., Yang, Y., Dehghan, A., et~al.: Mm-spatial: Exploring 3d spatial understanding in multimodal llms. In: Proceedings of the IEEE/CVF International Conference on Computer Vision. pp. 7395--7408 (2025)
+
+\bibitem{molmo}
+Deitke, M., Clark, C., Lee, S., Tripathi, R., Yang, Y., Park, J.S., Salehi, M., Muennighoff, N., Lo, K., Soldaini, L., et~al.: Molmo and pixmo: Open weights and open data for state-of-the-art vision-language models. In: Proceedings of the Computer Vision and Pattern Recognition Conference. pp. 91--104 (2025)
+
+\bibitem{worldscore}
+Duan, H., Yu, H.X., Chen, S., Fei-Fei, L., Wu, J.: Worldscore: A unified evaluation benchmark for world generation. arXiv preprint arXiv:2504.00983  (2025)
+
+\bibitem{layoutgpt}
+Feng, W., Zhu, W., Fu, T.j., Jampani, V., Akula, A., He, X., Basu, S., Wang, X.E., Wang, W.Y.: Layoutgpt: Compositional visual planning and generation with large language models. Advances in Neural Information Processing Systems  \textbf{36},  18225--18250 (2023)
+
+\bibitem{3dfront}
+Fu, H., Cai, B., Gao, L., Zhang, L.X., Wang, J., Li, C., Zeng, Q., Sun, C., Jia, R., Zhao, B., et~al.: 3d-front: 3d furnished rooms with layouts and semantics. In: Proceedings of the IEEE/CVF International Conference on Computer Vision. pp. 10933--10942 (2021)
+
+\bibitem{3dfuture}
+Fu, H., Jia, R., Gao, L., Gong, M., Zhao, B., Maybank, S., Tao, D.: 3d-future: 3d furniture shape with texture. International Journal of Computer Vision  \textbf{129}(12),  3313--3337 (2021)
+
+\bibitem{gibson2014ecological}
+Gibson, J.: The ecological approach to visual perception: classic edition (2014)
+
+\bibitem{gemini3flash}
+{Google DeepMind}: Gemini 3 flash model card (2025), \url{https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-Flash-Model-Card.pdf}
+
+\bibitem{gemini3-1pro}
+{Google DeepMind}: Gemini 3.1 pro model card (2026), \url{https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-1-Pro-Model-Card.pdf}
+
+\bibitem{clipscore}
+Hessel, J., Holtzman, A., Forbes, M., Le~Bras, R., Choi, Y.: Clipscore: A reference-free evaluation metric for image captioning. In: Proceedings of the 2021 conference on empirical methods in natural language processing. pp. 7514--7528 (2021)
+
+\bibitem{fid}
+Heusel, M., Ramsauer, H., Unterthiner, T., Nessler, B., Hochreiter, S.: Gans trained by a two time-scale update rule converge to a local nash equilibrium. Advances in neural information processing systems  \textbf{30} (2017)
+
+\bibitem{hong2024human}
+Hong, X., Yi, H., He, F., Cao, Q.: Human-aware 3d scene generation with spatially-constrained diffusion models. arXiv preprint arXiv:2406.18159  (2024)
+
+\bibitem{hu2022lora}
+Hu, E.J., yelong shen, Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., Chen, W.: Lo{RA}: Low-rank adaptation of large language models. In: International Conference on Learning Representations (2022), \url{https://openreview.net/forum?id=nZeVKeeFYf9}
+
+\bibitem{fireplace}
+Huang, I., Bao, Y., Truong, K., Zhou, H., Schmid, C., Guibas, L., Fathi, A.: Fireplace: Geometric refinements of llm common sense reasoning for 3d object placement. In: Proceedings of the Computer Vision and Pattern Recognition Conference. pp. 13466--13476 (2025)
+
+\bibitem{huang2022language}
+Huang, W., Abbeel, P., Pathak, D., Mordatch, I.: Language models as zero-shot planners: Extracting actionable knowledge for embodied agents. In: International conference on machine learning. pp. 9118--9147. PMLR (2022)
+
+\bibitem{huang2025litereality}
+Huang, Z., Wu, X., Zhong, F., Zhao, H., Nie{\ss}ner, M., Lasenby, J.: Litereality: graphics-ready 3d scene reconstruction from rgb-d scans. arXiv preprint arXiv:2507.02861  (2025)
+
+\bibitem{vbench}
+Huang, Z., He, Y., Yu, J., Zhang, F., Si, C., Jiang, Y., Zhang, Y., Wu, T., Jin, Q., Chanpaisit, N., et~al.: Vbench: Comprehensive benchmark suite for video generative models. In: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition. pp. 21807--21818 (2024)
+
+\bibitem{libigl}
+Jacobson, A., Panozzo, D.: Libigl: Prototyping geometry processing research in c++. In: SIGGRAPH Asia 2017 courses, pp. 1--172 (2017)
+
+\bibitem{kamath2025gemma}
+Kamath, A., Ferret, J., Pathak, S., Vieillard, N., Merhej, R., Perrin, S., Matejovicova, T., Ram{\'e}, A., Rivi{\`e}re, M., Rouillard, L., et~al.: Gemma 3 technical report. arXiv preprint arXiv:2503.19786  \textbf{4} (2025)
+
+\bibitem{kan2018automatic}
+K{\'a}n, P., Kaufmann, H.: Automatic furniture arrangement using greedy cost minimization. In: 2018 IEEE Conference on Virtual Reality and 3D User Interfaces (VR). pp. 491--498. IEEE (2018)
+
+\bibitem{sam}
+Kirillov, A., Mintun, E., Ravi, N., Mao, H., Rolland, C., Gustafson, L., Xiao, T., Whitehead, S., Berg, A.C., Lo, W.Y., et~al.: Segment anything. In: Proceedings of the IEEE/CVF international conference on computer vision. pp. 4015--4026 (2023)
+
+\bibitem{ai2thor}
+Kolve, E., Mottaghi, R., Han, W., VanderBilt, E., Weihs, L., Herrasti, A., Deitke, M., Ehsani, K., Gordon, D., Zhu, Y., et~al.: Ai2-thor: An interactive 3d environment for visual ai. arXiv preprint arXiv:1712.05474  (2017)
+
+\bibitem{vllm}
+Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C.H., Gonzalez, J.E., Zhang, H., Stoica, I.: Efficient memory management for large language model serving with pagedattention. In: Proceedings of the ACM SIGOPS 29th Symposium on Operating Systems Principles (2023)
+
+\bibitem{layoutenhancer}
+Leimer, K., Guerrero, P., Weiss, T., Musialski, P.: Layoutenhancer: Generating good indoor layouts from imperfect data. In: SIGGRAPH Asia 2022 Conference Papers. pp.~1--8 (2022)
+
+\bibitem{li2024physics}
+Li, J., Huang, T., Zhu, Q., Wong, T.T.: Physics-based scene layout generation from human motion. In: ACM SIGGRAPH 2024 Conference Papers. pp. 1--10 (2024)
+
+\bibitem{liu2026ministral}
+Liu, A.H., Khandelwal, K., Subramanian, S., Jouault, V., Rastogi, A., Sad{\'e}, A., Jeffares, A., Jiang, A., Cahill, A., Gavaudan, A., et~al.: Ministral 3. arXiv preprint arXiv:2601.08584  (2026)
+
+\bibitem{mover}
+Ma, J., Agrawala, M.: Mover: Motion verification for motion graphics animations. ACM Transactions on Graphics (TOG)  \textbf{44}(4),  1--17 (2025)
+
+\bibitem{debara}
+Maillard, L., Sereyjol-Garros, N., Durand, T., Ovsjanikov, M.: Debara: Denoising-based 3d room arrangement generation. Advances in Neural Information Processing Systems  \textbf{37},  109202--109232 (2024)
+
+\bibitem{mao2025spatiallm}
+Mao, Y., Zhong, J., Fang, C., Zheng, J., Tang, R., Zhu, H., Tan, P., Zhou, Z.: Spatiallm: Training large language models for structured indoor modeling. arXiv preprint arXiv:2506.07491  (2025)
+
+\bibitem{matthews1975comparison}
+Matthews, B.W.: Comparison of the predicted and observed secondary structure of t4 phage lysozyme. Biochimica et Biophysica Acta (BBA)-Protein Structure  \textbf{405}(2),  442--451 (1975)
+
+\bibitem{pan2026metaspatial}
+Pan, Z., Liu, H.: Metaspatial: Reinforcing 3d spatial reasoning in {VLM}s for the metaverse. In: The Fourteenth International Conference on Learning Representations (2026), \url{https://openreview.net/forum?id=EdQzLC0Zra}
+
+\bibitem{atiss}
+Paschalidou, D., Kar, A., Shugrina, M., Kreis, K., Geiger, A., Fidler, S.: Atiss: Autoregressive transformers for indoor scene synthesis. Advances in Neural Information Processing Systems  \textbf{34},  12013--12026 (2021)
+
+\bibitem{qian2024affordancellm}
+Qian, S., Chen, W., Bai, M., Zhou, X., Tu, Z., Li, L.E.: Affordancellm: Grounding affordance from vision language models. In: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition. pp. 7587--7597 (2024)
+
+\bibitem{hm3d}
+Ramakrishnan, S.K., Gokaslan, A., Wijmans, E., Maksymets, O., Clegg, A., Turner, J.M., Undersander, E., Galuba, W., Westbury, A., Chang, A.X., Savva, M., Zhao, Y., Batra, D.: Habitat-matterport 3d dataset ({HM}3d): 1000 large-scale 3d environments for embodied {AI}. In: Thirty-fifth Conference on Neural Information Processing Systems Datasets and Benchmarks Track (2021), \url{https://arxiv.org/abs/2109.08238}
+
+\bibitem{ramakrishnan2024does}
+Ramakrishnan, S.K., Wijmans, E., Kraehenbuehl, P., Koltun, V.: Does spatial cognition emerge in frontier models? arXiv preprint arXiv:2410.06468  (2024)
+
+\bibitem{ritchie2019fast}
+Ritchie, D., Wang, K., Lin, Y.a.: Fast and flexible indoor scene synthesis via deep convolutional generative models. In: Proceedings of the IEEE/CVF conference on computer vision and pattern recognition. pp. 6182--6190 (2019)
+
+\bibitem{hypersim}
+Roberts, M., Ramapuram, J., Ranjan, A., Kumar, A., Bautista, M.A., Paczan, N., Webb, R., Susskind, J.M.: Hypersim: A photorealistic synthetic dataset for holistic indoor scene understanding. In: Proceedings of the IEEE/CVF international conference on computer vision. pp. 10912--10922 (2021)
+
+\bibitem{savva2019habitat}
+Savva, M., Kadian, A., Maksymets, O., Zhao, Y., Wijmans, E., Jain, B., Straub, J., Liu, J., Koltun, V., Malik, J., et~al.: Habitat: A platform for embodied ai research. In: Proceedings of the IEEE/CVF international conference on computer vision. pp. 9339--9347 (2019)
+
+\bibitem{shao2024deepseekmath}
+Shao, Z., Wang, P., Zhu, Q., Xu, R., Song, J., Bi, X., Zhang, H., Zhang, M., Li, Y., Wu, Y., et~al.: Deepseekmath: Pushing the limits of mathematical reasoning in open language models. arXiv preprint arXiv:2402.03300  (2024)
+
+\bibitem{shen2021igibson}
+Shen, B., Xia, F., Li, C., Mart{\'\i}n-Mart{\'\i}n, R., Fan, L., Wang, G., P{\'e}rez-D’Arpino, C., Buch, S., Srivastava, S., Tchapmi, L., et~al.: igibson 1.0: A simulation environment for interactive tasks in large realistic scenes. In: 2021 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS). pp. 7520--7527. IEEE (2021)
+
+\bibitem{sceneeval}
+Tam, H.I.I., Pun, H.I.D., Wang, A.T., Chang, A.X., Savva, M.: Sceneeval: Evaluating semantic coherence in text-conditioned 3d indoor scene synthesis. arXiv preprint arXiv:2503.14756  (2025)
+
+\bibitem{diffuscene}
+Tang, J., Nie, Y., Markhasin, L., Dai, A., Thies, J., Nie{\ss}ner, M.: Diffuscene: Denoising diffusion models for generative indoor scene synthesis. In: Proceedings of the IEEE/CVF conference on computer vision and pattern recognition. pp. 20507--20518 (2024)
+
+\bibitem{gemini}
+Team, G., Anil, R., Borgeaud, S., Alayrac, J.B., Yu, J., Soricut, R., Schalkwyk, J., Dai, A.M., Hauth, A., Millican, K., et~al.: Gemini: a family of highly capable multimodal models. arXiv preprint arXiv:2312.11805  (2023)
+
+\bibitem{vitsas2020illumination}
+Vitsas, N., Papaioannou, G., Gkaravelis, A., Vasilakis, A.A.: Illumination-guided furniture layout optimization. In: Computer Graphics Forum. vol.~39, pp. 291--301. Wiley Online Library (2020)
+
+\bibitem{wang2025affordance}
+Wang, H., Wang, S., Zhong, Y., Yang, Z., Wang, J., Cui, Z., Yuan, J., Han, Y., Liu, M., Ma, Y.: Affordance-r1: Reinforcement learning for generalizable affordance reasoning in multimodal large language model. arXiv preprint arXiv:2508.06206  (2025)
+
+\bibitem{CoT}
+Wei, J., Wang, X., Schuurmans, D., Bosma, M., Xia, F., Chi, E., Le, Q.V., Zhou, D., et~al.: Chain-of-thought prompting elicits reasoning in large language models. Advances in neural information processing systems  \textbf{35},  24824--24837 (2022)
+
+\bibitem{legonet}
+Wei, Q.A., Ding, S., Park, J.J., Sajnani, R., Poulenard, A., Sridhar, S., Guibas, L.: Lego-net: Learning regular rearrangements of objects in rooms. In: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition. pp. 19037--19047 (2023)
+
+\bibitem{survey}
+Wen, B., Xie, H., Chen, Z., Hong, F., Liu, Z.: 3d scene generation: A survey. arXiv preprint arXiv:2505.05474  (2025)
+
+\bibitem{vonwerra2020trl}
+von Werra, L., Belkada, Y., Tunstall, L., Beeching, E., Thrush, T., Lambert, N., Huang, S., Rasul, K., Gallouédec, Q.: {TRL: Transformers Reinforcement Learning} (2020), \url{https://github.com/huggingface/trl}
+
+\bibitem{mvgbench}
+Xie, X., Lessen, J.E., Pons-Moll, G.: Mvgbench: a comprehensive benchmark for multi-view generation models. In: Proceedings of the IEEE/CVF International Conference on Computer Vision. pp. 8207--8218 (2025)
+
+\bibitem{qwen3}
+Yang, A., Li, A., Yang, B., Zhang, B., Hui, B., Zheng, B., Yu, B., Gao, C., Huang, C., Lv, C., et~al.: Qwen3 technical report. arXiv preprint arXiv:2505.09388  (2025)
+
+\bibitem{yang2025thinking}
+Yang, J., Yang, S., Gupta, A.W., Han, R., Fei-Fei, L., Xie, S.: Thinking in space: How multimodal large language models see, remember, and recall spaces. In: Proceedings of the Computer Vision and Pattern Recognition Conference. pp. 10632--10643 (2025)
+
+\bibitem{physcene}
+Yang, Y., Jia, B., Zhi, P., Huang, S.: Physcene: Physically interactable 3d scene synthesis for embodied ai. In: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition. pp. 16262--16272 (2024)
+
+\bibitem{holodeck}
+Yang, Y., Sun, F.Y., Weihs, L., VanderBilt, E., Herrasti, A., Han, W., Wu, J., Haber, N., Krishna, R., Liu, L., et~al.: Holodeck: Language guided generation of 3d embodied ai environments. In: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition. pp. 16227--16237 (2024)
+
+\bibitem{ye2022scene}
+Ye, S., Wang, Y., Li, J., Park, D., Liu, C.K., Xu, H., Wu, J.: Scene synthesis from human motion. In: SIGGRAPH Asia 2022 Conference Papers. pp.~1--9 (2022)
+
+\bibitem{yi2023mime}
+Yi, H., Huang, C.H.P., Tripathi, S., Hering, L., Thies, J., Black, M.J.: Mime: Human-aware 3d scene generation. In: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition. pp. 12965--12976 (2023)
+
+\bibitem{yu2025seqafford}
+Yu, C., Wang, H., Shi, Y., Luo, H., Yang, S., Yu, J., Wang, J.: Seqafford: Sequential 3d affordance reasoning via multimodal large language model. In: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition. pp. 1691--1701 (2025)
+
+\bibitem{mobiagent}
+Zhang, C., Feng, E., Zhao, X., Zhao, Y., Gong, W., Sun, J., Du, D., Hua, Z., Xia, Y., Chen, H.: Mobiagent: A systematic framework for customizable mobile agents. arXiv preprint arXiv:2509.00531  (2025)
+
+\end{thebibliography}
