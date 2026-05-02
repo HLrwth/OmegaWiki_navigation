@@ -1,0 +1,89 @@
+{
+   "sources" : [
+      {
+         "usage" : "toplevel",
+         "filename" : "samples/sample-sigconf.tex"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "Makefile"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "README"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "acmart-tagged.cls"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "acmart.dtx"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "acmart.ins"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "acmart.pdf"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "acmauthoryear.bbx"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "acmauthoryear.cbx"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "acmdatamodel.dbx"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "acmguide.pdf"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "acmnumeric.bbx"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "acmnumeric.cbx"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "samples/abbrev.bib"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "samples/acmengage.dtx"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "samples/samples.dtx"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "samples/samples.ins"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "samples/sampleteaser.pdf"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "samples/software.bib"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "samples/supplement.tex"
+      }
+   ],
+   "spec_version" : 1,
+   "texlive_version" : "2025",
+   "process" : {
+      "compiler" : "pdflatex"
+   }
+}
