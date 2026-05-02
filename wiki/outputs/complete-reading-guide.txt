@@ -1,0 +1,851 @@
+================================================================================
+READING GUIDE: All 111 VLN Papers
+================================================================================
+
+SECTION 1: BY IMPORTANCE (Foundation First)
+--------------------------------------------------------------------------------
+
+### Importance 5 (2 papers)
+**Time estimate: 30 mins (15 min/paper skim)**
+
+- [2023] ViNT: A Foundation Model for Visual Navigation
+  `"vint-foundation-model-visual-navigation"`
+- [2022] Do As I Can, Not As I Say: Grounding Language in Robotic Affordances
+  `"say-grounding-language-robotic-affordances"`
+
+### Importance 4 (20 papers)
+**Time estimate: 300 mins (15 min/paper skim)**
+
+- [2026] VLingNav: Embodied Navigation with Adaptive Reasoning and Visual-Assisted Linguistic Memory
+  `vlingnav-embodied-navigation-adaptive-reasoning-visual`
+- [2025] Embodied Navigation Foundation Model (NavFoM)
+  `"embodied-navigation-foundation-model"`
+- [2025] Navigation World Models
+  `"navigation-world-models"`
+- [2024] ConceptGraphs: Open-Vocabulary 3D Scene Graphs for Perception and Planning
+  `"conceptgraphs-open-vocabulary-3d-scene-graphs"`
+- [2024] Hierarchical Open-Vocabulary 3D Scene Graphs for Language-Grounded Robot Navigation
+  `hierarchical-open-vocabulary-3d-scene-graphs`
+- [2024] NavGPT: Explicit Reasoning in Vision-and-Language Navigation with Large Language Models
+  `"navgpt-explicit-reasoning-vision-language-navigation"`
+- [2024] NavGPT-2: Unleashing Navigational Reasoning Capability for Large Vision-Language Models
+  `"navgpt-unleashing-navigational-reasoning-capability-large"`
+- [2024] SG-Nav: Online 3D Scene Graph Prompting for LLM-based Zero-shot Object Navigation
+  `sg-nav-online-3d-scene-graph`
+- [2024] VLFM: Vision-Language Frontier Maps for Zero-Shot Semantic Navigation
+  `"vlfm-vision-language-frontier-maps-zero"`
+- [2023] CoWs on Pasture: Baselines and Benchmarks for Language-Driven Zero-Shot Object Navigation
+  `cows-pasture-baselines-benchmarks-language-driven`
+- [2023] GNM: A General Navigation Model to Drive Any Robot
+  `"gnm-general-navigation-model-drive-any"`
+- [2023] Modeling Dynamic Environments with Scene Graph Memory
+  `modeling-dynamic-environments-scene-graph`
+- [2023] SayPlan: Grounding Large Language Models using 3D Scene Graphs for Scalable Robot Task Planning
+  `sayplan-grounding-large-language-models-using`
+- [2023] Visual Language Maps for Robot Navigation
+  `"visual-language-maps-robot-navigation"`
+- [2023] Visual Language Maps for Robot Navigation
+  `vlmaps-visual-language-maps-robot`
+- [2022] LM-Nav: Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action
+  `"lm-nav-robotic-navigation-large-pre"`
+- [2022] LM-Nav: Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action
+  `lm-nav-robotic-navigation-large`
+- [2022] Think Global, Act Local: Dual-scale Graph Transformer for Vision-and-Language Navigation
+  `think-global-act-local-dual-scale`
+- [2021] History Aware Multimodal Transformer for Vision-and-Language Navigation
+  `"history-aware-multimodal-transformer-vision-language"`
+- [2020] Object Goal Navigation using Goal-Oriented Semantic Exploration
+  `"object-goal-navigation-using-goal-oriented"`
+
+### Importance 3 (54 papers)
+**Time estimate: 810 mins (15 min/paper skim)**
+
+- [2026] CausalNav: A Long-term Embodied Navigation System for Autonomous Mobile Robots in Dynamic Outdoor Scenarios
+  `causalnav-long-term-embodied-navigation-system`
+- [2026] AsyncVLA: An Asynchronous VLA for Fast and Robust Navigation on the Edge
+  `"hirose-et-al-2026-asyncvla"`
+- [2026] Memory Over Maps: 3D Object Localization Without Reconstruction
+  `"memory-over-maps-3d-object-localization"`
+- [2026] OmniNav: A Unified Framework for Prospective Exploration and Visual-Language Navigation
+  `"omninav-unified-framework-prospective-exploration-visual"`
+- [2026] RAG-3DSG: Enhancing 3D Scene Graphs with Re-Shot Guided Retrieval-Augmented Generation
+  `rag-3dsg-enhancing-3d-scene-graphs`
+- [2026] VL-Nav: A Neuro-Symbolic Approach for Reasoning-based Vision-Language Navigation
+  `"vl-nav-neuro-symbolic-approach-reasoning"`
+- [2026] VL-Nav: A Neuro-Symbolic Approach for Reasoning-based Vision-Language Navigation
+  `vl-nav-neuro-symbolic-vision-language`
+- [2026] VLM-Loc: Localization in Point Cloud Maps via Vision-Language Models
+  `vlm-loc-localization-point-cloud-maps`
+- [2026] DVGT-2: Vision-Geometry-Action Model for Autonomous Driving at Scale
+  `"zuo-et-al-2026-dvgt"`
+- [2025] Co-NavGPT: Multi-Robot Cooperative Visual Semantic Navigation Using Vision Language Models
+  `"co-navgpt-multi-robot-cooperative-visual"`
+- [2025] CogNav: Cognitive Process Modeling for Object Goal Navigation with LLMs
+  `"cognav-cognitive-process-modeling-object-goal"`
+- [2025] Describe Anything, Anywhere, at Any Moment (DAAAM)
+  `describe-anything-anywhere-any-moment`
+- [2025] Dynamic Open-Vocabulary 3D Scene Graphs for Long-Term Language-Guided Mobile Manipulation
+  `"dynamic-open-vocabulary-3d-scene-graphs"`
+- [2025] DyNaVLM: Zero-Shot Vision-Language Navigation System with Dynamic Viewpoints and Self-Refining Graph
+  `dynavlm-zero-shot-vision-language-navigation`
+- [2025] FSR-VLN: Fast and Slow Reasoning for Vision-Language Navigation with Hierarchical Multi-modal Scene Graph
+  `"fsr-vln-fast-slow-reasoning-vision"`
+- [2025] GC-VLN: Instruction as Graph Constraints for Training-free Vision-and-Language Navigation
+  `"gc-vln-instruction-graph-constraints-training"`
+- [2025] OmniVLA: An Omni-Modal Vision-Language-Action Model for Robot Navigation
+  `"hirose-et-al-2025-omnivla"`
+- [2025] SpaceDrive: Infusing Spatial Awareness into VLM-based Autonomous Driving
+  `"li-et-al-2025-spacedrive"`
+- [2025] LLM-A*: Large Language Model Enhanced Incremental Heuristic Search on Path Planning
+  `llm-a-star-large-language-model-path`
+- [2025] NaviTrace: Evaluating Embodied Navigation of Vision-Language Models
+  `navitrace-evaluating-embodied-navigation`
+- [2025] Uni-NaVid: A Video-based Vision-Language-Action Model for Unifying Embodied Navigation Tasks
+  `"uni-navid-video-based-vision-language"`
+- [2025] UniGoal: Towards Universal Zero-shot Goal-oriented Navigation
+  `unigoal-towards-universal-zero-shot-goal`
+- [2024] MapGPT: Map-Guided Prompting with Adaptive Path Planning for Vision-and-Language Navigation
+  `"chen-et-al-2024-mapgpt"`
+- [2024] GRID: Scene-Graph-based Instruction-driven Robotic Task Planning
+  `grid-scene-graph-based-instruction-driven`
+- [2024] Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation
+  `"language-grounded-dynamic-scene-graphs-interactive"`
+- [2024] Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation
+  `language-grounded-dynamic-scene-graphs-mobile`
+- [2024] LLM-A*: Large Language Model Enhanced Incremental Heuristic Search on Path Planning
+  `"llm-large-language-model-enhanced-incremental"`
+- [2024] Lookahead Exploration with Neural Radiance Representation for Continuous Vision-Language Navigation
+  `"lookahead-exploration-neural-radiance-representation-continuous"`
+- [2024] MC-GPT: Empowering Vision-and-Language Navigation with Memory Map and Reasoning Chains
+  `"mc-gpt-empowering-vision-language-navigation"`
+- [2024] MemoNav: Working Memory Model for Visual Navigation
+  `"memonav-working-memory-model-visual-navigation"`
+- [2024] MemoNav: Working Memory Model for Visual Navigation
+  `memonav-working-memory-model-visual`
+- [2024] Pushing the Limits of Cross-Embodiment Learning for Manipulation and Navigation
+  `"pushing-limits-cross-embodiment-learning-manipulation"`
+- [2024] SayNav: Grounding Large Language Models for Dynamic Planning to Navigation in New Environments
+  `saynav-grounding-large-language-models-dynamic`
+- [2024] Towards Learning a Generalist Model for Embodied Navigation
+  `"towards-learning-generalist-model-embodied-navigation"`
+- [2024] Vision-and-Language Navigation Today and Tomorrow: A Survey in the Era of Foundation Models
+  `vision-language-navigation-today-tomorrow-survey`
+- [2024] VLN-Game: Vision-Language Equilibrium Search for Zero-Shot Semantic Navigation
+  `"vln-game-vision-language-equilibrium-search"`
+- [2024] VoroNav: Voronoi-based Zero-shot Object Navigation with Large Language Model
+  `voronav-voronoi-based-zero-shot-object`
+- [2024] RP-SG: Relation Prediction in 3D Scene Graphs for Unobserved Objects Localization
+  `"ying-et-al-2024-rp"`
+- [2023] ESC: Exploration with Soft Commonsense Constraints for Zero-shot Object Navigation
+  `esc-exploration-soft-commonsense-constraints-zero`
+- [2023] How To Not Train Your Dragon: Training-free Embodied Object Goal Navigation with Semantic Frontiers
+  `how-not-train-dragon-training-free`
+- [2023] How To Not Train Your Dragon: Training-free Embodied Object Goal Navigation with Semantic Frontiers
+  `"how-train-your-dragon-training-free"`
+- [2023] Learning to Reason over Scene Graphs: A Case Study of Finetuning GPT-2 into a Robot Language Model for Grounded Task Planning
+  `learning-reason-over-scene-graphs-case`
+- [2023] LLM-Planner: Few-Shot Grounded Planning for Embodied Agents with Large Language Models
+  `"llm-planner-few-shot-grounded-planning"`
+- [2023] Navigation with Large Language Models: Semantic Guesswork as a Heuristic for Planning
+  `"navigation-large-language-models-semantic-guesswork"`
+- [2023] Open-World Object Manipulation using Pre-Trained Vision-Language Models
+  `"open-world-object-manipulation-using-pre"`
+- [2023] Task-Driven Graph Attention for Hierarchical Relational Object Navigation
+  `"task-driven-graph-attention-hierarchical-relational"`
+- [2023] Task-Driven Graph Attention for Hierarchical Relational Object Navigation
+  `task-driven-graph-attention-hierarchical`
+- [2022] CLIP-Nav: Using CLIP for Zero-Shot Vision-and-Language Navigation
+  `"clip-nav-using-clip-zero-shot"`
+- [2022] Hierarchical Representations and Explicit Memory: Learning Effective Navigation Policies on 3D Scene Graphs
+  `"hierarchical-representations-explicit-memory-learning-effective"`
+- [2022] Multimodal Transformer with Variable-length Memory for Vision-and-Language Navigation
+  `"multimodal-transformer-variable-length-memory-vision"`
+- [2022] PONI: Potential Functions for ObjectGoal Navigation with Interaction-free Learning
+  `"poni-potential-functions-objectgoal-navigation-interaction"`
+- [2022] TASKOGRAPHY: Evaluating robot task planning over large 3D scene graphs
+  `taskography-evaluating-robot-task-planning-over`
+- [2022] Vision-Language Navigation: A Survey and Taxonomy
+  `vision-language-navigation-survey-taxonomy`
+- [2021] Semantic and Geometric Modeling with Neural Message Passing in 3D Scene Graphs for Hierarchical Mechanical Search
+  `"kurenkov-et-al-2021-semantic"`
+
+
+
+================================================================================
+SECTION 2: BY TOPIC/CONCEPT
+--------------------------------------------------------------------------------
+
+### Aerial/UAV (4 papers, avg importance: 3.5)
+**Time estimate: 60 mins**
+
+- [2025] ⭐⭐⭐⭐ Embodied Navigation Foundation Model (NavFoM)
+  `"embodied-navigation-foundation-model"`
+- [2023] ⭐⭐⭐⭐ GNM: A General Navigation Model to Drive Any Robot
+  `"gnm-general-navigation-model-drive-any"`
+- [2024] ⭐⭐⭐ Pushing the Limits of Cross-Embodiment Learning for Manipulation and Navigation
+  `"pushing-limits-cross-embodiment-learning-manipulation"`
+- [2026] ⭐⭐⭐ VLM-Loc: Localization in Point Cloud Maps via Vision-Language Models
+  `vlm-loc-localization-point-cloud-maps`
+
+### Benchmarks/Datasets (49 papers, avg importance: 3.3)
+**Time estimate: 735 mins**
+
+- [2023] ⭐⭐⭐⭐⭐ ViNT: A Foundation Model for Visual Navigation
+  `"vint-foundation-model-visual-navigation"`
+- [2023] ⭐⭐⭐⭐ CoWs on Pasture: Baselines and Benchmarks for Language-Driven Zero-Shot Object Navigation
+  `cows-pasture-baselines-benchmarks-language-driven`
+- [2025] ⭐⭐⭐⭐ Embodied Navigation Foundation Model (NavFoM)
+  `"embodied-navigation-foundation-model"`
+- [2023] ⭐⭐⭐⭐ GNM: A General Navigation Model to Drive Any Robot
+  `"gnm-general-navigation-model-drive-any"`
+- [2024] ⭐⭐⭐⭐ Hierarchical Open-Vocabulary 3D Scene Graphs for Language-Grounded Robot Navigation
+  `hierarchical-open-vocabulary-3d-scene-graphs`
+- [2022] ⭐⭐⭐⭐ LM-Nav: Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action
+  `"lm-nav-robotic-navigation-large-pre"`
+- [2022] ⭐⭐⭐⭐ LM-Nav: Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action
+  `lm-nav-robotic-navigation-large`
+- [2023] ⭐⭐⭐⭐ Modeling Dynamic Environments with Scene Graph Memory
+  `modeling-dynamic-environments-scene-graph`
+- [2024] ⭐⭐⭐⭐ NavGPT-2: Unleashing Navigational Reasoning Capability for Large Vision-Language Models
+  `"navgpt-unleashing-navigational-reasoning-capability-large"`
+- [2025] ⭐⭐⭐⭐ Navigation World Models
+  `"navigation-world-models"`
+- [2024] ⭐⭐⭐⭐ SG-Nav: Online 3D Scene Graph Prompting for LLM-based Zero-shot Object Navigation
+  `sg-nav-online-3d-scene-graph`
+- [2022] ⭐⭐⭐⭐ Think Global, Act Local: Dual-scale Graph Transformer for Vision-and-Language Navigation
+  `think-global-act-local-dual-scale`
+- [2024] ⭐⭐⭐⭐ VLFM: Vision-Language Frontier Maps for Zero-Shot Semantic Navigation
+  `"vlfm-vision-language-frontier-maps-zero"`
+- [2026] ⭐⭐⭐⭐ VLingNav: Embodied Navigation with Adaptive Reasoning and Visual-Assisted Linguistic Memory
+  `vlingnav-embodied-navigation-adaptive-reasoning-visual`
+- [2024] ⭐⭐⭐ MapGPT: Map-Guided Prompting with Adaptive Path Planning for Vision-and-Language Navigation
+  `"chen-et-al-2024-mapgpt"`
+- [2022] ⭐⭐⭐ CLIP-Nav: Using CLIP for Zero-Shot Vision-and-Language Navigation
+  `"clip-nav-using-clip-zero-shot"`
+- [2025] ⭐⭐⭐ CogNav: Cognitive Process Modeling for Object Goal Navigation with LLMs
+  `"cognav-cognitive-process-modeling-object-goal"`
+- [2025] ⭐⭐⭐ Describe Anything, Anywhere, at Any Moment (DAAAM)
+  `describe-anything-anywhere-any-moment`
+- [2025] ⭐⭐⭐ DyNaVLM: Zero-Shot Vision-Language Navigation System with Dynamic Viewpoints and Self-Refining Graph
+  `dynavlm-zero-shot-vision-language-navigation`
+- [2023] ⭐⭐⭐ ESC: Exploration with Soft Commonsense Constraints for Zero-shot Object Navigation
+  `esc-exploration-soft-commonsense-constraints-zero`
+- [2025] ⭐⭐⭐ FSR-VLN: Fast and Slow Reasoning for Vision-Language Navigation with Hierarchical Multi-modal Scene Graph
+  `"fsr-vln-fast-slow-reasoning-vision"`
+- [2025] ⭐⭐⭐ GC-VLN: Instruction as Graph Constraints for Training-free Vision-and-Language Navigation
+  `"gc-vln-instruction-graph-constraints-training"`
+- [2024] ⭐⭐⭐ GRID: Scene-Graph-based Instruction-driven Robotic Task Planning
+  `grid-scene-graph-based-instruction-driven`
+- [2025] ⭐⭐⭐ OmniVLA: An Omni-Modal Vision-Language-Action Model for Robot Navigation
+  `"hirose-et-al-2025-omnivla"`
+- [2023] ⭐⭐⭐ How To Not Train Your Dragon: Training-free Embodied Object Goal Navigation with Semantic Frontiers
+  `how-not-train-dragon-training-free`
+- [2023] ⭐⭐⭐ How To Not Train Your Dragon: Training-free Embodied Object Goal Navigation with Semantic Frontiers
+  `"how-train-your-dragon-training-free"`
+- [2021] ⭐⭐⭐ Semantic and Geometric Modeling with Neural Message Passing in 3D Scene Graphs for Hierarchical Mechanical Search
+  `"kurenkov-et-al-2021-semantic"`
+- [2023] ⭐⭐⭐ Learning to Reason over Scene Graphs: A Case Study of Finetuning GPT-2 into a Robot Language Model for Grounded Task Planning
+  `learning-reason-over-scene-graphs-case`
+- [2025] ⭐⭐⭐ SpaceDrive: Infusing Spatial Awareness into VLM-based Autonomous Driving
+  `"li-et-al-2025-spacedrive"`
+- [2023] ⭐⭐⭐ LLM-Planner: Few-Shot Grounded Planning for Embodied Agents with Large Language Models
+  `"llm-planner-few-shot-grounded-planning"`
+- [2024] ⭐⭐⭐ Lookahead Exploration with Neural Radiance Representation for Continuous Vision-Language Navigation
+  `"lookahead-exploration-neural-radiance-representation-continuous"`
+- [2024] ⭐⭐⭐ MC-GPT: Empowering Vision-and-Language Navigation with Memory Map and Reasoning Chains
+  `"mc-gpt-empowering-vision-language-navigation"`
+- [2026] ⭐⭐⭐ Memory Over Maps: 3D Object Localization Without Reconstruction
+  `"memory-over-maps-3d-object-localization"`
+- [2022] ⭐⭐⭐ Multimodal Transformer with Variable-length Memory for Vision-and-Language Navigation
+  `"multimodal-transformer-variable-length-memory-vision"`
+- [2023] ⭐⭐⭐ Navigation with Large Language Models: Semantic Guesswork as a Heuristic for Planning
+  `"navigation-large-language-models-semantic-guesswork"`
+- [2025] ⭐⭐⭐ NaviTrace: Evaluating Embodied Navigation of Vision-Language Models
+  `navitrace-evaluating-embodied-navigation`
+- [2026] ⭐⭐⭐ OmniNav: A Unified Framework for Prospective Exploration and Visual-Language Navigation
+  `"omninav-unified-framework-prospective-exploration-visual"`
+- [2024] ⭐⭐⭐ Pushing the Limits of Cross-Embodiment Learning for Manipulation and Navigation
+  `"pushing-limits-cross-embodiment-learning-manipulation"`
+- [2026] ⭐⭐⭐ RAG-3DSG: Enhancing 3D Scene Graphs with Re-Shot Guided Retrieval-Augmented Generation
+  `rag-3dsg-enhancing-3d-scene-graphs`
+- [2024] ⭐⭐⭐ SayNav: Grounding Large Language Models for Dynamic Planning to Navigation in New Environments
+  `saynav-grounding-large-language-models-dynamic`
+- [2022] ⭐⭐⭐ TASKOGRAPHY: Evaluating robot task planning over large 3D scene graphs
+  `taskography-evaluating-robot-task-planning-over`
+- [2024] ⭐⭐⭐ Towards Learning a Generalist Model for Embodied Navigation
+  `"towards-learning-generalist-model-embodied-navigation"`
+- [2025] ⭐⭐⭐ Uni-NaVid: A Video-based Vision-Language-Action Model for Unifying Embodied Navigation Tasks
+  `"uni-navid-video-based-vision-language"`
+- [2025] ⭐⭐⭐ UniGoal: Towards Universal Zero-shot Goal-oriented Navigation
+  `unigoal-towards-universal-zero-shot-goal`
+- [2022] ⭐⭐⭐ Vision-Language Navigation: A Survey and Taxonomy
+  `vision-language-navigation-survey-taxonomy`
+- [2024] ⭐⭐⭐ Vision-and-Language Navigation Today and Tomorrow: A Survey in the Era of Foundation Models
+  `vision-language-navigation-today-tomorrow-survey`
+- [2026] ⭐⭐⭐ VLM-Loc: Localization in Point Cloud Maps via Vision-Language Models
+  `vlm-loc-localization-point-cloud-maps`
+- [2024] ⭐⭐⭐ VoroNav: Voronoi-based Zero-shot Object Navigation with Large Language Model
+  `voronav-voronoi-based-zero-shot-object`
+- [2026] ⭐⭐⭐ DVGT-2: Vision-Geometry-Action Model for Autonomous Driving at Scale
+  `"zuo-et-al-2026-dvgt"`
+
+### Foundation Models (15 papers, avg importance: 3.7)
+**Time estimate: 225 mins**
+
+- [2023] ⭐⭐⭐⭐⭐ ViNT: A Foundation Model for Visual Navigation
+  `"vint-foundation-model-visual-navigation"`
+- [2024] ⭐⭐⭐⭐ ConceptGraphs: Open-Vocabulary 3D Scene Graphs for Perception and Planning
+  `"conceptgraphs-open-vocabulary-3d-scene-graphs"`
+- [2025] ⭐⭐⭐⭐ Embodied Navigation Foundation Model (NavFoM)
+  `"embodied-navigation-foundation-model"`
+- [2023] ⭐⭐⭐⭐ GNM: A General Navigation Model to Drive Any Robot
+  `"gnm-general-navigation-model-drive-any"`
+- [2024] ⭐⭐⭐⭐ Hierarchical Open-Vocabulary 3D Scene Graphs for Language-Grounded Robot Navigation
+  `hierarchical-open-vocabulary-3d-scene-graphs`
+- [2022] ⭐⭐⭐⭐ LM-Nav: Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action
+  `lm-nav-robotic-navigation-large`
+- [2024] ⭐⭐⭐⭐ NavGPT-2: Unleashing Navigational Reasoning Capability for Large Vision-Language Models
+  `"navgpt-unleashing-navigational-reasoning-capability-large"`
+- [2020] ⭐⭐⭐⭐ Object Goal Navigation using Goal-Oriented Semantic Exploration
+  `"object-goal-navigation-using-goal-oriented"`
+- [2026] ⭐⭐⭐⭐ VLingNav: Embodied Navigation with Adaptive Reasoning and Visual-Assisted Linguistic Memory
+  `vlingnav-embodied-navigation-adaptive-reasoning-visual`
+- [2025] ⭐⭐⭐ CogNav: Cognitive Process Modeling for Object Goal Navigation with LLMs
+  `"cognav-cognitive-process-modeling-object-goal"`
+- [2025] ⭐⭐⭐ OmniVLA: An Omni-Modal Vision-Language-Action Model for Robot Navigation
+  `"hirose-et-al-2025-omnivla"`
+- [2026] ⭐⭐⭐ AsyncVLA: An Asynchronous VLA for Fast and Robust Navigation on the Edge
+  `"hirose-et-al-2026-asyncvla"`
+- [2026] ⭐⭐⭐ OmniNav: A Unified Framework for Prospective Exploration and Visual-Language Navigation
+  `"omninav-unified-framework-prospective-exploration-visual"`
+- [2025] ⭐⭐⭐ Uni-NaVid: A Video-based Vision-Language-Action Model for Unifying Embodied Navigation Tasks
+  `"uni-navid-video-based-vision-language"`
+- [2024] ⭐⭐⭐ Vision-and-Language Navigation Today and Tomorrow: A Survey in the Era of Foundation Models
+  `vision-language-navigation-today-tomorrow-survey`
+
+### LLM-Based Reasoning (35 papers, avg importance: 3.3)
+**Time estimate: 525 mins**
+
+- [2022] ⭐⭐⭐⭐⭐ Do As I Can, Not As I Say: Grounding Language in Robotic Affordances
+  `"say-grounding-language-robotic-affordances"`
+- [2024] ⭐⭐⭐⭐ ConceptGraphs: Open-Vocabulary 3D Scene Graphs for Perception and Planning
+  `"conceptgraphs-open-vocabulary-3d-scene-graphs"`
+- [2023] ⭐⭐⭐⭐ CoWs on Pasture: Baselines and Benchmarks for Language-Driven Zero-Shot Object Navigation
+  `cows-pasture-baselines-benchmarks-language-driven`
+- [2022] ⭐⭐⭐⭐ LM-Nav: Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action
+  `"lm-nav-robotic-navigation-large-pre"`
+- [2022] ⭐⭐⭐⭐ LM-Nav: Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action
+  `lm-nav-robotic-navigation-large`
+- [2024] ⭐⭐⭐⭐ NavGPT: Explicit Reasoning in Vision-and-Language Navigation with Large Language Models
+  `"navgpt-explicit-reasoning-vision-language-navigation"`
+- [2024] ⭐⭐⭐⭐ NavGPT-2: Unleashing Navigational Reasoning Capability for Large Vision-Language Models
+  `"navgpt-unleashing-navigational-reasoning-capability-large"`
+- [2023] ⭐⭐⭐⭐ SayPlan: Grounding Large Language Models using 3D Scene Graphs for Scalable Robot Task Planning
+  `sayplan-grounding-large-language-models-using`
+- [2024] ⭐⭐⭐⭐ SG-Nav: Online 3D Scene Graph Prompting for LLM-based Zero-shot Object Navigation
+  `sg-nav-online-3d-scene-graph`
+- [2023] ⭐⭐⭐⭐ Visual Language Maps for Robot Navigation
+  `"visual-language-maps-robot-navigation"`
+- [2023] ⭐⭐⭐⭐ Visual Language Maps for Robot Navigation
+  `vlmaps-visual-language-maps-robot`
+- [2026] ⭐⭐⭐ CausalNav: A Long-term Embodied Navigation System for Autonomous Mobile Robots in Dynamic Outdoor Scenarios
+  `causalnav-long-term-embodied-navigation-system`
+- [2024] ⭐⭐⭐ MapGPT: Map-Guided Prompting with Adaptive Path Planning for Vision-and-Language Navigation
+  `"chen-et-al-2024-mapgpt"`
+- [2025] ⭐⭐⭐ CogNav: Cognitive Process Modeling for Object Goal Navigation with LLMs
+  `"cognav-cognitive-process-modeling-object-goal"`
+- [2025] ⭐⭐⭐ Describe Anything, Anywhere, at Any Moment (DAAAM)
+  `describe-anything-anywhere-any-moment`
+- [2023] ⭐⭐⭐ ESC: Exploration with Soft Commonsense Constraints for Zero-shot Object Navigation
+  `esc-exploration-soft-commonsense-constraints-zero`
+- [2025] ⭐⭐⭐ FSR-VLN: Fast and Slow Reasoning for Vision-Language Navigation with Hierarchical Multi-modal Scene Graph
+  `"fsr-vln-fast-slow-reasoning-vision"`
+- [2025] ⭐⭐⭐ GC-VLN: Instruction as Graph Constraints for Training-free Vision-and-Language Navigation
+  `"gc-vln-instruction-graph-constraints-training"`
+- [2024] ⭐⭐⭐ GRID: Scene-Graph-based Instruction-driven Robotic Task Planning
+  `grid-scene-graph-based-instruction-driven`
+- [2024] ⭐⭐⭐ Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation
+  `"language-grounded-dynamic-scene-graphs-interactive"`
+- [2024] ⭐⭐⭐ Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation
+  `language-grounded-dynamic-scene-graphs-mobile`
+- [2023] ⭐⭐⭐ Learning to Reason over Scene Graphs: A Case Study of Finetuning GPT-2 into a Robot Language Model for Grounded Task Planning
+  `learning-reason-over-scene-graphs-case`
+- [2025] ⭐⭐⭐ LLM-A*: Large Language Model Enhanced Incremental Heuristic Search on Path Planning
+  `llm-a-star-large-language-model-path`
+- [2024] ⭐⭐⭐ LLM-A*: Large Language Model Enhanced Incremental Heuristic Search on Path Planning
+  `"llm-large-language-model-enhanced-incremental"`
+- [2023] ⭐⭐⭐ LLM-Planner: Few-Shot Grounded Planning for Embodied Agents with Large Language Models
+  `"llm-planner-few-shot-grounded-planning"`
+- [2024] ⭐⭐⭐ MC-GPT: Empowering Vision-and-Language Navigation with Memory Map and Reasoning Chains
+  `"mc-gpt-empowering-vision-language-navigation"`
+- [2023] ⭐⭐⭐ Navigation with Large Language Models: Semantic Guesswork as a Heuristic for Planning
+  `"navigation-large-language-models-semantic-guesswork"`
+- [2023] ⭐⭐⭐ Open-World Object Manipulation using Pre-Trained Vision-Language Models
+  `"open-world-object-manipulation-using-pre"`
+- [2024] ⭐⭐⭐ SayNav: Grounding Large Language Models for Dynamic Planning to Navigation in New Environments
+  `saynav-grounding-large-language-models-dynamic`
+- [2024] ⭐⭐⭐ Towards Learning a Generalist Model for Embodied Navigation
+  `"towards-learning-generalist-model-embodied-navigation"`
+- [2025] ⭐⭐⭐ UniGoal: Towards Universal Zero-shot Goal-oriented Navigation
+  `unigoal-towards-universal-zero-shot-goal`
+- [2022] ⭐⭐⭐ Vision-Language Navigation: A Survey and Taxonomy
+  `vision-language-navigation-survey-taxonomy`
+- [2024] ⭐⭐⭐ Vision-and-Language Navigation Today and Tomorrow: A Survey in the Era of Foundation Models
+  `vision-language-navigation-today-tomorrow-survey`
+- [2026] ⭐⭐⭐ VL-Nav: A Neuro-Symbolic Approach for Reasoning-based Vision-Language Navigation
+  `vl-nav-neuro-symbolic-vision-language`
+- [2024] ⭐⭐⭐ VoroNav: Voronoi-based Zero-shot Object Navigation with Large Language Model
+  `voronav-voronoi-based-zero-shot-object`
+
+### Manipulation (11 papers, avg importance: 3.2)
+**Time estimate: 165 mins**
+
+- [2024] ⭐⭐⭐⭐ ConceptGraphs: Open-Vocabulary 3D Scene Graphs for Perception and Planning
+  `"conceptgraphs-open-vocabulary-3d-scene-graphs"`
+- [2026] ⭐⭐⭐⭐ VLingNav: Embodied Navigation with Adaptive Reasoning and Visual-Assisted Linguistic Memory
+  `vlingnav-embodied-navigation-adaptive-reasoning-visual`
+- [2025] ⭐⭐⭐ Dynamic Open-Vocabulary 3D Scene Graphs for Long-Term Language-Guided Mobile Manipulation
+  `"dynamic-open-vocabulary-3d-scene-graphs"`
+- [2026] ⭐⭐⭐ AsyncVLA: An Asynchronous VLA for Fast and Robust Navigation on the Edge
+  `"hirose-et-al-2026-asyncvla"`
+- [2024] ⭐⭐⭐ Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation
+  `"language-grounded-dynamic-scene-graphs-interactive"`
+- [2024] ⭐⭐⭐ Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation
+  `language-grounded-dynamic-scene-graphs-mobile`
+- [2026] ⭐⭐⭐ Memory Over Maps: 3D Object Localization Without Reconstruction
+  `"memory-over-maps-3d-object-localization"`
+- [2023] ⭐⭐⭐ Open-World Object Manipulation using Pre-Trained Vision-Language Models
+  `"open-world-object-manipulation-using-pre"`
+- [2024] ⭐⭐⭐ Pushing the Limits of Cross-Embodiment Learning for Manipulation and Navigation
+  `"pushing-limits-cross-embodiment-learning-manipulation"`
+- [2026] ⭐⭐⭐ RAG-3DSG: Enhancing 3D Scene Graphs with Re-Shot Guided Retrieval-Augmented Generation
+  `rag-3dsg-enhancing-3d-scene-graphs`
+- [2024] ⭐⭐⭐ SayNav: Grounding Large Language Models for Dynamic Planning to Navigation in New Environments
+  `saynav-grounding-large-language-models-dynamic`
+
+### Memory & Long-Horizon (37 papers, avg importance: 3.3)
+**Time estimate: 555 mins**
+
+- [2024] ⭐⭐⭐⭐ ConceptGraphs: Open-Vocabulary 3D Scene Graphs for Perception and Planning
+  `"conceptgraphs-open-vocabulary-3d-scene-graphs"`
+- [2024] ⭐⭐⭐⭐ Hierarchical Open-Vocabulary 3D Scene Graphs for Language-Grounded Robot Navigation
+  `hierarchical-open-vocabulary-3d-scene-graphs`
+- [2021] ⭐⭐⭐⭐ History Aware Multimodal Transformer for Vision-and-Language Navigation
+  `"history-aware-multimodal-transformer-vision-language"`
+- [2023] ⭐⭐⭐⭐ Modeling Dynamic Environments with Scene Graph Memory
+  `modeling-dynamic-environments-scene-graph`
+- [2024] ⭐⭐⭐⭐ NavGPT-2: Unleashing Navigational Reasoning Capability for Large Vision-Language Models
+  `"navgpt-unleashing-navigational-reasoning-capability-large"`
+- [2020] ⭐⭐⭐⭐ Object Goal Navigation using Goal-Oriented Semantic Exploration
+  `"object-goal-navigation-using-goal-oriented"`
+- [2023] ⭐⭐⭐⭐ SayPlan: Grounding Large Language Models using 3D Scene Graphs for Scalable Robot Task Planning
+  `sayplan-grounding-large-language-models-using`
+- [2024] ⭐⭐⭐⭐ SG-Nav: Online 3D Scene Graph Prompting for LLM-based Zero-shot Object Navigation
+  `sg-nav-online-3d-scene-graph`
+- [2022] ⭐⭐⭐⭐ Think Global, Act Local: Dual-scale Graph Transformer for Vision-and-Language Navigation
+  `think-global-act-local-dual-scale`
+- [2024] ⭐⭐⭐⭐ VLFM: Vision-Language Frontier Maps for Zero-Shot Semantic Navigation
+  `"vlfm-vision-language-frontier-maps-zero"`
+- [2026] ⭐⭐⭐⭐ VLingNav: Embodied Navigation with Adaptive Reasoning and Visual-Assisted Linguistic Memory
+  `vlingnav-embodied-navigation-adaptive-reasoning-visual`
+- [2026] ⭐⭐⭐ CausalNav: A Long-term Embodied Navigation System for Autonomous Mobile Robots in Dynamic Outdoor Scenarios
+  `causalnav-long-term-embodied-navigation-system`
+- [2022] ⭐⭐⭐ CLIP-Nav: Using CLIP for Zero-Shot Vision-and-Language Navigation
+  `"clip-nav-using-clip-zero-shot"`
+- [2025] ⭐⭐⭐ Describe Anything, Anywhere, at Any Moment (DAAAM)
+  `describe-anything-anywhere-any-moment`
+- [2025] ⭐⭐⭐ Dynamic Open-Vocabulary 3D Scene Graphs for Long-Term Language-Guided Mobile Manipulation
+  `"dynamic-open-vocabulary-3d-scene-graphs"`
+- [2025] ⭐⭐⭐ DyNaVLM: Zero-Shot Vision-Language Navigation System with Dynamic Viewpoints and Self-Refining Graph
+  `dynavlm-zero-shot-vision-language-navigation`
+- [2025] ⭐⭐⭐ FSR-VLN: Fast and Slow Reasoning for Vision-Language Navigation with Hierarchical Multi-modal Scene Graph
+  `"fsr-vln-fast-slow-reasoning-vision"`
+- [2024] ⭐⭐⭐ GRID: Scene-Graph-based Instruction-driven Robotic Task Planning
+  `grid-scene-graph-based-instruction-driven`
+- [2022] ⭐⭐⭐ Hierarchical Representations and Explicit Memory: Learning Effective Navigation Policies on 3D Scene Graphs
+  `"hierarchical-representations-explicit-memory-learning-effective"`
+- [2024] ⭐⭐⭐ Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation
+  `language-grounded-dynamic-scene-graphs-mobile`
+- [2023] ⭐⭐⭐ Learning to Reason over Scene Graphs: A Case Study of Finetuning GPT-2 into a Robot Language Model for Grounded Task Planning
+  `learning-reason-over-scene-graphs-case`
+- [2025] ⭐⭐⭐ LLM-A*: Large Language Model Enhanced Incremental Heuristic Search on Path Planning
+  `llm-a-star-large-language-model-path`
+- [2024] ⭐⭐⭐ LLM-A*: Large Language Model Enhanced Incremental Heuristic Search on Path Planning
+  `"llm-large-language-model-enhanced-incremental"`
+- [2024] ⭐⭐⭐ MC-GPT: Empowering Vision-and-Language Navigation with Memory Map and Reasoning Chains
+  `"mc-gpt-empowering-vision-language-navigation"`
+- [2024] ⭐⭐⭐ MemoNav: Working Memory Model for Visual Navigation
+  `"memonav-working-memory-model-visual-navigation"`
+- [2024] ⭐⭐⭐ MemoNav: Working Memory Model for Visual Navigation
+  `memonav-working-memory-model-visual`
+- [2026] ⭐⭐⭐ Memory Over Maps: 3D Object Localization Without Reconstruction
+  `"memory-over-maps-3d-object-localization"`
+- [2022] ⭐⭐⭐ Multimodal Transformer with Variable-length Memory for Vision-and-Language Navigation
+  `"multimodal-transformer-variable-length-memory-vision"`
+- [2026] ⭐⭐⭐ RAG-3DSG: Enhancing 3D Scene Graphs with Re-Shot Guided Retrieval-Augmented Generation
+  `rag-3dsg-enhancing-3d-scene-graphs`
+- [2024] ⭐⭐⭐ SayNav: Grounding Large Language Models for Dynamic Planning to Navigation in New Environments
+  `saynav-grounding-large-language-models-dynamic`
+- [2023] ⭐⭐⭐ Task-Driven Graph Attention for Hierarchical Relational Object Navigation
+  `"task-driven-graph-attention-hierarchical-relational"`
+- [2022] ⭐⭐⭐ TASKOGRAPHY: Evaluating robot task planning over large 3D scene graphs
+  `taskography-evaluating-robot-task-planning-over`
+- [2025] ⭐⭐⭐ UniGoal: Towards Universal Zero-shot Goal-oriented Navigation
+  `unigoal-towards-universal-zero-shot-goal`
+- [2026] ⭐⭐⭐ VL-Nav: A Neuro-Symbolic Approach for Reasoning-based Vision-Language Navigation
+  `"vl-nav-neuro-symbolic-approach-reasoning"`
+- [2026] ⭐⭐⭐ VL-Nav: A Neuro-Symbolic Approach for Reasoning-based Vision-Language Navigation
+  `vl-nav-neuro-symbolic-vision-language`
+- [2026] ⭐⭐⭐ VLM-Loc: Localization in Point Cloud Maps via Vision-Language Models
+  `vlm-loc-localization-point-cloud-maps`
+- [2024] ⭐⭐⭐ VoroNav: Voronoi-based Zero-shot Object Navigation with Large Language Model
+  `voronav-voronoi-based-zero-shot-object`
+
+### Multi-Robot (5 papers, avg importance: 3.6)
+**Time estimate: 75 mins**
+
+- [2023] ⭐⭐⭐⭐ GNM: A General Navigation Model to Drive Any Robot
+  `"gnm-general-navigation-model-drive-any"`
+- [2023] ⭐⭐⭐⭐ Visual Language Maps for Robot Navigation
+  `"visual-language-maps-robot-navigation"`
+- [2023] ⭐⭐⭐⭐ Visual Language Maps for Robot Navigation
+  `vlmaps-visual-language-maps-robot`
+- [2025] ⭐⭐⭐ Co-NavGPT: Multi-Robot Cooperative Visual Semantic Navigation Using Vision Language Models
+  `"co-navgpt-multi-robot-cooperative-visual"`
+- [2025] ⭐⭐⭐ DyNaVLM: Zero-Shot Vision-Language Navigation System with Dynamic Viewpoints and Self-Refining Graph
+  `dynavlm-zero-shot-vision-language-navigation`
+
+### Robustness/Failure (21 papers, avg importance: 3.3)
+**Time estimate: 315 mins**
+
+- [2022] ⭐⭐⭐⭐⭐ Do As I Can, Not As I Say: Grounding Language in Robotic Affordances
+  `"say-grounding-language-robotic-affordances"`
+- [2023] ⭐⭐⭐⭐ GNM: A General Navigation Model to Drive Any Robot
+  `"gnm-general-navigation-model-drive-any"`
+- [2023] ⭐⭐⭐⭐ SayPlan: Grounding Large Language Models using 3D Scene Graphs for Scalable Robot Task Planning
+  `sayplan-grounding-large-language-models-using`
+- [2024] ⭐⭐⭐⭐ SG-Nav: Online 3D Scene Graph Prompting for LLM-based Zero-shot Object Navigation
+  `sg-nav-online-3d-scene-graph`
+- [2026] ⭐⭐⭐⭐ VLingNav: Embodied Navigation with Adaptive Reasoning and Visual-Assisted Linguistic Memory
+  `vlingnav-embodied-navigation-adaptive-reasoning-visual`
+- [2026] ⭐⭐⭐ CausalNav: A Long-term Embodied Navigation System for Autonomous Mobile Robots in Dynamic Outdoor Scenarios
+  `causalnav-long-term-embodied-navigation-system`
+- [2022] ⭐⭐⭐ CLIP-Nav: Using CLIP for Zero-Shot Vision-and-Language Navigation
+  `"clip-nav-using-clip-zero-shot"`
+- [2025] ⭐⭐⭐ DyNaVLM: Zero-Shot Vision-Language Navigation System with Dynamic Viewpoints and Self-Refining Graph
+  `dynavlm-zero-shot-vision-language-navigation`
+- [2025] ⭐⭐⭐ OmniVLA: An Omni-Modal Vision-Language-Action Model for Robot Navigation
+  `"hirose-et-al-2025-omnivla"`
+- [2026] ⭐⭐⭐ AsyncVLA: An Asynchronous VLA for Fast and Robust Navigation on the Edge
+  `"hirose-et-al-2026-asyncvla"`
+- [2023] ⭐⭐⭐ How To Not Train Your Dragon: Training-free Embodied Object Goal Navigation with Semantic Frontiers
+  `how-not-train-dragon-training-free`
+- [2024] ⭐⭐⭐ Lookahead Exploration with Neural Radiance Representation for Continuous Vision-Language Navigation
+  `"lookahead-exploration-neural-radiance-representation-continuous"`
+- [2022] ⭐⭐⭐ Multimodal Transformer with Variable-length Memory for Vision-and-Language Navigation
+  `"multimodal-transformer-variable-length-memory-vision"`
+- [2023] ⭐⭐⭐ Navigation with Large Language Models: Semantic Guesswork as a Heuristic for Planning
+  `"navigation-large-language-models-semantic-guesswork"`
+- [2025] ⭐⭐⭐ NaviTrace: Evaluating Embodied Navigation of Vision-Language Models
+  `navitrace-evaluating-embodied-navigation`
+- [2026] ⭐⭐⭐ OmniNav: A Unified Framework for Prospective Exploration and Visual-Language Navigation
+  `"omninav-unified-framework-prospective-exploration-visual"`
+- [2025] ⭐⭐⭐ UniGoal: Towards Universal Zero-shot Goal-oriented Navigation
+  `unigoal-towards-universal-zero-shot-goal`
+- [2024] ⭐⭐⭐ Vision-and-Language Navigation Today and Tomorrow: A Survey in the Era of Foundation Models
+  `vision-language-navigation-today-tomorrow-survey`
+- [2026] ⭐⭐⭐ VL-Nav: A Neuro-Symbolic Approach for Reasoning-based Vision-Language Navigation
+  `"vl-nav-neuro-symbolic-approach-reasoning"`
+- [2026] ⭐⭐⭐ VL-Nav: A Neuro-Symbolic Approach for Reasoning-based Vision-Language Navigation
+  `vl-nav-neuro-symbolic-vision-language`
+- [2026] ⭐⭐⭐ VLM-Loc: Localization in Point Cloud Maps via Vision-Language Models
+  `vlm-loc-localization-point-cloud-maps`
+
+### Scene Graphs (34 papers, avg importance: 3.1)
+**Time estimate: 510 mins**
+
+- [2024] ⭐⭐⭐⭐ ConceptGraphs: Open-Vocabulary 3D Scene Graphs for Perception and Planning
+  `"conceptgraphs-open-vocabulary-3d-scene-graphs"`
+- [2024] ⭐⭐⭐⭐ Hierarchical Open-Vocabulary 3D Scene Graphs for Language-Grounded Robot Navigation
+  `hierarchical-open-vocabulary-3d-scene-graphs`
+- [2023] ⭐⭐⭐⭐ Modeling Dynamic Environments with Scene Graph Memory
+  `modeling-dynamic-environments-scene-graph`
+- [2023] ⭐⭐⭐⭐ SayPlan: Grounding Large Language Models using 3D Scene Graphs for Scalable Robot Task Planning
+  `sayplan-grounding-large-language-models-using`
+- [2024] ⭐⭐⭐⭐ SG-Nav: Online 3D Scene Graph Prompting for LLM-based Zero-shot Object Navigation
+  `sg-nav-online-3d-scene-graph`
+- [2026] ⭐⭐⭐ CausalNav: A Long-term Embodied Navigation System for Autonomous Mobile Robots in Dynamic Outdoor Scenarios
+  `causalnav-long-term-embodied-navigation-system`
+- [2025] ⭐⭐⭐ Co-NavGPT: Multi-Robot Cooperative Visual Semantic Navigation Using Vision Language Models
+  `"co-navgpt-multi-robot-cooperative-visual"`
+- [2025] ⭐⭐⭐ Describe Anything, Anywhere, at Any Moment (DAAAM)
+  `describe-anything-anywhere-any-moment`
+- [2025] ⭐⭐⭐ Dynamic Open-Vocabulary 3D Scene Graphs for Long-Term Language-Guided Mobile Manipulation
+  `"dynamic-open-vocabulary-3d-scene-graphs"`
+- [2025] ⭐⭐⭐ DyNaVLM: Zero-Shot Vision-Language Navigation System with Dynamic Viewpoints and Self-Refining Graph
+  `dynavlm-zero-shot-vision-language-navigation`
+- [2023] ⭐⭐⭐ ESC: Exploration with Soft Commonsense Constraints for Zero-shot Object Navigation
+  `esc-exploration-soft-commonsense-constraints-zero`
+- [2025] ⭐⭐⭐ FSR-VLN: Fast and Slow Reasoning for Vision-Language Navigation with Hierarchical Multi-modal Scene Graph
+  `"fsr-vln-fast-slow-reasoning-vision"`
+- [2024] ⭐⭐⭐ GRID: Scene-Graph-based Instruction-driven Robotic Task Planning
+  `grid-scene-graph-based-instruction-driven`
+- [2022] ⭐⭐⭐ Hierarchical Representations and Explicit Memory: Learning Effective Navigation Policies on 3D Scene Graphs
+  `"hierarchical-representations-explicit-memory-learning-effective"`
+- [2023] ⭐⭐⭐ How To Not Train Your Dragon: Training-free Embodied Object Goal Navigation with Semantic Frontiers
+  `how-not-train-dragon-training-free`
+- [2023] ⭐⭐⭐ How To Not Train Your Dragon: Training-free Embodied Object Goal Navigation with Semantic Frontiers
+  `"how-train-your-dragon-training-free"`
+- [2021] ⭐⭐⭐ Semantic and Geometric Modeling with Neural Message Passing in 3D Scene Graphs for Hierarchical Mechanical Search
+  `"kurenkov-et-al-2021-semantic"`
+- [2024] ⭐⭐⭐ Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation
+  `"language-grounded-dynamic-scene-graphs-interactive"`
+- [2024] ⭐⭐⭐ Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation
+  `language-grounded-dynamic-scene-graphs-mobile`
+- [2023] ⭐⭐⭐ Learning to Reason over Scene Graphs: A Case Study of Finetuning GPT-2 into a Robot Language Model for Grounded Task Planning
+  `learning-reason-over-scene-graphs-case`
+- [2025] ⭐⭐⭐ LLM-A*: Large Language Model Enhanced Incremental Heuristic Search on Path Planning
+  `llm-a-star-large-language-model-path`
+- [2024] ⭐⭐⭐ MemoNav: Working Memory Model for Visual Navigation
+  `memonav-working-memory-model-visual`
+- [2026] ⭐⭐⭐ Memory Over Maps: 3D Object Localization Without Reconstruction
+  `"memory-over-maps-3d-object-localization"`
+- [2026] ⭐⭐⭐ RAG-3DSG: Enhancing 3D Scene Graphs with Re-Shot Guided Retrieval-Augmented Generation
+  `rag-3dsg-enhancing-3d-scene-graphs`
+- [2024] ⭐⭐⭐ SayNav: Grounding Large Language Models for Dynamic Planning to Navigation in New Environments
+  `saynav-grounding-large-language-models-dynamic`
+- [2023] ⭐⭐⭐ Task-Driven Graph Attention for Hierarchical Relational Object Navigation
+  `"task-driven-graph-attention-hierarchical-relational"`
+- [2023] ⭐⭐⭐ Task-Driven Graph Attention for Hierarchical Relational Object Navigation
+  `task-driven-graph-attention-hierarchical`
+- [2022] ⭐⭐⭐ TASKOGRAPHY: Evaluating robot task planning over large 3D scene graphs
+  `taskography-evaluating-robot-task-planning-over`
+- [2025] ⭐⭐⭐ UniGoal: Towards Universal Zero-shot Goal-oriented Navigation
+  `unigoal-towards-universal-zero-shot-goal`
+- [2026] ⭐⭐⭐ VL-Nav: A Neuro-Symbolic Approach for Reasoning-based Vision-Language Navigation
+  `"vl-nav-neuro-symbolic-approach-reasoning"`
+- [2026] ⭐⭐⭐ VL-Nav: A Neuro-Symbolic Approach for Reasoning-based Vision-Language Navigation
+  `vl-nav-neuro-symbolic-vision-language`
+- [2026] ⭐⭐⭐ VLM-Loc: Localization in Point Cloud Maps via Vision-Language Models
+  `vlm-loc-localization-point-cloud-maps`
+- [2024] ⭐⭐⭐ VoroNav: Voronoi-based Zero-shot Object Navigation with Large Language Model
+  `voronav-voronoi-based-zero-shot-object`
+- [2024] ⭐⭐⭐ RP-SG: Relation Prediction in 3D Scene Graphs for Unobserved Objects Localization
+  `"ying-et-al-2024-rp"`
+
+### Topological/Mapping (45 papers, avg importance: 3.4)
+**Time estimate: 675 mins**
+
+- [2023] ⭐⭐⭐⭐⭐ ViNT: A Foundation Model for Visual Navigation
+  `"vint-foundation-model-visual-navigation"`
+- [2024] ⭐⭐⭐⭐ ConceptGraphs: Open-Vocabulary 3D Scene Graphs for Perception and Planning
+  `"conceptgraphs-open-vocabulary-3d-scene-graphs"`
+- [2025] ⭐⭐⭐⭐ Embodied Navigation Foundation Model (NavFoM)
+  `"embodied-navigation-foundation-model"`
+- [2024] ⭐⭐⭐⭐ Hierarchical Open-Vocabulary 3D Scene Graphs for Language-Grounded Robot Navigation
+  `hierarchical-open-vocabulary-3d-scene-graphs`
+- [2021] ⭐⭐⭐⭐ History Aware Multimodal Transformer for Vision-and-Language Navigation
+  `"history-aware-multimodal-transformer-vision-language"`
+- [2022] ⭐⭐⭐⭐ LM-Nav: Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action
+  `"lm-nav-robotic-navigation-large-pre"`
+- [2022] ⭐⭐⭐⭐ LM-Nav: Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action
+  `lm-nav-robotic-navigation-large`
+- [2024] ⭐⭐⭐⭐ NavGPT: Explicit Reasoning in Vision-and-Language Navigation with Large Language Models
+  `"navgpt-explicit-reasoning-vision-language-navigation"`
+- [2024] ⭐⭐⭐⭐ NavGPT-2: Unleashing Navigational Reasoning Capability for Large Vision-Language Models
+  `"navgpt-unleashing-navigational-reasoning-capability-large"`
+- [2020] ⭐⭐⭐⭐ Object Goal Navigation using Goal-Oriented Semantic Exploration
+  `"object-goal-navigation-using-goal-oriented"`
+- [2022] ⭐⭐⭐⭐ Think Global, Act Local: Dual-scale Graph Transformer for Vision-and-Language Navigation
+  `think-global-act-local-dual-scale`
+- [2023] ⭐⭐⭐⭐ Visual Language Maps for Robot Navigation
+  `"visual-language-maps-robot-navigation"`
+- [2024] ⭐⭐⭐⭐ VLFM: Vision-Language Frontier Maps for Zero-Shot Semantic Navigation
+  `"vlfm-vision-language-frontier-maps-zero"`
+- [2026] ⭐⭐⭐⭐ VLingNav: Embodied Navigation with Adaptive Reasoning and Visual-Assisted Linguistic Memory
+  `vlingnav-embodied-navigation-adaptive-reasoning-visual`
+- [2023] ⭐⭐⭐⭐ Visual Language Maps for Robot Navigation
+  `vlmaps-visual-language-maps-robot`
+- [2026] ⭐⭐⭐ CausalNav: A Long-term Embodied Navigation System for Autonomous Mobile Robots in Dynamic Outdoor Scenarios
+  `causalnav-long-term-embodied-navigation-system`
+- [2024] ⭐⭐⭐ MapGPT: Map-Guided Prompting with Adaptive Path Planning for Vision-and-Language Navigation
+  `"chen-et-al-2024-mapgpt"`
+- [2025] ⭐⭐⭐ Co-NavGPT: Multi-Robot Cooperative Visual Semantic Navigation Using Vision Language Models
+  `"co-navgpt-multi-robot-cooperative-visual"`
+- [2025] ⭐⭐⭐ CogNav: Cognitive Process Modeling for Object Goal Navigation with LLMs
+  `"cognav-cognitive-process-modeling-object-goal"`
+- [2025] ⭐⭐⭐ DyNaVLM: Zero-Shot Vision-Language Navigation System with Dynamic Viewpoints and Self-Refining Graph
+  `dynavlm-zero-shot-vision-language-navigation`
+- [2025] ⭐⭐⭐ FSR-VLN: Fast and Slow Reasoning for Vision-Language Navigation with Hierarchical Multi-modal Scene Graph
+  `"fsr-vln-fast-slow-reasoning-vision"`
+- [2022] ⭐⭐⭐ Hierarchical Representations and Explicit Memory: Learning Effective Navigation Policies on 3D Scene Graphs
+  `"hierarchical-representations-explicit-memory-learning-effective"`
+- [2023] ⭐⭐⭐ How To Not Train Your Dragon: Training-free Embodied Object Goal Navigation with Semantic Frontiers
+  `how-not-train-dragon-training-free`
+- [2023] ⭐⭐⭐ How To Not Train Your Dragon: Training-free Embodied Object Goal Navigation with Semantic Frontiers
+  `"how-train-your-dragon-training-free"`
+- [2021] ⭐⭐⭐ Semantic and Geometric Modeling with Neural Message Passing in 3D Scene Graphs for Hierarchical Mechanical Search
+  `"kurenkov-et-al-2021-semantic"`
+- [2025] ⭐⭐⭐ SpaceDrive: Infusing Spatial Awareness into VLM-based Autonomous Driving
+  `"li-et-al-2025-spacedrive"`
+- [2025] ⭐⭐⭐ LLM-A*: Large Language Model Enhanced Incremental Heuristic Search on Path Planning
+  `llm-a-star-large-language-model-path`
+- [2024] ⭐⭐⭐ Lookahead Exploration with Neural Radiance Representation for Continuous Vision-Language Navigation
+  `"lookahead-exploration-neural-radiance-representation-continuous"`
+- [2024] ⭐⭐⭐ MC-GPT: Empowering Vision-and-Language Navigation with Memory Map and Reasoning Chains
+  `"mc-gpt-empowering-vision-language-navigation"`
+- [2024] ⭐⭐⭐ MemoNav: Working Memory Model for Visual Navigation
+  `"memonav-working-memory-model-visual-navigation"`
+- [2024] ⭐⭐⭐ MemoNav: Working Memory Model for Visual Navigation
+  `memonav-working-memory-model-visual`
+- [2026] ⭐⭐⭐ Memory Over Maps: 3D Object Localization Without Reconstruction
+  `"memory-over-maps-3d-object-localization"`
+- [2022] ⭐⭐⭐ Multimodal Transformer with Variable-length Memory for Vision-and-Language Navigation
+  `"multimodal-transformer-variable-length-memory-vision"`
+- [2023] ⭐⭐⭐ Navigation with Large Language Models: Semantic Guesswork as a Heuristic for Planning
+  `"navigation-large-language-models-semantic-guesswork"`
+- [2026] ⭐⭐⭐ OmniNav: A Unified Framework for Prospective Exploration and Visual-Language Navigation
+  `"omninav-unified-framework-prospective-exploration-visual"`
+- [2022] ⭐⭐⭐ PONI: Potential Functions for ObjectGoal Navigation with Interaction-free Learning
+  `"poni-potential-functions-objectgoal-navigation-interaction"`
+- [2023] ⭐⭐⭐ Task-Driven Graph Attention for Hierarchical Relational Object Navigation
+  `"task-driven-graph-attention-hierarchical-relational"`
+- [2023] ⭐⭐⭐ Task-Driven Graph Attention for Hierarchical Relational Object Navigation
+  `task-driven-graph-attention-hierarchical`
+- [2022] ⭐⭐⭐ TASKOGRAPHY: Evaluating robot task planning over large 3D scene graphs
+  `taskography-evaluating-robot-task-planning-over`
+- [2024] ⭐⭐⭐ Towards Learning a Generalist Model for Embodied Navigation
+  `"towards-learning-generalist-model-embodied-navigation"`
+- [2026] ⭐⭐⭐ VLM-Loc: Localization in Point Cloud Maps via Vision-Language Models
+  `vlm-loc-localization-point-cloud-maps`
+- [2024] ⭐⭐⭐ VLN-Game: Vision-Language Equilibrium Search for Zero-Shot Semantic Navigation
+  `"vln-game-vision-language-equilibrium-search"`
+- [2024] ⭐⭐⭐ VoroNav: Voronoi-based Zero-shot Object Navigation with Large Language Model
+  `voronav-voronoi-based-zero-shot-object`
+- [2024] ⭐⭐⭐ RP-SG: Relation Prediction in 3D Scene Graphs for Unobserved Objects Localization
+  `"ying-et-al-2024-rp"`
+- [2026] ⭐⭐⭐ DVGT-2: Vision-Geometry-Action Model for Autonomous Driving at Scale
+  `"zuo-et-al-2026-dvgt"`
+
+### Zero-Shot Navigation (32 papers, avg importance: 3.4)
+**Time estimate: 480 mins**
+
+- [2022] ⭐⭐⭐⭐⭐ Do As I Can, Not As I Say: Grounding Language in Robotic Affordances
+  `"say-grounding-language-robotic-affordances"`
+- [2023] ⭐⭐⭐⭐⭐ ViNT: A Foundation Model for Visual Navigation
+  `"vint-foundation-model-visual-navigation"`
+- [2023] ⭐⭐⭐⭐ CoWs on Pasture: Baselines and Benchmarks for Language-Driven Zero-Shot Object Navigation
+  `cows-pasture-baselines-benchmarks-language-driven`
+- [2023] ⭐⭐⭐⭐ GNM: A General Navigation Model to Drive Any Robot
+  `"gnm-general-navigation-model-drive-any"`
+- [2022] ⭐⭐⭐⭐ LM-Nav: Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action
+  `"lm-nav-robotic-navigation-large-pre"`
+- [2022] ⭐⭐⭐⭐ LM-Nav: Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action
+  `lm-nav-robotic-navigation-large`
+- [2024] ⭐⭐⭐⭐ NavGPT: Explicit Reasoning in Vision-and-Language Navigation with Large Language Models
+  `"navgpt-explicit-reasoning-vision-language-navigation"`
+- [2024] ⭐⭐⭐⭐ SG-Nav: Online 3D Scene Graph Prompting for LLM-based Zero-shot Object Navigation
+  `sg-nav-online-3d-scene-graph`
+- [2024] ⭐⭐⭐⭐ VLFM: Vision-Language Frontier Maps for Zero-Shot Semantic Navigation
+  `"vlfm-vision-language-frontier-maps-zero"`
+- [2026] ⭐⭐⭐⭐ VLingNav: Embodied Navigation with Adaptive Reasoning and Visual-Assisted Linguistic Memory
+  `vlingnav-embodied-navigation-adaptive-reasoning-visual`
+- [2024] ⭐⭐⭐ MapGPT: Map-Guided Prompting with Adaptive Path Planning for Vision-and-Language Navigation
+  `"chen-et-al-2024-mapgpt"`
+- [2022] ⭐⭐⭐ CLIP-Nav: Using CLIP for Zero-Shot Vision-and-Language Navigation
+  `"clip-nav-using-clip-zero-shot"`
+- [2025] ⭐⭐⭐ Co-NavGPT: Multi-Robot Cooperative Visual Semantic Navigation Using Vision Language Models
+  `"co-navgpt-multi-robot-cooperative-visual"`
+- [2025] ⭐⭐⭐ DyNaVLM: Zero-Shot Vision-Language Navigation System with Dynamic Viewpoints and Self-Refining Graph
+  `dynavlm-zero-shot-vision-language-navigation`
+- [2023] ⭐⭐⭐ ESC: Exploration with Soft Commonsense Constraints for Zero-shot Object Navigation
+  `esc-exploration-soft-commonsense-constraints-zero`
+- [2025] ⭐⭐⭐ GC-VLN: Instruction as Graph Constraints for Training-free Vision-and-Language Navigation
+  `"gc-vln-instruction-graph-constraints-training"`
+- [2023] ⭐⭐⭐ How To Not Train Your Dragon: Training-free Embodied Object Goal Navigation with Semantic Frontiers
+  `how-not-train-dragon-training-free`
+- [2023] ⭐⭐⭐ How To Not Train Your Dragon: Training-free Embodied Object Goal Navigation with Semantic Frontiers
+  `"how-train-your-dragon-training-free"`
+- [2024] ⭐⭐⭐ Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation
+  `"language-grounded-dynamic-scene-graphs-interactive"`
+- [2024] ⭐⭐⭐ Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation
+  `language-grounded-dynamic-scene-graphs-mobile`
+- [2023] ⭐⭐⭐ Learning to Reason over Scene Graphs: A Case Study of Finetuning GPT-2 into a Robot Language Model for Grounded Task Planning
+  `learning-reason-over-scene-graphs-case`
+- [2023] ⭐⭐⭐ LLM-Planner: Few-Shot Grounded Planning for Embodied Agents with Large Language Models
+  `"llm-planner-few-shot-grounded-planning"`
+- [2025] ⭐⭐⭐ NaviTrace: Evaluating Embodied Navigation of Vision-Language Models
+  `navitrace-evaluating-embodied-navigation`
+- [2023] ⭐⭐⭐ Open-World Object Manipulation using Pre-Trained Vision-Language Models
+  `"open-world-object-manipulation-using-pre"`
+- [2024] ⭐⭐⭐ Pushing the Limits of Cross-Embodiment Learning for Manipulation and Navigation
+  `"pushing-limits-cross-embodiment-learning-manipulation"`
+- [2024] ⭐⭐⭐ Towards Learning a Generalist Model for Embodied Navigation
+  `"towards-learning-generalist-model-embodied-navigation"`
+- [2025] ⭐⭐⭐ Uni-NaVid: A Video-based Vision-Language-Action Model for Unifying Embodied Navigation Tasks
+  `"uni-navid-video-based-vision-language"`
+- [2025] ⭐⭐⭐ UniGoal: Towards Universal Zero-shot Goal-oriented Navigation
+  `unigoal-towards-universal-zero-shot-goal`
+- [2024] ⭐⭐⭐ Vision-and-Language Navigation Today and Tomorrow: A Survey in the Era of Foundation Models
+  `vision-language-navigation-today-tomorrow-survey`
+- [2026] ⭐⭐⭐ VL-Nav: A Neuro-Symbolic Approach for Reasoning-based Vision-Language Navigation
+  `"vl-nav-neuro-symbolic-approach-reasoning"`
+- [2024] ⭐⭐⭐ VLN-Game: Vision-Language Equilibrium Search for Zero-Shot Semantic Navigation
+  `"vln-game-vision-language-equilibrium-search"`
+- [2024] ⭐⭐⭐ VoroNav: Voronoi-based Zero-shot Object Navigation with Large Language Model
+  `voronav-voronoi-based-zero-shot-object`
+
+
+
+================================================================================
+SECTION 3: READING STRATEGY
+--------------------------------------------------------------------------------
+
+RECOMMENDED READING ORDER:
+
+Phase 1: Foundation (Days 1-3) — 2-3 hours
+  1. Read all Importance 5 papers (seminal works)
+  2. Read all Importance 4 papers (influential works)
+  3. Skim all Importance 3 papers (useful, field-standard)
+
+Phase 2: Deep Dives (Days 4-10) — Read by topic
+  - Start with your interest areas (probably: Foundation Models, Scene Graphs, LLM-Based Reasoning)
+  - Then other topics in order of priority
+
+Phase 3: Remaining (Days 11+) — Lower importance papers
+  - Importance 1-2 (niche, but may have specific ideas)
+  - Benchmark/dataset papers (for context on evaluation)
+
+READING PACE:
+  - Importance 4-5: 20 mins per paper (read carefully)
+  - Importance 3: 15 mins per paper (skim key sections)
+  - Importance 1-2: 10 mins per paper (quick skim for ideas)
+  
+  Total time investment: ~25-30 hours for all 111 papers
+  Realistic pace: 2-3 papers per day → 1-2 months at comfortable pace
+
+
+
+================================================================================
+SECTION 4: WHAT TO TRACK WHILE READING
+--------------------------------------------------------------------------------
+
+For each paper, track:
+
+1. KEY IDEA (1 sentence): What's the main contribution?
+2. PROBLEM SOLVED: What VLN challenge does it address?
+3. METHOD TYPE: Foundation Model? Scene Graph? LLM reasoning? Benchmark?
+4. RELEVANT TO YOUR RESEARCH: How does it relate to closed-loop FM-SG reasoning?
+5. OPEN GAPS: What limitations/open questions does it mention?
+6. CONNECTIONS: Which other papers in the corpus does it relate to?
+
+Template for notes (add to each paper's wiki entry):
+  - **Key idea**: [1 sentence]
+  - **Method type**: [Category]
+  - **Relevance to closed-loop FM-SG**: [2-3 sentences]
+  - **Cited papers in corpus**: [[paper-slug-1]], [[paper-slug-2]]
+
+
+Total papers: 76
+By importance: {3: 54, 4: 20, 5: 2}
+By topic: {'Aerial/UAV': 4, 'Benchmarks/Datasets': 49, 'Foundation Models': 15, 'LLM-Based Reasoning': 35, 'Manipulation': 11, 'Memory & Long-Horizon': 37, 'Multi-Robot': 5, 'Robustness/Failure': 21, 'Scene Graphs': 34, 'Topological/Mapping': 45, 'Zero-Shot Navigation': 32}
