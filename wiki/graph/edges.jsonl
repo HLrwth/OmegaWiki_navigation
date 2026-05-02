@@ -1,0 +1,2 @@
+{"from": "navigation-world-models", "to": "vint-foundation-model-visual-navigation", "type": "extends", "evidence": "NWM extends navigation foundation model research with world-model-based planning approach using CDiT", "date": "2026-05-02"}
+{"from": "navigation-world-models", "to": "world-model-planning-enables-constraint-flexible-navigation", "type": "supports", "evidence": "NWM achieves SOTA using MPC with generative world model, enabling constraint-flexible planning", "date": "2026-05-02"}
