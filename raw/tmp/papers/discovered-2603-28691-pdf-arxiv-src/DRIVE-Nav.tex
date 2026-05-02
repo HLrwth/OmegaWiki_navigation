@@ -1,0 +1,449 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%2345678901234567890123456789012345678901234567890123456789012345678901234567890
+%        1         2         3         4         5         6         7         8
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{graphicx}
+\usepackage{stfloats}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{url}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+% Restore citation hyperlinks disabled by ieeeconf's fake natbib compatibility hook.
+\makeatletter
+\let\NAT@parse\undefined
+\makeatother
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[all]{hypcap}
+\newcommand{\figref}[1]{\hyperref[#1]{Fig.~\ref*{#1}}}
+\newcommand{\tabref}[1]{\hyperref[#1]{Table~\ref*{#1}}}
+\newcommand{\tabrefs}[2]{\hyperref[#1]{Tables~\ref*{#1}} and~\hyperref[#2]{\ref*{#2}}}
+\newcommand{\secref}[1]{\hyperref[#1]{Section~\ref*{#1}}}
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
+\setlength{\dblfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{12pt plus 2pt minus 2pt}
+\title{DRIVE-Nav: Directional Reasoning}
+\author{Maoguo Gao$^{1}$,\hspace{0.7em} Zejun Zhu$^{2}$,\hspace{0.7em} Zhiming Sun$^{2}$,\hspace{0.7em} Zhengwei Ma$^{1}$,\hspace{0.7em} Longze Yuan$^{1}$\\
+Zhongjing Ma$^{1,3}$,\hspace{0.7em} Zhigang Gao$^{1,3}$,\hspace{0.7em} Jinhui Zhang$^{1,3}$,\hspace{0.7em} and Suli Zou$^{1,3,*}$%
+\thanks{*Corresponding author. Email: {\tt\small sulizou@bit.edu.cn}}%
+\thanks{$^{1}$Beijing Institute of Technology}%
+\thanks{$^{2}$DeepBlue College}%
+\thanks{$^{3}$The National Key Laboratory of Autonomous Intelligent Unmanned Systems (KAIUS), School of Automation}%
+}
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+\thispagestyle{empty}
+\pagestyle{empty}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+Open-Vocabulary Object Navigation (OVON) requires an embodied agent to locate a language-specified target in unknown environments. Existing zero-shot methods often reason over dense frontier points under incomplete observations, causing unstable route selection, repeated revisits, and unnecessary action overhead. We present DRIVE-Nav, a structured framework that organizes exploration around persistent directions rather than raw frontiers. By inspecting encountered directions more completely and restricting subsequent decisions to still-relevant directions within a forward 240\textdegree{} view range, DRIVE-Nav reduces redundant revisits and improves path efficiency. The framework extracts and tracks directional candidates from weighted Fast Marching Method (FMM) paths, maintains representative views for semantic inspection, and combines vision--language-guided prompt enrichment with cross-frame verification to improve grounding reliability. Experiments on HM3D-OVON, HM3Dv2, and MP3D demonstrate strong overall performance and consistent efficiency gains. On HM3D-OVON, DRIVE-Nav achieves 50.2\% SR and 32.6\% SPL, improving the previous best method by 1.9\% SR and 5.6\% SPL. It also delivers the best SPL on HM3Dv2 and MP3D and transfers to a physical humanoid robot. Real-world deployment also demonstrates its effectiveness. \href{https://coolmaoguo.github.io/drive-nav-page/}{Project page}
+\end{abstract}
+\noindent\textbf{Keywords}: Open-Vocabulary Object Navigation, Embodied Navigation, Mobile Robotics.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.88\columnwidth,keepaspectratio]{fig1.pdf}
+\caption{Comparison of exploration paradigms. Frontier-based exploration selects among frontier points without directly observing the unexplored regions beyond them, whereas direction-based exploration actively inspects junction information before making exploration decisions.}
+\label{fig:framework}
+\end{figure}
+
+Robust navigation is a fundamental capability for autonomous robots operating in
+real-world environments~\cite{batra2020objectnav}. In particular,
+object-goal navigation requires an agent to reach a target specified by its
+semantic category in previously unseen scenes. The problem becomes even more
+challenging in open-vocabulary settings, where agents must generalize to a wide
+and unconstrained range of object categories while exploring unfamiliar
+environments~\cite{40}. Conventional learning-based navigation methods often
+rely on extensive training data and struggle to generalize to new scenes~\cite{5,19,15}.
+Recent advances in large pre-trained models, including large language models
+and vision--language models, provide new opportunities for zero-shot navigation
+by enabling agents to leverage semantic knowledge to infer likely object
+locations and guide exploration~\cite{7,32,28,27}.
+
+Current exploration schemes are predominantly point-based: the agent chooses
+among frontier points~\cite{32,28,27,yamauchi1997frontier}, edge points, or
+topological waypoints~\cite{wu2024voronav} that serve as geometric proxies
+for future motion. This formulation has three limitations.
+First, multiple point candidates often correspond to the same navigable
+direction, making model-side decision making unnecessarily redundant. As
+illustrated in the top panel of \figref{fig:framework}, frontier points 1, 2,
+3, and 4 all require the agent to move into the same branch before any
+meaningful distinction can be observed~\cite{28,27}.
+
+Second, point-level candidates provide only indirect evidence for decision
+making. As illustrated in the top panel of \figref{fig:framework}, frontier
+points can be identified on the boundary of explored space, but the semantic
+content of the branches beyond them remains unknown at decision time. The agent
+can observe only the explored side of each candidate, while what lies further
+along that branch is still unseen, even when frontier candidates are augmented
+with surrounding objects~\cite{28}, value maps~\cite{27}, or global scene graphs~\cite{26}. As a
+result, the model must reason over geometric proxies rather than directly
+observed branch-level evidence, and the agent may later need to backtrack to
+previously passed branches because the relevant unexplored regions were not
+explicitly inspected before route commitment.
+
+Third, existing methods often collect additional information in a weakly
+coupled or inefficient manner. Interactions with large models are frequently
+triggered at suboptimal positions, such as fixed navigation steps~\cite{5} or
+frontier-based thresholds~\cite{27,zhang2025apexnav}, leading to unnecessarily
+frequent queries and poorly informed observations. Even when methods defer reasoning to more
+informative junctions, they may still rely on 360$^\circ$ rotations to gather
+observations~\cite{wu2024voronav}, which substantially increase navigation
+steps and reduce path efficiency. As illustrated in the bottom panel of
+\figref{fig:framework}, an agent may rotate 360$^\circ$ at both junctions
+before making further decisions, even though in practice it only needs to
+rotate 60$^\circ$ at the first junction, and at the second junction only
+30$^\circ$ to the left followed by 120$^\circ$ to the right.
+
+Consider how a person navigates an unfamiliar building. Upon reaching a
+corridor junction, a human does not commit to a direction based on a partial
+glimpse of a hallway. Instead, they inspect the branches that are still
+relevant for future progress, gather visual evidence about what lies ahead, and
+then make an informed choice. Existing methods often break this
+perception--decision coupling: some choose among dense point candidates before
+sufficient visual evidence is available, while others rely on panoramic or
+heuristic observation strategies that introduce redundant rotations and
+unstable decisions. In contrast, DRIVE-Nav organizes exploration around
+\emph{persistent directions} at decision corners, instantiated by local exits
+that serve as their geometric and visual carriers. In this way, directional
+decisions are made over stable direction-level entities rather than raw
+frontier points.
+
+Motivated by this observation, we reformulate exploration as directional
+reasoning over persistent directions at decision corners. At each junction, raw
+frontiers are transformed into feasible local exits via obstacle-aware
+FMM~\cite{sethian1996fast} path analysis. These exits are then tracked over time and equipped with
+representative views, yielding persistent directional entities that replace
+dense frontier candidates. The associated directional views also serve as an
+inspection interface: the vision--language model examines them to select the
+next exploration direction and, when the target becomes visible, generates a
+target-aware description that refines SAM3~\cite{carion2025sam} prompts for downstream grounding.
+This turns previously unseen frontier-side information into directly observed
+direction-level evidence, allowing the agent to reason over stable,
+non-redundant directions, focus subsequent decisions on still-unexplored
+space, and avoid repeatedly reconsidering directions whose content has already
+been inspected.
+
+Beyond exploration, open-vocabulary grounding remains vulnerable to false
+positives caused by distractors, partial views, and semantic ambiguity. A
+candidate that appears plausible in a single frame may not correspond to the
+true target once additional views are observed. We therefore further introduce
+a cross-frame Qwen3-VL~\cite{bai2025qwen3} verification module that cross-checks each detected
+candidate against recent multi-view observations before writing it to the
+object map, so that only consistently confirmed targets are accepted and
+spurious detections are suppressed early.
+
+Experiments on HM3D-OVON~\cite{40}, HM3Dv2~\cite{yadav2023habitat}, and
+MP3D~\cite{chang2017matterport3d} demonstrate that DRIVE-Nav
+consistently improves both success rate and path efficiency over strong
+baselines. We further deploy DRIVE-Nav on a physical humanoid robot, confirming
+its real-world feasibility.
+
+In summary, this work makes the following contributions:
+\begin{itemize}
+    \item A reformulation of zero-shot OVON exploration as directional
+    reasoning over \emph{persistent directions}, replacing redundant
+    point-level candidates with stable direction-level entities equipped with
+    representative visual evidence.
+
+    \item A unified semantic loop in which direction-level inspection supports
+    both exploration and target grounding, including inspection-guided prompt
+    enrichment for more robust SAM3-based segmentation.
+
+    \item A cross-frame Qwen3-VL verification mechanism that couples temporal
+    semantic confirmation with navigation, improving target-grounding
+    reliability under open-vocabulary ambiguity.
+
+    \item Comprehensive validation on HM3D-OVON,
+    HM3Dv2, and MP3D, together
+    with real-world deployment on a humanoid robot platform, showing strong
+    performance and consistent path-efficiency gains.
+\end{itemize}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% ============================================================
+%  DRIVE-Nav — RELATED WORK
+%  Two subsections, RAL style: factual, concise, no self-comparison
+% ============================================================
+ 
+\section{Related work}
+ 
+\subsection{Zero-Shot Object Navigation}
+Zero-Shot Object Navigation (ZSON) aims to locate target objects in unseen environments without task-specific training and to generalize to novel object categories.
+Early methods improve generalization through learned multimodal embeddings or modular exploration policies, such as SemExp~\cite{5}, PONI~\cite{19}, and ZSON~\cite{15}, but they still rely on substantial task-specific training.
+Recent studies increasingly adopt training-free or weakly trained pipelines by leveraging pre-trained vision-language models, large language models, and explicit spatial representations.
+CoW~\cite{7} provides a simple zero-shot baseline based on CLIP~\cite{radford2021clip} and nearest-frontier exploration, while ESC~\cite{32}, L3MVN~\cite{28}, and VLFM~\cite{27} further improve exploration with commonsense reasoning, language-guided frontier scoring, or dense vision-language value maps.
+More recent methods also explore topology-aware planning, scene-graph reasoning, and adaptive exploration~\cite{wu2024voronav,26,zhang2025apexnav,huang2025msgnav,yin2025unigoal}.
+Overall, ZSON has evolved from simulation-driven policy learning to foundation-model-based navigation with stronger generalization in unseen environments.
+
+ 
+\subsection{LLM-Guided Navigation}
+LLMs and VLMs provide useful commonsense priors for zero-shot object-goal navigation under partial observations.
+Early LLM-guided methods mainly rank unexplored frontiers based on semantic cues extracted from observations or semantic maps, as in ESC~\cite{32} and L3MVN~\cite{28}.
+Subsequent methods further exploit direct vision-language matching and adaptive exploration, including VLFM~\cite{27} and ApexNav~\cite{zhang2025apexnav}.
+Another line of work introduces structured spatial representations and more general reasoning frameworks for richer decision making and long-horizon planning, including VoroNav~\cite{wu2024voronav}, SG-Nav~\cite{26}, UniGoal~\cite{yin2025unigoal}, and MSGNav~\cite{huang2025msgnav}.
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth,keepaspectratio]{fig3.pdf}
+\caption{Overview of the proposed closed-loop navigation pipeline. RGB-D observations are converted into persistent exits for direction selection, prompt enhancement, and cross-frame target verification.}
+\label{fig:method_overview}
+\end{figure*}
+\section{Problem formulation}
+We consider zero-shot open-vocabulary object navigation in an unseen
+environment. At the beginning of each episode, the agent starts from an
+initial pose $p_0$ and is given a language-specified target category
+$g \in \mathcal{N}$. At each time step $t$, the agent receives an
+egocentric RGB-D observation together with its estimated pose $p_t$ and
+predicts an action. The goal is to navigate to an instance of category
+$g$ in a previously unseen scene without task-specific training or
+fine-tuning on the target categories. An episode is considered
+successful if the agent reaches a target instance within the predefined
+success distance and issues STOP before the navigation budget is
+exhausted.
+
+\section{Method}
+\label{sec:method}
+
+The overview of DRIVE-Nav is shown in \figref{fig:method_overview}. Starting from RGB-D observations and odometry, the agent first updates the
+frontier map and converts raw frontier waypoints into persistent directions through weighted FMM analysis, temporal tracking, and representative
+view construction (Sec.~IV-A). These directions are then provided to Qwen3-VL for exploration selection, and when a target-related direction is
+identified, the model generates enriched prompts for SAM3-based target grounding (Sec.~IV-B). To improve reliability, candidate detections are
+further checked by a cross-frame verification module before being written into the object map (Sec.~IV-C). The farthest frontier point within the
+selected exploration direction, or a verified target, is then passed to the navigation module, forming a closed action--update loop for open-vocabulary
+object navigation.
+
+\subsection{Directional Reasoning over Persistent Directions}
+
+We formulate exploration as directional reasoning over persistent directions, which convert raw frontier waypoints into stable directional representations with associated visual evidence for semantic exploration.
+
+\paragraph{Frontier extraction}
+At each mapping step, the robot updates an obstacle map, a traversable map, and an explored-area mask from depth observations. Frontier waypoints are extracted along the boundary between explored and unexplored regions over traversable free space. To suppress spurious frontier fragments caused by small gaps and depth artifacts, the explored-area mask is slightly dilated before frontier detection.
+
+\paragraph{Path-induced direction candidates}
+Instead of grouping frontier points directly by Euclidean position, we derive candidate directions from reachable paths. For each frontier, we compute an FMM travel-time field over the explored traversable region and backtrack a feasible path from the robot to that frontier. We then define a local directional point as the first intersection between this path and a circle centered at the robot. The bearing of this local directional point serves as a stable descriptor of how the robot would leave its current local free space. Formally, for the traversable region $\Omega$ and a target frontier cell $g \in \Omega$, we solve the Eikonal equation $\|\nabla T(x)\| F(x) = 1$ for $x \in \Omega$ with boundary condition $T(g)=0$, where $T(x)$ is the FMM travel-time field and $F(x)$ is a spatially varying propagation speed. To obtain safer and more geometrically centered paths, we define
+\begin{equation}
+F(x) = F_{\mathrm{obs}}(x) \cdot F_{\mathrm{vor}}(x)
+\end{equation}
+where $F_{\mathrm{obs}}$ and $F_{\mathrm{vor}}$ encode obstacle avoidance and centerline preference, respectively. The obstacle-aware term reduces propagation speed near walls and clutter:
+\begin{equation}
+F_{\mathrm{obs}}(x) = 1 - \lambda \exp(-d_{\mathrm{obs}}(x)/r_{\mathrm{obs}})
+\end{equation}
+where $d_{\mathrm{obs}}(x)$ is the Euclidean distance to the nearest obstacle boundary, $\lambda$ controls the penalty strength, and $r_{\mathrm{obs}}$ defines the influence radius. The skeleton-based term increases propagation speed near corridor centerlines:
+\begin{equation}
+F_{\mathrm{vor}}(x) = 1 + \beta \exp(-d_{\mathrm{vor}}(x)/r_{\mathrm{vor}})
+\end{equation}
+where $d_{\mathrm{vor}}(x)$ is the distance to the Voronoi-like medial skeleton of the free space, $\beta$ controls the attraction strength, and $r_{\mathrm{vor}}$ is the decay radius. The final path is recovered by backtracking along the negative gradient of $T(x)$, yielding direction candidates that are safer and more geometrically centered than naive shortest paths.
+
+\paragraph{Direction clustering and temporal tracking}
+The local directional bearings are grouped by circular angle-gap clustering, which respects angular periodicity and splits directions only when adjacent angular gaps exceed a threshold of $45^\circ$. Each cluster defines a frame-wise direction with a representative bearing and a supporting frontier set. As the robot moves and the map expands, these frame-wise directions are associated over time using frontier-set overlap and bearing similarity, yielding persistent directional identities that remain stable under deformation, merge, and split events. This temporal persistence also prevents the agent from repeatedly treating the same physical branch as a newly discovered option when it revisits a previously seen junction, thereby avoiding unnecessary re-rotation for already inspected directions. \figref{fig:exit_abstraction} illustrates a representative exploration episode. The agent initially identifies three directions at its starting position and begins navigating toward the selected one. As the map expands, new directions emerge and the agent rotates to inspect them before continuing exploration. This cycle of direction emergence, rotation-based inspection, and continued exploration repeats throughout the episode, demonstrating how persistent directions are dynamically maintained and updated as the environment is progressively revealed.
+
+\paragraph{Visual summarization and semantic selection.}
+Each persistent direction is associated with a representative RGB view. A frame is considered valid for a direction when the angle between the camera yaw and the clustered direction bearing is within $\pm 15^\circ$, and the representative view is updated online and refreshed when the supporting frontier geometry changes. In practice, we adopt a $240^\circ$ direction-view selection strategy rather than a full $360^\circ$ scan. Because the agent has already inspected the directions behind it during previous decision steps, only the forward $240^\circ$ angular range contains still-unexplored directions that require new visual evidence. At each decision point, the agent rotates according to the layout of candidate directions within this range and collects their representative views before passing them to Qwen3-VL. This avoids redundant re-observation of previously inspected directions and avoids backtracking unless the farthest frontier point along the currently explored clustered direction is no longer available. Exploration decisions are then made over directions rather than over individual frontier points. When multiple directions are available, their representative images are provided to the vision--language model for semantic selection conditioned on the target object, and the selected direction is executed by navigating toward its farthest frontier point.
+
+\subsection{Direction-Guided Prompt Enrichment}
+
+The directional reasoning stage is not only used for route selection, but also serves as a semantic evidence source for target grounding. This is because the candidate directions observed at junctions contain richer scene information than a single frontier point and therefore provide more informative visual context for semantic reasoning. During direction selection, the vision-language model analyzes the representative directional views and determines whether the target object is already visible along any candidate direction. If the target is recognized, the model outputs not only the selected direction, but also a target-specific semantic description that captures appearance cues such as material, color, shape, and surrounding context.
+
+Instead of treating this description as a by-product, we feed it back into the downstream grounding module. Once the target-bearing direction is identified, the robot turns toward that direction and immediately launches a prompt-enrichment loop for SAM3-based target segmentation. The current navigation frames and the VLM-generated target description are jointly used to generate a refined text prompt that is more suitable for visual grounding than the original category name alone. This refinement is particularly useful when the target is partially occluded, small in scale, or observed from an unusual viewpoint.
+
+Therefore, the proposed mechanism forms a cross-level link from direction-level semantic reasoning to low-level target grounding, allowing high-level scene understanding to improve open-vocabulary segmentation robustness.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth,keepaspectratio]{fig2.pdf}
+\caption{Directional abstraction during a representative exploration episode. As the agent reaches key decision points, local directional bearings are re-clustered. When adjacent angular gaps exceed the 45$^\circ$ threshold, new direction categories are identified. The agent then alternates between inspection and forward exploration.}
+\label{fig:exit_abstraction}
+\end{figure*}
+
+\subsection{Cross-frame Verification}
+
+To further improve reliability, we introduce a cross-frame Qwen3-VL verification module on top of SAM3 segmentation. Instead of directly accepting each segmented target candidate, the system verifies it over a short three-frame observation window while the agent is moving toward the predicted target. Because these frames are collected during the normal approach, the process requires no additional navigation steps.
+
+Unlike conventional single-frame VLM re-scoring, our verifier evaluates three consecutive target-approach frames and applies a confirm-or-discard rule. Each frame is independently classified as \emph{accepted} or \emph{rejected}. If any frame is accepted, the candidate is immediately confirmed and added to the object map. If any frame is rejected, the candidate is discarded. If no decision is produced within the three-frame window, the system falls back to the original SAM3 detection and accepts the candidate by default.
+
+The verification result is tightly coupled with the navigation loop. Rejected detections are removed from the object map, and their locations are stored as failed-position memory to suppress repeated false positives. This design improves robustness against false positives, distractor objects, and target switching in long-horizon embodied navigation without extra steps.
+
+% \subsection{Implementation Details}
+
+% Unless otherwise noted, we use a map resolution of 20~pixels/m, a local direction radius $R_e = 0.8$~m, and an angular clustering threshold of $45^\circ$. For obstacle-aware FMM, we set the obstacle penalty strength to $\lambda = 0.65$ and the penalty radius to $r_{\mathrm{obs}} = 0.8$~m. For the Voronoi-based centerline preference, we use $\beta = 3.0$ and $r_{\mathrm{vor}} = 0.5$~m. For direction-view maintenance, the valid photo alignment threshold is $15^\circ$, the active-photography FMM threshold is 2.0~m, and the minimum historical-photo reuse score is 0.5. For semantic verification, the verifier accumulates evidence over three consecutive steps, while high-confidence SAM3 detections may bypass verification to reduce overhead.
+
+\begin{table*}[!t]
+\centering
+\caption{Comparison with state-of-the-art methods on HM3D-OVON, HM3Dv2, and MP3D.}
+\label{tab:comparison_sr_spl}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\newlength{\metcol}\settowidth{\metcol}{\textbf{32.6}\hspace{8pt}}
+\begin{tabular}{lrc w{c}{\metcol}w{c}{\metcol} w{c}{\metcol}w{c}{\metcol} w{c}{\metcol}w{c}{\metcol}}
+\toprule
+\multirow{2}{*}{Method} & \multirow{2}{*}{Venue} & \multirow{2}{*}{Training-free} & \multicolumn{2}{c}{HM3D-OVON} & \multicolumn{2}{c}{HM3Dv2} & \multicolumn{2}{c}{MP3D} \\
+\cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+& & & SR$\uparrow$ & SPL$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$ \\
+\midrule
+SemExp~\cite{5}   & CVPR'20 & $\times$ & --   & --   & --   & --   & 36.0 & 14.4 \\
+PONI~\cite{19}    & CVPR'22    & $\times$ & --   & --   & --   & --   & 31.8 & 12.1 \\
+ZSON~\cite{15}    & NeurIPS'22 & $\times$ & --   & --   & --   & --   & 15.3 & 4.8  \\
+\midrule
+CoW~\cite{7}           & CVPR'23    & $\checkmark$ & --   & --   & --   & --   & 7.4  & 3.7  \\
+ESC~\cite{32}          & ICML'23    & $\checkmark$ & --   & --   & --   & --   & 28.7 & 14.2 \\
+ActPept~\cite{guo2024actpept} & RAL'24     & $\checkmark$ & --   & --   & --   & --   & 39.8 & 17.4 \\
+UniGoal~\cite{yin2025unigoal}  & CVPR'25  & $\checkmark$ & --   & --   & --   & --   & 41.0 & 16.4 \\
+OpenFMNav~\cite{kuang2024openfmnav} & NAACL-F'24 & $\checkmark$ & --   & --   & --   & --   & 37.2 & 15.7 \\
+L3MVN~\cite{28}        & IROS'23    & $\checkmark$ & --   & --   & 36.3 & 15.7 & --   & --   \\
+InstructNav~\cite{14}  & CoRL'24   & $\checkmark$ & --   & --   & 58.0 & 20.9 & --   & --   \\
+SG-Nav~\cite{26}       & NeurIPS'24 & $\checkmark$ & --   & --   & 49.6 & 25.5 & 40.2 & 16.0 \\
+VLFM~\cite{27}         & ICRA'24    & $\checkmark$ & --   & --   & 63.6 & 32.5 & 36.4 & 17.5 \\
+
+ApexNav~\cite{zhang2025apexnav} & RAL'25 & $\checkmark$ & --   & --   & \textbf{76.2} & 38.0 & 39.2 & 17.8 \\
+\midrule
+DAgger~\cite{ramrakhya2023pirlnav} & CVPR'23 & $\times$ & 10.2 & 4.7  & --   & --   & --   & --   \\
+DAgRL~\cite{ramrakhya2023pirlnav}  & CVPR'23 & $\times$ & 18.3 & 7.9  & --   & --   & --   & --   \\
+RL~\cite{wijmans2019ddppo} & ICLR'20 & $\times$    & 18.6 & 7.5  & --   & --   & --   & --   \\
+DAgRL+OD~\cite{40}     & IROS'24     & $\times$     & 37.1 & 19.9 & --   & --   & --   & --   \\
+Uni-NaVid~\cite{50}    & RSS'25      & $\times$     & 39.5 & 19.8 & --   & --   & --   & --   \\
+MTU3D~\cite{54}        & ICCV'25     & $\times$     & 40.8 & 12.1 & --   & --   & --   & --   \\
+VLFM~\cite{27}         & ICRA'24     & $\checkmark$ & 35.2 & 19.6 & --   & --   & --   & --   \\
+TANGO~\cite{55}        & CVPR'25     & $\checkmark$ & 35.5 & 19.5 & --   & --   & --   & --   \\
+MSGNav~\cite{huang2025msgnav} & CVPR'26 & $\checkmark$ & 48.3 & 27.0 & --   & --   & --   & --   \\
+\midrule
+\textbf{DRIVE-Nav (Ours)} & \textbf{Ours} & $\checkmark$ & \textbf{50.2} & \textbf{32.6} & 72.4 & \textbf{41.3} & \textbf{41.8} & \textbf{22.6} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Experimental Setup}
+
+\textbf{Datasets.} We evaluate our method in the Habitat simulator on three benchmarks. HM3D-OVON serves as the primary benchmark for open-vocabulary evaluation, while HM3Dv2 and MP3D are included for comparison on standard closed-set ObjectNav settings.
+
+\textbf{Evaluation Metrics.} We report two standard ObjectNav metrics: Success Rate (SR) and Success weighted by Path Length (SPL). For the analytical study, we additionally report the average number of executed steps to better reflect inefficiency caused by excessive in-place rotations.
+
+\textbf{Implementation Details.} All experiments are conducted in Habitat with RGB-D observations and a maximum episode length of 500 steps. Instead of using a separate object detector, we directly adopt SAM3 as an open-vocabulary phrase segmentation model to produce target masks. For vision-language reasoning, including exit analysis, prompt enrichment, and semantic verification, we use Qwen3-VL-8B. All experiments are run on four NVIDIA RTX 4090D GPUs.
+
+\subsection{Comparison with State-of-the-art}
+\tabref{tab:comparison_sr_spl} compares DRIVE-Nav with state-of-the-art object navigation methods on HM3D-OVON, HM3Dv2, and MP3D. Blank cells indicate that the corresponding method was not evaluated on a given benchmark.
+
+On the primary HM3D-OVON benchmark, DRIVE-Nav achieves the best overall result (50.2\% SR; 32.6\% SPL), outperforming MSGNav~\cite{huang2025msgnav} by 1.9 points in SR and 5.6 points in SPL. On HM3Dv2, it achieves the best SPL of 41.3\%, exceeding ApexNav~\cite{zhang2025apexnav} and VLFM~\cite{27} by 3.3 and 8.8 points, respectively, while maintaining 72.4\% SR. On MP3D, DRIVE-Nav again delivers the best overall result (41.8\% SR; 22.6\% SPL), improving the best prior SPL from ApexNav~\cite{zhang2025apexnav} by 4.8 points and from SG-Nav~\cite{26} by 6.6 points. These consistent SPL gains validate the efficiency of our directional-reasoning and inspection-driven navigation strategy.
+
+\subsection{Analytical Study}
+\label{subsec:analytical_study}
+
+To better measure navigation efficiency beyond SPL, we conduct an analytical experiment, since in-place rotations are counted as actions and can substantially increase execution cost. We compare four methods: (1) VLFM, (2) a nearest-edge-point greedy policy, (3) a direction-aware panoramic inspection policy that rotates one full circle at each decision point to observe all candidate directions, and (4) the proposed method. We evaluate only episodes with start-to-goal distance larger than 10 m that are successfully solved by all four methods, so that comparison is made on the same set of sufficiently long and valid tasks.
+
+\begin{table}[H]
+\centering
+\caption{Analytical comparison of average step count on episodes with start-to-goal distance $>$ 10\,m that are successfully solved by all methods. Lower is better.}
+\label{tab:step_analysis}
+\footnotesize
+\begin{tabular}{lc}
+\toprule
+Method & Average steps \\
+\midrule
+VLFM~\cite{27} & 163.5 \\
+Nearest-edge-point greedy & 164.8 \\
+Direction inspection + 360$^\circ$ scan & 222.1 \\
+\textbf{DRIVE-Nav (Ours)} & \textbf{133.4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The main metric is the number of executed steps. As shown in \tabref{tab:step_analysis}, the proposed method requires the fewest steps, with an average of 133.4, compared with 163.5 for VLFM, 164.8 for the greedy nearest-edge-point policy, and 222.1 for the panoramic direction-inspection setting. These results show that full panoramic inspection introduces large action overhead, while our method preserves the benefit of direction-aware decision making with much lower execution cost.
+
+\begin{table}[H]
+\centering
+\caption{Ablation of directional reasoning components on HM3D-OVON. Higher is better.}
+\label{tab:ablation_geometry}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Method & SR$\uparrow$ & SPL$\uparrow$ \\
+\midrule
+w/o Weighted FMM & 44.5 & 26.2 \\
+w/o Direction Tracking & 45.3 & 26.2 \\
+w/o $240^\circ$ Inspection View & 45.5 & 26.8 \\
+\textbf{Full Directional Reasoning Pipeline} & \textbf{46.3} & \textbf{27.5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablation Study}
+\label{subsec:ablation}
+
+We ablate DRIVE-Nav on HM3D-OVON to isolate the contribution of each component. The directional reasoning and semantic modules are analyzed separately in \tabrefs{tab:ablation_geometry}{tab:ablation_semantic}.
+
+\textbf{Directional reasoning components.} \tabref{tab:ablation_geometry} ablates the three core modules of the directional-reasoning pipeline (Section~III-A). (1)~\emph{Weighted FMM} provides the obstacle-aware speed penalty and Voronoi-skeleton bias for path-induced direction candidate extraction; without it, paths degenerate to wall-hugging shortest routes that yield unreliable direction candidates and less meaningful grouping, causing the most pronounced drop in SR. (2)~\emph{Direction tracking} associates frame-wise directions over time into persistent identities; removing it forces re-derivation at every step and introduces redundant revisits. (3)~\emph{$240^\circ$ inspection-view selection} collects representative views only within the angular range of candidate directions; replacing it with a full $360^\circ$ scan adds unnecessary rotations and causes the agent to reconsider already-inspected directions. The full pipeline achieves the best overall result, confirming that these three modules are complementary.
+
+\textbf{Directional reasoning, prompt enrichment, and verification.} \tabref{tab:ablation_semantic} starts from a frontier-based baseline that assigns a representative image to each frontier point and lets Qwen3-VL select among them. We then progressively add directional reasoning, inspection-guided prompt enrichment, and cross-frame verification. Directional reasoning alone already provides a strong gain, showing that structured direction-level representations form an effective exploration prior. Prompt enrichment improves target-aware grounding, while verification further improves performance by suppressing false positives. Combining all three components gives the best result (50.2\% SR; 32.6\% SPL) and improves SPL by $10.2$ points over the frontier baseline.
+
+
+\begin{table}[H]
+\centering
+\caption{Ablation of directional reasoning, prompt enrichment, and verification on HM3D-OVON. Higher is better.}
+\label{tab:ablation_semantic}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}cccc cc@{}}
+\toprule
+\multicolumn{4}{c}{Module} & \multirow{2}{*}[-3pt]{SR$\uparrow$} & \multirow{2}{*}[-3pt]{SPL$\uparrow$} \\
+\cmidrule(r){1-4}
+Frontier & Directional & Prompt Enrich. & Verification &  &  \\
+\midrule
+$\checkmark$ &  &  &  & 42.1 & 22.4 \\
+$\checkmark$ & $\checkmark$ &  &  & 46.3 & 27.5 \\
+$\checkmark$ & $\checkmark$ & $\checkmark$ &  & 48.0 & 28.9 \\
+$\checkmark$ & $\checkmark$ &  & $\checkmark$ & 48.8 & 30.8 \\
+$\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{50.2} & \textbf{32.6} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure*}[!b]
+\centering
+\includegraphics[width=0.95\textwidth,keepaspectratio]{fig4.pdf}
+\caption{Real-world deployment of DRIVE-Nav for finding an elevator. The sequence shows the full navigation episode, including $360^\circ$ initialization, successive $240^\circ$ direction decisions, cross-frame verification, and final approach to the target, with colored boxes indicating candidate directions in the same color and solid lines marking the selected direction.}
+\label{fig:real_world}
+\end{figure*}
+
+\subsection{Real-world Deployment}
+\label{subsec:real_world}
+
+DRIVE-Nav is deployed on a Unitree G1 humanoid robot using a distributed architecture with onboard sensing and offboard computation.
+
+\textbf{Hardware platform.}
+The built-in depth camera of the Unitree G1 is mounted at a downward-facing angle and is therefore unsuitable for forward navigation. An official head-mount accessory is used to install a RealSense D455 depth camera on a two-axis servo gimbal, providing stable forward RGB-D observations.
+
+\textbf{Execution pipeline.}
+RGB-D observations, LiDAR measurements, and IMU data are streamed to an external workstation via ROS2-ZMQ, where the high-level perception and reasoning modules run on a single NVIDIA RTX 4090 GPU. FAST-LIO2~\cite{xu2022fastlio2} fuses LiDAR and IMU data for real-time pose estimation and point-cloud registration, and the resulting point cloud is filtered and projected into a 2D occupancy grid for navigation. To match the Habitat sensing setup, only LiDAR returns within a $79^\circ$ horizontal scan range aligned with the forward camera are used. Based on the occupancy map and robot pose, raw frontier waypoints are extracted and converted into persistent directions. Qwen3-VL-4B then selects the next exploration direction. SAM3 performs target grounding at each step, and cross-frame verification filters the detections before accepted targets are written into the object map.
+
+\textbf{Experimental results.}
+During exploration, navigation follows a currently valid frontier point within the selected direction; once the target is confirmed, it switches to the estimated target position in the object map. Five real-world trials are conducted with the target categories \emph{toilet}, \emph{elevator}, \emph{plant}, \emph{fire extinguisher}, and \emph{vending machine}. All five targets are successfully located and reached, showing that DRIVE-Nav transfers effectively from simulation to real-world conditions under practical sensing noise and open-vocabulary ambiguity. \figref{fig:real_world} shows a representative trial in which the robot navigates to an elevator.
+
+\section{Conclusion}
+This paper presented DRIVE-Nav, a zero-shot open-vocabulary navigation framework that unifies directional reasoning, inspection, and verification in a single decision loop. By organizing exploration around persistent directions rather than dense frontier points, DRIVE-Nav enables more stable route selection, more efficient inspection, and more reliable target grounding through prompt enrichment and cross-frame verification. Experiments on HM3D-OVON, HM3Dv2, and MP3D show consistent improvements in overall navigation performance, including strong gains in SPL across all three benchmarks. The analytical study further indicates that the actual efficiency advantage of DRIVE-Nav is more substantial than suggested by SPL alone. Real-world deployment on a physical humanoid robot confirms effective transfer beyond simulation and suggests that the proposed direction-level abstraction generalizes to practical settings without task-specific fine-tuning. Future work will extend DRIVE-Nav to more dynamic scenes and incorporate long-horizon episodic memory for revisitation-aware planning.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\bibliographystyle{IEEEtran}
+\bibliography{reference}
+\end{document}
+
+    
+
+    
+

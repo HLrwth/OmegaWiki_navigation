@@ -1,0 +1,110 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{#1}
+\csname url@rmstyle\endcsname
+\providecommand{\newblock}{\relax}
+\providecommand{\bibinfo}[2]{#2}
+\providecommand\BIBentrySTDinterwordspacing{\spaceskip=0pt\relax}
+\providecommand\BIBentryALTinterwordstretchfactor{4}
+\providecommand\BIBentryALTinterwordspacing{\spaceskip=\fontdimen2\font plus
+\BIBentryALTinterwordstretchfactor\fontdimen3\font minus \fontdimen4\font\relax}
+\providecommand\BIBforeignlanguage[2]{{%
+\expandafter\ifx\csname l@#1\endcsname\relax
+\typeout{** WARNING: IEEEtran.bst: No hyphenation pattern has been}%
+\typeout{** loaded for the language `#1'. Using the pattern for}%
+\typeout{** the default language instead.}%
+\else
+\language=\csname l@#1\endcsname
+\fi
+#2}}
+
+\bibitem{batra2020objectnav}
+D.~Batra, A.~Gokaslan, A.~Kembhavi, O.~Maksymets, R.~Mottaghi, M.~Savva, A.~Toshev, and E.~Wijmans, ``{ObjectNav} revisited: On evaluation of embodied agents navigating to objects,'' \emph{arXiv preprint arXiv:2006.13171}, 2020.
+
+\bibitem{40}
+N.~Yokoyama, R.~Ramrakhya, A.~Das, D.~Batra, and S.~Ha, ``{HM3D}-{OVON}: A dataset and benchmark for open-vocabulary object goal navigation,'' in \emph{2024 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2024, pp. 5543--5550.
+
+\bibitem{5}
+D.~S. Chaplot, D.~P. Gandhi, A.~Gupta, and R.~R. Salakhutdinov, ``Object goal navigation using goal-oriented semantic exploration,'' \emph{Advances in Neural Information Processing Systems}, vol.~33, pp. 4247--4258, 2020.
+
+\bibitem{19}
+S.~K. Ramakrishnan \emph{et~al.}, ``{PONI}: Potential functions for {ObjectGoal} navigation with interaction-free learning,'' in \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, 2022.
+
+\bibitem{15}
+A.~Majumdar, G.~Aggarwal, B.~Devnani, J.~Hoffman, and D.~Batra, ``{ZSON}: Zero-shot object-goal navigation using multimodal goal embeddings,'' \emph{Advances in Neural Information Processing Systems}, vol.~35, pp. 32\,340--32\,352, 2022.
+
+\bibitem{7}
+S.~Y. Gadre, M.~Wortsman, G.~Ilharco, L.~Schmidt, and S.~Song, ``Cows on pasture: Baselines and benchmarks for language-driven zero-shot object navigation,'' in \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, 2023, pp. 23\,171--23\,181.
+
+\bibitem{32}
+K.~Zhou, K.~Zheng, C.~Pryor, Y.~Shen, H.~Jin, L.~Getoor, and X.~E. Wang, ``{ESC}: Exploration with soft commonsense constraints for zero-shot object navigation,'' in \emph{International Conference on Machine Learning}.\hskip 1em plus 0.5em minus 0.4em\relax PMLR, 2023, pp. 42\,829--42\,842.
+
+\bibitem{28}
+B.~Yu, H.~Kasaei, and M.~Cao, ``{L3MVN}: Leveraging large language models for visual target navigation,'' in \emph{2023 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2023, pp. 3554--3560.
+
+\bibitem{27}
+N.~Yokoyama, S.~Ha, D.~Batra, J.~Wang, and B.~Bucher, ``{VLFM}: Vision-language frontier maps for zero-shot semantic navigation,'' in \emph{2024 IEEE International Conference on Robotics and Automation (ICRA)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2024, pp. 42--48.
+
+\bibitem{yamauchi1997frontier}
+B.~Yamauchi, ``A frontier-based approach for autonomous exploration,'' in \emph{Proceedings of the 1997 IEEE International Symposium on Computational Intelligence in Robotics and Automation}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 1997, pp. 146--151.
+
+\bibitem{wu2024voronav}
+P.~Wu, Y.~Mu, B.~Wu, Y.~Hou, J.~Ma, S.~Zhang, and C.~Liu, ``{VoroNav}: Voronoi-based zero-shot object navigation with large language model,'' \emph{arXiv preprint arXiv:2401.02695}, 2024.
+
+\bibitem{26}
+B.~Lin \emph{et~al.}, ``{SG-Nav}: Online {3D} scene graph prompting for {LLM}-based zero-shot object navigation,'' in \emph{Advances in Neural Information Processing Systems}, 2024.
+
+\bibitem{zhang2025apexnav}
+M.~Zhang, Y.~Du, C.~Wu, J.~Zhou, Z.~Qi, J.~Ma, and B.~Zhou, ``{ApexNav}: An adaptive exploration strategy for zero-shot object navigation with target-centric semantic fusion,'' \emph{IEEE Robotics and Automation Letters}, 2025.
+
+\bibitem{sethian1996fast}
+J.~A. Sethian, ``A fast marching level set method for monotonically advancing fronts,'' \emph{Proceedings of the National Academy of Sciences}, vol.~93, no.~4, pp. 1591--1595, 1996.
+
+\bibitem{carion2025sam}
+N.~Carion, L.~Gustafson, Y.-T. Hu, S.~Debnath, R.~Hu, D.~Suris, C.~Ryali, K.~V. Alwala, H.~Khedr, A.~Huang, \emph{et~al.}, ``{SAM} 3: Segment anything with concepts,'' \emph{arXiv preprint arXiv:2511.16719}, 2025.
+
+\bibitem{bai2025qwen3}
+S.~Bai, Y.~Cai, R.~Chen, K.~Chen, X.~Chen, Z.~Cheng, L.~Deng, W.~Ding, C.~Gao, C.~Ge, \emph{et~al.}, ``{Qwen3}-{VL} technical report,'' \emph{arXiv preprint arXiv:2511.21631}, 2025.
+
+\bibitem{yadav2023habitat}
+K.~Yadav, R.~Ramrakhya, S.~K. Ramakrishnan, T.~Gervet, J.~Turner, A.~Gokaslan, N.~Maestre, A.~X. Chang, D.~Batra, M.~Savva, \emph{et~al.}, ``{Habitat}-{Matterport} {3D} semantics dataset,'' in \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, 2023, pp. 4927--4936.
+
+\bibitem{chang2017matterport3d}
+A.~Chang, A.~Dai, T.~Funkhouser, M.~Halber, M.~Niessner, M.~Savva, S.~Song, A.~Zeng, and Y.~Zhang, ``{Matterport3D}: Learning from {RGB}-{D} data in indoor environments,'' \emph{arXiv preprint arXiv:1709.06158}, 2017.
+
+\bibitem{radford2021clip}
+A.~Radford, J.~W. Kim, C.~Hallacy, A.~Ramesh, G.~Goh, S.~Agarwal, G.~Sastry, A.~Askell, P.~Mishkin, J.~Clark, G.~Krueger, and I.~Sutskever, ``Learning transferable visual models from natural language supervision,'' in \emph{Proceedings of the 38th International Conference on Machine Learning}, 2021, pp. 8748--8763.
+
+\bibitem{huang2025msgnav}
+X.~Huang, S.~Zhao, Y.~Wang, X.~Lu, W.~Zhang, R.~Qu, W.~Li, Y.~Wang, and C.~Wen, ``{MSGNav}: Unleashing the power of multi-modal {3D} scene graph for zero-shot embodied navigation,'' \emph{arXiv preprint arXiv:2511.10376}, 2025.
+
+\bibitem{yin2025unigoal}
+H.~Yin, X.~Xu, L.~Zhao, Z.~Wang, J.~Zhou, and J.~Lu, ``{UniGoal}: Towards universal zero-shot goal-oriented navigation,'' in \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, 2025, pp. 19\,057--19\,066.
+
+\bibitem{guo2024actpept}
+Y.~Guo, J.~Sun, R.~Zhang, Z.~Jiang, Z.~Mi, C.~Yao, X.~Ban, and M.~S. Obaidat, ``An object-driven navigation strategy based on active perception and semantic association,'' \emph{IEEE Robotics and Automation Letters}, vol.~9, no.~8, pp. 7110--7117, 2024.
+
+\bibitem{kuang2024openfmnav}
+Y.~Kuang, H.~Lin, and M.~Jiang, ``{OpenFMNav}: Towards open-set zero-shot object navigation via vision-language foundation models,'' \emph{arXiv preprint arXiv:2402.10670}, 2024.
+
+\bibitem{14}
+Y.~Long, W.~Cai, H.~Wang, G.~Zhan, and H.~Dong, ``{InstructNav}: Zero-shot system for generic instruction navigation in unexplored environment,'' \emph{arXiv preprint arXiv:2406.04882}, 2024.
+
+\bibitem{ramrakhya2023pirlnav}
+R.~Ramrakhya, D.~Batra, E.~Wijmans, and A.~Das, ``{PIRLNav}: Pretraining with imitation and {RL} finetuning for {ObjectNav},'' in \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, 2023, pp. 17\,896--17\,906.
+
+\bibitem{wijmans2019ddppo}
+E.~Wijmans, A.~Kadian, A.~Morcos, S.~Lee, I.~Essa, D.~Parikh, M.~Savva, and D.~Batra, ``{DD}-{PPO}: Learning near-perfect pointgoal navigators from 2.5 billion frames,'' \emph{arXiv preprint arXiv:1911.00357}, 2019.
+
+\bibitem{50}
+J.~Zhang, K.~Wang, S.~Wang, M.~Li, H.~Liu, S.~Wei, Z.~Wang, Z.~Zhang, and H.~Wang, ``{Uni}-{NaVid}: A video-based vision-language-action model for unifying embodied navigation tasks,'' \emph{arXiv preprint arXiv:2412.06224}, 2024.
+
+\bibitem{54}
+Z.~Zhu, X.~Wang, Y.~Li, Z.~Zhang, X.~Ma, Y.~Chen, B.~Jia, W.~Liang, Q.~Yu, Z.~Deng, \emph{et~al.}, ``Move to understand a {3D} scene: Bridging visual grounding and exploration for efficient and versatile embodied navigation,'' in \emph{Proceedings of the IEEE/CVF International Conference on Computer Vision}, 2025, pp. 8120--8132.
+
+\bibitem{55}
+F.~Ziliotto, T.~Campari, L.~Serafini, and L.~Ballan, ``{TANGO}: Training-free embodied {AI} agents for open-world tasks,'' in \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, 2025, pp. 24\,603--24\,613.
+
+\bibitem{xu2022fastlio2}
+W.~Xu, Y.~Cai, D.~He, J.~Lin, and F.~Zhang, ``{FAST-LIO2}: Fast direct {LiDAR}-inertial odometry,'' \emph{IEEE Transactions on Robotics}, vol.~38, no.~4, pp. 2053--2073, 2022.
+
+\end{thebibliography}

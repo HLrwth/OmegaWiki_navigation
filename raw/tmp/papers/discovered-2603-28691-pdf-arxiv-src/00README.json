@@ -1,0 +1,25 @@
+{
+   "sources" : [
+      {
+         "usage" : "toplevel",
+         "filename" : "DRIVE-Nav.tex"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "DRIVE-Nav.bbl"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "IEEEtran.bst"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "reference.bib"
+      }
+   ],
+   "spec_version" : 1,
+   "texlive_version" : "2025",
+   "process" : {
+      "compiler" : "pdflatex"
+   }
+}
