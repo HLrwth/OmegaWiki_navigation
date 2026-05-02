@@ -1,0 +1,1441 @@
+
+
+
+%%
+%% This is file `sample-sigconf-authordraft.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% samples.dtx  (with options: `all,proceedings,bibtex,authordraft')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from sample-sigconf-authordraft.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file samples.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+%%
+%%
+%% Commands for TeXCount
+%TC:macro \cite [option:text,text]
+%TC:macro \citep [option:text,text]
+%TC:macro \citet [option:text,text]
+%TC:envir table 0 1
+%TC:envir table* 0 1
+%TC:envir tabular [ignore] word
+%TC:envir displaymath 0 word
+%TC:envir math 0 word
+%TC:envir comment 0 0
+%%
+%% The first command in your LaTeX source must be the \documentclass
+%% command.
+%%
+%% For submission and review of your manuscript please change the
+%% command to \documentclass[manuscript, screen, review]{acmart}.
+%%
+%% When submitting camera ready or to TAPS, please change the command
+%% to \documentclass[sigconf]{acmart} or whichever template is required
+%% for your publication.
+%%
+%%
+\documentclass[sigconf]{acmart}
+% \documentclass[sigconf,screen,review,anonymous]{acmart}
+\usepackage[table]{xcolor}
+\usepackage{framed}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{pifont}
+
+\newcommand{\cmark}{\ding{51}}
+%%
+%% \BibTeX command to typeset BibTeX logo in the docs
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+%% Rights management information.  This information is sent to you
+%% when you complete the rights form.  These commands have SAMPLE
+%% values in them; it is your responsibility as an author to replace
+%% the commands and values with those provided to you when you
+%% complete the rights form.
+\setcopyright{acmlicensed}
+\copyrightyear{2018}
+\acmYear{2026}
+\acmDOI{XXXXXXX.XXXXXXX}
+%% These commands are for a PROCEEDINGS abstract or paper.
+\acmConference[Conference acronym 'XX]{Make sure to enter the correct
+  conference title from your rights confirmation email}{June 03--05,
+  2018}{Woodstock, NY}
+%%
+%%  Uncomment \acmBooktitle if the title of the proceedings is different
+%%  from ``Proceedings of ...''!
+%%
+%%\acmBooktitle{SpaAct: Spatially-Activated Transition Learning}
+\acmISBN{978-1-4503-XXXX-X/2018/06}
+
+% These commands are for a PROCEEDINGS abstract or paper.
+%
+%  Uncomment \acmBooktitle if the title of the proceedings is different
+%  from ``Proceedings of ...''!
+%
+%\acmBooktitle{Woodstock '18: ACM Symposium on Neural Gaze Detection,
+%  June 03--05, 2018, Woodstock, NY}
+
+
+%%
+%% Submission ID.
+%% Use this when submitting an article to a sponsored event. You'll
+%% receive a unique submission ID from the organizers
+%% of the event, and this ID should be used as the parameter to this command.
+%%\acmSubmissionID{123-A56-BU3}
+
+%%
+%% For managing citations, it is recommended to use bibliography
+%% files in BibTeX format.
+%%
+%% You can then either use BibTeX with the ACM-Reference-Format style,
+%% or BibLaTeX with the acmnumeric or acmauthoryear sytles, that include
+%% support for advanced citation of software artefact from the
+%% biblatex-software package, also separately available on CTAN.
+%%
+%% Look at the sample-*-biblatex.tex files for templates showcasing
+%% the biblatex styles.
+%%
+
+%%
+%% The majority of ACM publications use numbered citations and
+%% references.  The command \citestyle{authoryear} switches to the
+%% "author year" style.
+%%
+%% If you are preparing content for an event
+%% sponsored by ACM SIGGRAPH, you must use the "author year" style of
+%% citations and references.
+%% Uncommenting
+%% the next command will enable that style.
+%%\citestyle{acmauthoryear}
+
+
+%%
+%% end of the preamble, start of the body of the document source.
+\begin{document}
+
+%%
+%% The "title" command has an optional parameter,
+%% allowing the author to define a "short title" to be used in page headers.
+% \title{SpaAct: Spatially-Activated Transition Learning for Self-paced Vision-Language Navigation}
+% \title{SpaAct:Spatially-Activated Transition Learning for Vision-Language Navigation}
+\title{SpaAct: Spatially-Activated Transition Learning with Curriculum Adaptation for Vision-Language Navigation}
+
+\author{Pengna Li$^{1,*}$, Kangyi Wu$^{1,*}$, Shaoqing Xu$^{2,3,\dagger}$, Fang Li$^{2,3}$, Hanbing Li$^{3}$, Lin Zhao$^{4}$, Kailin Lyu$^{5}$, Long Chen$^{3}$, Zhixin Yang$^{2}$, Nanning Zhen$^{1,\ddagger}$}
+
+\affiliation{
+ \institution{
+    $^1$ National Key Laboratory of Human-Machine Hybrid Augmented Intelligence,\\
+    National Engineering Research Center for Visual Information and Applications,\\
+    and Institute of Artificial Intelligence and Robotics, Xi’an Jiaotong University\\
+    $^2$ The State Key Laboratory of Internet of Things for Smart City,\\
+    Centre for Artificial Intelligence and Robotics, University of Macau\\
+    $^3$ Xiaomi EV\\
+    $^4$ School of Automation, Beijing Institute of Technology\\
+    $^5$ Institute of Automation, Chinese Academy of Sciences
+    \country{China}
+}
+}
+\renewcommand{\shortauthors}{Pengna Li, et al.}
+
+% \email{\{sauerfisch,wukangyi747600\}@stu.xjtu.edu.cn}
+
+\renewcommand{\shortauthors}{Pengna Li, Kangyi Wu, et al.}
+%%
+%% The "author" command and its associated commands are used to define
+%% the authors and their affiliations.
+%% Of note is the shared affiliation of the first two authors, and the
+%% "authornote" and "authornotemark" commands
+%% used to denote shared contribution to the research.
+% \author{Ben Trovato}
+% \authornote{Both authors contributed equally to this research.}
+% \email{trovato@corporation.com}
+% \orcid{1234-5678-9012}
+% \author{G.K.M. Tobin}
+% \authornotemark[1]
+% \email{webmaster@marysville-ohio.com}
+% \affiliation{%
+%   \institution{Institute for Clarity in Documentation}
+%   \city{Dublin}
+%   \state{Ohio}
+%   \country{USA}
+% }
+
+% \author{Lars Th{\o}rv{\"a}ld}
+% \affiliation{%
+%   \institution{The Th{\o}rv{\"a}ld Group}
+%   \city{Hekla}
+%   \country{Iceland}}
+% \email{larst@affiliation.org}
+
+% \author{Valerie B\'eranger}
+% \affiliation{%
+%   \institution{Inria Paris-Rocquencourt}
+%   \city{Rocquencourt}
+%   \country{France}
+% }
+
+% \author{Aparna Patel}
+% \affiliation{%
+%  \institution{Rajiv Gandhi University}
+%  \city{Doimukh}
+%  \state{Arunachal Pradesh}
+%  \country{India}}
+
+% \author{Huifen Chan}
+% \affiliation{%
+%   \institution{Tsinghua University}
+%   \city{Haidian Qu}
+%   \state{Beijing Shi}
+%   \country{China}}
+
+% \author{Charles Palmer}
+% \affiliation{%
+%   \institution{Palmer Research Laboratories}
+%   \city{San Antonio}
+%   \state{Texas}
+%   \country{USA}}
+% \email{cpalmer@prl.com}
+
+% \author{John Smith}
+% \affiliation{%
+%   \institution{The Th{\o}rv{\"a}ld Group}
+%   \city{Hekla}
+%   \country{Iceland}}
+% \email{jsmith@affiliation.org}
+
+% \author{Julius P. Kumquat}
+% \affiliation{%
+%   \institution{The Kumquat Consortium}
+%   \city{New York}
+%   \country{USA}}
+% \email{jpkumquat@consortium.net}
+
+%%
+%% By default, the full list of authors will be used in the page
+%% headers. Often, this list is too long, and will overlap
+%% other information printed in the page headers. This command allows
+%% the author to define a more concise list
+%% of authors' names for this purpose.
+% \renewcommand{\shortauthors}{Trovato et al.}
+
+%%
+%% The abstract is a short summary of the work to be presented in the
+%% article.
+\begin{abstract}
+  % Recent vision-and-language navigation (VLN) approaches increasingly build upon general-purpose vision-language models (VLMs) pretrained on large-scale multimodal corpora. These models provide strong visual-semantic alignment and broad multimodal understanding, offering a promising foundation for embodied navigation. However, since their pretraining is largely driven by static image-text tasks such as visual question answering and captioning, it may not fully cover the action-conditioned spatial transition reasoning involved in VLN. Moreover, existing VLN training pipelines commonly adopt random sample ordering, which may not be the most suitable strategy for progressively acquiring navigation skills in large VLMs. To address these issues, we propose a simple yet effective training framework for adapting VLMs to VLN. First, we introduce two spatial activation tasks to explicitly enhance navigation-relevant transition understanding: an inverse action prediction task that infers the intermediate action from two adjacent observations, and a future observation selection task that predicts the next observation conditioned on trajectory history, current action, and candidate future views. These tasks provide lightweight yet direct supervision on action-induced visual changes and future-state grounding. Second, we incorporate a curriculum learning strategy that organizes navigation samples from easy to hard, enabling the model to progressively acquire spatial decision skills instead of learning from randomly mixed trajectories. Experimental results show that both the proposed spatial activation tasks and curriculum-based training are effective, and that curriculum learning yields particularly strong gains, highlighting the importance of training dynamics in VLM-based navigation. Our study suggests that adapting general-purpose VLMs to VLN requires not only stronger transition-aware supervision, but also a more suitable learning schedule aligned with the difficulty structure of navigation data.
+  % Vision-and-language navigation (VLN) aims to enable an embodied agent to follow natural-language instructions and navigate to a target location in unseen 3D environments. Recent VLN methods increasingly build on general-purpose vision-language models (VLMs) and directly learn an end-to-end mapping from instructions and egocentric observations to low-level actions. While effective, such a paradigm still faces two key limitations: VLMs are mainly pretrained on static image-text data and thus are strong at semantic understanding but weak at modeling action-conditioned spatial transitions, and direct observation-to-action learning can easily degenerate into superficial pattern matching instead of grounded decision making. We argue that adapting VLMs to VLN should not only teach the model what it sees, but also progressively activate its understanding of how the scene changes under actions. Based on this insight, we propose SpaAct, a simple yet effective training framework for self-paced VLM-based navigation. Specifically, SpaAct introduces two spatial activation tasks: Action Retrospection, which asks the model to infer the executed action sequence from visual transitions, and Future Frame Selection, which asks the model to identify the correct next observation conditioned on history and action. These two objectives provide lightweight supervision on both backward action reasoning and forward transition prediction, encouraging the model to build action-aware spatial understanding in a VLM-friendly way. To further stabilize adaptation, we design TriPA, a tri-factor progressive curriculum that organizes training samples from easy to hard according to trajectory, instruction, and motion complexity, allowing the model to gradually acquire navigation skills from basic locomotion to long-horizon reasoning. Experiments on standard VLN-CE benchmarks show that SpaAct consistently improves VLM-based navigation and achieves state-of-the-art performance. We will release the code and models to support future research.
+  Vision-and-Language Navigation (VLN) aims to enable an embodied agent to follow natural-language instructions and navigate to a target location in unseen 3D environments. Recent VLN methods increasingly build on general vision-language models (VLMs) and directly learn an end-to-end mapping from instructions and egocentric observations to low-level actions. While effective, this paradigm still suffers from a key limitation: 
+  VLMs tend to learn priors that favor semantic understanding, making direct observation-to-action learning prone to learn shallow pattern matching rather than the dynamic spatial awareness that understands \textbf{how} and \textbf{why} the observation transition occurs over time. 
+  We argue that adapting VLMs to VLN requires endowing them with two complementary capabilities for acquiring such awareness, namely backward action reasoning~(why) and forward transition prediction~(how).
+  Based on this insight, we propose \textbf{SpaAct}, a simple yet effective training framework that activates the dynamic spatial awareness in VLMs. Specifically, SpaAct introduces two spatial activation tasks: \textbf{Action Retrospection}, which asks the model to infer the executed action sequence from visual transitions, and \textbf{Future Frame Selection}, which forces the model to predict the visual transitions conditioned on history and action.
+  These two objectives provide lightweight supervision on both backward action reasoning and forward transition prediction, encouraging the model to build 
+  dynamic spatial awareness
+  in a VLM-friendly way. To further stabilize adaptation, we design \textbf{TriPA}, a \textbf{Tr}i-factor \textbf{P}rogressive \textbf{A}daptive curriculum learning method that organizes training samples from easy to hard,
+  allowing the model to gradually acquire navigation skills from basic locomotion to long-horizon reasoning. Experiments on standard VLN-CE benchmarks show that SpaAct consistently improves VLM-based navigation and achieves state-of-the-art performance. We will release the code and models to support future research.
+\end{abstract}
+
+%%
+%% The code below is generated by the tool at http://dl.acm.org/ccs.cfm.
+%% Please copy and paste the code instead of the example below.
+%%
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10010147.10010178.10010224</concept_id>
+       <concept_desc>Computing methodologies~Computer vision</concept_desc>
+       <concept_significance>500</concept_significance>
+       </concept>
+   <concept>
+       <concept_id>10010147.10010257.10010258</concept_id>
+       <concept_desc>Computing methodologies~Learning paradigms</concept_desc>
+       <concept_significance>300</concept_significance>
+       </concept>
+   <concept>
+       <concept_id>10010147.10010178.10010224.10010225.10010227</concept_id>
+       <concept_desc>Computing methodologies~Scene understanding</concept_desc>
+       <concept_significance>100</concept_significance>
+       </concept>
+ </ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Computing methodologies~Computer vision}
+\ccsdesc[300]{Computing methodologies~Learning paradigms}
+\ccsdesc[100]{Computing methodologies~Scene understanding}
+%%
+%% Keywords. The author(s) should pick words that accurately describe
+%% the work being presented. Separate the keywords with commas.
+% \keywords{Do, Not, Use, This, Code, Put, the, Correct, Terms, for,
+%   Your, Paper}
+\keywords{Vision-and-Language Navigation, Vision-Language Models, Spatial Understanding, Curriculum Learning}
+%% A "teaser" image appears between the author and affiliation
+%% information and the body of the document, and typically spans the
+%% page.
+\begin{teaserfigure}
+    \centering
+    \includegraphics[
+        width=0.98\textwidth,
+    ]{figs/introduction_motivation_new.pdf}
+    % \caption{Illustration of SpaAct and its three components: Action Retrospection, Future Frame Selection, and TriPA.}
+    % \caption{\textbf{Overview.} SpaAct improves VLM-based VLN by activating dynamic spatial awareness through Action Retrospection, Future Frame Selection, and the TriPA easy-to-hard curriculum, yielding clear gains on VLN-CE benchmarks.}
+    \caption{\textbf{Motivation of SpaAct.} Conventional VLM training mainly teaches semantic understanding, whereas VLN requires dynamic spatial awareness. SpaAct bridges this gap by activating backward action reasoning and forward transition prediction, yielding clear gains on VLN-CE benchmarks.}
+    \label{fig:introduction}
+\end{teaserfigure}
+
+
+% \begin{figure*}[tb]
+%     \centering
+%     \includegraphics[
+%         width=\textwidth,
+%         trim={2.2cm 1.6cm 1.8cm 1.4cm},
+%         clip
+%     ]{figs/introduction_v1.pdf}
+%     \caption{Illustration of SpaAct and its three components: Action Retrospection, Future Frame Selection, and TriPA.}
+%     \label{fig:introduction}
+% \end{figure*}
+
+% \received{20 February 2007}
+% \received[revised]{12 March 2009}
+% \received[accepted]{5 June 2009}
+
+%%
+%% This command processes the author and affiliation and title
+%% information and builds the first part of the formatted document.
+\maketitle
+
+% \section{Introduction}
+% ACM's consolidated article template, introduced in 2017, provides a
+% consistent \LaTeX\ style for use across ACM publications, and
+% incorporates accessibility and metadata-extraction functionality
+% necessary for future Digital Library endeavors. Numerous ACM and
+% SIG-specific \LaTeX\ templates have been examined, and their unique
+% features incorporated into this single new template.
+
+% If you are new to publishing with ACM, this document is a valuable
+% guide to the process of preparing your work for publication. If you
+% have published with ACM before, this document provides insight and
+% instruction into more recent changes to the article template.
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\footnotetext[1]{Co-first authors.}
+\footnotetext[2]{Project leader.}
+\footnotetext[3]{Corresponding author.}
+
+\section{Introduction}
+
+Vision-and-Language Navigation (VLN)~\cite{anderson2018vision,gu2022vision,guhur2021airbert,zhang2024vision} is a fundamental task in embodied artificial intelligence~\cite{li2026causalworldmodelingrobot,zhang2025embodied,chu2026abotn0technicalreportvla}, where an agent must follow natural-language instructions to navigate toward a target location in previously unseen 3D environments. Compared with classical navigation problems~\cite{sun2024fgprompt,yokoyama2024hm3d,li2025regnav} that rely only on geometric goals, VLN requires the agent to jointly understand language, perceive egocentric visual observations, and make sequential control decisions in a visually grounded manner. This makes VLN a representative benchmark for studying how general multimodal models can be adapted to real-world embodied decision-making.
+
+Recent progress in VLN has been increasingly driven by vision-language models (VLMs)~\cite{bai2023qwen,bai2025qwen25vltechnicalreport,bai2025qwen3,lin2024vila}. Instead of relying on handcrafted modules~\cite{chen2025constraint,wang2023dreamwalker} or simulator-specific waypoint predictors~\cite{krantz2021waypoint,an2024etpnav}, many recent methods build on large pre-trained multimodal backbones and directly learn an end-to-end mapping from instructions and streaming observations to low-level actions~\cite{wei2025streamvln,cheng2024navila,zeng2025janusvln,zhang2025mapnav,huang2025mobilevla,liu2025navforesee}. This paradigm is attractive because it inherits strong semantic understanding, object recognition, and instruction following capabilities from VLMs, while also offering a simple and flexible interface for embodied control. 
+% They show that general-purpose VLMs can serve as a promising foundation for navigation by directly generating actions from observation history and instruction context.
+
+% However, despite their strong semantic priors, current VLM-based VLN methods still face an important limitation. 
+% % Most VLMs are mainly pretrained on static image-text data, which makes them much better at understanding \emph{what} is visible in the current scene than reasoning about \emph{how} the scene changes under actions. 
+% Although modern VLMs may also be exposed to videos or multi-frame data during pre-training, their learned priors still predominantly favor semantic recognition and short-range visual continuity, rather than the action-conditioned state transitions and cross-view spatial consistency required for embodied navigation.
+% As a result, when such models are directly fine-tuned for observation-to-action prediction, they can easily rely on superficial correlations between current views and actions, rather than building a grounded understanding of action-conditioned spatial transitions. This issue becomes especially problematic in continuous navigation, where robust decision-making depends not only on recognizing landmarks or instruction phrases, but also on understanding how ego-motion transforms visual observations over time. In other words, the bottleneck of adapting VLMs to VLN lies not only in perception or language understanding, but in the gap between static multimodal semantics and the dynamic spatial reasoning required by embodied navigation.
+
+
+Despite their strong semantic priors, current VLM-based VLN methods still face an important limitation. As illustrated in Fig.~\ref{fig:introduction}, although modern VLMs may also be exposed to videos or multi-frame data during pre-training, their training tasks mainly strengthen semantic understanding that focuses on what is or happens in the image or video.
+However, in embodied navigation, the model needs to interact with 3D environments~\cite{chang2017matterport3d, ramakrishnan2021habitat}. Therefore, it's much more important to build dynamic spatial awareness that understands why the observation evolves over time and how the observation will change with the action executed. 
+% and short-range visual continuity, 
+% rather than the dynamic spatial awareness that understands why and how the observation evolves over time. However, such awareness is essential for embodied navigation~\cite{li2026causalworldmodelingrobot,ye2026world,yuan2026fast}. As a result, when these models are directly fine-tuned for observation-to-action prediction, they can easily rely on superficial correlations between observations and actions.
+% , instead of building a grounded understanding of how ego-motion transforms the visual scene over time. 
+% This issue becomes especially problematic in continuous navigation, where robust decision-making depends not only on recognizing landmarks or instruction phrases, but also on understanding how actions lead to viewpoint changes and future observations. 
+% In other words, the bottleneck of adapting VLMs to VLN lies not only in perception or language understanding, but in the gap between general multimodal priors and the dynamic spatial reasoning required by embodied navigation.
+
+To help them build such awareness, we argue that it's required to equip VLMs with two complementary capabilities: \emph{backward action reasoning} and \emph{forward transition prediction}. Concretely, as presented in Fig.~\ref{fig:introduction}, a navigation-capable VLM should be able to reason backward from visual transitions to the actions that caused them, and also reason forward from the current state and action to the likely next observation. In this way, 
+% we move VLM adaptation from direct observation-action association toward 
+it explicitly models how actions cause visual transitions and why visual transitions happen from actions, mitigating shallow pattern matching.
+% To realize that, rather than asking the model to directly learn navigation purely from action supervision, it should first be activated to understand the relationship between actions and visual transitions in a VLM-friendly way. Specifically, a navigation-capable VLM should be able to reason backward from visual changes to the actions that caused them, and also reason forward from the current state and action to the likely next observation. Together, these two capabilities provide a lightweight but effective bridge from general-purpose multimodal understanding to action-aware spatial reasoning.
+
+% We believe that rather than asking the model to directly learn navigation purely from action supervision, it should first be activated to understand the relationship between actions and visual transitions in a VLM-friendly way. 
+
+% Based on this insight, we propose \textbf{SpaAct}, a simple and effective training framework for self-paced VLM-based vision-language navigation. 
+Based on this insight, we propose \textbf{SpaAct}, a simple yet effective transition-aware training framework for vision-language navigation, equipped with a curriculum adaptation strategy for stable VLM adaptation.
+SpaAct introduces two spatial activation tasks to explicitly encourage dynamic spatial awareness. The first task, \textbf{Action Retrospection}, asks the model to infer the executed action sequence from visual transitions between observations. Instead of requiring explicit geometric regression such as pose prediction or transformation estimation, this task casts inverse dynamics reasoning into a language-centered prediction format that is naturally compatible with VLM pre-training. The second task, \textbf{Future Frame Selection}, asks the model to identify the correct next observation conditioned on navigation history and the current action. Compared with heavy pixel-level future generation, this formulation offers a lightweight discriminative alternative that still encourages the model to internalize forward environmental dynamics. These two tasks respectively supervise backward action reasoning and forward transition prediction, allowing the model to develop dynamic spatial awareness.
+% beyond direct observation-to-action matching.
+
+To further stabilize this adaptation process, we introduce \textbf{TriPA}, a \textbf{Tr}i-factor \textbf{P}rogressive \textbf{A}daptive curriculum learning strategy. Training a general-purpose VLM for embodied navigation is inherently difficult because navigation samples vary substantially in trajectory length, instruction complexity, and motion patterns. Directly exposing the model to all training instances with equal probability leads to unstable optimization.
+% , especially at the early stage when the model has not yet formed basic navigation-aware spatial priors. 
+TriPA addresses this issue by organizing training samples from easy to hard according to trajectory, instruction, and motion complexity. In this way, the model can first acquire simple locomotion and short-horizon transition understanding, and then gradually develop more robust long-horizon reasoning abilities. 
+TriPA complements the spatial activation tasks and makes training more stable and effective.
+% This self-paced learning process complements the spatial activation tasks and makes VLM adaptation to VLN more stable and effective.
+% We instantiate SpaAct on top of a modern VLM-based VLN backbone and evaluate it on standard VLN-CE benchmarks. 
+% Experiments on VLN-CE benchmarks show that SpaAct consistently improves navigation performance in unseen environments and achieves state-of-the-art results. Notably, these gains are obtained without introducing expensive future video generation or heavily redesigning the base architecture, suggesting that better training adaptation, rather than only stronger architecture or more sensors, is crucial for turning general-purpose VLMs into robust embodied navigators.
+
+Our main contributions are summarized as follows:
+\begin{itemize}
+    \item We identify the spatial adaptation gap of VLM-based VLN and argue that robust embodied navigation requires activating VLMs with both backward action reasoning and forward transition prediction. 
+    % rather than relying solely on direct observation-to-action learning.
+    \item We propose \textbf{SpaAct}, a spatial-aware training framework that introduces two spatial activation tasks, \textbf{Action Retrospection} and \textbf{Future Frame Selection}, to encourage VLMs to learn dynamic spatial awareness in a lightweight and VLM-compatible manner.
+    \item We design \textbf{TriPA}, a tri-factor progressive adaptive curriculum learning strategy that gradually organizes navigation samples from easy to hard,
+    % according to trajectory, instruction, and motion complexity, 
+    stabilizing optimization and promoting progressive acquisition of navigation skills.
+    % stabilizing optimization and promoting self-paced acquisition of navigation skills.
+    \item We conduct extensive experiments on VLN-CE benchmarks and show that SpaAct consistently improves navigation capability and achieves state-of-the-art performance.
+\end{itemize}
+
+\section{Related Works}
+\subsection{Vision-Language Navigation}
+Vision-language navigation (VLN) studies how an embodied agent follows natural language instructions to reach a target location in unseen environments~\cite{anderson2018vision,fried2018speaker,chen2022think}. 
+Earlier VLN methods mainly focused on discrete settings, where navigation is simplified into selecting high-level actions over predefined candidates~\cite{chen2021history,hong2021vln,chen2022reinforced,qiao2022hop,liu2023bird,gao2023adaptive,li2023improving}. While these works laid the foundation for instruction following, they heavily rely on pre-scanned topology, which limits their generalizability to unpredictable real-world scenarios. 
+Recently, more works~\cite{krantz2020beyond,raychaudhuri2021language,hong2022bridging,irshad2022semantically,wang2023dreamwalker, an2024etpnav,yao2025navmorph} have begun to focus on vision language navigation in continuous environments~(VLN-CE).
+To reduce control difficulty, many methods adopt hierarchical designs with simulator-trained waypoint predictors or other intermediate action abstractions~\cite{krantz2022sim,wang2023dreamwalker,an2024etpnav,li2025ground,lyu2026himemvln}. Nevertheless, due to their reliance on panoramic sensors, they often struggle to generalize to unseen scenes. Recently, vision language models~(VLMs)~\cite{bai2023qwen,bai2025qwen3,achiam2023gpt,lin2024vila, zhang2024llava, lu2024deepseek} have achieved significant advances in multimodal understanding and reasoning, which has catalyzed a paradigm shift in vision language navigation. 
+Many works~\cite{qi2025vln,cheng2024navila,zeng2025janusvln,wang2024sim, liu2025nav, zhang2025embodied, li2026think, wei2025streamvln} utilize VLMs as a backbone to perceive and understand visual observations and instructions, and then reason the next low-level actions, empowering agents with sophisticated reasoning capabilities. 
+% Many VLN works build on VLMs to predict low-level navigation actions, often with improved memory, reasoning, or efficiency designs~\cite{zhang2024navid,cheng2024navila,zhang2024uni,zeng2025janusvln,wei2025streamvln,zheng2025efficient}. 
+Despite the impressive progress made by the aforementioned methods, most of them focus on architectural modifications.
+% , such as redesigning the model backbone, expanding memory structures, or refining the reasoning pipeline. 
+However, a significant domain gap remains between the semantic understanding acquired during VLM pre-training and the dynamic spatial awareness required for robust navigation. We argue that the bottleneck of current VLM-based agents is the misalignment between "knowing what" (semantics) and "knowing where/how" (spatial dynamics). 
+Another line of work strengthens navigation with more explicit spatial structures, such as top-down semantic maps~\cite{georgakis2022cross}, occupancy-based spatial priors~\cite{liu2026span}, , explicit spatial perception and exploration~\cite{zeng2025janusvln,yue2026spatial}, or spatial scene graphs for zero-shot navigation~\cite{zhang2026spatialnav}. 
+These methods improve spatial grounding through dedicated spatial representations or reasoning modules. In contrast, our method is map-free and lightweight: rather than adding explicit spatial structures at inference time, we adapt a general-purpose VLM through transition-aware training objectives to improve dynamic spatial awareness.
+
+% \subsection{Vision Language Navigation~(VLN)}
+% Vision language navigation~(VLN)~\cite{anderson2018vision, fried2018speaker, chen2022think} studies how an embodied agent follows natural language instructions to navigate to a target location in unseen environments. Early VLN works~\cite{chen2021history,hong2021vln,chen2022reinforced, qiao2022hop,liu2023bird,gao2023adaptive, li2023improving} primarily focused on discrete environments, where agents navigated by teleporting between predefined nodes on the navigation environment graph. In this setting, the navigation problem is simplified into selecting high-level actions over candidate navigation directions. While these works laid the foundation for instruction following, they heavily rely on pre-scanned topology, which limits their generalizability to unpredictable real-world scenarios. Recently, more works~\cite{krantz2020beyond,raychaudhuri2021language,hong2022bridging,irshad2022semantically,wang2023dreamwalker, an2024etpnav,yao2025navmorph} have begun to focus on vision language navigation in continuous environments~(VLN-CE). In this setting, agents must navigate in 3D environments and perform low-level actions~(move forward, turn right/left, stop) rather than jumping between distant nodes. However, directly mapping language and visual observations to these atomic actions is difficult and costly~\cite{wijmans2019dd}. To simplify the task, many works~\cite{
+% % georgakis2022cross, 
+% krantz2022sim, wang2023dreamwalker, an2024etpnav, li2025ground, sun2026view} adopt a hierarchical strategy using simulator-pretrained waypoint models~\cite{krantz2021waypoint} to predict candidate position. Nevertheless, due to their reliance on panoramic sensors and simulator-specific data, they often struggle to generalize to unseen scenes and train with general datasets.  In contrast, we operate on a single RGB sensor and directly map natural language and visual observations to actions in an end-to-end manner. Built on a general Vision-Language Model, we leverage its robust multi-modal understanding and reasoning ability to achieve navigation control.
+
+% \subsection{Vision Language Models for VLN}
+% Recently, vision language models~(VLMs)~\cite{bai2023qwen,bai2025qwen3,achiam2023gpt,lin2024vila, zhang2024llava, lu2024deepseek} have achieved significant advances in multimodal understanding and reasoning, which has catalyzed a paradigm shift in vision language navigation. Many works~\cite{zhou2024navgpt1, zhou2024navgpt, zhang2024uni, zhang2024navid, qi2025vln,cheng2024navila,zeng2025janusvln,zhang2025mapnav,wang2024sim, liu2025nav, liu2025navforesee, zhang2025embodied,subedi2026lcla, wei2025streamvln, zheng2025efficient} utilize VLMs as a backbone to perceive and understand visual observations and instructions, and then reason the next low-level actions, empowering agents with sophisticated reasoning capabilities. NaVid~\cite{zhang2024navid} and NaViLA~\cite{cheng2024navila} demonstrate the potential of utilizing VLMs to translate high-level instructions into executable ego-centric actions without explicit mapping. NavFoM~\cite{zhang2025embodied} and Uni-NaVid~\cite{zhang2024uni} leverage large-scale multi-modal pre-training datasets to establish generalizable agents capable of handling multiple tasks. To handle the real-time constraints of physical robots, StreamVLN~\cite{wei2025streamvln} and EfficientVLN~\cite{zheng2025efficient} optimize the multi-modal pipeline for low-latency video stream processing. To tackle the long-horizon nature of navigation, several studies emphasize memory mechanisms. MapNav~\cite{zhang2025mapnav} and JanusVLN~\cite{zeng2025janusvln} utilize structured semantic maps or dual-implicit memory to store spatial-temporal context. 
+% % While LCLA~\cite{subedi2026lcla} focuses on local-global alignment, models like
+% % NavForesee~\cite{liu2025navforesee} and Navmorph~\cite{yao2025navmorph} extend this by incorporating world models to "imagine" future visual states, thereby enhancing the agent's foresight in unobserved environments. 
+% Recently, inspired by the reasoning capabilities of Large Language Models (LLMs), NavCoT~\cite{lin2025navcot} introduced disentangled reasoning chains to improve interpretability. More recently, Nav-R1~\cite{liu2025nav} and VLN-R1~\cite{qi2025vln} have explored the application of Large Reasoning Models (LRMs) to navigation, employing Group Relative Policy Optimization (GRPO)~\cite{shao2024deepseekmath} to fine-tune the decision-making process through reinforcement learning. Despite the impressive progress made by the aforementioned methods, most of them focus on architectural modifications.
+% % , such as redesigning the model backbone, expanding memory structures, or refining the reasoning pipeline. 
+% However, a significant domain gap remains between the static semantic understanding acquired during VLM pre-training and the dynamic spatial awareness required for robust navigation. We argue that the bottleneck of current VLM-based agents is the misalignment between "knowing what" (semantics) and "knowing where/how" (spatial dynamics). To this end, we propose a novel training paradigm that facilitates the smooth transfer of VLM’s inherent reasoning capabilities to the demands of real-time spatial perception and dynamic environmental interaction.
+
+\subsection{Auxiliary Task Learning for VLN}
+Auxiliary task learning has been widely explored in VLN to improve data efficiency and navigation robustness. Some works focused on temporal navigation progress~\cite{ma2019self, zhu2020vision,ma2019regretful,chen2025constraint, wang2025progress} and instruction alignment~\cite{fried2018speaker,hong2020sub,wu2026dual} to ensure that the agent maintains a consistent understanding of its navigation state. For VLM-based VLN, some works~\cite{cheng2024navila, wei2025streamvln} adopt extra multi-modal datasets~\cite{zhang2024llava, azuma2022scanqa,zhu2023multimodal}, massive synthetic environments~\cite{wang2023scaling,wei2025ground} or real-world human navigation videos~\cite{lin2023learning} to adapt to diverse visual distributions. Recently, the research focus of VLN has shifted toward advanced foresight and reasoning alignment. Some works~\cite{liu2025navforesee, yao2025navmorph, perincherry2025visual} introduce future-view modeling to empower agents to imagine the potential future observations. Reasoning-based methods~\cite{liu2025nav} employ step-by-step Chains-of-Thought (CoT) before output actions to enhance the navigation robustness. 
+% Moreover, some works try to enhance the spatial perception of navigation model. AuxRN~\cite{ma2019self} leverage angle prediction task and NaVIDA~\cite{zhu2026navida} introduce inverse-dynamics augmentation to model vision action causality more explicitly. 
+Despite these advances, Most prior efforts enhance VLN through stronger reasoning frameworks, additional data, or future-view modeling. They still pay less attention to how a VLM can be progressively activated for navigation-relevant spatial understanding. In contrast, we focus on progressively activating VLMs' spatial understanding ability for navigation through auxiliary transition-aware objectives together with curriculum learning, enabling the model to move from general-purpose multimodal understanding towards action-conditioned spatial perception and embodied decision making.
+
+% \begin{figure*}[tb]
+% \centering
+%   \includegraphics[width=\textwidth]{figs/framewrok.pdf}
+%   \caption{Overview of Our SpaAct.}
+%   \label{fig:framework}
+% \end{figure*}
+\begin{figure*}[tb]
+    \centering
+    \includegraphics[width=\textwidth]{SpaAct_framework_figure.pdf}
+    \caption{Overview of Our SpaAct. Given the instruction and the history and current observations, the VLM backbone is trained with the main navigation objective together with Action Retrospection and Future Frame Selection, while TriPA organizes training samples with a tri-factor easy-to-hard curriculum. During inference, only the navigation branch is used.}
+    \label{fig:framework}
+\end{figure*}
+
+% \subsection{Curriculum Learning for Embodied Navigation}
+% Curriculum learning has been used in embodied AI to improve optimization by exposing agents to easier or better-structured experiences before harder ones. 
+% In VLN, Zhang et al.~\cite{zhang2021curriculum} show that reordering training samples with an easy-to-hard curriculum can improve performance and generalization without changing the agent architecture. 
+% Related ideas have also been explored in broader embodied navigation by adjusting task difficulty, environment complexity, or teacher assistance during training~\cite{morad2021embodied,jain2021gridtopix,zhang2023good,zhang2023robustness}. 
+% Different from these works, our curriculum is not a generic optimization strategy over navigation samples. Instead, TriPA is designed for VLM adaptation in VLN, where sample difficulty is defined from transition-related factors and used to progressively activate navigation-relevant dynamic spatial awareness.
+\subsection{Curriculum Learning for Embodied Navigation}
+Curriculum learning has been explored in embodied AI as a training strategy that gradually exposes agents to easier, more informative, or better-structured experiences before harder ones. In VLN, Zhang et al.~\cite{zhang2021curriculum} showed that explicitly modeling sample difficulty and reorganizing training data with an easy-to-hard curriculum can improve navigation performance, generalization, and training efficiency without modifying the agent architecture. Beyond VLN, curriculum design has also been adopted in broader embodied navigation settings. For example, NavACL~\cite{morad2021embodied} introduces an automatic curriculum for visual navigation that selects training tasks based on geometric properties and outperforms uniform task sampling in reinforcement learning. 
+% GridToPix~\cite{jain2021gridtopix} follows a related spirit by first training agents in simplified gridworlds and then transferring them to visual environments, demonstrating the value of progressive training across environment complexity. 
+Other works~\cite{zhang2023good,zhang2023robustness} use curricula over supervision availability rather than sample difficulty: train embodied navigation agents under progressively reduced teacher assistance. 
+Different from these works, our curriculum is not a generic optimization strategy over navigation samples. Instead, TriPA is designed for VLM adaptation in VLN, where sample difficulty is defined from transition-related factors and used to progressively activate navigation-relevant ability.
+% These studies suggest that embodied navigation can benefit substantially from curriculum-based optimization. However, prior curricula mainly focus on conventional navigation agents by adjusting task difficulty, environment complexity, or feedback availability. In contrast, our work revisits curriculum learning from the perspective of VLM adaptation for VLN, where the goal is not only to improve optimization, but also to progressively activate navigation-relevant spatial understanding and transition reasoning in a general-purpose VLM.
+
+\section{Method}
+In this section, we present a unified framework for improving vision-and-language navigation through activating VLM with dynamic spatial awareness. We begin by formulating the problem and introducing the notations used in this work. Next, we develop a series of spatial activation tasks that explicitly encourage dynamic spatial awareness. Based on these tasks, we design a curriculum learning paradigm that organizes training samples in a progressive manner, enabling more robust optimization. Finally, we detail the training and inference procedures of the proposed approach. An overview of the approach is provided in Fig.~\ref{fig:framework}. 
+\subsection{Preliminary}
+\paragraph{Task Definition.} Vision-and-Language Navigation in continuous environments~(VLN-CE) can be formulated as a partially observable Markov decision process, where an embodied agent must navigate a 3D scene to reach a goal specified by a natural language instruction. Formally, given an text instruction $\mathcal{I} = \{w_1, w_2, \dots, w_L\}$ consisting of $L$ words, the agent is initialized at a starting location and must execute a sequence of actions to reach the target destination. At each time step $t$, the agent receives a monocular RGB observation $o_t \in \mathbb{R}^{H \times W \times 3}$, representing its current egocentric view. Based on the instruction $\mathcal{I}$, the current observation $o_t$, and the navigation history observations $\mathcal{H}_t$, the agent predicts a low-level action $a_t$ from a continuous-environment action space $\mathcal{A} = \{\text{\texttt{move\_forward, turn\_left, turn\_right, stop}}\}$. Each low-level action must corresponds to fine-grained control (e.g., moving $0.25m$, rotating $15^{\circ}$ or stop). The episode terminates when the agent issues the \texttt{stop} command or reaches a maximum step limit $T$. Success is defined by whether the final position $p_T$ is within a distance threshold $d_{success}$ from the ground-truth target $p^*$.
+
+% \paragraph{Backbone.} We adopt JanusVLN~\cite{zeng2025janusvln} as the foundational architecture of our navigation agent. 
+% JanusVLN extend VLM to incorporate 3D prior from the spatial encoder VGGT~\cite{wang2025vggt}. 
+% Specifically, the model adopts a dual implicit memory paradigm to model spatial geometry and visual semantics. First, the textual instruction $\mathcal{I}$ and the current RGB observation $o_t$ are projected into a unified embedding space through a visual encoder and a linear projector. At each time step $t$, the agent maintains a navigation history $\mathcal{H}_t = \{(o_0, a_0), \dots, (o_{t-1}, a_{t-1})\}$, which is stored as a sequence of historical tokens within the model's self-attention KV-cache. This allows the model to perform implicit history modeling without the need for an explicit topological map or a complex recurrent unit. The decision-making process is formulated as an autoregressive next-token prediction task. Given the multi-modal input prefix, the model generates the action $a_t$ by sampling from the learned policy:
+% \begin{equation}p(a_t \mid \mathcal{I}, \mathcal{H}t, o_t) = \text{LLM}((\mathbf{E}(\mathcal{I}), \mathbf{E}(\mathcal{H}t, o_t)),\label{eq:janus_inference}\end{equation}
+% where $\mathbf{E}$ represents the embedded tokens of instructions, history, and current observation. 
+
+% Despite the efficiency of the dual implicit memory paradigm, directly fine-tuning a pre-trained VLM on complex navigation data may suffer from a significant spatial-temporal domain gap, as the model lacks an inherent understanding of ego-motion dynamics. To bridge this gap, we introduce two spatial-aware activation tasks—inverse action prediction and future frame selection—to explicitly calibrate the agent's perception of environmental changes. Furthermore, we employ a curriculum learning strategy to stabilize training, progressively transitioning the VLM from simple locomotion to complex, long-horizon navigation.
+
+\paragraph{Backbone.}
+We follow JanusVLN~\cite{zeng2025janusvln} and adopt a VLM-based navigation architecture as our backbone. Given the language instruction $\mathcal{I}$, current egocentric observation $o_t$, and navigation history $\mathcal{H}_t$, the model autoregressively predicts the next low-level action:
+\begin{equation}
+p_{\theta}(a_t \mid \mathcal{I}, \mathcal{H}_t, o_t)
+= \mathrm{LLM}\big(\mathbf{E}(\mathcal{I}), \mathbf{E}(\mathcal{H}_t, o_t)\big),
+\label{eq:janus_inference}
+\end{equation}
+where $\mathbf{E}$ denotes the embedded tokens of the instruction, history, and current observation. 
+% We keep the backbone architecture unchanged and focus on improving its adaptation to navigation through better training objectives and curriculum design.
+
+However, directly fine-tuning a pre-trained VLM for VLN still suffers from a spatial adaptation gap, as the model does not naturally capture ego-motion dynamics and action-conditioned scene transitions. To bridge this gap, we introduce two spatial activation tasks, \emph{Action Retrospection} and \emph{Future Frame Selection}, together with a curriculum learning strategy that progressively adapts the model from simple locomotion to more complex long-horizon navigation.
+
+\subsection{Spatial Activation Tasks}
+
+\subsubsection{Action Retrospection}
+To empower general VLMs with the capability to navigate effectively in 3D environments, it is essential to foster an inherent understanding of 3D consistency~\cite{zhan2025actial}. 
+% Specifically, 3D consistency ensures that objects in 3D space maintain 2D continuity when projected onto a 2D plane from different perspectives. This property allows the model to perform spatial reasoning by correlating visual information across multiple viewpoints. To recognize this consistency, a navigation agent must first internalize the relationship between its movements and the resulting change in viewpoints. However, directly requiring VLMs to regress accurate 6-DoF camera poses or relative transformation matrices from multi-view images is extremely challenging, as these numerical outputs deviate significantly from the language-centric pre-training distribution of VLMs. To bridge this gap while maintaining spatial-temporal awareness, we simplify the problem into a language-centric activation task: the action retrospection task.
+In essence, 3D consistency means that objects in the environment remain geometrically coherent when observed from different viewpoints, even though their 2D projections may change with camera movement. This property is fundamental for embodied navigation, because it allows the model to connect visual observations across time and viewpoints, and thus supports spatial reasoning over the environment.
+% For a navigation agent to capture such consistency, it must first understand how its own actions affect the resulting visual changes. That is, the agent should be aware of the relationship between movement in the environment and the corresponding shift in viewpoint. 
+However, directly asking a general VLM to predict precise 6-DoF camera poses or relative transformation matrices from multi-view observations is highly challenging. Such outputs are continuous, geometry-heavy, and far removed from the language-oriented pre-training objectives of most VLMs. As a result, this formulation introduces a substantial gap between the desired spatial reasoning capability and the model's native prediction space.
+To reduce this gap while still encouraging spatial-temporal awareness, we reformulate the problem as a language-centered activation task, which we call the \emph{action retrospection task}. Instead of requiring explicit geometric regression, this task guides the model to infer past actions from visual changes, allowing it to develop an implicit understanding of viewpoint transition and spatial consistency in a form that is more compatible with the original capabilities of VLMs.
+
+\paragraph{Data Generation.}
+The goal of Action Retrospection is to force the model to infer the underlying physical movement that caused the visual transition between two temporally ordered observations. Formally, given two observations sampled from a navigation trajectory, the model is tasked with predicting the executed actions that led from one to the other. We construct the retrospection dataset by extracting image pairs from navigation trajectories in R2R-CE~\cite{krantz2020beyond} and RxR-CE~\cite{ku2020room} training datasets, which can be formulated as:
+\begin{equation}
+\mathcal{D}_{ar} =\{o_i, o_j, A_e=\{a_i,...,a_{j-1}\} \}^{N_a},
+\label{eq:action_retrospection}
+\end{equation}
+where $o_i$ and $o_j$ denote the sampled observations and $A_e$ is the executed actions. To ensure the model learns robust motion dynamics, we implement an action balancing strategy during data synthesis. This prevents the model from developing a majority-class bias toward moving forward and encourages it to focus on the subtle visual shifts associated with rotation. 
+
+\paragraph{Training Procedure}
+To train the VLM on the action retrospection task, we convert the sampled observation pairs and the ground-truth action sequence into a structured multi-modal prompt. The format is summarized as:
+\begin{leftbar}
+\noindent
+{\small \textit{\textbf{User:}} \textit{\textbf{You will be given two observations from the same navigation trajectory. Infer the most likely action sequence that moves the agent from the first observation <image> to the second observation <image>. The predicted sequence must only use the following actions: MOVE\_FORWARD, TURN\_LEFT, TURN\_RIGHT, STOP.}}}
+\end{leftbar}
+\noindent The model takes a sequence of two images $(o_i, o_j)$ as input and is tasked with generating the corresponding action tokens. For each sample in $\mathcal{D}_{ar}$, we denote the instruction-based prompt as $P$ and the ground-truth action sequence as $A_e$. The training objective for this activation task is formulated as a next-token prediction loss:
+\begin{equation}\mathcal{L}_{ar} = \mathbb{E}_{\mathcal{D}_{ar}}\big[-\sum \log p_{\theta}(\hat{A_e}=A_e \mid o_i, o_j, P)\big],\label{eq:loss_ar}\end{equation}
+where $\hat{A_e}$ is the predicted actions. 
+By training the VLM to "look back" and reason about its actions, we effectively inject an implicit inverse dynamics model into the backbone, enabling the agent to better perceive how its ego-motion transforms the 3D visual scene.
+
+\subsubsection{Future frame selection}
+While Action Retrospection enables the model to infer the causes of visual changes, a robust navigation agent also requires the ability to anticipate the consequences of its actions. This predictive capability is a hallmark of World Models, which allow agents to simulate potential future states internally. However, conventional pixel-level future frame generation is computationally expensive and potentially misaligned with the discrete, language-centric output space of VLMs. To maintain a lightweight activation mechanism while capturing environmental dynamics, we simplify the generative forward-modeling task into a discriminative Future Frame Selection task. 
+% Given the current observation $o_t$, the intended action $a_t$, and a set of candidate views $\{o'_{i}\}_{i=1}^4$ (consisting of the ground-truth $o_{t+1}$ and three hard-negative distractors from the same trajectory), the model is required to select the correct visual outcome of its action. This design serves two strategic purposes:\begin{itemize}\item \textbf{Causality Modeling:} It forces the VLM to build a mapping from $(o_t, a_t) \rightarrow o_{t+1}$, ensuring the model understands not just where it is, but where it \textit{will be} after a move.\item \textbf{Spatial Discriminative Power:} By selecting the true next-frame among visually similar candidates (e.g., different rotation angles or slight forward steps), the model develops a more granular sensitivity to the 3D geometry of the scene without the overhead of heavy image synthesis.\end{itemize}
+\paragraph{Data Generation.}The objective of Future Frame Selection is to cultivate a "forward-thinking" capability within the VLM, enabling it to predict the visual consequences of its decisions. For each training sample, we provide the model with a history of observations $\mathcal{H}_t = \{o_{t-k}, \dots, o_{t-1}\}$, the current observation $o_t$, and the intended action $a_t$. The model must identify the ground-truth next observation $o_{t+1}$ from a set of four candidates $\mathcal{C} = \{c_A, c_B, c_C, c_D\}$. We construct the candidate set $\mathcal{C}$ using a hybrid negative sampling strategy to ensure task difficulty:
+\begin{itemize}\item Same-trajectory Hard Negatives: we select observations from the same trajectory that are temporally close to the ground truth but do not correspond to the result of action. These act as hard distractors that force the model to distinguish subtle geometric shifts (e.g., rotating $15^{\circ}$ vs. $30^{\circ}$).
+\item Cross-trajectory Negatives: we randomly sample observations from different trajectories to ensure the model maintains a broad discriminative boundary across diverse scenes.\end{itemize}
+To ensure balanced learning across different motion types, we apply an action-balancing filter similar to the retrospection task. The dataset is formulated as:
+\begin{equation}\mathcal{D}_{ffs} = \{ \mathcal{H}_t, o_t, a_t, \mathcal{C}, y \}^{N_f},\label{eq:future_frame_selection}\end{equation}
+where $y \in \{A, B, C, D\}$ is the label of the correct option.
+\paragraph{Training Procedure.} We formulate this task as a multiple-choice visual question-answering problem, which is highly compatible with the pre-trained capabilities of VLMs. The prompt includes the historical observations, followed by the current observation and the action. The format is summarized as:\begin{leftbar}\noindent{\small \textit{\textbf{User:}} \textit{\textbf{You are given a current observation <image>, your history observation <image>...<image>, and the executed action: [ACTION]. Which of the following candidates is the true next observation? Option A: <image>, Option B: <image>, Option C: <image>, Option D: <image>. Please select the correct option.}}}\end{leftbar}\noindent The model is trained to predict the correct option. For each sample in $\mathcal{D}_{ffs}$, we minimize the cross-entropy loss between the predicted logit and the ground-truth label $y$:
+\begin{equation}\mathcal{L}_{ffs} = \mathbb{E}_{\mathcal{D}_{ffs}}\big[-\log p_{\theta}(\hat{y} = y \mid \mathcal{H}_t, o_t, a_t, \mathcal{C}, P)\big],\label{eq:loss_ffs}\end{equation}
+where $P$ is the task-specific prompt. By optimizing this objective, the model effectively internalizes the forward dynamics of the environment, which encourages the agent to proactively anticipate environmental changes induced by its own actions. 
+% This forward-looking mechanism serves to activate the latent spatial reasoning of the VLM.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figs/real_world.pdf}
+    % \caption{Real-world qualitative results of SpaAct on a Unitree Go2 robot. The top row shows third-person views and the bottom row shows egocentric observations. The agent successfully follows the instruction and reaches the target location.}
+    \caption{Real-world qualitative results of SpaAct on a Unitree Go2 robot. We provide both third-person views and egocentric observations. It's shown that the agent successfully follows the instruction and reaches the target location.}
+    \label{fig:real_world}
+\end{figure*}
+
+\subsection{TriPA Curriculum Learning}
+Training a general VLM for embodied navigation is inherently challenging due to the high variance in sample difficulty. If a model is exposed to complex, long-horizon trajectories prematurely, the resulting gradient instability can hinder the acquisition of basic navigation skills.
+To address this, we introduce \textbf{TriPA} (\textbf{Tri}-factor \textbf{P}rogressive \textbf{A}daptive curriculum learning) to reshape the training distribution by presenting samples in a coarse-to-fine difficulty order, ensuring the VLM masters basic locomotion before tackling long-horizon spatial reasoning.
+
+A core premise of our TriPA curriculum is that not all navigation tasks are created equal. Some require only simple forward movement, while others demand intricate multi-stage reasoning. To quantify this, we assign a scalar difficulty score $d_i$ to each sample $x_i$ based on three complementary factors:\begin{equation}d_i = \alpha s_i^{\mathrm{traj}} + \beta s_i^{\mathrm{instr}} + \gamma s_i^{\mathrm{turn}},\label{eq:difficulty_score}\end{equation}where $s_i^{\mathrm{traj}}$, $s_i^{\mathrm{instr}}$, and $s_i^{\mathrm{turn}}$ represent trajectory, instruction, and motion complexity, and $\alpha$, $\beta$, $\gamma$ denote the corresponding weights. 
+% ($\alpha+\beta+\gamma=1$).
+For Trajectory Complexity ($s_i^{\mathrm{traj}}$), We use the normalized log-count of trajectory frames as a proxy for path length:
+\begin{equation}
+s_i^{\mathrm{traj}} = \text{Norm}\bigl(\log(1 + N_i^{\mathrm{png}})\bigr),
+\end{equation}
+where $N_i^{\mathrm{png}}$ denotes the number of images in the $i_{th}$ trajectory, reflecting the temporal window size.
+For Instruction Complexity ($s_i^{\mathrm{instr}}$), we approximate the complexity of cross-modal grounding using the word count of the navigation instruction:
+\begin{equation}
+s_i^{\mathrm{instr}} = \text{Norm}(L_i^{\mathrm{instr}}),
+\end{equation}
+where $L_i^{\mathrm{instr}}$ represents the instruction length.
+For Motion Complexity ($s_i^{\mathrm{turn}}$), we quantify the intensity of viewpoint transitions via turn density:
+\begin{equation}
+s_i^{\mathrm{turn}} = \frac{N_i^{\text{left}} + N_i^{\text{right}}}{N_i^{\text{all}}},
+\end{equation}
+where $N_i^{\text{left}}$ and $N_i^{\text{right}}$ are the counts of rotation actions, and $N_i^{\text{all}}$ is the total number of actions in the trajectory.
+% \begin{itemize}\item Trajectory Complexity ($s_i^{\mathrm{traj}}$): We use the normalized log-count of trajectory frames as a proxy for path length. \textit{Intuition:} Longer paths lead to higher error accumulation and state drift, requiring stronger temporal consistency.
+% \item \textbf{Instruction Complexity ($s_i^{\mathrm{instr}}$):} Measured by word count. \textit{Intuition:} Longer instructions contain more compositional constraints and landmarks, increasing the difficulty of cross-modal grounding.
+% \item \textbf{Motion Complexity ($s_i^{\mathrm{turn}}$):} Quantified by turn density (ratio of turns to total actions). \textit{Intuition:} Frequent rotations cause drastic viewpoint shifts, posing a greater challenge to the model's spatial updating ability than straight-line movement.\end{itemize}
+Then we sort all samples by $d_i$ and divide them into four difficulty buckets $\{\mathcal{B}_0, \dots, \mathcal{B}_3\}$. To avoid catastrophic forgetting of easy samples while introducing hard ones, we employ a phase-wise distribution shift. We define four training phases, each with a specific sampling weight vector~($\mathbf{P}{1} = [0.50, 0.30, 0.15, 0.05]$, $\mathbf{P}{2} = [0.35, 0.30, 0.25, 0.10]$, $\mathbf{P}{3} = [0.10, 0.25, 0.30, 0.35]$, $\mathbf{P}{4} = [0.05, 0.15, 0.30, 0.50]$) over the buckets. 
+% For example, the distribution shifts from $\mathbf{p}^{1} = [0.50, 0.30, 0.15, 0.05]$ to $\mathbf{p}^{4} = [0.05, 0.15, 0.30, 0.50]$. 
+The final training order for an epoch is constructed by concatenating the shuffled samples of each phase. This stochastic bucketed approach provides a "soft" curriculum. It prevents the model from being overwhelmed by complex outliers in early stages while maintaining enough data diversity to avoid distribution collapse, which is critical for fine-tuning large-scale VLMs with high sensitivity to sample variance.
+% \caption{Comparison with SOTA methods on VLN-CE R2R and RxR val-unseen splits. External data includes any sources beyond the standard R2R/RxR-CE datasets (e.g., EnvDrop, DAgger, general VQA, etc.). StreamVLN* uses EnvDrop as external data. NaVILA* excludes human-following data. ``-'' indicates not reported.
+
+\subsection{Training and Inference}                 
+We train SpaAct in two stages. In Stage~1, we jointly optimize the main navigation objective and the proposed spatial activation tasks. The training data consist of 0.69M Action Retrospection samples, 0.69M Future Frame Selection samples, and 2.4M navigation samples from R2R-CE~\cite{zhu2020vision} and RxR-CE~\cite{ku2020room}. The objective is
+\begin{equation}
+\mathcal{L}_{\mathrm{stage1}}=\mathcal{L}_{\mathrm{nav}}+\lambda_{ar}\mathcal{L}_{ar}+\lambda_{ffs}\mathcal{L}_{ffs}.
+\end{equation}
+
+In Stage~2, following JanusVLN~\cite{zeng2025janusvln}, we further improve the navigation policy with extra data. We collect 11.7K DAgger~\cite{ross2011reduction} trajectories from the Stage~1 model and further incorporate 155K trajectories from a subset of ScaleVLN~\cite{wang2023scaling}, which corresponding to \~10476k samples. These data are combined with the original 2.4M navigation samples from R2R-CE and RxR-CE, and we optimize only the navigation objective:
+\begin{equation}
+\mathcal{L}_{\mathrm{stage2}}=\mathcal{L}_{\mathrm{nav}}.
+\end{equation}
+
+During inference, the model directly predicts the next action conditioned on the instruction, current observation, and cached history. The spatial activation task and TriPA curriculum are used only during training, so inference remains lightweight. 
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\caption{Comparison with prior VLN-CE methods on the R2R-CE and RxR-CE val-unseen splits. SpaAct uses only a single RGB sensor, and external data denotes supervision beyond the standard R2R/RxR-CE training sets.}
+\label{tab:r2r_rxr_sota}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lccccccccccccc}
+\toprule
+\multirow{2}{*}{Method} & \multicolumn{4}{c}{Observation} & \multicolumn{4}{c}{R2R Val-Unseen} & \multicolumn{4}{c}{RxR Val-Unseen} & \multirow{2}{*}{External Data} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+& Pano. & Odo. & Depth & S.RGB & NE$\downarrow$ & OS$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$ & NE$\downarrow$ & SR$\uparrow$ & SPL$\uparrow$ & nDTW$\uparrow$ & \\
+\midrule
+% \begin{table*}[t]
+% \centering
+% \fontsize{6.7}{7.4}\selectfont
+% \setlength{\tabcolsep}{3pt}
+% \renewcommand{\arraystretch}{0.97}
+% \setlength{\aboverulesep}{0pt}
+% \setlength{\belowrulesep}{0pt}
+% \setlength{\extrarowheight}{0pt}
+% \caption{Comparison with prior VLN-CE methods on the R2R-CE and RxR-CE val-unseen splits. SpaAct uses only a single RGB stream, and external data denotes supervision beyond the standard R2R/RxR-CE training sets.}
+% \label{tab:r2r_rxr_sota}
+% \resizebox{\textwidth}{!}{
+% \begin{tabular}{lccccccccccccc}
+% \toprule
+% \multirow{2}{*}{Method} & \multicolumn{4}{c}{Observation} & \multicolumn{4}{c}{R2R Val-Unseen} & \multicolumn{4}{c}{RxR Val-Unseen} & \multirow{2}{*}{External Data} \\
+% \cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+% & Pano. & Odo. & Depth & S.RGB & NE$\downarrow$ & OS$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$ & NE$\downarrow$ & SR$\uparrow$ & SPL$\uparrow$ & nDTW$\uparrow$ & \\
+% \midrule
+HPN+DN~(ICCV'21)~\cite{krantz2021waypoint}          & $\checkmark$ & $\checkmark$ & $\checkmark$ &              & 6.31 & 40.0 & 36.0 & 34.0 & -    & -    & -    & -    & - \\
+CMA~(CVPR'22)~\cite{hong2022bridging}             & $\checkmark$ & $\checkmark$ & $\checkmark$ &              & 6.20 & 52.0 & 41.0 & 36.0 & 8.76 & 26.5 & 22.1 & 47.0 & - \\
+Sim2Sim~(ECCV'22)~\cite{krantz2022sim}         & $\checkmark$ & $\checkmark$ & $\checkmark$ &              & 6.07 & 52.0 & 43.0 & 36.0 & -    & -    & -    & -    & - \\
+VLN$\circlearrowright$BERT~(CVPR'22)~\cite{hong2022bridging}        & $\checkmark$ & $\checkmark$ & $\checkmark$ &              & 5.74 & 53.0 & 44.0 & 39.0 & 8.98 & 27.0 & 22.6 & 46.7 & - \\
+Ego$^2$-Map~(ICCV'23)~\cite{hong2023learning}     & $\checkmark$ & $\checkmark$ & $\checkmark$ &              & 5.54 & 56.0 & 47.0 & 41.0 & -    & -    & -    & -    & - \\
+DreamWalker~(ICCV'23)~\cite{wang2023dreamwalker}     & $\checkmark$ & $\checkmark$ & $\checkmark$ &              & 5.53 & 59.0 & 49.0 & 44.0 & -    & -    & -    & -    & - \\
+GridMM~(ICCV'23)~\cite{wang2023gridmm}          & $\checkmark$ & $\checkmark$ & $\checkmark$ &              & 5.11 & 61.0 & 49.0 & 41.0 & -    & -    & -    & -    & - \\
+Reborn~(ICCV'23)~\cite{an20221st}          & $\checkmark$ & $\checkmark$ & $\checkmark$ &              & 5.40 & 57.0 & 50.0 & 46.0 & 5.98 & 48.6 & 42.0 & 63.3 & - \\
+InstructNav~(CoRL'24)~\cite{long2024instructnav}     & $\checkmark$ & $\checkmark$ & $\checkmark$ &              & 6.89 & -    & 31.0 & 24.0 & -    & -    & -    & -    & - \\
+\midrule
+COSMO~(ICCV'25)~\cite{zhang2025cosmo}           & $\checkmark$ &              &              &              & -    & 56.0 & 47.0 & 40.0 & -    & -    & -    & -    & - \\
+AO-Planner~(AAAI'25)~\cite{chen2025affordances}      & $\checkmark$ &              & $\checkmark$ &              & 5.55 & 59.0 & 47.0 & 33.0 & 7.06 & 43.3 & 30.5 & 50.1 & - \\
+LAW~(EMNLP'21)~\cite{raychaudhuri2021language}            &              & $\checkmark$ & $\checkmark$ & $\checkmark$ & 6.83 & 44.0 & 35.0 & 31.0 & 10.90 & 8.0 & 8.0 & 38.0 & - \\
+MapNav~(ACL'25)~\cite{zhang2025mapnav}          &              & $\checkmark$ & $\checkmark$ & $\checkmark$ & 4.93 & 53.0 & 39.7 & 37.2 & -    & -    & -    & -    & - \\
+g3D-LF~(CVPR'25)~\cite{wang2025g3d}          &              & $\checkmark$ & $\checkmark$ & $\checkmark$ & 5.70 & 59.5 & 47.2 & 34.6 & -    & -    & -    & -    & - \\
+Seq2Seq~(ECCV'20)~\cite{krantz2020beyond}         &              &              & $\checkmark$ & $\checkmark$ & 7.77 & 37.0 & 25.0 & 22.0 & 12.10 & 13.9 & 11.9 & 30.8 & - \\
+NaVid-4D~(ICRA'25)~\cite{liu2025vid}        &              &              & $\checkmark$ & $\checkmark$ & 5.99 & 55.7 & 43.8 & 37.1 & -    & -    & -    & -    & - \\
+NavMorph~(ICCV'25)~\cite{yao2025navmorph}        &              &              & $\checkmark$ & $\checkmark$ & 5.75 & 56.9 & 47.9 & 33.2 & 8.85 & 30.8 & 22.8 & 44.2 & - \\
+\midrule
+NaVid~(RSS'24)~\cite{zhang2024navid}            &              &              &              & $\checkmark$ & 5.47 & 49.1 & 37.4 & 35.9 & -    & -    & -    & -    & 953K \\
+Sim2Real~(CoRL'24)~\cite{wang2024sim}        &              &              &              & $\checkmark$ & 5.95 & 55.8 & 44.9 & 30.4 & 8.79 & 36.7 & 25.5 & 18.1 & 0K \\
+StreamVLN*~(ICRA'26)~\cite{wei2025streamvln}     &              &              &              & $\checkmark$ & 6.05 & 53.8 & 45.5 & 41.6 & -    & -    & -    & -    & 10033K \\
+Uni-NaVid~(RSS'25)~\cite{zhang2024uni}        &              &              &              & $\checkmark$ & 5.58 & 53.3 & 47.0 & 42.7 & 6.24 & 48.7 & 40.9 & -    & 3577K \\
+NaVILA*~(RSS'25)~\cite{cheng2024navila}          &              &              &              & $\checkmark$ & 5.37 & 57.6 & 49.7 & 45.5 & -    & -    & -    & -    & 12574K \\
+JanusVLN*~(ICLR'26)~\cite{zeng2025janusvln}        &              &              &              & $\checkmark$ & 5.17 & 58.0 & 52.8 & 49.2 & 6.46 & 51.4 & 44.3 & 59.1 & 0K \\
+% \midrule
+\rowcolor{gray!20}
+\textbf{SpaAct-stage1 (Ours)}    &              &              &              & $\checkmark$ & \textbf{4.89} & \textbf{62.7} & \textbf{55.1} & \textbf{50.8} & \textbf{5.98} & \textbf{53.4} & \textbf{46.3} & \textbf{61.7} & \textbf{0K} \\
+% \midrule
+NaVILA~(RSS'25)~\cite{cheng2024navila}           &              &              &              & $\checkmark$ & 5.22 & 62.5 & 54.0 & 49.0 & 6.77 & 49.3 & 44.0 & 58.8 & 13132K \\
+StreamVLN~(ICRA'26)~\cite{wei2025streamvln}      &              &              &              & $\checkmark$ & 4.98 & 64.2 & 56.9 & 51.9 & 6.22 & 52.9 & 46.0 & 61.9 & $\sim$26330K \\
+JanusVLN(ICLR'26)~\cite{zeng2025janusvln}         &              &              &              & $\checkmark$ & 4.78 & 65.2 & 60.5 & 56.8 & 6.06 & 56.2 & 47.5 & 62.1 & 10692K \\
+% \midrule
+\rowcolor{gray!20}
+\textbf{SpaAct-stage2 (Ours)}    &              &              &              & $\checkmark$ & \textbf{4.70} & \textbf{69.9} & \textbf{62.2} & \textbf{57.2} & \textbf{5.82} & \textbf{58.6} & \textbf{49.1} & \textbf{64.3} & \textbf{10476K} \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+
+\begin{table}[t]
+\centering
+\renewcommand{\arraystretch}{1}
+\caption{Ablation study of TriPA, Action Retrospection (AR), and Future Frame Selection (FFS) on R2R-CE val-unseen. The full model achieves the best performance.}
+\label{tab:ablation}
+\setlength{\tabcolsep}{5pt}
+\resizebox{0.95\columnwidth}{!}{
+\begin{tabular}{ccc|cccc}
+\toprule
+\textbf{TriPA} & \textbf{AR} & \textbf{FFS} 
+& \textbf{NE} $\downarrow$ 
+& \textbf{OS} $\uparrow$ 
+& \textbf{SR} $\uparrow$ 
+& \textbf{SPL} $\uparrow$ \\
+\midrule
+~ & ~ & ~ 
+& 6.27 & 53.05 & 46.02 & 42.24 \\
+
+\checkmark & ~ & ~ 
+& 5.80 & 54.76 & 48.86 & 45.77 \\
+
+~ & \checkmark & ~ 
+& 5.56 & 55.83 & 49.37 & 46.51 \\
+
+~ & ~ & \checkmark 
+& 5.16 & 54.15 & 47.06 & 44.07 \\
+
+~ & \checkmark & \checkmark 
+& 5.02 & 58.76 & 51.55 & 48.29 \\
+
+\checkmark & \checkmark & \checkmark 
+& \textbf{4.89} & \textbf{62.67} & \textbf{55.06} & \textbf{50.76} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figs/vis_sim.pdf}
+  \caption{Qualitative comparison in two simulated unseen R2R-CE episodes. Compared with the baseline, SpaAct follows a more accurate trajectory and successfully reaches the goal, while the baseline deviates from the intended route and fails.}
+  \label{fig:qualitative_sim}
+  \vspace{-2mm}
+\end{figure*}
+
+\section{Experiment}
+\subsection{Experimental Setup}
+\subsubsection{Dataset and Evaluation Metrics.}
+% To assess the navigation capabilities of our agent in continuous 3D spaces, 
+We benchmark our method on the standard R2R-CE and RxR-CE datasets. Both datasets are instantiated within the Habitat simulator, utilizing high-fidelity indoor environment scans from Matterport3D. 
+The validation unseen splits comprise 1,839 evaluation trajectories for R2R-CE~\cite{anderson2018vision} and 3,669 for RxR-CE~\cite{ku2020room}. The model's performance is quantified using a comprehensive suite of metrics: Success Rate (SR), Success-weighted Path Length (SPL), Oracle Success Rate (OS), Navigation Error (NE), and normalized Dynamic Time Warping (nDTW). Consistent with the broader continuous navigation literature~\cite{wei2025streamvln,zeng2025janusvln,li2025regnav}, we prioritize SR and SPL as the primary indicators, as they directly measure the agent's task completion and trajectory efficiency.
+
+\subsubsection{Implementation Details.}
+% Our framework is instantiated using Qwen2.5-VL 7B~\cite{bai2025qwen25vltechnicalreport} and the VGGT architecture~\cite{wang2025vggt} as our foundational backbones. The model undergoes optimization for a single epoch. To preserve the robust pre-trained feature extraction capabilities, both the spatial and semantic encoders are kept strictly frozen throughout the training phase. Parameter updates are exclusively routed to the large language model and the cross-modal projection layer, where we apply learning rates of 2e-5 and 1e-5, respectively.
+
+% Regarding the temporal memory configuration, we restrict the initial attention window to 8 frames and set the capacity of the dynamic sliding window to 48 frames. The balancing coefficient for the spatial-geometric feature fusion is fixed at 0.2. To further augment the learning process and ensure robust policy generalization, our training pipeline integrates auxiliary datasets. Specifically, we inject 155,000 trajectories~(yielding approximately 9.2 million image-action pairs) sampled from a subset of ScaleVLN~\cite{wang2023scaling}, alongside 14,000 supplementary trajectories~(roughly 1.48 million pairs) collected via the DAgger algorithm~\cite{ross2011reduction} within the standard continuous environments. The entire architecture is implemented in PyTorch and optimized using DeepSpeed to facilitate efficient multi-node, multi-GPU training dynamics.
+Our implementation builds upon JanusVLN~\cite{zeng2025janusvln}, and we follow the default architecture and training setup of JanusVLN. For TriPA, we set the weights of trajectory complexity, instruction complexity, and motion complexity to $0.6$, $0.2$, and $0.2$, respectively. The loss weights for Action Retrospection and Future Frame Selection are set to $\lambda_{ar}=1$ and $\lambda_{ffs}=1$. For label balancing in the spatial activation tasks, we align all action categories to the size of the minority class. In Future Frame Selection, the history length is set to $4$ frames, while for navigation training data, the history length is set to $8$ frames.
+
+\subsection{Main Results}
+\subsubsection{Real-world Qualitative Results.}
+% To evaluate the physical applicability and sim-to-real transferability of our proposed framework, 
+We conduct real-world navigation experiments using a Unitree Go2 quadrupedal robot. The robotic platform is fitted with an Intel RealSense D435i RGB-D camera mounted on the front to capture egocentric visual observations. 
+We adopt a client-server architecture to manage the computational workload during deployment. Specifically, continuous RGB video streams are transmitted from the robot to a remote server equipped with NVIDIA H20 GPUs. Once a natural language instruction is issued, the server-side model processes the incoming sensory data to infer the next discrete navigational action in real time. This action is subsequently sent back to the quadruped, which executes the physical movement via its native motion API. It is important to note that our navigation agent operates in a strict zero-shot manner; the model is trained entirely within the simulated Matterport3D environments~\cite{chang2017matterport3d} and directly deployed to physical spaces without any real-world fine-tuning or adaptation. Fig.~\ref{fig:real_world} provides two examples of real-world deployment of SpaAct. Although trained only in simulation, the model can still follow a multi-step real-world instruction and stop at the correct destination.
+
+% \subsection{Experiments on Simulated Environments}
+
+
+
+\subsubsection{Comparison with State-of-the-Arts on Simulated Environments.}
+% Table~\ref{tab:r2r_rxr_sota} compares SpaAct with prior methods on the R2R-CE and RxR-CE val-unseen splits. Using only a single RGB stream, SpaAct achieves strong generalization and remains competitive with both classical VLN-CE methods and recent VLM-based agents, including those with richer sensory inputs or larger auxiliary data. These gains highlight the importance of \emph{training adaptation} for embodied navigation. We attribute the improvements to three components: Action Retrospection for backward ego-motion reasoning, Future Frame Selection for forward transition grounding, and TriPA for stable easy-to-hard optimization. As a result, SpaAct surpasses strong recent baselines such as JanusVLN, StreamVLN, and NaVILA on the key SR/SPL metrics. 
+Table~\ref{tab:r2r_rxr_sota} compares SpaAct with prior methods on the R2R-CE and RxR-CE val-unseen splits. Using only a single RGB stream, SpaAct achieves strong generalization in unseen environments. 
+% Many competing methods rely on richer sensory inputs, such as panoramic observations, odometry, or depth, or use substantially more auxiliary training data. In contrast, SpaAct improves navigation mainly through more effective adaptation of a VLM backbone to embodied navigation.
+In Stage 1, without any external data beyond the R2R/RxR-CE training sets, SpaAct-stage1 outperforms the 0K JanusVLN baseline, improving SR/SPL from 52.8/49.2 to 55.1/50.8 on R2R-CE and from 51.4/44.3 to 53.4/46.3 on RxR-CE. This shows that the proposed spatial activation objectives and TriPA alone can substantially improve VLM adaptation to embodied navigation. In Stage 2, after further training with external data~(Dagger data and Scalevln), SpaAct 
+improves from 55.0/50.8 to 62.2/57.2 on R2R-CE and from 53.4/46.3 to 58.6/49.1 on RxR-CE, 
+outperforming strong recent baselines under the same external-data setting. These results suggest that SpaAct benefits from three complementary components: Action Retrospection for backward action reasoning, Future Frame Selection for forward transition grounding, and TriPA for stable easy-to-hard training. 
+
+% Table~\ref{tab:r2r_rxr_sota} compares SpaAct with prior methods on the R2R-CE and RxR-CE val-unseen splits. Using only a single RGB stream, SpaAct achieves strong generalization in unseen environments. Many competing methods rely on richer sensory inputs, such as panoramic observations, odometry, or depth, or use substantially more auxiliary training data. In contrast, SpaAct improves navigation mainly through more effective adaptation of a VLM backbone to embodied navigation.
+% These results suggest that 
+% strong navigation performance depends not only on larger models, richer sensors, or heavier designs, but also on how well the model is adapted to capture action-conditioned spatial dynamics. 
+% SpaAct benefits from three complementary components: Action Retrospection for backward action reasoning, Future Frame Selection for forward transition grounding, and TriPA for stable easy-to-hard training. Together, they bring consistent gains over strong recent baselines on the key SR and SPL metrics.
+% Table~\ref{tab:r2r_rxr_sota} compares SpaAct with prior state-of-the-art methods on the R2R-CE and RxR-CE val-unseen splits. Using only a single RGB stream, SpaAct achieves strong generalization performance in unseen environments. Notably, many competing methods additionally rely on richer sensory inputs such as panoramic observations, odometry, or depth, or leverage substantially larger amounts of auxiliary training data. In contrast, SpaAct improves navigation performance mainly through more effective adaptation of a VLM backbone to the embodied navigation setting.
+
+% These results highlight that strong navigation performance does not solely depend on larger models, more sensors, or heavier architectural designs, but also on whether the model is properly adapted to capture action-conditioned spatial dynamics. We attribute the gains of SpaAct to three complementary components: Action Retrospection, which strengthens backward reasoning over ego-motion-induced visual changes; Future Frame Selection, which improves forward grounding of action-conditioned transitions; and TriPA, which stabilizes optimization through a progressive easy-to-hard curriculum. Together, these designs enable the model to better align visual observations, action dynamics, and language instructions during training. As a result, SpaAct consistently outperforms strong recent baselines on the key SR and SPL metrics, demonstrating the effectiveness of our transition-aware training framework.
+% Table~\ref{tab:r2r_rxr_sota} compares SpaAct with prior state-of-the-art methods on the R2R-CE and RxR-CE val-unseen splits. Following standard VLN-CE evaluation, we report Success Rate (SR) and Success weighted by Path Length (SPL) as the primary metrics, together with Oracle Success (OS), Navigation Error (NE), and nDTW when available. Compared with previous methods, SpaAct achieves strong generalization performance across both benchmarks, showing that our approach transfers effectively to unseen continuous environments.
+
+% A notable advantage of SpaAct is that it operates with only a single RGB stream, while many competitive methods additionally rely on panoramic observations, odometry, or depth signals. Despite using a simpler observation setting, SpaAct remains highly competitive against both classical VLN-CE methods and recent VLM-based agents, including approaches that use structured memory, future-view modeling, or substantially larger amounts of auxiliary data. This result suggests that improving \emph{training adaptation} is at least as important as increasing sensory inputs or architectural complexity when adapting general-purpose VLMs to embodied navigation.
+
+% We attribute these gains to the proposed spatially-activated training paradigm. Specifically, the action retrospection objective encourages the model to infer ego-motion from visual transitions, while the future frame selection objective strengthens action-conditioned future-state grounding. In addition, the TriPA curriculum presents navigation samples in an easy-to-hard manner, which stabilizes optimization and progressively activates navigation-relevant spatial reasoning. Taken together, these components enable SpaAct to better bridge the gap between static multimodal pre-training and the dynamic transition understanding required by VLN.
+
+% In particular, SpaAct surpasses strong recent baselines such as JanusVLN, StreamVLN, and NaVILA on the key SR/SPL metrics, further demonstrating the effectiveness of explicitly activating transition-aware spatial understanding during VLM adaptation.
+% \subsubsection{Ablation Study of ....}
+
+\subsubsection{Ablation Study of Components.}
+Table~\ref{tab:ablation} verifies the contribution of each component in SpaAct. All experiments are done with SpaAct-stage1 to eliminate the effect of external data. AR and FFS improve over the baseline when applied individually.
+% , showing that backward action reasoning and forward transition prediction are each beneficial for navigation. 
+Combining AR and FFS yields further gains, indicating that the two spatial activation tasks are complementary. Moreover, TriPA brings additional improvement on top of these objectives by stabilizing optimization through progressive easy-to-hard training. The full model achieves the best overall result, improving SR/SPL from 46.02/42.24 to 55.06/50.76, which suggests that SpaAct benefits from both spatial activation tasks and curriculum training strategy.
+
+
+\subsubsection{Simulated Qualitative Results.}
+% Fig.~\ref{fig:qualitative_sim} provides a qualitative comparison between the baseline and SpaAct on the R2R unseen episodes. SpaAct follows the instruction more faithfully and makes the correct turn at the first key intersection, which keeps the trajectory aligned with the intended route and leads the agent to the target location. In contrast, the baseline fails to turn at this first intersection and instead continues moving forward along the wrong path. This early mistake causes the subsequent trajectory to drift progressively farther from the correct route, eventually leading to failure. The example shows that SpaAct better captures action-conditioned transition dynamics and can make more reliable decisions at critical turning points in visually complex scenes.
+
+Fig.~\ref{fig:qualitative_sim} provides qualitative comparisons between the baseline and SpaAct on two R2R unseen episodes. In the first example, SpaAct makes the correct turn at the first key intersection and stays aligned with the intended route, while the baseline misses this turn, follows the wrong path, and eventually fails. In the second example, SpaAct executes the early turns more precisely, enters the target region and successfully stops in front of the refrigerator. By contrast, the baseline deviates after the initial maneuver, misses the correct route into the target area. These examples show that SpaAct captures action-conditioned transition dynamics better and makes more reliable decisions at critical turning points in visually complex scenes. 
+
+% \subsubsection{Visualization.}
+% Fig.~\ref{fig:qualitative_sim} provides a qualitative comparison between the baseline and SpaAct on a long-horizon unseen episode. SpaAct tracks the instruction more faithfully and reaches the target, whereas the baseline drifts away and terminates incorrectly. This suggests that SpaAct learns stronger action-conditioned transition reasoning in visually complex scenes.
+% \subsubsection{Ablation Study of Components.}
+% Table~\ref{tab:ablation} verifies the contribution of each component in SpaAct. Both Action Retrospection (AR) and Future Frame Selection (FFS) improve over the baseline when applied individually, showing that backward action reasoning and forward transition prediction are each beneficial for navigation. Combining AR and FFS yields further gains, indicating that the two spatial activation tasks are complementary. Moreover, TriPA brings additional improvement on top of these objectives by stabilizing optimization through progressive easy-to-hard training. The full model achieves the best overall performance, improving SR/SPL from 46.02/42.24 to 55.06/50.76 while reducing NE from 6.27 to 4.89. These results confirm that SpaAct benefits from both better transition-aware supervision and a more effective curriculum-based adaptation strategy.
+
+% \subsubsection{Out-of-domain Spatial Understanding Evaluation}
+% \begin{table}[t]
+% \centering
+% \renewcommand{\arraystretch}{1}
+% \caption{\textbf{Out-of-domain spatial understanding evaluation on ScaleVLN diagnostic samples.} We report performance on Action Retrospection (AR) and Future Frame Selection (FFS).}
+% \label{tab:spatial_diag}
+% \setlength{\tabcolsep}{5pt}
+% \resizebox{0.95\columnwidth}{!}{%
+% \begin{tabular}{ccc|cc|cc}
+% \toprule
+% \multicolumn{3}{c|}{\textbf{Components}} & \multicolumn{2}{c|}{\textbf{AR}} & \multicolumn{2}{c}{\textbf{FFS}} \\
+% \cmidrule(lr){1-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+% \textbf{TriPA} & \textbf{AR} & \textbf{FFS} & \textbf{Acc.} $\uparrow$ & \textbf{F1} $\uparrow$ & \textbf{Acc.} $\uparrow$ & \textbf{F1} $\uparrow$ \\
+% \midrule
+% ~ & ~ & ~  & 82.35 & 60.89& & xx.x \\
+% ~ & \checkmark & ~ &98.20 &73.36 & xx.x & xx.x \\
+% ~ & ~ & \checkmark & 75.45 &58.63 & xx.x & xx.x \\
+% ~ & \checkmark & \checkmark & 99.63 &74.70 & xx.x & xx.x \\
+% \checkmark & \checkmark & \checkmark & \textbf{99.73} & \textbf{74.77} & \textbf{xx.x} & \textbf{xx.x} \\
+% \bottomrule
+% \end{tabular}
+% \vspace{-3mm}
+% }
+% \end{table}
+% To further verify that SpaAct improves spatial understanding beyond navigation performance, we construct an out-of-domain benchmark using 9.3K samples collected from ScaleVLN. Specifically, we evaluate the trained models on two tasks that directly reflect the targeted capabilities of our method: Action Retrospection (AR), which measures backward action reasoning from visual transitions, and Future Frame Selection (FFS), which measures forward transition prediction conditioned on history and action. We report both accuracy and F1 score. Table~\ref{tab:spatial_diag} shows that SpaAct consistently improves out-of-domain spatial understanding over the base model. Adding AR mainly boosts performance on the AR task, while adding FFS brings larger gains on the FFS task, confirming that the two objectives learn complementary aspects of action-conditioned spatial reasoning. 
+% % Combining AR and FFS yields further improvements on both diagnostics, indicating that backward and forward transition modeling are mutually beneficial. 
+% Moreover, introducing TriPA on top of both tasks leads to the best overall results, suggesting that the curriculum strategy not only stabilizes navigation training, but also improves the transfer of spatial reasoning ability to unseen domains. These results provide direct evidence that SpaAct enhances the model's underlying spatial understanding, rather than only improving navigation policy learning.
+
+% To further verify that SpaAct improves spatial understanding beyond end-task navigation performance, we construct an out-of-domain diagnostic benchmark using 9.3K samples from ScaleVLN, which is not used in Stage 1 training. We evaluate two tasks aligned with our method: Action Retrospection (AR) for backward action reasoning, and Future Frame Selection (FFS) for forward transition prediction. Table~\ref{tab:spatial_diag} shows that SpaAct consistently improves out-of-domain spatial understanding over the base model. AR mainly improves AR performance, while FFS brings larger gains on FFS. Combining them yields further gains on both tasks, and adding TriPA achieves the best overall results. These findings suggest that SpaAct improves underlying spatial understanding, rather than only strengthening navigation policy learning.
+
+\subsubsection{More Analysis}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figs/training_loss.pdf}
+  \caption{Left: comparison of the training loss of SpaAct and Base during Stage 1. The shaded band represents loss variance. Right: success rates on different RxR instruction lengths.}
+  \label{fig:more_analysis}
+  \vspace{-2mm}
+\end{figure}
+
+Fig.~\ref{fig:more_analysis} shows the Stage 1 training losses and performance across instruction lengths on the RxR-CE val-unseen split. In the left plot, SpaAct is easier to optimize, maintaining consistently lower training loss than Base throughout training. The narrower shaded band, which indicates variance, further suggests more stable optimization. In the right plot, SpaAct outperforms Base across most instruction-length bins, with the gap widening as instructions become longer. In particular, while Base drops sharply on long instructions, SpaAct maintains clearly higher success rates, indicating stronger long-horizon instruction following and robustness. More results are provided in the Appendix.
+
+
+\section{Conclusion}
+% In this paper, we present SpaAct, a transition-aware training framework designed to bridge the spatial-temporal adaptation gap in VLM-based vision-and-language navigation. By introducing two novel spatial activation tasks—Action Retrospection for backward action reasoning and Future Frame Selection for forward transition prediction—we effectively activate the inherent reasoning capabilities of VLMs for action-conditioned spatial understanding in a lightweight and VLM-compatible manner. To further stabilize the optimization process, we propose TriPA, a tri-factor progressive curriculum learning strategy that organizes training samples from easy to hard based on trajectory, instruction, and motion complexity. Extensive experiments on standard VLN-CE benchmarks demonstrate that SpaAct consistently improves strong VLM-based baselines and achieves state-of-the-art performance. 
+
+In this paper, we present SpaAct, a transition-aware training framework for 
+% bridging the spatial adaptation gap in VLM-based vision-and-language navigation. 
+activating the dynamic spatial awareness in VLM-based vision-and-language navigation.
+By introducing two spatial activation tasks, Action Retrospection for backward action reasoning and Future Frame Selection for forward transition prediction, SpaAct activates the navigation-relevant reasoning capabilities of VLMs. To further stabilize optimization, we propose TriPA, a tri-factor progressive curriculum learning strategy that organizes training samples from easy to hard according to trajectory, instruction, and motion complexity. Extensive experiments on standard VLN-CE benchmarks show that SpaAct consistently improves strong VLM-based baselines and achieves state-of-the-art performance. One limitation of the current study is the sim-to-real gap, especially when the camera setup and robot embodiment in simulation do not fully match those in real-world deployment. In future work, we will explore more realistic sensor and embodiment modeling to reduce this gap and further improve real-robot robustness.
+
+
+
+
+
+
+
+
+
+\clearpage
+% \section{Template Overview}
+% As noted in the introduction, the ``\verb|acmart|'' document class can
+% be used to prepare many different kinds of documentation --- a
+% double-anonymous initial submission of a full-length technical paper, a
+% two-page SIGGRAPH Emerging Technologies abstract, a ``camera-ready''
+% journal article, a SIGCHI Extended Abstract, and more --- all by
+% selecting the appropriate {\itshape template style} and {\itshape
+%   template parameters}.
+
+% This document will explain the major features of the document
+% class. For further information, the {\itshape \LaTeX\ User's Guide} is
+% available from
+% \url{https://www.acm.org/publications/proceedings-template}.
+
+% \subsection{Template Styles}
+
+% The primary parameter given to the ``\verb|acmart|'' document class is
+% the {\itshape template style} which corresponds to the kind of publication
+% or SIG publishing the work. This parameter is enclosed in square
+% brackets and is a part of the {\verb|documentclass|} command:
+% \begin{verbatim}
+%   \documentclass[STYLE]{acmart}
+% \end{verbatim}
+
+% Journals use one of three template styles. All but three ACM journals
+% use the {\verb|acmsmall|} template style:
+% \begin{itemize}
+% \item {\texttt{acmsmall}}: The default journal template style.
+% \item {\texttt{acmlarge}}: Used by JOCCH and TAP.
+% \item {\texttt{acmtog}}: Used by TOG.
+% \end{itemize}
+
+% The majority of conference proceedings documentation will use the {\verb|acmconf|} template style.
+% \begin{itemize}
+% \item {\texttt{sigconf}}: The default proceedings template style.
+% \item{\texttt{sigchi}}: Used for SIGCHI conference articles.
+% \item{\texttt{sigplan}}: Used for SIGPLAN conference articles.
+% \end{itemize}
+
+% \subsection{Template Parameters}
+
+% In addition to specifying the {\itshape template style} to be used in
+% formatting your work, there are a number of {\itshape template parameters}
+% which modify some part of the applied template style. A complete list
+% of these parameters can be found in the {\itshape \LaTeX\ User's Guide.}
+
+% Frequently-used parameters, or combinations of parameters, include:
+% \begin{itemize}
+% \item {\texttt{anonymous,review}}: Suitable for a ``double-anonymous''
+%   conference submission. Anonymizes the work and includes line
+%   numbers. Use with the \texttt{\string\acmSubmissionID} command to print the
+%   submission's unique ID on each page of the work.
+% \item{\texttt{authorversion}}: Produces a version of the work suitable
+%   for posting by the author.
+% \item{\texttt{screen}}: Produces colored hyperlinks.
+% \end{itemize}
+
+% This document uses the following string as the first command in the
+% source file:
+% \begin{verbatim}
+% \documentclass[sigconf,authordraft]{acmart}
+% \end{verbatim}
+
+% \section{Modifications}
+
+% Modifying the template --- including but not limited to: adjusting
+% margins, typeface sizes, line spacing, paragraph and list definitions,
+% and the use of the \verb|\vspace| command to manually adjust the
+% vertical spacing between elements of your work --- is not allowed.
+
+% {\bfseries Your document will be returned to you for revision if
+%   modifications are discovered.}
+
+% \section{Typefaces}
+
+% The ``\verb|acmart|'' document class requires the use of the
+% ``Libertine'' typeface family. Your \TeX\ installation should include
+% this set of packages. Please do not substitute other typefaces. The
+% ``\verb|lmodern|'' and ``\verb|ltimes|'' packages should not be used,
+% as they will override the built-in typeface families.
+
+% \section{Title Information}
+
+% The title of your work should use capital letters appropriately -
+% \url{https://capitalizemytitle.com/} has useful rules for
+% capitalization. Use the {\verb|title|} command to define the title of
+% your work. If your work has a subtitle, define it with the
+% {\verb|subtitle|} command.  Do not insert line breaks in your title.
+
+% If your title is lengthy, you must define a short version to be used
+% in the page headers, to prevent overlapping text. The \verb|title|
+% command has a ``short title'' parameter:
+% \begin{verbatim}
+%   \title[short title]{full title}
+% \end{verbatim}
+
+% \section{Authors and Affiliations}
+
+% Each author must be defined separately for accurate metadata
+% identification.  As an exception, multiple authors may share one
+% affiliation. Authors' names should not be abbreviated; use full first
+% names wherever possible. Include authors' e-mail addresses whenever
+% possible.
+
+% Grouping authors' names or e-mail addresses, or providing an ``e-mail
+% alias,'' as shown below, is not acceptable:
+% \begin{verbatim}
+%   \author{Brooke Aster, David Mehldau}
+%   \email{dave,judy,steve@university.edu}
+%   \email{firstname.lastname@phillips.org}
+% \end{verbatim}
+
+% The \verb|authornote| and \verb|authornotemark| commands allow a note
+% to apply to multiple authors --- for example, if the first two authors
+% of an article contributed equally to the work.
+
+% If your author list is lengthy, you must define a shortened version of
+% the list of authors to be used in the page headers, to prevent
+% overlapping text. The following command should be placed just after
+% the last \verb|\author{}| definition:
+% \begin{verbatim}
+%   \renewcommand{\shortauthors}{McCartney, et al.}
+% \end{verbatim}
+% Omitting this command will force the use of a concatenated list of all
+% of the authors' names, which may result in overlapping text in the
+% page headers.
+
+% The article template's documentation, available at
+% \url{https://www.acm.org/publications/proceedings-template}, has a
+% complete explanation of these commands and tips for their effective
+% use.
+
+% Note that authors' addresses are mandatory for journal articles.
+
+% \section{Rights Information}
+
+% Authors of any work published by ACM will need to complete a rights
+% form. Depending on the kind of work, and the rights management choice
+% made by the author, this may be copyright transfer, permission,
+% license, or an OA (open access) agreement.
+
+% Regardless of the rights management choice, the author will receive a
+% copy of the completed rights form once it has been submitted. This
+% form contains \LaTeX\ commands that must be copied into the source
+% document. When the document source is compiled, these commands and
+% their parameters add formatted text to several areas of the final
+% document:
+% \begin{itemize}
+% \item the ``ACM Reference Format'' text on the first page.
+% \item the ``rights management'' text on the first page.
+% \item the conference information in the page header(s).
+% \end{itemize}
+
+% Rights information is unique to the work; if you are preparing several
+% works for an event, make sure to use the correct set of commands with
+% each of the works.
+
+% The ACM Reference Format text is required for all articles over one
+% page in length, and is optional for one-page articles (abstracts).
+
+% \section{CCS Concepts and User-Defined Keywords}
+
+% Two elements of the ``acmart'' document class provide powerful
+% taxonomic tools for you to help readers find your work in an online
+% search.
+
+% The ACM Computing Classification System ---
+% \url{https://www.acm.org/publications/class-2012} --- is a set of
+% classifiers and concepts that describe the computing
+% discipline. Authors can select entries from this classification
+% system, via \url{https://dl.acm.org/ccs/ccs.cfm}, and generate the
+% commands to be included in the \LaTeX\ source.
+
+% User-defined keywords are a comma-separated list of words and phrases
+% of the authors' choosing, providing a more flexible way of describing
+% the research being presented.
+
+% CCS concepts and user-defined keywords are required for for all
+% articles over two pages in length, and are optional for one- and
+% two-page articles (or abstracts).
+
+% \section{Sectioning Commands}
+
+% Your work should use standard \LaTeX\ sectioning commands:
+% \verb|\section|, \verb|\subsection|, \verb|\subsubsection|,
+% \verb|\paragraph|, and \verb|\subparagraph|. The sectioning levels up to
+% \verb|\subsusection| should be numbered; do not remove the numbering
+% from the commands.
+
+% Simulating a sectioning command by setting the first word or words of
+% a paragraph in boldface or italicized text is {\bfseries not allowed.}
+
+% Below are examples of sectioning commands.
+
+% \subsection{Subsection}
+% \label{sec:subsection}
+
+% This is a subsection.
+
+% \subsubsection{Subsubsection}
+% \label{sec:subsubsection}
+
+% This is a subsubsection.
+
+% \paragraph{Paragraph}
+
+% This is a paragraph.
+
+% \subparagraph{Subparagraph}
+
+% This is a subparagraph.
+
+% \section{Tables}
+
+% The ``\verb|acmart|'' document class includes the ``\verb|booktabs|''
+% package --- \url{https://ctan.org/pkg/booktabs} --- for preparing
+% high-quality tables.
+
+% Table captions are placed {\itshape above} the table.
+
+% Because tables cannot be split across pages, the best placement for
+% them is typically the top of the page nearest their initial cite.  To
+% ensure this proper ``floating'' placement of tables, use the
+% environment \textbf{table} to enclose the table's contents and the
+% table caption.  The contents of the table itself must go in the
+% \textbf{tabular} environment, to be aligned properly in rows and
+% columns, with the desired horizontal and vertical rules.  Again,
+% detailed instructions on \textbf{tabular} material are found in the
+% \textit{\LaTeX\ User's Guide}.
+
+% Immediately following this sentence is the point at which
+% Table~\ref{tab:freq} is included in the input file; compare the
+% placement of the table here with the table in the printed output of
+% this document.
+
+% \begin{table}
+%   \caption{Frequency of Special Characters}
+%   \label{tab:freq}
+%   \begin{tabular}{ccl}
+%     \toprule
+%     Non-English or Math&Frequency&Comments\\
+%     \midrule
+%     \O & 1 in 1,000& For Swedish names\\
+%     $\pi$ & 1 in 5& Common in math\\
+%     \$ & 4 in 5 & Used in business\\
+%     $\Psi^2_1$ & 1 in 40,000& Unexplained usage\\
+%   \bottomrule
+% \end{tabular}
+% \end{table}
+
+% To set a wider table, which takes up the whole width of the page's
+% live area, use the environment \textbf{table*} to enclose the table's
+% contents and the table caption.  As with a single-column table, this
+% wide table will ``float'' to a location deemed more
+% desirable. Immediately following this sentence is the point at which
+% Table~\ref{tab:commands} is included in the input file; again, it is
+% instructive to compare the placement of the table here with the table
+% in the printed output of this document.
+
+% \begin{table*}
+%   \caption{Some Typical Commands}
+%   \label{tab:commands}
+%   \begin{tabular}{ccl}
+%     \toprule
+%     Command &A Number & Comments\\
+%     \midrule
+%     \texttt{{\char'134}author} & 100& Author \\
+%     \texttt{{\char'134}table}& 300 & For tables\\
+%     \texttt{{\char'134}table*}& 400& For wider tables\\
+%     \bottomrule
+%   \end{tabular}
+% \end{table*}
+
+% Always use midrule to separate table header rows from data rows, and
+% use it only for this purpose. This enables assistive technologies to
+% recognise table headers and support their users in navigating tables
+% more easily.
+
+% \section{Math Equations}
+% You may want to display math equations in three distinct styles:
+% inline, numbered or non-numbered display.  Each of the three are
+% discussed in the next sections.
+
+% \subsection{Inline (In-text) Equations}
+% A formula that appears in the running text is called an inline or
+% in-text formula.  It is produced by the \textbf{math} environment,
+% which can be invoked with the usual
+% \texttt{{\char'134}begin\,\ldots{\char'134}end} construction or with
+% the short form \texttt{\$\,\ldots\$}. You can use any of the symbols
+% and structures, from $\alpha$ to $\omega$, available in
+% \LaTeX~\cite{Lamport:LaTeX}; this section will simply show a few
+% examples of in-text equations in context. Notice how this equation:
+% \begin{math}
+%   \lim_{n\rightarrow \infty}x=0
+% \end{math},
+% set here in in-line math style, looks slightly different when
+% set in display style.  (See next section).
+
+% \subsection{Display Equations}
+% A numbered display equation---one set off by vertical space from the
+% text and centered horizontally---is produced by the \textbf{equation}
+% environment. An unnumbered display equation is produced by the
+% \textbf{displaymath} environment.
+
+% Again, in either environment, you can use any of the symbols and
+% structures available in \LaTeX\@; this section will just give a couple
+% of examples of display equations in context.  First, consider the
+% equation, shown as an inline equation above:
+% \begin{equation}
+%   \lim_{n\rightarrow \infty}x=0
+% \end{equation}
+% Notice how it is formatted somewhat differently in
+% the \textbf{displaymath}
+% environment.  Now, we'll enter an unnumbered equation:
+% \begin{displaymath}
+%   \sum_{i=0}^{\infty} x + 1
+% \end{displaymath}
+% and follow it with another numbered equation:
+% \begin{equation}
+%   \sum_{i=0}^{\infty}x_i=\int_{0}^{\pi+2} f
+% \end{equation}
+% just to demonstrate \LaTeX's able handling of numbering.
+
+% \section{Figures}
+
+% The ``\verb|figure|'' environment should be used for figures. One or
+% more images can be placed within a figure. If your figure contains
+% third-party material, you must clearly identify it as such, as shown
+% in the example below.
+% \begin{figure}[h]
+%   \centering
+%   \includegraphics[width=\linewidth]{sample-franklin}
+%   \caption{1907 Franklin Model D roadster. Photograph by Harris \&
+%     Ewing, Inc. [Public domain], via Wikimedia
+%     Commons. (\url{https://goo.gl/VLCRBB}).}
+%   \Description{A woman and a girl in white dresses sit in an open car.}
+% \end{figure}
+
+% Your figures should contain a caption which describes the figure to
+% the reader.
+
+% Figure captions are placed {\itshape below} the figure.
+
+% Every figure should also have a figure description unless it is purely
+% decorative. These descriptions convey what’s in the image to someone
+% who cannot see it. They are also used by search engine crawlers for
+% indexing images, and when images cannot be loaded.
+
+% A figure description must be unformatted plain text less than 2000
+% characters long (including spaces).  {\bfseries Figure descriptions
+%   should not repeat the figure caption – their purpose is to capture
+%   important information that is not already provided in the caption or
+%   the main text of the paper.} For figures that convey important and
+% complex new information, a short text description may not be
+% adequate. More complex alternative descriptions can be placed in an
+% appendix and referenced in a short figure description. For example,
+% provide a data table capturing the information in a bar chart, or a
+% structured list representing a graph.  For additional information
+% regarding how best to write figure descriptions and why doing this is
+% so important, please see
+% \url{https://www.acm.org/publications/taps/describing-figures/}.
+
+% \subsection{The ``Teaser Figure''}
+
+% A ``teaser figure'' is an image, or set of images in one figure, that
+% are placed after all author and affiliation information, and before
+% the body of the article, spanning the page. If you wish to have such a
+% figure in your article, place the command immediately before the
+% \verb|\maketitle| command:
+% \begin{verbatim}
+%   \begin{teaserfigure}
+%     \includegraphics[width=\textwidth]{sampleteaser}
+%     \caption{figure caption}
+%     \Description{figure description}
+%   \end{teaserfigure}
+% \end{verbatim}
+
+% \section{Citations and Bibliographies}
+
+% The use of \BibTeX\ for the preparation and formatting of one's
+% references is strongly recommended. Authors' names should be complete
+% --- use full first names (``Donald E. Knuth'') not initials
+% (``D. E. Knuth'') --- and the salient identifying features of a
+% reference should be included: title, year, volume, number, pages,
+% article DOI, etc.
+
+% The bibliography is included in your source document with these two
+% commands, placed just before the \verb|\end{document}| command:
+% \begin{verbatim}
+%   \bibliographystyle{ACM-Reference-Format}
+%   \bibliography{bibfile}
+% \end{verbatim}
+% where ``\verb|bibfile|'' is the name, without the ``\verb|.bib|''
+% suffix, of the \BibTeX\ file.
+
+% Citations and references are numbered by default. A small number of
+% ACM publications have citations and references formatted in the
+% ``author year'' style; for these exceptions, please include this
+% command in the {\bfseries preamble} (before the command
+% ``\verb|\begin{document}|'') of your \LaTeX\ source:
+% \begin{verbatim}
+%   \citestyle{acmauthoryear}
+% \end{verbatim}
+
+
+%   Some examples.  A paginated journal article \cite{Abril07}, an
+%   enumerated journal article \cite{Cohen07}, a reference to an entire
+%   issue \cite{JCohen96}, a monograph (whole book) \cite{Kosiur01}, a
+%   monograph/whole book in a series (see 2a in spec. document)
+%   \cite{Harel79}, a divisible-book such as an anthology or compilation
+%   \cite{Editor00} followed by the same example, however we only output
+%   the series if the volume number is given \cite{Editor00a} (so
+%   Editor00a's series should NOT be present since it has no vol. no.),
+%   a chapter in a divisible book \cite{Spector90}, a chapter in a
+%   divisible book in a series \cite{Douglass98}, a multi-volume work as
+%   book \cite{Knuth97}, a couple of articles in a proceedings (of a
+%   conference, symposium, workshop for example) (paginated proceedings
+%   article) \cite{Andler79, Hagerup1993}, a proceedings article with
+%   all possible elements \cite{Smith10}, an example of an enumerated
+%   proceedings article \cite{VanGundy07}, an informally published work
+%   \cite{Harel78}, a couple of preprints \cite{Bornmann2019,
+%     AnzarootPBM14}, a doctoral dissertation \cite{Clarkson85}, a
+%   master's thesis: \cite{anisi03}, an online document / world wide web
+%   resource \cite{Thornburg01, Ablamowicz07, Poker06}, a video game
+%   (Case 1) \cite{Obama08} and (Case 2) \cite{Novak03} and \cite{Lee05}
+%   and (Case 3) a patent \cite{JoeScientist001}, work accepted for
+%   publication \cite{rous08}, 'YYYYb'-test for prolific author
+%   \cite{SaeediMEJ10} and \cite{SaeediJETC10}. Other cites might
+%   contain 'duplicate' DOI and URLs (some SIAM articles)
+%   \cite{Kirschmer:2010:AEI:1958016.1958018}. Boris / Barbara Beeton:
+%   multi-volume works as books \cite{MR781536} and \cite{MR781537}. A
+%   presentation~\cite{Reiser2014}. An article under
+%   review~\cite{Baggett2025}. A
+%   couple of citations with DOIs:
+%   \cite{2004:ITE:1009386.1010128,Kirschmer:2010:AEI:1958016.1958018}. Online
+%   citations: \cite{TUGInstmem, Thornburg01, CTANacmart}.
+%   Artifacts: \cite{R} and \cite{UMassCitations}.
+
+% \section{Acknowledgments}
+
+% Identification of funding sources and other support, and thanks to
+% individuals and groups that assisted in the research and the
+% preparation of the work should be included in an acknowledgment
+% section, which is placed just before the reference section in your
+% document.
+
+% This section has a special environment:
+% \begin{verbatim}
+%   \begin{acks}
+%   ...
+%   \end{acks}
+% \end{verbatim}
+% so that the information contained therein can be more easily collected
+% during the article metadata extraction phase, and to ensure
+% consistency in the spelling of the section heading.
+
+% Authors should not prepare this section as a numbered or unnumbered {\verb|\section|}; please use the ``{\verb|acks|}'' environment.
+
+% \section{Appendices}
+
+% If your work needs an appendix, add it before the
+% ``\verb|\end{document}|'' command at the conclusion of your source
+% document.
+
+% Start the appendix with the ``\verb|appendix|'' command:
+% \begin{verbatim}
+%   \appendix
+% \end{verbatim}
+% and note that in the appendix, sections are lettered, not
+% numbered. This document has two appendices, demonstrating the section
+% and subsection identification method.
+
+% \section{Multi-language papers}
+
+% Papers may be written in languages other than English or include
+% titles, subtitles, keywords and abstracts in different languages (as a
+% rule, a paper in a language other than English should include an
+% English title and an English abstract).  Use \verb|language=...| for
+% every language used in the paper.  The last language indicated is the
+% main language of the paper.  For example, a French paper with
+% additional titles and abstracts in English and German may start with
+% the following command
+% \begin{verbatim}
+% \documentclass[sigconf, language=english, language=german,
+%                language=french]{acmart}
+% \end{verbatim}
+
+% The title, subtitle, keywords and abstract will be typeset in the main
+% language of the paper.  The commands \verb|\translatedXXX|, \verb|XXX|
+% begin title, subtitle and keywords, can be used to set these elements
+% in the other languages.  The environment \verb|translatedabstract| is
+% used to set the translation of the abstract.  These commands and
+% environment have a mandatory first argument: the language of the
+% second argument.  See \verb|sample-sigconf-i13n.tex| file for examples
+% of their usage.
+
+% \section{SIGCHI Extended Abstracts}
+
+% The ``\verb|sigchi-a|'' template style (available only in \LaTeX\ and
+% not in Word) produces a landscape-orientation formatted article, with
+% a wide left margin. Three environments are available for use with the
+% ``\verb|sigchi-a|'' template style, and produce formatted output in
+% the margin:
+% \begin{description}
+% \item[\texttt{sidebar}:]  Place formatted text in the margin.
+% \item[\texttt{marginfigure}:] Place a figure in the margin.
+% \item[\texttt{margintable}:] Place a table in the margin.
+% \end{description}
+
+% %%
+% %% The acknowledgments section is defined using the "acks" environment
+% %% (and NOT an unnumbered section). This ensures the proper
+% %% identification of the section in the article metadata, and the
+% %% consistent spelling of the heading.
+% \begin{acks}
+% To Robert, for the bagels and explaining CMYK and color spaces.
+% \end{acks}
+
+%%
+%% The next two lines define the bibliography style to be used, and
+%% the bibliography file.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{sample-base}
+
+
+%%
+%% If your work has an appendix, this is the place to put it.
+% \appendix
+
+% \section{More Ablation Results}
+
+% \subsection{Alternative Tasks for the Spatial Activation}
+% To further validate the design of our spatial activation objectives, we compare SpaAct with two alternative auxiliary tasks that also introduce temporal supervision but are less explicitly aligned with action-conditioned transition understanding.
+
+% \textbf{Frame Order Verification (FOV).}
+% Given two visual observations sampled from the same trajectory, the model predicts whether they are presented in the correct temporal order or swapped. This task evaluates whether a simple temporal-ordering signal is sufficient to improve temporal skill of navigation.
+
+% \textbf{Masked Step Prediction (MSP).}
+% Given local trajectory context with one step masked, the model is asked to recover the missing step. We instantiate this baseline as predicting the masked action from neighboring observations. This task evaluates whether generic temporal completion alone can provide effective spatial activation.
+% % Combining AR and FFS yields further gains, and adding TriPA produces the strongest overall performance.
+
+% \begin{table}[h]
+% \centering
+% \scriptsize
+% \setlength{\tabcolsep}{3.5pt}
+% \renewcommand{\arraystretch}{1.05}
+% \caption{Comparison with alternative auxiliary tasks for spatial activation on the R2R-CE val-unseen split. FOV denotes Frame Order Verification and MSP denotes Masked Step Prediction. AR and FFS are the proposed Action Retrospection and Future Frame Selection tasks. Best results are in bold.}
+% \label{tab:alt_spatial_activation_r2r}
+% \resizebox{0.98\columnwidth}{!}{
+% \begin{tabular}{lcccc}
+% \toprule
+% Method & NE$\downarrow$ & OS$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$ \\
+% \midrule
+% Only navigation data & 6.27 &53.05&46.02&42.24 \\
+% + FOV & 6.12 & 53.93 & 45.75 & 42.26 \\
+% + MSP & 5.96 & 54.52 & 46.89 & 43.66 \\
+% + AR & 5.56 &55.83 &49.37 &46.51 \\
+% + FFS & 5.16& 54.15&47.06&44.07 \\
+% + AR + FFS &  \textbf{5.02}&\textbf{58.76}&\textbf{51.55}&\textbf{48.29} \\
+% % + AR + FFS + TriPA & -- & -- & -- & -- \\
+% \bottomrule
+% \end{tabular}
+% }
+% \end{table}
+
+% Table~\ref{tab:alt_spatial_activation_r2r} shows that both alternative objectives provide some benefit over the base model, indicating that temporally-aware auxiliary supervision is helpful. However, our proposed Action Retrospection (AR) and Future Frame Selection (FFS) are consistently more effective, suggesting that explicitly modeling backward action reasoning and forward transition prediction is better aligned with the dynamic spatial awareness required for VLN. 
+
+% \subsection{Data Ablation in Stage 2}
+% We study the effect of external training data in Stage 2 of SpaAct. Starting from the SpaAct-stage1 checkpoint, we consider four settings: no additional data, adding only ScaleVLN, adding only DAgger, and adding both ScaleVLN and DAgger. This analysis isolates the contribution of each data source beyond the gains already brought by the proposed spatial activation objectives and TriPA. Our Stage 2 design follows the same two supplementary sources described in the main paper, namely DAgger trajectories~\cite{ross2011reduction} and a subset of ScaleVLN~\cite{wang2023scaling}.
+
+% As shown in Table~\ref{tab:data_ablation_stage2_r2r}, both ScaleVLN and DAgger improve performance when used individually, while their combination brings the best results. This suggests that the two data sources are complementary: ScaleVLN increases trajectory and scene diversity, whereas DAgger provides corrective supervision on the model's own rollouts. Their joint use therefore leads to stronger adaptation and better data efficiency in Stage 2.
+
+% \begin{table}[h]
+% \centering
+% \scriptsize
+% \setlength{\tabcolsep}{3.2pt}
+% \renewcommand{\arraystretch}{1.05}
+% \caption{Data ablation of Stage 2 on the R2R-CE val-unseen split. We compare different choices of supplementary data on top of the SpaAct-stage1 checkpoint. Best results are in bold.}
+% \label{tab:data_ablation_stage2_r2r}
+% \resizebox{0.8\columnwidth}{!}{
+% \begin{tabular}{lcccc}
+% \toprule
+% Method & NE$\downarrow$ & OS$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$ \\
+% \midrule
+% SpaAct-stage1 & 4.89 & 62.67 & 55.06 & 50.76 \\
+% + ScaleVLN only & -- & -- & -- & -- \\
+% + DAgger only & -- & -- & -- & -- \\
+% + ScaleVLN + DAgger & 4.70 & 69.9 & 62.2 & 57.2 \\
+% \bottomrule
+% \end{tabular}
+% }
+% \end{table}
+
+% \subsection{Sensitivity Analysis of TriPA Weights}
+% Finally, we analyze the sensitivity of TriPA to the weights of trajectory complexity, instruction complexity, and motion complexity. Recall that TriPA assigns each training sample a scalar difficulty score using a weighted combination of these three factors. We vary $(\alpha,\beta,\gamma)$ while keeping the rest of the training setup unchanged. In the main experiments, the default TriPA weights are set to $(0.6, 0.2, 0.2)$. :contentReference[oaicite:3]{index=3}
+
+% Table~\ref{tab:tripa_weight_sensitivity_r2r} shows that SpaAct remains reasonably stable across a range of weight choices, indicating that TriPA is not overly sensitive to a particular configuration. The default setting used in the main experiments, $(0.6, 0.2, 0.2)$, provides a strong balance by emphasizing trajectory complexity while still preserving the contributions of instruction and motion cues.
+
+% \begin{table}[h]
+% \centering
+% \scriptsize
+% \setlength{\tabcolsep}{4pt}
+% \renewcommand{\arraystretch}{1.05}
+% \caption{Sensitivity analysis of TriPA weights on the R2R-CE val-unseen split. $\alpha$, $\beta$, and $\gamma$ denote the weights of trajectory, instruction, and motion complexity, respectively. The default setting in the main experiments is $(0.6, 0.2, 0.2)$. Best results are in bold.}
+% \label{tab:tripa_weight_sensitivity_r2r}
+% \resizebox{0.9\columnwidth}{!}{
+% \begin{tabular}{cccccccl}
+% \toprule
+% $\alpha$ & $\beta$ & $\gamma$ & NE$\downarrow$ & OS$\uparrow$ & SR$\uparrow$ & SPL$\uparrow$ & Note \\
+% \midrule
+% 0.33 & 0.33 & 0.33 & -- & -- & -- & -- & Equal weights \\
+% 0.50 & 0.25 & 0.25 & -- & -- & -- & -- & Traj.-biased \\
+% 0.60 & 0.20 & 0.20 & -- & -- & -- & -- & Default \\
+% 0.70 & 0.15 & 0.15 & -- & -- & -- & -- & Strong traj. bias \\
+% 0.40 & 0.40 & 0.20 & -- & -- & -- & -- & Instr.-biased \\
+% 0.40 & 0.20 & 0.40 & -- & -- & -- & -- & Motion-biased \\
+% \bottomrule
+% \end{tabular}
+% }
+% \end{table}
+
+% \subsection{Model Details}
+
+
+% \section{More Visualization}
+% \paragraph{Failure Case Analysis.}
+% Although SpaAct significantly improves navigation performance, several challenging failure modes still remain in unseen environments. A common failure occurs in long-horizon episodes with multiple intersections or visually similar local layouts. In such cases, even a small mistake at an early decision point may gradually misalign the agent’s observation history with the instruction, after which the agent continues along a locally plausible but globally incorrect route. We also observe failures near the goal region: the agent may correctly reach the target neighborhood but stop slightly too early, overshoot the destination, or make an unnecessary corrective movement before stopping. This suggests that fine-grained goal localization under egocentric RGB observations is still imperfect. In addition, cluttered scenes, partial occlusions, and abrupt viewpoint changes can introduce local ambiguity, making multiple candidate directions appear reasonable and leading to suboptimal actions. These failure cases indicate that, while SpaAct improves action-conditioned transition understanding, robust recovery after early deviations and precise final-position control remain important directions for future work.
+
+% \paragraph{More Qualitative Results.}
+% We provide additional qualitative examples in both real-world and simulated environments to further illustrate the behavior of SpaAct. In real-world settings, we include navigation tasks with diverse scene layouts and varying instruction complexity, showing that SpaAct can generalize beyond simulation and execute multi-step instructions with stable action sequences. In simulated unseen environments, we further visualize challenging episodes from R2R-CE and RxR-CE that involve long instructions, frequent turns, and ambiguous intersections. Compared with the baseline, SpaAct more consistently makes correct decisions at critical turning points, maintains better alignment with the intended route, and reaches the target with fewer unnecessary detours. These qualitative results complement the quantitative improvements by showing that the gains of SpaAct arise not only from higher success rates, but also from more reliable trajectory-level decision making and stronger long-horizon instruction following.
+
+\end{document}
+\endinput
+%%
+%% End of file `sample-sigconf-authordraft.tex'.

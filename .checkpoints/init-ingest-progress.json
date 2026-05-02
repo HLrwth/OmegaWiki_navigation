@@ -1,0 +1,552 @@
+{
+  "total": 68,
+  "completed": [
+    "chen-et-al-2022-think",
+    "kang-et-al-2026-vlm",
+    "wu-et-al-2022-vision",
+    "chalvatzaki-et-al-2023-learning",
+    "chang-et-al-2026-rag",
+    "kurenkov-et-al-2023-modeling",
+    "wu-et-al-2024-voronav",
+    "windecker-et-al-2025-navitrace",
+    "zhou-et-al-2023-esc",
+    "gadre-et-al-2022-cows",
+    "yin-et-al-2025-unigoal",
+    "agia-et-al-2022-taskography",
+    "2307-06135v2-pdf",
+    "ji-et-al-2025-dynavlm",
+    "rajvanshi-et-al-2024-saynav",
+    "werby-et-al-2024-hierarchical",
+    "zhang-et-al-2024-vision",
+    "ni-et-al-2024-grid",
+    "2410-08189v1-pdf",
+    "duan-et-al-2026-causalnav",
+    "gorlo-et-al-2025-describe",
+    "wang-et-al-2026-vlingnav",
+    "chen-et-al-2023-how",
+    "honerkamp-et-al-2024-language",
+    "huang-et-al-2023-visual",
+    "lingelbach-et-al-2023-task",
+    "du-et-al-2026-vl",
+    "li-et-al-2024-memonav",
+    "meng-et-al-2025-llm",
+    "shah-et-al-2022-lm",
+    "zhan-et-al-2024-mc",
+    "lin-et-al-2022-multimodal",
+    "ahn-et-al-2022-say",
+    "gu-et-al-2023-conceptgraphs",
+    "kurenkov-et-al-2021-semantic",
+    "song-et-al-2023-llm",
+    "cao-et-al-2025-cognav",
+    "dorbala-et-al-2022-clip",
+    "shah-et-al-2023-navigation",
+    "yan-et-al-2025-dynamic",
+    "yin-et-al-2025-gc",
+    "zhang-et-al-2025-uni",
+    "zhou-et-al-2023-navgpt",
+    "zhou-et-al-2024-navgpt",
+    "zhou-et-al-2025-fsr",
+    "chaplot-et-al-2020-object",
+    "ravichandran-et-al-2022-hierarchical",
+    "yu-et-al-2024-vln",
+    "yu-et-al-2025-co",
+    "zhou-et-al-2026-memory",
+    "ying-et-al-2024-rp",
+    "zuo-et-al-2026-dvgt",
+    "chen-et-al-2024-mapgpt",
+    "hirose-et-al-2025-omnivla",
+    "hirose-et-al-2026-asyncvla",
+    "li-et-al-2025-spacedrive",
+    "chen-et-al-2023-history",
+    "shah-et-al-2023-vint",
+    "wang-et-al-2024-lookahead",
+    "xue-et-al-2026-omninav",
+    "zhang-et-al-2025-embodied",
+    "bar-et-al-2025-navigation",
+    "ramakrishnan-et-al-2022-poni",
+    "shah-et-al-2023-gnm",
+    "yang-et-al-2024-pushing",
+    "yokoyama-et-al-2023-vlfm",
+    "zheng-et-al-2024-towards",
+    "stone-et-al-2023-open"
+  ],
+  "failed": [],
+  "papers": [
+    {
+      "rank": 1,
+      "slug": "chen-et-al-2022-think",
+      "branch": "init-main-01-chen-et-al-2022-think",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-01-chen-et-al-2022-think",
+      "source": "raw/tmp/papers/papers-chen-et-al-2022-think.tex"
+    },
+    {
+      "rank": 2,
+      "slug": "kang-et-al-2026-vlm",
+      "branch": "init-main-02-kang-et-al-2026-vlm",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-02-kang-et-al-2026-vlm",
+      "source": "raw/tmp/papers/papers-kang-et-al-2026-vlm.tex"
+    },
+    {
+      "rank": 3,
+      "slug": "wu-et-al-2022-vision",
+      "branch": "init-main-03-wu-et-al-2022-vision",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-03-wu-et-al-2022-vision",
+      "source": "raw/tmp/papers/papers-wu-et-al-2022-vision-arxiv-src"
+    },
+    {
+      "rank": 4,
+      "slug": "chalvatzaki-et-al-2023-learning",
+      "branch": "init-main-04-chalvatzaki-et-al-2023-learning",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-04-chalvatzaki-et-al-2023-learning",
+      "source": "raw/tmp/papers/papers-chalvatzaki-et-al-2023-learning.tex"
+    },
+    {
+      "rank": 5,
+      "slug": "chang-et-al-2026-rag",
+      "branch": "init-main-05-chang-et-al-2026-rag",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-05-chang-et-al-2026-rag",
+      "source": "raw/tmp/papers/papers-chang-et-al-2026-rag.tex"
+    },
+    {
+      "rank": 6,
+      "slug": "kurenkov-et-al-2023-modeling",
+      "branch": "init-main-06-kurenkov-et-al-2023-modeling",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-06-kurenkov-et-al-2023-modeling",
+      "source": "raw/tmp/papers/papers-kurenkov-et-al-2023-modeling-arxiv-src"
+    },
+    {
+      "rank": 7,
+      "slug": "wu-et-al-2024-voronav",
+      "branch": "init-main-07-wu-et-al-2024-voronav",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-07-wu-et-al-2024-voronav",
+      "source": "raw/tmp/papers/papers-wu-et-al-2024-voronav-arxiv-src"
+    },
+    {
+      "rank": 8,
+      "slug": "windecker-et-al-2025-navitrace",
+      "branch": "init-main-08-windecker-et-al-2025-navitrace",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-08-windecker-et-al-2025-navitrace",
+      "source": "raw/tmp/papers/papers-windecker-et-al-2025-navitrace.tex"
+    },
+    {
+      "rank": 9,
+      "slug": "zhou-et-al-2023-esc",
+      "branch": "init-main-09-zhou-et-al-2023-esc",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-09-zhou-et-al-2023-esc",
+      "source": "raw/tmp/papers/papers-zhou-et-al-2023-esc.tex"
+    },
+    {
+      "rank": 10,
+      "slug": "gadre-et-al-2022-cows",
+      "branch": "init-main-10-gadre-et-al-2022-cows",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-10-gadre-et-al-2022-cows",
+      "source": "raw/tmp/papers/papers-gadre-et-al-2022-cows-arxiv-src"
+    },
+    {
+      "rank": 11,
+      "slug": "yin-et-al-2025-unigoal",
+      "branch": "init-main-11-yin-et-al-2025-unigoal",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-11-yin-et-al-2025-unigoal",
+      "source": "raw/tmp/papers/papers-yin-et-al-2025-unigoal.tex"
+    },
+    {
+      "rank": 12,
+      "slug": "agia-et-al-2022-taskography",
+      "branch": "init-main-12-agia-et-al-2022-taskography",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-12-agia-et-al-2022-taskography",
+      "source": "raw/tmp/papers/papers-agia-et-al-2022-taskography.tex"
+    },
+    {
+      "rank": 13,
+      "slug": "2307-06135v2-pdf",
+      "branch": "init-main-13-2307-06135v2-pdf",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-13-2307-06135v2-pdf",
+      "source": "raw/tmp/papers/papers-2307-06135v2-pdf.tex"
+    },
+    {
+      "rank": 14,
+      "slug": "ji-et-al-2025-dynavlm",
+      "branch": "init-main-14-ji-et-al-2025-dynavlm",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-14-ji-et-al-2025-dynavlm",
+      "source": "raw/tmp/papers/papers-ji-et-al-2025-dynavlm-arxiv-src"
+    },
+    {
+      "rank": 15,
+      "slug": "rajvanshi-et-al-2024-saynav",
+      "branch": "init-main-15-rajvanshi-et-al-2024-saynav",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-15-rajvanshi-et-al-2024-saynav",
+      "source": "raw/tmp/papers/papers-rajvanshi-et-al-2024-saynav.tex"
+    },
+    {
+      "rank": 16,
+      "slug": "werby-et-al-2024-hierarchical",
+      "branch": "init-main-16-werby-et-al-2024-hierarchical",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-16-werby-et-al-2024-hierarchical",
+      "source": "raw/tmp/papers/papers-werby-et-al-2024-hierarchical.tex"
+    },
+    {
+      "rank": 17,
+      "slug": "zhang-et-al-2024-vision",
+      "branch": "init-main-17-zhang-et-al-2024-vision",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-17-zhang-et-al-2024-vision",
+      "source": "raw/tmp/papers/papers-zhang-et-al-2024-vision.tex"
+    },
+    {
+      "rank": 18,
+      "slug": "ni-et-al-2024-grid",
+      "branch": "init-main-18-ni-et-al-2024-grid",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-18-ni-et-al-2024-grid",
+      "source": "raw/tmp/papers/papers-ni-et-al-2024-grid-arxiv-src"
+    },
+    {
+      "rank": 19,
+      "slug": "2410-08189v1-pdf",
+      "branch": "init-main-19-2410-08189v1-pdf",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-19-2410-08189v1-pdf",
+      "source": "raw/tmp/papers/papers-2410-08189v1-pdf-arxiv-src"
+    },
+    {
+      "rank": 20,
+      "slug": "duan-et-al-2026-causalnav",
+      "branch": "init-main-20-duan-et-al-2026-causalnav",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-20-duan-et-al-2026-causalnav",
+      "source": "raw/tmp/papers/papers-duan-et-al-2026-causalnav.tex"
+    },
+    {
+      "rank": 21,
+      "slug": "gorlo-et-al-2025-describe",
+      "branch": "init-main-21-gorlo-et-al-2025-describe",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-21-gorlo-et-al-2025-describe",
+      "source": "raw/tmp/papers/papers-gorlo-et-al-2025-describe-arxiv-src"
+    },
+    {
+      "rank": 22,
+      "slug": "wang-et-al-2026-vlingnav",
+      "branch": "init-main-22-wang-et-al-2026-vlingnav",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-22-wang-et-al-2026-vlingnav",
+      "source": "raw/tmp/papers/papers-wang-et-al-2026-vlingnav-arxiv-src"
+    },
+    {
+      "rank": 23,
+      "slug": "chen-et-al-2023-how",
+      "branch": "init-main-23-chen-et-al-2023-how",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-23-chen-et-al-2023-how",
+      "source": "raw/tmp/papers/papers-chen-et-al-2023-how.tex"
+    },
+    {
+      "rank": 24,
+      "slug": "honerkamp-et-al-2024-language",
+      "branch": "init-main-24-honerkamp-et-al-2024-language",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-24-honerkamp-et-al-2024-language",
+      "source": "raw/tmp/papers/papers-honerkamp-et-al-2024-language-arxiv-src"
+    },
+    {
+      "rank": 25,
+      "slug": "huang-et-al-2023-visual",
+      "branch": "init-main-25-huang-et-al-2023-visual",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-25-huang-et-al-2023-visual",
+      "source": "raw/tmp/papers/papers-huang-et-al-2023-visual.tex"
+    },
+    {
+      "rank": 26,
+      "slug": "lingelbach-et-al-2023-task",
+      "branch": "init-main-26-lingelbach-et-al-2023-task",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-26-lingelbach-et-al-2023-task",
+      "source": "raw/tmp/papers/papers-lingelbach-et-al-2023-task.tex"
+    },
+    {
+      "rank": 27,
+      "slug": "du-et-al-2026-vl",
+      "branch": "init-main-27-du-et-al-2026-vl",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-27-du-et-al-2026-vl",
+      "source": "raw/tmp/papers/papers-du-et-al-2026-vl-arxiv-src"
+    },
+    {
+      "rank": 28,
+      "slug": "li-et-al-2024-memonav",
+      "branch": "init-main-28-li-et-al-2024-memonav",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-28-li-et-al-2024-memonav",
+      "source": "raw/tmp/papers/papers-li-et-al-2024-memonav.tex"
+    },
+    {
+      "rank": 29,
+      "slug": "meng-et-al-2025-llm",
+      "branch": "init-main-29-meng-et-al-2025-llm",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-29-meng-et-al-2025-llm",
+      "source": "raw/tmp/papers/papers-meng-et-al-2025-llm.tex"
+    },
+    {
+      "rank": 30,
+      "slug": "shah-et-al-2022-lm",
+      "branch": "init-main-30-shah-et-al-2022-lm",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-30-shah-et-al-2022-lm",
+      "source": "raw/tmp/papers/papers-shah-et-al-2022-lm-arxiv-src"
+    },
+    {
+      "rank": 31,
+      "slug": "zhan-et-al-2024-mc",
+      "branch": "init-main-31-zhan-et-al-2024-mc",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-31-zhan-et-al-2024-mc",
+      "source": "raw/tmp/papers/papers-zhan-et-al-2024-mc.tex"
+    },
+    {
+      "rank": 32,
+      "slug": "lin-et-al-2022-multimodal",
+      "branch": "init-main-32-lin-et-al-2022-multimodal",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-32-lin-et-al-2022-multimodal",
+      "source": "raw/tmp/papers/papers-lin-et-al-2022-multimodal.tex"
+    },
+    {
+      "rank": 33,
+      "slug": "ahn-et-al-2022-say",
+      "branch": "init-main-33-ahn-et-al-2022-say",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-33-ahn-et-al-2022-say",
+      "source": "raw/tmp/papers/papers-ahn-et-al-2022-say.tex"
+    },
+    {
+      "rank": 34,
+      "slug": "gu-et-al-2023-conceptgraphs",
+      "branch": "init-main-34-gu-et-al-2023-conceptgraphs",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-34-gu-et-al-2023-conceptgraphs",
+      "source": "raw/tmp/papers/papers-gu-et-al-2023-conceptgraphs-arxiv-src"
+    },
+    {
+      "rank": 35,
+      "slug": "kurenkov-et-al-2021-semantic",
+      "branch": "init-main-35-kurenkov-et-al-2021-semantic",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-35-kurenkov-et-al-2021-semantic",
+      "source": "raw/tmp/papers/papers-kurenkov-et-al-2021-semantic.tex"
+    },
+    {
+      "rank": 36,
+      "slug": "song-et-al-2023-llm",
+      "branch": "init-main-36-song-et-al-2023-llm",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-36-song-et-al-2023-llm",
+      "source": "raw/tmp/papers/papers-song-et-al-2023-llm.tex"
+    },
+    {
+      "rank": 37,
+      "slug": "cao-et-al-2025-cognav",
+      "branch": "init-main-37-cao-et-al-2025-cognav",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-37-cao-et-al-2025-cognav",
+      "source": "raw/tmp/papers/papers-cao-et-al-2025-cognav.tex"
+    },
+    {
+      "rank": 38,
+      "slug": "dorbala-et-al-2022-clip",
+      "branch": "init-main-38-dorbala-et-al-2022-clip",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-38-dorbala-et-al-2022-clip",
+      "source": "raw/tmp/papers/papers-dorbala-et-al-2022-clip-arxiv-src"
+    },
+    {
+      "rank": 39,
+      "slug": "shah-et-al-2023-navigation",
+      "branch": "init-main-39-shah-et-al-2023-navigation",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-39-shah-et-al-2023-navigation",
+      "source": "raw/tmp/papers/papers-shah-et-al-2023-navigation-arxiv-src"
+    },
+    {
+      "rank": 40,
+      "slug": "yan-et-al-2025-dynamic",
+      "branch": "init-main-40-yan-et-al-2025-dynamic",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-40-yan-et-al-2025-dynamic",
+      "source": "raw/tmp/papers/papers-yan-et-al-2025-dynamic.tex"
+    },
+    {
+      "rank": 41,
+      "slug": "yin-et-al-2025-gc",
+      "branch": "init-main-41-yin-et-al-2025-gc",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-41-yin-et-al-2025-gc",
+      "source": "raw/tmp/papers/papers-yin-et-al-2025-gc.tex"
+    },
+    {
+      "rank": 42,
+      "slug": "zhang-et-al-2025-uni",
+      "branch": "init-main-42-zhang-et-al-2025-uni",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-42-zhang-et-al-2025-uni",
+      "source": "raw/tmp/papers/papers-zhang-et-al-2025-uni.tex"
+    },
+    {
+      "rank": 43,
+      "slug": "zhou-et-al-2023-navgpt",
+      "branch": "init-main-43-zhou-et-al-2023-navgpt",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-43-zhou-et-al-2023-navgpt",
+      "source": "raw/tmp/papers/papers-zhou-et-al-2023-navgpt.tex"
+    },
+    {
+      "rank": 44,
+      "slug": "zhou-et-al-2024-navgpt",
+      "branch": "init-main-44-zhou-et-al-2024-navgpt",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-44-zhou-et-al-2024-navgpt",
+      "source": "raw/tmp/papers/papers-zhou-et-al-2024-navgpt.tex"
+    },
+    {
+      "rank": 45,
+      "slug": "zhou-et-al-2025-fsr",
+      "branch": "init-main-45-zhou-et-al-2025-fsr",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-45-zhou-et-al-2025-fsr",
+      "source": "raw/tmp/papers/papers-zhou-et-al-2025-fsr-arxiv-src"
+    },
+    {
+      "rank": 46,
+      "slug": "chaplot-et-al-2020-object",
+      "branch": "init-main-46-chaplot-et-al-2020-object",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-46-chaplot-et-al-2020-object",
+      "source": "raw/tmp/papers/papers-chaplot-et-al-2020-object.tex"
+    },
+    {
+      "rank": 47,
+      "slug": "ravichandran-et-al-2022-hierarchical",
+      "branch": "init-main-47-ravichandran-et-al-2022-hierarchical",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-47-ravichandran-et-al-2022-hierarchical",
+      "source": "raw/tmp/papers/papers-ravichandran-et-al-2022-hierarchical-arxiv-src"
+    },
+    {
+      "rank": 48,
+      "slug": "yu-et-al-2024-vln",
+      "branch": "init-main-48-yu-et-al-2024-vln",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-48-yu-et-al-2024-vln",
+      "source": "raw/tmp/papers/papers-yu-et-al-2024-vln.tex"
+    },
+    {
+      "rank": 49,
+      "slug": "yu-et-al-2025-co",
+      "branch": "init-main-49-yu-et-al-2025-co",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-49-yu-et-al-2025-co",
+      "source": "raw/tmp/papers/papers-yu-et-al-2025-co.tex"
+    },
+    {
+      "rank": 50,
+      "slug": "zhou-et-al-2026-memory",
+      "branch": "init-main-50-zhou-et-al-2026-memory",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-50-zhou-et-al-2026-memory",
+      "source": "raw/tmp/papers/papers-zhou-et-al-2026-memory-arxiv-src"
+    },
+    {
+      "rank": 51,
+      "slug": "chen-et-al-2023-history",
+      "branch": "init-main-51-chen-et-al-2023-history",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-51-chen-et-al-2023-history",
+      "source": "raw/tmp/papers/papers-chen-et-al-2023-history-arxiv-src"
+    },
+    {
+      "rank": 52,
+      "slug": "ying-et-al-2024-rp",
+      "branch": "init-main-52-ying-et-al-2024-rp",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-52-ying-et-al-2024-rp",
+      "source": "raw/tmp/papers/papers-ying-et-al-2024-rp.tex"
+    },
+    {
+      "rank": 53,
+      "slug": "zuo-et-al-2026-dvgt",
+      "branch": "init-main-53-zuo-et-al-2026-dvgt",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-53-zuo-et-al-2026-dvgt",
+      "source": "raw/tmp/papers/papers-zuo-et-al-2026-dvgt-arxiv-src"
+    },
+    {
+      "rank": 54,
+      "slug": "chen-et-al-2024-mapgpt",
+      "branch": "init-main-54-chen-et-al-2024-mapgpt",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-54-chen-et-al-2024-mapgpt",
+      "source": "raw/tmp/papers/papers-chen-et-al-2024-mapgpt-arxiv-src"
+    },
+    {
+      "rank": 55,
+      "slug": "hirose-et-al-2025-omnivla",
+      "branch": "init-main-55-hirose-et-al-2025-omnivla",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-55-hirose-et-al-2025-omnivla",
+      "source": "raw/tmp/papers/papers-hirose-et-al-2025-omnivla.tex"
+    },
+    {
+      "rank": 56,
+      "slug": "hirose-et-al-2026-asyncvla",
+      "branch": "init-main-56-hirose-et-al-2026-asyncvla",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-56-hirose-et-al-2026-asyncvla",
+      "source": "raw/tmp/papers/papers-hirose-et-al-2026-asyncvla.tex"
+    },
+    {
+      "rank": 57,
+      "slug": "li-et-al-2025-spacedrive",
+      "branch": "init-main-57-li-et-al-2025-spacedrive",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-57-li-et-al-2025-spacedrive",
+      "source": "raw/tmp/papers/papers-li-et-al-2025-spacedrive.tex"
+    },
+    {
+      "rank": 58,
+      "slug": "shah-et-al-2023-vint",
+      "branch": "init-main-58-shah-et-al-2023-vint",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-58-shah-et-al-2023-vint",
+      "source": "raw/tmp/papers/papers-shah-et-al-2023-vint.tex"
+    },
+    {
+      "rank": 59,
+      "slug": "wang-et-al-2024-lookahead",
+      "branch": "init-main-59-wang-et-al-2024-lookahead",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-59-wang-et-al-2024-lookahead",
+      "source": "raw/tmp/papers/papers-wang-et-al-2024-lookahead.tex"
+    },
+    {
+      "rank": 60,
+      "slug": "xue-et-al-2026-omninav",
+      "branch": "init-main-60-xue-et-al-2026-omninav",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-60-xue-et-al-2026-omninav",
+      "source": "raw/tmp/papers/papers-xue-et-al-2026-omninav.tex"
+    },
+    {
+      "rank": 61,
+      "slug": "zhang-et-al-2025-embodied",
+      "branch": "init-main-61-zhang-et-al-2025-embodied",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-61-zhang-et-al-2025-embodied",
+      "source": "raw/tmp/papers/papers-zhang-et-al-2025-embodied.tex"
+    },
+    {
+      "rank": 62,
+      "slug": "bar-et-al-2025-navigation",
+      "branch": "init-main-62-bar-et-al-2025-navigation",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-62-bar-et-al-2025-navigation",
+      "source": "raw/tmp/papers/papers-bar-et-al-2025-navigation.tex"
+    },
+    {
+      "rank": 63,
+      "slug": "ramakrishnan-et-al-2022-poni",
+      "branch": "init-main-63-ramakrishnan-et-al-2022-poni",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-63-ramakrishnan-et-al-2022-poni",
+      "source": "raw/tmp/papers/papers-ramakrishnan-et-al-2022-poni.tex"
+    },
+    {
+      "rank": 64,
+      "slug": "shah-et-al-2023-gnm",
+      "branch": "init-main-64-shah-et-al-2023-gnm",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-64-shah-et-al-2023-gnm",
+      "source": "raw/tmp/papers/papers-shah-et-al-2023-gnm.tex"
+    },
+    {
+      "rank": 65,
+      "slug": "yang-et-al-2024-pushing",
+      "branch": "init-main-65-yang-et-al-2024-pushing",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-65-yang-et-al-2024-pushing",
+      "source": "raw/tmp/papers/papers-yang-et-al-2024-pushing-arxiv-src"
+    },
+    {
+      "rank": 66,
+      "slug": "yokoyama-et-al-2023-vlfm",
+      "branch": "init-main-66-yokoyama-et-al-2023-vlfm",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-66-yokoyama-et-al-2023-vlfm",
+      "source": "raw/tmp/papers/papers-yokoyama-et-al-2023-vlfm.tex"
+    },
+    {
+      "rank": 67,
+      "slug": "zheng-et-al-2024-towards",
+      "branch": "init-main-67-zheng-et-al-2024-towards",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-67-zheng-et-al-2024-towards",
+      "source": "raw/tmp/papers/papers-zheng-et-al-2024-towards.tex"
+    },
+    {
+      "rank": 68,
+      "slug": "stone-et-al-2023-open",
+      "branch": "init-main-68-stone-et-al-2023-open",
+      "worktree": "/fastwork/dovo47fi/.worktrees/init-main-68-stone-et-al-2023-open",
+      "source": "raw/tmp/papers/papers-stone-et-al-2023-open.tex"
+    }
+  ]
+}
