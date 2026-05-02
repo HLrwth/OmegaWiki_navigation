@@ -21,7 +21,22 @@ _Auto-generated compressed context. Do not edit._
 - [supported] Grounding LLM plans with skill affordance functions enables s
 ## Open Gaps
 _Auto-generated open questions. Do not edit._
-## Papers (76 total)
+- [paper/causalnav-long-term-embodied-navigation-system] How does Embodied Graph scale to city-wide navigation?
+- [paper/causalnav-long-term-embodied-navigation-system] Can it be integrated with GNSS and HD maps for autonomous driving applications?
+- [paper/clip-nav-using-clip-zero-shot] Can CLIP-Nav be improved with memory over the visited trajectory?
+- [paper/clip-nav-using-clip-zero-shot] How does it compare with more recent VLM-based navigation agents?
+- [paper/co-navgpt-multi-robot-cooperative-visual] How does Co-NavGPT scale to larger robot teams (>4 robots)?
+- [paper/co-navgpt-multi-robot-cooperative-visual] Can the global map be replaced by a scene graph for richer semantic frontier scoring?
+- [paper/cognav-cognitive-process-modeling-object-goal] Can CogNav generalize to real-robot ObjectNav with noisy sensing?
+- [paper/cognav-cognitive-process-modeling-object-goal] How does the FSM design scale to more complex multi-object tasks?
+- [paper/conceptgraphs-open-vocabulary-3d-scene-graphs] Can ConceptGraphs support real-time incremental construction at robot navigation speed?
+- [paper/conceptgraphs-open-vocabulary-3d-scene-graphs] How does graph accuracy degrade as environment size grows?
+- [paper/conceptgraphs-open-vocabulary-3d-scene-graphs] Can spatial relationships be learned rather than LLM-prompted?
+- [paper/cows-pasture-baselines-benchmarks-language-driven] How to better ground spatial language descriptions in navigatio
+## Papers (111 total)
+- [1] AgentVLN: Agentic VLN
+- [1] AsgardBench: Interactive Planning
+- [1] AsyncShield: Edge Adapter for VLA
 - [3] CausalNav: A Long-term Embodied Navigation System for Autonomous Mobile Robots in Dynamic Outdoor Scenarios (Robotics)
 - [3] MapGPT: Map-Guided Prompting with Adaptive Path Planning for Vision-and-Language Navigation (NLP)
 - [3] CLIP-Nav: Using CLIP for Zero-Shot Vision-and-Language Navigation (Robotics)
@@ -29,14 +44,20 @@ _Auto-generated open questions. Do not edit._
 - [3] CogNav: Cognitive Process Modeling for Object Goal Navigation with LLMs (Robotics)
 - [4] ConceptGraphs: Open-Vocabulary 3D Scene Graphs for Perception and Planning (Robotics)
 - [4] CoWs on Pasture: Baselines and Benchmarks for Language-Driven Zero-Shot Object Navigation (Robotics)
+- [1] A Deployable Embodied VLN System
 - [3] Describe Anything, Anywhere, at Any Moment (DAAAM) (CV)
-- [3] Dynamic Open-Vocabulary 3D Scene Graphs for Long-Term Language-Guided Mobile Manipulation (Robotics)
-- [3] DyNaVLM: Zero-Shot Vision-Language Navigation System with Dynamic Viewpoints and Self-Refining Graph (Robotics)
-- [4] Embodied Navigation Foundation Model (NavFoM) (Robotics)
-- [3] ESC: Exploration with Soft Commonsense Constraints for Zero-shot Object Navigation (Robotics)
-- [3] FSR-VLN: Fast and Slow Reasoning for Vision-Language Navigation with Hierarchical Multi-modal Scene Graph (Robotics)
-- [3] GC-VLN: Instruction as Graph Constraints for Training-free Vision-and-Language Navigation (Robotics)
-- [4] GNM: A General Navigation Model to Drive Any Robot (Robotics)
-## Recent Relationships (2 total)
-  think-global-act-local-dual-scale --supports--> topological-map
-  think-global-act-local-dual-scale --supports--> dual-scale-graph-encoding-improves-vln
+- [1] DIV-Nav: Spatial Relationships
+- [1] DRIVE-Nav: Directional Reasoning
+- [3] Dual-Anchoring: State Drift in VLN
+## Recent Relationships (74 total)
+  say-grounding-language-robotic-affordances --inspired_by--> llm-planner-few-shot-grounded-planning
+  say-grounding-language-robotic-affordances --inspired_by--> saynav-grounding-large-language-models-dynamic
+  say-grounding-language-robotic-affordances --inspired_by--> sayplan-grounding-large-language-models-using
+  hirose-et-al-2026-asyncvla --extends--> vint-foundation-model-visual-navigation
+  hirose-et-al-2026-asyncvla --inspired_by--> gnm-general-navigation-model-drive-any
+  fsr-vln-fast-slow-reasoning-vision --inspired_by--> hierarchical-open-vocabulary-3d-scene-graphs
+  task-driven-graph-attention-hierarchical-relational --inspired_by--> conceptgraphs-open-vocabulary-3d-scene-graphs
+  lm-nav-robotic-navigation-large-pre --inspired_by--> visual-language-maps-robot-navigation
+  memory-over-maps-3d-object-localization --inspired_by--> object-goal-navigation-using-goal-oriented
+  drive-nav-directional-reasoning --inspired_by--> think-global-act-local-dual-scale
+  llm-large-languag
