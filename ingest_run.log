@@ -1,0 +1,158 @@
+
+======================================================================
+SEQUENTIAL PAPER INGEST - 35 papers
+======================================================================
+
+[16:26:14] Paper 1: SpaAct: Spatially-Activated Transition Learning
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-27620-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 metadata retrieved
+    Created paper page: spaact-spatially-activated-transition-learning
+    Committed: ingest: discovery paper rank-1 spaact-spatially-activated-transition-learning
+
+[16:26:23] Paper 2: World2Minecraft: Occupancy-Driven Scene Construction
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-27578-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 error: Command '['.venv/bin/python', 'tools/fetch_s2.py', 'paper', '2604.27578']' timed out after 30 seconds
+    Created paper page: world2minecraft-occupancy-driven-scene-construction
+    Committed: ingest: discovery paper rank-2 world2minecraft-occupancy-driven-scene-construction
+
+[16:26:55] Paper 3: Three-Step Nav: Hierarchical Global-Local Planner
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-26946-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 metadata retrieved
+    Created paper page: three-step-nav-hierarchical-global-local
+    Committed: ingest: discovery paper rank-3 three-step-nav-hierarchical-global-local
+
+[16:27:00] Paper 4: Walk With Me: Long-Horizon Social Navigation
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-26839-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 error: Command '['.venv/bin/python', 'tools/fetch_s2.py', 'paper', '2604.26839']' timed out after 30 seconds
+    Created paper page: walk-me-long-horizon-social-navigation
+    Committed: ingest: discovery paper rank-4 walk-me-long-horizon-social-navigation
+
+[16:27:32] Paper 5: Where Did It Go Wrong: Failure Attribution
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-25161-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 error: Command '['.venv/bin/python', 'tools/fetch_s2.py', 'paper', '2604.25161']' timed out after 30 seconds
+    Created paper page: where-did-go-wrong-failure-attribution
+    Committed: ingest: discovery paper rank-5 where-did-go-wrong-failure-attribution
+
+[16:28:04] Paper 6: FreqCache: Accelerating Embodied VLN
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-24391-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 error: Command '['.venv/bin/python', 'tools/fetch_s2.py', 'paper', '2604.24391']' timed out after 30 seconds
+    Created paper page: freqcache-accelerating-embodied-vln
+    Committed: ingest: discovery paper rank-6 freqcache-accelerating-embodied-vln
+
+[16:28:35] Paper 7: AsyncShield: Edge Adapter for VLA
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-24086-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 metadata retrieved
+    Created paper page: asyncshield-edge-adapter-vla
+    Committed: ingest: discovery paper rank-7 asyncshield-edge-adapter-vla
+
+[16:28:40] Paper 8: LiveVLN: Breaking Stop-and-Go Loop
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-19536-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 metadata retrieved
+    Created paper page: livevln-breaking-stop-go-loop
+    Committed: ingest: discovery paper rank-8 livevln-breaking-stop-go-loop
+
+[16:28:49] Paper 9: A Deployable Embodied VLN System
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-21363-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 error: Command '['.venv/bin/python', 'tools/fetch_s2.py', 'paper', '2604.21363']' timed out after 30 seconds
+    Created paper page: deployable-embodied-vln-system
+    Committed: ingest: discovery paper rank-9 deployable-embodied-vln-system
+
+[16:29:20] Paper 10: Dual-Anchoring: State Drift in VLN
+    Preparing source...
+    ERROR: Command '['.venv/bin/python', 'tools/prepare_paper_source.py', '--raw-root', 'raw', '--source', 'raw/discovered/2604.17473.pdf', '--title', 'Dual-Anchoring: State Drift in VLN', '--arxiv-id', '2604.17473']' timed out after 30 seconds
+  FAILED: Could not prepare source
+
+[16:29:51] Paper 11: Instruction-as-State: Semantic Understanding
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-18223-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 error: Command '['.venv/bin/python', 'tools/fetch_s2.py', 'paper', '2604.18223']' timed out after 30 seconds
+    Created paper page: instruction-state-semantic-understanding
+    Committed: ingest: discovery paper rank-11 instruction-state-semantic-understanding
+
+[16:30:25] Paper 12: Vision-Language Navigation for UAVs
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-13654-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 error: Command '['.venv/bin/python', 'tools/fetch_s2.py', 'paper', '2604.13654']' timed out after 30 seconds
+    Created paper page: vision-language-navigation-uavs
+    Committed: ingest: discovery paper rank-12 vision-language-navigation-uavs
+
+[16:30:59] Paper 13: PokeGym: Long-Horizon Benchmark
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-08340-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 metadata retrieved
+    Created paper page: pokegym-long-horizon-benchmark
+    Committed: ingest: discovery paper rank-13 pokegym-long-horizon-benchmark
+
+[16:31:11] Paper 14: MotionScape: Dynamic UAV Dataset
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-07991-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 error: Command '['.venv/bin/python', 'tools/fetch_s2.py', 'paper', '2604.07991']' timed out after 30 seconds
+    Created paper page: motionscape-dynamic-uav-dataset
+    Committed: ingest: discovery paper rank-14 motionscape-dynamic-uav-dataset
+
+[16:31:43] Paper 15: WorldMAP: Bootstrapping with World Models
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-07957-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 metadata retrieved
+    Created paper page: worldmap-bootstrapping-world-models
+    Committed: ingest: discovery paper rank-15 worldmap-bootstrapping-world-models
+
+[16:31:55] Paper 16: FSUNav: Fast Safe Universal Navigation
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2604-03139-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 error: Command '['.venv/bin/python', 'tools/fetch_s2.py', 'paper', '2604.03139']' timed out after 30 seconds
+    Created paper page: fsunav-fast-safe-universal-navigation
+    Committed: ingest: discovery paper rank-16 fsunav-fast-safe-universal-navigation
+
+[16:32:28] Paper 17: SceneTeract: Agentic Affordances
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2603-29798-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 error: Command '['.venv/bin/python', 'tools/fetch_s2.py', 'paper', '2603.29798']' timed out after 30 seconds
+    Created paper page: sceneteract-agentic-affordances
+    Committed: ingest: discovery paper rank-17 sceneteract-agentic-affordances
+
+[16:33:05] Paper 18: DRIVE-Nav: Directional Reasoning
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2603-28691-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 error: Command '['.venv/bin/python', 'tools/fetch_s2.py', 'paper', '2603.28691']' timed out after 30 seconds
+    Created paper page: drive-nav-directional-reasoning
+    Committed: ingest: discovery paper rank-18 drive-nav-directional-reasoning
+
+[16:33:41] Paper 19: Language-Conditioned World Modeling
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2603-26741-pdf-arxiv-src
+    Querying Semantic Scholar...
+    S2 error: Command '['.venv/bin/python', 'tools/fetch_s2.py', 'paper', '2603.26741']' timed out after 30 seconds
+    Created paper page: language-conditioned-world-modeling
+    Committed: ingest: discovery paper rank-19 language-conditioned-world-modeling
+
+[16:34:14] Paper 20: OmniVLN: Omnidirectional 3D Perception
+    Preparing source...
+    Prepared: raw/tmp/papers/discovered-2603-17351-pdf-arxiv-src
+    Querying Semantic Scholar...
