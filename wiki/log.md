@@ -6,3 +6,4 @@
 ## [2026-05-02] /init: fan-in complete — 68 papers ingested
 ## [2026-05-02] ingest | spaact-spatially-activated-transition-learning
 ## [2026-05-02] ingest | world2minecraft-occupancy-driven-scene-construction
+## [2026-05-02] ingest | three-step-nav-hierarchical-global-local
