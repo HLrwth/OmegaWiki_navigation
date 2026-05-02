@@ -38,3 +38,5 @@ The agent does not need to know exact metric positions to navigate — it needs 
 - Merging topological maps across navigation sessions
 
 ## Key papers
+
+- [[think-global-act-local-dual-scale]] — DUET builds online topological maps for global action planning in VLN; coarse-scale graph encoding over all map nodes
