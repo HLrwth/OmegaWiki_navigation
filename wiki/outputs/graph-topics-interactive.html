@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VLN Knowledge Graph - Topic Clustered</title>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.css" rel="stylesheet" type="text/css" />
+    <style>
+        body { background: #1a1a1a; color: #e0e0e0; font-family: 'Segoe UI', sans-serif; margin: 0; overflow: hidden; height: 100vh; }
+        #network { width: 100%; height: 100%; }
+        #controls, #legend, #info, #stats { position: absolute; background: rgba(30,30,30,0.95); backdrop-filter: blur(10px); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); z-index: 100; box-shadow: 0 8px 32px rgba(31,38,135,0.37); font-size: 12px; }
+        #controls { top: 10px; left: 10px; max-width: 300px; }
+        #legend { top: 10px; right: 10px; max-width: 250px; max-height: 70vh; overflow-y: auto; }
+        #info { bottom: 10px; left: 10px; max-width: 300px; }
+        #stats { bottom: 10px; right: 10px; }
+        h3, h4 { color: #4ECDC4; margin: 0 0 10px 0; font-size: 12px; text-transform: uppercase; }
+        button { background: linear-gradient(135deg, #0066cc 0%, #004fa3 100%); color: white; border: 1px solid #0066cc; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; margin: 4px 2px; width: 100%; }
+        button:hover { background: linear-gradient(135deg, #0080ff 0%, #0066cc 100%); }
+        .legend-item { display: flex; align-items: center; margin-bottom: 8px; cursor: pointer; padding: 4px; border-radius: 4px; }
+        .legend-item:hover { background: rgba(255,255,255,0.1); }
+        .legend-color { width: 12px; height: 12px; border-radius: 2px; margin-right: 8px; }
+        .stat-item { display: flex; justify-content: space-between; margin: 3px 0; }
+        p { margin: 3px 0; line-height: 1.4; }
+    </style>
+</head>
+<body>
+    <div id="network"></div>
+    <div id="controls">
+        <h3>🎮 Controls</h3>
+        <button onclick="resetView()">↺ Reset View</button>
+        <button onclick="fitAll()">📍 Fit All</button>
+        <button onclick="toggleEdges()">↔ Toggle Edges</button>
+    </div>
+    <div id="legend">
+        <h3>📊 Topics</h3>
+        <div id="legend-content"></div>
+    </div>
+    <div id="info">
+        <h4>ℹ️ Node Info</h4>
+        <div id="node-info">Click on a paper to see details</div>
+    </div>
+    <div id="stats">
+        <h4>📈 Stats</h4>
+        <div class="stat-item"><span>Papers:</span> <span id="stat-nodes">0</span></div>
+        <div class="stat-item"><span>Edges:</span> <span id="stat-edges">0</span></div>
+        <div class="stat-item"><span>Topics:</span> <span id="stat-topics">0</span></div>
+    </div>
+
+    <script>
+        // Fetch graph data
+        fetch('/wiki/graph/edges.jsonl')
+            .then(response => response.text())
+            .then(text => {
+                const lines = text.trim().split('\n');
+                const edges = lines.map(l => JSON.parse(l));
+                initGraph(edges);
+            })
+            .catch(err => console.error('Error loading edges:', err));
+
+        function initGraph(edgesData) {
+            // Create nodes from edges
+            const nodeSet = new Set();
+            edgesData.forEach(e => {
+                nodeSet.add(e.from);
+                nodeSet.add(e.to);
+            });
+
+            // Create nodes array
+            const nodes = Array.from(nodeSet).map(id => ({
+                id: id,
+                label: id.substring(0, 20),
+                color: getTopicColor(id),
+                title: id
+            }));
+
+            // Create edges array
+            const edges = edgesData.map(e => ({
+                from: e.from,
+                to: e.to,
+                color: { color: getEdgeColor(e.type), opacity: 0.6 },
+                title: e.type,
+                arrows: 'to'
+            }));
+
+            const data = { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges) };
+            const options = {
+                physics: {
+                    enabled: true,
+                    forceAtlas2Based: {
+                        gravitationalConstant: -100,
+                        centralGravity: 0.005,
+                        springLength: 250,
+                        springConstant: 0.08
+                    },
+                    solver: 'forceAtlas2Based',
+                    timestep: 0.35,
+                    stabilization: { iterations: 200 }
+                },
+                nodes: { physics: true, shape: 'circle', font: { size: 11, color: '#fff' }, borderWidth: 2, shadow: true },
+                edges: { arrows: { to: { enabled: true, scaleFactor: 0.3 } }, smooth: { type: 'continuous' }, shadow: false }
+            };
+
+            const container = document.getElementById('network');
+            const network = new vis.Network(container, data, options);
+
+            // Update stats
+            document.getElementById('stat-nodes').textContent = nodes.length;
+            document.getElementById('stat-edges').textContent = edges.length;
+            document.getElementById('stat-topics').textContent = '11';
+
+            // Node selection
+            network.on('click', function(params) {
+                if (params.nodes.length > 0) {
+                    const nodeId = params.nodes[0];
+                    document.getElementById('node-info').textContent = nodeId;
+                }
+            });
+
+            // Controls
+            window.resetView = () => network.fit({ animation: { duration: 1000, easingFunction: 'easeInOutQuad' } });
+            window.fitAll = () => network.fit({ animation: { duration: 1500, easingFunction: 'easeInOutQuad' } });
+            window.toggleEdges = () => {
+                data.edges.clear();
+                if (data.edges.length === 0) edges.forEach(e => data.edges.add(e));
+            };
+
+            // Populate legend
+            const topics = { 'Foundation Models': '#FF6B6B', 'Scene Graphs': '#4ECDC4', 'LLM Reasoning': '#45B7D1', 'Zero-Shot': '#96CEB4', 'Topological/Mapping': '#FFEAA7', 'Multi-Robot': '#DDA15E', 'Benchmarks': '#BC6C25', 'Memory': '#C9ADA7', 'Manipulation': '#9D4EDD', 'Robustness': '#FF006E', 'Aerial': '#00F5FF' };
+            const legendContent = document.getElementById('legend-content');
+            Object.entries(topics).forEach(([topic, color]) => {
+                const div = document.createElement('div');
+                div.className = 'legend-item';
+                div.innerHTML = `<div class="legend-color" style="background:${color}"></div><span>${topic}</span>`;
+                legendContent.appendChild(div);
+            });
+
+            setTimeout(() => window.resetView(), 500);
+        }
+
+        function getTopicColor(nodeId) {
+            if (nodeId.includes('foundation') || nodeId.includes('vla') || nodeId.includes('gnm') || nodeId.includes('vint')) return '#FF6B6B';
+            if (nodeId.includes('scene-graph') || nodeId.includes('conceptgraph')) return '#4ECDC4';
+            if (nodeId.includes('llm') || nodeId.includes('navgpt') || nodeId.includes('sayplan')) return '#45B7D1';
+            if (nodeId.includes('zero-shot') || nodeId.includes('clip')) return '#96CEB4';
+            if (nodeId.includes('topological') || nodeId.includes('map')) return '#FFEAA7';
+            if (nodeId.includes('multi-robot')) return '#DDA15E';
+            if (nodeId.includes('benchmark') || nodeId.includes('dataset')) return '#BC6C25';
+            if (nodeId.includes('memory')) return '#C9ADA7';
+            if (nodeId.includes('manipulation')) return '#9D4EDD';
+            if (nodeId.includes('robust') || nodeId.includes('failure')) return '#FF006E';
+            if (nodeId.includes('drone') || nodeId.includes('aerial') || nodeId.includes('uav')) return '#00F5FF';
+            return '#999999';
+        }
+
+        function getEdgeColor(type) {
+            const colors = {
+                'extends': '#0066cc',
+                'inspired_by': '#00aa00',
+                'supports': '#ff9800',
+                'supersedes': '#f44336',
+                'derived_from': '#9c27b0',
+                'addresses_gap': '#00bcd4',
+                'contradicts': '#e91e63',
+                'tested_by': '#4caf50'
+            };
+            return colors[type] || '#999999';
+        }
+    </script>
+</body>
+</html>
