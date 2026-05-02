@@ -1,0 +1,244 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{#1}
+\csname url@rmstyle\endcsname
+\providecommand{\newblock}{\relax}
+\providecommand{\bibinfo}[2]{#2}
+\providecommand\BIBentrySTDinterwordspacing{\spaceskip=0pt\relax}
+\providecommand\BIBentryALTinterwordstretchfactor{4}
+\providecommand\BIBentryALTinterwordspacing{\spaceskip=\fontdimen2\font plus
+\BIBentryALTinterwordstretchfactor\fontdimen3\font minus \fontdimen4\font\relax}
+\providecommand\BIBforeignlanguage[2]{{%
+\expandafter\ifx\csname l@#1\endcsname\relax
+\typeout{** WARNING: IEEEtran.bst: No hyphenation pattern has been}%
+\typeout{** loaded for the language `#1'. Using the pattern for}%
+\typeout{** the default language instead.}%
+\else
+\language=\csname l@#1\endcsname
+\fi
+#2}}
+
+\bibitem{conceptfusion}
+K.~Jatavallabhula, A.~Kuwajerwala, Q.~Gu, M.~Omama, T.~Chen, S.~Li, G.~Iyer, S.~Saryazdi, N.~Keetha, A.~Tewari, J.~Tenenbaum, C.~{de Melo}, M.~Krishna, L.~Paull, F.~Shkurti, and A.~Torralba, ``Conceptfusion: Open-set multimodal 3d mapping,'' in \emph{RSS}, 2023.
+
+\bibitem{sarlin2022lamar}
+P.-E. Sarlin, M.~Dusmanu, J.~L. Sch{\"o}nberger, P.~Speciale, L.~Gruber, V.~Larsson, O.~Miksik, and M.~Pollefeys, ``Lamar: Benchmarking localization and mapping for augmented reality,'' in \emph{European Conference on Computer Vision}.\hskip 1em plus 0.5em minus 0.4em\relax Springer, 2022, pp. 686--704.
+
+\bibitem{wu2023daydreamer}
+P.~Wu, A.~Escontrela, D.~Hafner, P.~Abbeel, and K.~Goldberg, ``Daydreamer: World models for physical robot learning,'' in \emph{Conference on Robot Learning}.\hskip 1em plus 0.5em minus 0.4em\relax PMLR, 2023, pp. 2226--2240.
+
+\bibitem{ravichandran2022hierarchical}
+Z.~Ravichandran, L.~Peng, N.~Hughes, J.~D. Griffith, and L.~Carlone, ``Hierarchical representations and explicit memory: Learning effective navigation policies on 3d scene graphs using graph neural networks,'' in \emph{2022 International Conference on Robotics and Automation (ICRA)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2022, pp. 9272--9279.
+
+\bibitem{SPTM2018semi}
+N.~Savinov, A.~Dosovitskiy, and V.~Koltun, ``Semi-parametric topological memory for navigation,'' \emph{arXiv preprint arXiv:1803.00653}, 2018.
+
+\bibitem{shah2022lmnav}
+\BIBentryALTinterwordspacing
+D.~Shah, B.~Osinski, B.~Ichter, and S.~Levine, ``{LM}-nav: Robotic navigation with large pre-trained models of language, vision, and action,'' in \emph{6th Annual Conference on Robot Learning}, 2022. [Online]. Available: \url{https://openreview.net/forum?id=UW5A3SweAH}
+\BIBentrySTDinterwordspacing
+
+\bibitem{chen2019behavioral}
+K.~Chen, J.~P. de~Vicente, G.~Sepulveda, F.~Xia, A.~Soto, M.~Vazquez, and S.~Savarese, ``A behavioral approach to visual navigation with graph localization networks,'' in \emph{Proceedings of Robotics: Science and Systems}, FreiburgimBreisgau, Germany, June 2019.
+
+\bibitem{chaplot2020neural}
+D.~S. Chaplot, R.~Salakhutdinov, A.~Gupta, and S.~Gupta, ``Neural topological slam for visual navigation,'' in \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, 2020, pp. 12\,875--12\,884.
+
+\bibitem{li2020learning}
+Y.~Li and J.~Ko{\v{s}}ecka, ``Learning view and target invariant visual servoing for navigation,'' in \emph{2020 IEEE International Conference on Robotics and Automation (ICRA)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2020, pp. 658--664.
+
+\bibitem{meng2020scaling}
+X.~Meng, N.~Ratliff, Y.~Xiang, and D.~Fox, ``Scaling local control to large-scale topological navigation,'' in \emph{2020 IEEE International Conference on Robotics and Automation (ICRA)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2020, pp. 672--678.
+
+\bibitem{johns2011global}
+E.~Johns and G.-Z. Yang, ``Global localization in a dense continuous topological map,'' in \emph{2011 IEEE International Conference on Robotics and Automation}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2011, pp. 1032--1037.
+
+\bibitem{kirillov2023segment}
+A.~Kirillov, E.~Mintun, N.~Ravi, H.~Mao, C.~Rolland, L.~Gustafson, T.~Xiao, S.~Whitehead, A.~C. Berg, W.-Y. Lo, P.~Dollár, and R.~Girshick, ``Segment anything,'' 2023.
+
+\bibitem{radford2021learning}
+A.~Radford, J.~W. Kim, C.~Hallacy, A.~Ramesh, G.~Goh, S.~Agarwal, G.~Sastry, A.~Askell, P.~Mishkin, J.~Clark, \emph{et~al.}, ``Learning transferable visual models from natural language supervision,'' in \emph{International conference on machine learning}.\hskip 1em plus 0.5em minus 0.4em\relax PMLR, 2021, pp. 8748--8763.
+
+\bibitem{garg2021your}
+S.~Garg, T.~Fischer, and M.~Milford, ``Where is your place, visual place recognition?'' in \emph{Proceedings of the Thirtieth International Joint Conference on Artificial Intelligence (IJCAI-21)}.\hskip 1em plus 0.5em minus 0.4em\relax International Joint Conferences on Artificial Intelligence, 2021, pp. 4416--4425.
+
+\bibitem{murORB2}
+R.~Mur-Artal and J.~D. Tard\'os, ``{ORB-SLAM2}: an open-source {SLAM} system for monocular, stereo and {RGB-D} cameras,'' \emph{IEEE Transactions on Robotics}, vol.~33, no.~5, pp. 1255--1262, 2017.
+
+\bibitem{engel14eccv}
+J.~Engel, T.~Schöps, and D.~Cremers, ``{LSD-SLAM}: Large-scale direct monocular {SLAM},'' in \emph{European Conference on Computer Vision (ECCV)}, September 2014.
+
+\bibitem{schonberger2016structure}
+J.~L. Schonberger and J.-M. Frahm, ``Structure-from-motion revisited,'' in \emph{Proceedings of the IEEE conference on computer vision and pattern recognition}, 2016, pp. 4104--4113.
+
+\bibitem{dube2020segmap}
+R.~Dube, A.~Cramariuc, D.~Dugas, H.~Sommer, M.~Dymczyk, J.~Nieto, R.~Siegwart, and C.~Cadena, ``Segmap: Segment-based mapping and localization using data-driven descriptors,'' \emph{The International Journal of Robotics Research}, vol.~39, no. 2-3, pp. 339--355, 2020.
+
+\bibitem{FABMAP2010fab}
+M.~J. Cummins and P.~M. Newman, ``Fab-map: Appearance-based place recognition and mapping using a learned visual vocabulary model,'' in \emph{Proceedings of the 27th International Conference on Machine Learning (ICML-10)}, 2010, pp. 3--10.
+
+\bibitem{rosinol2021kimera}
+A.~Rosinol, A.~Violette, M.~Abate, N.~Hughes, Y.~Chang, J.~Shi, A.~Gupta, and L.~Carlone, ``Kimera: From slam to spatial perception with 3d dynamic scene graphs,'' \emph{The International Journal of Robotics Research}, vol.~40, no. 12-14, pp. 1510--1546, 2021.
+
+\bibitem{armeni20193d}
+I.~Armeni, Z.-Y. He, J.~Gwak, A.~R. Zamir, M.~Fischer, J.~Malik, and S.~Savarese, ``3d scene graph: A structure for unified semantics, 3d space, and camera,'' in \emph{Proceedings of the IEEE/CVF international conference on computer vision}, 2019, pp. 5664--5673.
+
+\bibitem{kim20193}
+U.-H. Kim, J.-M. Park, T.-J. Song, and J.-H. Kim, ``3-{D} scene graph: A sparse and semantic representation of physical environments for intelligent agents,'' \emph{IEEE transactions on cybernetics}, vol.~50, no.~12, pp. 4921--4933, 2019.
+
+\bibitem{gay2019visual}
+P.~Gay, J.~Stuart, and A.~Del~Bue, ``Visual graphs from motion (vgfm): Scene understanding with object geometry reasoning,'' in \emph{Computer Vision--ACCV 2018: 14th Asian Conference on Computer Vision, Perth, Australia, December 2--6, 2018, Revised Selected Papers, Part III 14}.\hskip 1em plus 0.5em minus 0.4em\relax Springer, 2019, pp. 330--346.
+
+\bibitem{PTAM2007}
+G.~Klein and D.~Murray, ``Parallel tracking and mapping for small ar workspaces,'' in \emph{2007 6th IEEE and ACM International Symposium on Mixed and Augmented Reality}, 2007, pp. 225--234.
+
+\bibitem{salas2013slam++}
+R.~F. Salas-Moreno, R.~A. Newcombe, H.~Strasdat, P.~H. Kelly, and A.~J. Davison, ``Slam++: Simultaneous localisation and mapping at the level of objects,'' in \emph{Proceedings of the IEEE conference on computer vision and pattern recognition}, 2013, pp. 1352--1359.
+
+\bibitem{QuadricSLAM2019}
+L.~Nicholson, M.~Milford, and N.~Sünderhauf, ``Quadricslam: Dual quadrics from object detections as landmarks in object-oriented slam,'' \emph{IEEE Robotics and Automation Letters}, 2019.
+
+\bibitem{anderson2018evaluation}
+P.~Anderson, A.~Chang, D.~S. Chaplot, A.~Dosovitskiy, S.~Gupta, V.~Koltun, J.~Kosecka, J.~Malik, R.~Mottaghi, M.~Savva, \emph{et~al.}, ``On evaluation of embodied navigation agents,'' \emph{arXiv preprint arXiv:1807.06757}, 2018.
+
+\bibitem{chen2018learning}
+\BIBentryALTinterwordspacing
+T.~Chen, S.~Gupta, and A.~Gupta, ``Learning exploration policies for navigation,'' in \emph{International Conference on Learning Representations}, 2019. [Online]. Available: \url{https://openreview.net/pdf?id=SyMWn05F7}
+\BIBentrySTDinterwordspacing
+
+\bibitem{wahid2021learning}
+A.~Wahid, A.~Stone, K.~Chen, B.~Ichter, and A.~Toshev, ``Learning object-conditioned exploration using distributed soft actor critic,'' in \emph{Conference on Robot Learning}.\hskip 1em plus 0.5em minus 0.4em\relax PMLR, 2021, pp. 1684--1695.
+
+\bibitem{bruce_sünderhauf_deepmind_london_deepmind_milford}
+\BIBentryALTinterwordspacing
+J.~Bruce, N.~Sünderhauf, P.~Deepmind, London, R.~Deepmind, and M.~Milford, \emph{Learning Deployable Navigation Policies at Kilometer Scale from a Single Traversal}. [Online]. Available: \url{http://proceedings.mlr.press/v87/bruce18a/bruce18a.pdf}
+\BIBentrySTDinterwordspacing
+
+\bibitem{lee2021generalizable}
+\BIBentryALTinterwordspacing
+Y.~Lee, A.~Szot, S.-H. Sun, and J.~J. Lim, ``Generalizable imitation learning from observation via inferring goal proximity,'' in \emph{Advances in Neural Information Processing Systems}, A.~Beygelzimer, Y.~Dauphin, P.~Liang, and J.~W. Vaughan, Eds., 2021. [Online]. Available: \url{https://openreview.net/forum?id=lp9foO8AFoD}
+\BIBentrySTDinterwordspacing
+
+\bibitem{pirlnav}
+\BIBentryALTinterwordspacing
+R.~Ramrakhya, D.~Batra, E.~Wijmans, and A.~Das, ``Pirlnav: Pretraining with imitation and rl finetuning for objectnav,'' \emph{2023 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, Jun 2023. [Online]. Available: \url{http://dx.doi.org/10.1109/CVPR52729.2023.01716}
+\BIBentrySTDinterwordspacing
+
+\bibitem{chen2023train}
+J.~Chen, G.~Li, S.~Kumar, B.~Ghanem, and F.~Yu, ``How to not train your dragon: Training-free embodied object goal navigation with semantic frontiers,'' 2023.
+
+\bibitem{TSGM}
+N.~Kim, O.~Kwon, H.~Yoo, Y.~Choi, J.~Park, and S.~Oh, ``{Topological Semantic Graph Memory for Image Goal Navigation},'' in \emph{CoRL}, 2022.
+
+\bibitem{shah2023vint}
+D.~Shah, A.~Sridhar, N.~Dashora, K.~Stachowicz, K.~Black, N.~Hirose, and S.~Levine, ``Vint: A large-scale, multi-task visual navigation backbone with cross-robot generalization,'' in \emph{7th Annual Conference on Robot Learning}, 2023.
+
+\bibitem{huang23vlmaps}
+C.~Huang, O.~Mees, A.~Zeng, and W.~Burgard, ``Visual language maps for robot navigation,'' in \emph{Proceedings of the IEEE International Conference on Robotics and Automation (ICRA)}, London, UK, 2023.
+
+\bibitem{conceptgraphs}
+Q.~Gu, A.~Kuwajerwala, S.~Morin, K.~Jatavallabhula, B.~Sen, A.~Agarwal, C.~Rivera, W.~Paul, K.~Ellis, R.~Chellappa, C.~Gan, C.~{de Melo}, J.~Tenenbaum, A.~Torralba, F.~Shkurti, and L.~Paull, ``Conceptgraphs: Open-vocabulary 3d scene graphs for perception and planning,'' in \emph{arXiv}, 2023.
+
+\bibitem{feng2021trajectory}
+S.~Feng, Z.~Wu, Y.~Zhao, and P.~A. Vela, ``Trajectory servoing: Image-based trajectory tracking using slam.'' \emph{CoRR}, 2021.
+
+\bibitem{bista2016appearance}
+S.~R. Bista, P.~R. Giordano, and F.~Chaumette, ``Appearance-based indoor navigation by ibvs using line segments,'' \emph{IEEE robotics and automation letters}, vol.~1, no.~1, pp. 423--430, 2016.
+
+\bibitem{mezouar2002path}
+Y.~Mezouar and F.~Chaumette, ``Path planning for robust image-based control,'' \emph{IEEE transactions on robotics and automation}, vol.~18, no.~4, pp. 534--549, 2002.
+
+\bibitem{hutchinson1996tutorial}
+S.~Hutchinson, G.~D. Hager, and P.~I. Corke, ``A tutorial on visual servo control,'' \emph{IEEE transactions on robotics and automation}, vol.~12, no.~5, pp. 651--670, 1996.
+
+\bibitem{cherubini2011visual}
+A.~Cherubini, F.~Chaumette, and G.~Oriolo, ``Visual servoing for path reaching with nonholonomic robots,'' \emph{Robotica}, vol.~29, no.~7, pp. 1037--1048, 2011.
+
+\bibitem{ahmadi2020visual}
+A.~Ahmadi, L.~Nardi, N.~Chebrolu, and C.~Stachniss, ``Visual servoing-based navigation for monitoring row-crop fields,'' in \emph{2020 IEEE International Conference on Robotics and Automation (ICRA)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2020, pp. 4920--4926.
+
+\bibitem{remazeilles20063d}
+A.~Remazeilles, F.~Chaumette, and P.~Gros, ``3d navigation based on a visual memory,'' in \emph{Proceedings 2006 IEEE International Conference on Robotics and Automation, 2006. ICRA 2006.}\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2006, pp. 2719--2725.
+
+\bibitem{diosi2011experimental}
+A.~Diosi, S.~Segvic, A.~Remazeilles, and F.~Chaumette, ``Experimental evaluation of autonomous driving based on visual memory and image-based visual servoing,'' \emph{IEEE Transactions on Intelligent Transportation Systems}, vol.~12, no.~3, pp. 870--883, 2011.
+
+\bibitem{blanc2005indoor}
+G.~Blanc, Y.~Mezouar, and P.~Martinet, ``Indoor navigation of a wheeled mobile robot along visual routes,'' in \emph{Proceedings of the 2005 IEEE international conference on robotics and automation}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2005, pp. 3354--3359.
+
+\bibitem{furgale2010visual}
+P.~Furgale and T.~D. Barfoot, ``Visual teach and repeat for long-range rover autonomy,'' \emph{Journal of field robotics}, vol.~27, no.~5, pp. 534--560, 2010.
+
+\bibitem{vsegvic2009mapping}
+S.~{\v{S}}egvi{\'c}, A.~Remazeilles, A.~Diosi, and F.~Chaumette, ``A mapping and localization framework for scalable appearance-based navigation,'' \emph{Computer Vision and Image Understanding}, vol. 113, no.~2, pp. 172--187, 2009.
+
+\bibitem{zhang2009robust}
+A.~M. Zhang and L.~Kleeman, ``Robust appearance based visual route following for navigation in large-scale outdoor environments,'' \emph{The International Journal of Robotics Research}, vol.~28, no.~3, pp. 331--356, 2009.
+
+\bibitem{dall2021fast}
+D.~Dall’Osto, T.~Fischer, and M.~Milford, ``Fast and robust bio-inspired teach and repeat navigation,'' in \emph{2021 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2021, pp. 500--507.
+
+\bibitem{mattamala2022efficient}
+M.~Mattamala, N.~Chebrolu, and M.~Fallon, ``An efficient locally reactive controller for safe navigation in visual teach and repeat missions,'' \emph{IEEE Robotics and Automation Letters}, vol.~7, no.~2, pp. 2353--2360, 2022.
+
+\bibitem{krajnik2018navigation}
+T.~Krajn{\'\i}k, F.~Majer, L.~Halodov{\'a}, and T.~Vintr, ``Navigation without localisation: reliable teach and repeat based on the convergence theorem,'' in \emph{2018 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2018, pp. 1657--1664.
+
+\bibitem{halodova2019predictive}
+L.~Halodov{\'a}, E.~Dvo{\v{r}}r{\'a}kov{\'a}, F.~Majer, T.~Vintr, O.~M. Mozos, F.~Dayoub, and T.~Krajn{\'\i}k, ``Predictive and adaptive maps for long-term visual navigation in changing environments,'' in \emph{2019 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2019, pp. 7033--7039.
+
+\bibitem{do2019high}
+T.~Do, L.~C. Carrillo-Arce, and S.~I. Roumeliotis, ``High-speed autonomous quadrotor navigation through visual and inertial paths,'' \emph{The International Journal of Robotics Research}, vol.~38, no.~4, pp. 486--504, 2019.
+
+\bibitem{krajnik2017image}
+T.~Krajn{\'\i}k, P.~Crist{\'o}foris, K.~Kusumam, P.~Neubert, and T.~Duckett, ``Image features for visual teach-and-repeat navigation in changing environments,'' \emph{Robotics and Autonomous Systems}, vol.~88, pp. 127--141, 2017.
+
+\bibitem{caron2021emerging}
+M.~Caron, H.~Touvron, I.~Misra, H.~J{\'e}gou, J.~Mairal, P.~Bojanowski, and A.~Joulin, ``Emerging properties in self-supervised vision transformers,'' in \emph{Proceedings of the IEEE/CVF international conference on computer vision}, 2021, pp. 9650--9660.
+
+\bibitem{oquab2023dinov2}
+M.~Oquab, T.~Darcet, T.~Moutakanni, H.~Vo, M.~Szafraniec, V.~Khalidov, P.~Fernandez, D.~Haziza, F.~Massa, A.~El-Nouby, \emph{et~al.}, ``Dinov2: Learning robust visual features without supervision,'' \emph{arXiv preprint arXiv:2304.07193}, 2023.
+
+\bibitem{maalouf2023follow}
+A.~Maalouf, N.~Jadhav, K.~M. Jatavallabhula, M.~Chahine, D.~M. Vogt, R.~J. Wood, A.~Torralba, and D.~Rus, ``Follow anything: Open-set detection, tracking, and following in real-time,'' \emph{arXiv preprint arXiv:2308.05737}, 2023.
+
+\bibitem{keetha2023anyloc}
+N.~Keetha, A.~Mishra, J.~Karhade, K.~M. Jatavallabhula, S.~Scherer, M.~Krishna, and S.~Garg, ``Anyloc: Towards universal visual place recognition,'' \emph{arXiv preprint arXiv:2308.00688}, 2023.
+
+\bibitem{kipf2016semi}
+T.~N. Kipf and M.~Welling, ``Semi-supervised classification with graph convolutional networks,'' \emph{arXiv preprint arXiv:1609.02907}, 2016.
+
+\bibitem{wasserman2023last}
+J.~Wasserman, K.~Yadav, G.~Chowdhary, A.~Gupta, and U.~Jain, ``Last-mile embodied visual navigation,'' in \emph{Conference on Robot Learning}.\hskip 1em plus 0.5em minus 0.4em\relax PMLR, 2023, pp. 666--678.
+
+\bibitem{wang2022towards}
+H.~Wang, W.~Liang, L.~V. Gool, and W.~Wang, ``Towards versatile embodied navigation,'' \emph{Advances in Neural Information Processing Systems}, vol.~35, pp. 36\,858--36\,874, 2022.
+
+\bibitem{xiazamirhe2018gibsonenv}
+F.~Xia, A.~R.~Zamir, Z.-Y. He, A.~Sax, J.~Malik, and S.~Savarese, ``Gibson env: real-world perception for embodied agents,'' in \emph{Computer Vision and Pattern Recognition (CVPR), 2018 IEEE Conference on}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2018.
+
+\bibitem{arren_glover_2014_4590133}
+\BIBentryALTinterwordspacing
+A.~Glover, ``Day and night, left and right,'' Mar. 2014. [Online]. Available: \url{https://doi.org/10.5281/zenodo.4590133}
+\BIBentrySTDinterwordspacing
+
+\bibitem{garg2021seqnet}
+S.~Garg and M.~Milford, ``Seqnet: Learning descriptors for sequence-based hierarchical place recognition,'' \emph{IEEE Robotics and Automation Letters}, vol.~6, no.~3, pp. 4305--4312, 2021.
+
+\bibitem{zhang2014panocontext}
+Y.~Zhang, S.~Song, P.~Tan, and J.~Xiao, ``Panocontext: A whole-room 3d context model for panoramic scene understanding,'' in \emph{Computer Vision--ECCV 2014: 13th European Conference, Zurich, Switzerland, September 6-12, 2014, Proceedings, Part VI 13}.\hskip 1em plus 0.5em minus 0.4em\relax Springer, 2014, pp. 668--686.
+
+\bibitem{zou2018layoutnet}
+C.~Zou, A.~Colburn, Q.~Shan, and D.~Hoiem, ``Layoutnet: Reconstructing the 3d room layout from a single rgb image,'' in \emph{Proceedings of the IEEE conference on computer vision and pattern recognition}, 2018, pp. 2051--2059.
+
+\bibitem{savva2019habitat}
+M.~Savva, A.~Kadian, O.~Maksymets, Y.~Zhao, E.~Wijmans, B.~Jain, J.~Straub, J.~Liu, V.~Koltun, J.~Malik, \emph{et~al.}, ``Habitat: A platform for embodied ai research,'' in \emph{Proceedings of the IEEE/CVF international conference on computer vision}, 2019, pp. 9339--9347.
+
+\bibitem{lindenberger2023lightglue}
+P.~Lindenberger, P.-E. Sarlin, and M.~Pollefeys, ``{LightGlue: Local Feature Matching at Light Speed},'' in \emph{ICCV}, 2023.
+
+\bibitem{rana2023sayplan}
+\BIBentryALTinterwordspacing
+K.~Rana, J.~Haviland, S.~Garg, J.~Abou-Chakra, I.~Reid, and N.~Suenderhauf, ``Sayplan: Grounding large language models using 3d scene graphs for scalable task planning,'' in \emph{7th Annual Conference on Robot Learning}, 2023. [Online]. Available: \url{https://openreview.net/forum?id=wMpOMO0Ss7a}
+\BIBentrySTDinterwordspacing
+
+\end{thebibliography}
