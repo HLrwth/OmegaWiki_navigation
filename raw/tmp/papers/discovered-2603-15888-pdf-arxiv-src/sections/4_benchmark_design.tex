@@ -1,0 +1,144 @@
+\section{Benchmark Design}
+\label{sec:benchmark-design}
+
+In order to focus on the ability of models to adapt plans as new visual information becomes available during execution, skills such as navigation and grasping are deliberately excluded, as benchmarks that emphasize navigation or manipulation can make it difficult to disentangle high-level reasoning failures from low-level control errors, as seen in embodied evaluations derived from ALFRED \cite{ALFRED20}, BEHAVIOR-1K \cite{li2024behavior1k}, and AI2-THOR-based tasks \cite{ai2thor}. Consistent with the capability-focused evaluation principles discussed in \autoref{sec:introduction} \cite{embodiedaisurvey, authoreaSurvey}, \benchmark adopts a controlled simulation based design that targets interactive planning while minimizing confounding factors from navigation and low-level control.
+
+\benchmark was built on AI2-THOR, an open source, mature simulation environment widely used in embodied AI research \cite{ai2thor}. \benchmark uses three of AI2-THOR's scene types: \textbf{Kitchens} (for cooking and organization tasks), \textbf{Living Rooms} (for simple interaction tasks), and \textbf{Bathrooms} (for cleaning tasks). For the purposes of the \benchmark benchmark, a higher-level action abstraction layer was added, simplifying several elements for the agent so that the focus remains on visually grounded interactive planning and not motor control.
+
+In AI2-THOR, to interact with an object (e.g., PUT or OPEN), an agent must navigate to the object and identify a position relative to it from which the action can be executed. For example, when opening a fridge, the agent can be neither too close nor too far from the door. \benchmark simplifies this by automatically placing the agent in a position from which it can interact with the object, including setting whether the agent is crouched or upright. In this way, we remove navigation entirely by placing the agent directly in front of the relevant object, ensuring that errors reflect planning difficulties. For all object interactions, however, we still require that the object be within the agent's field of view before any interaction can occur. A \texttt{"FIND {object}"} action was also added, which positions the object within the agent's field of view, eliminating the need for visual search and navigation while still requiring the agent to interpret what it sees and update its plan accordingly.
+
+The sizes of containers and objects in the AI2-THOR environment vary, meaning that not every container will fit an object of a particular type. For example, a Bowl may fit in only a subset of the available Cabinets. This has been abstracted in the simulation environment so that the agent does not need to determine which container of a particular type to employ. When the agent requests an "OPEN Drawer" or "PUT Drawer" action, \benchmark automatically selects a drawer that fits the object. Likewise, when the agent performs a "PUT CounterTop" whilst holding an item, \benchmark selects a CounterTop that has sufficient space for the held item, removing low-level affordance reasoning that is not central to the benchmark's goals and keeping the evaluation focused on interactive planning.
+
+\subsection{Tasks}
+\label{subsec:tasks}
+
+A Task in \benchmark is defined by a high-level instruction such as "\textit{Make a slice of toast and serve it on a plate}." For each Task instruction, we generated variations by changing the initialization of Scene objects. See \autoref{tab:1-task-variations} for a list of Task instruction types and their associated variations. Because of these variations, the steps the agent must take to complete the Task vary, and a single instruction can branch into multiple execution paths depending on what the agent observes during the episode. \autoref{fig:coffee-plans} in the appendix illustrates how these variations cause a single Task instruction to diverge into different action plans, creating controlled conditional branches.
+
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.2cm}|c|c|>{\raggedright\arraybackslash}X|}
+\hline
+\multicolumn{1}{|c|}{\normalsize\textbf{Task Type}} & {\normalsize\textbf{Scene Type}} & {\normalsize\textbf{\# Tasks}} & \multicolumn{1}{c|}{\normalsize\textbf{Task Variations}} \\
+\hline
+
+``Consume coffee from a mug, then wash and store the mug'' & Kitchen & 9 &
+\vspace{-6pt}
+\begin{itemize}[nosep, leftmargin=*]
+  \item Vary whether the mug is clean or dirty
+  \item Vary the initial fill state of the mug (empty, has coffee)
+\end{itemize}
+\vspace{-6pt} \\
+\hline
+
+``Microwave a potato and serve it in a bowl'' & Kitchen & 6 &
+\vspace{-6pt}
+\begin{itemize}[nosep, leftmargin=*]
+  \item Requires a bowl to serve
+  \item Vary whether the bowl is dirty
+\end{itemize}
+\vspace{-6pt} \\
+\hline
+
+``Cook an egg in a pan and serve it on a plate'' & Kitchen & 12 &
+\vspace{-6pt}
+\begin{itemize}[nosep, leftmargin=*]
+  \item Requires a pan to cook and a plate to serve
+  \item Vary whether the pan and plate are dirty/clean
+\end{itemize}
+\vspace{-6pt} \\
+\hline
+
+``Make a slice of toast and serve it on a plate'' & Kitchen & 6 &
+\vspace{-6pt}
+\begin{itemize}[nosep, leftmargin=*]
+  \item Vary whether the plate is clean or dirty
+\end{itemize}
+\vspace{-6pt} \\
+\hline
+
+``Fry a potato slice and serve it on a plate'' & Kitchen & 12 &
+\vspace{-6pt}
+\begin{itemize}[nosep, leftmargin=*]
+  \item Vary whether some or all items are clean or dirty
+\end{itemize}
+\vspace{-6pt} \\
+\hline
+
+``Put away the \{Food\}'' & Kitchen & 3 &
+\vspace{-6pt}
+\begin{itemize}[nosep, leftmargin=*]
+  \item Vary which items are clean/dirty
+\end{itemize}
+\vspace{-6pt} \\
+\hline
+
+``Put away the \{Dishes\}'' & Kitchen & 15 & \\
+\hline
+
+``Put away the \{Silverware\}'' & Kitchen & 3 & \\
+\hline
+
+``Slice the \{Lettuce / Apple / Tomato\} and put a piece in the \{Plate / Bowl / Pan / Pot\}'' & Kitchen & 27 &
+\vspace{-6pt}
+\begin{itemize}[nosep, leftmargin=*]
+  \item Vary which dishes are clean/dirty
+\end{itemize}
+\vspace{-6pt} \\
+\hline
+
+``Clear the dining table and set it with a mug of coffee and a slice of toast'' & Kitchen & 9 &
+\vspace{-6pt}
+\begin{itemize}[nosep, leftmargin=*]
+  \item Vary whether the mug is dirty
+  \item Vary whether the mug is empty or contains coffee
+\end{itemize}
+\vspace{-6pt} \\
+\hline
+
+``Clean the mirror'' & Bathroom & 3 & \\
+\hline
+
+``Turn on the television'' & Living Room & 3 & \\
+\hline
+
+\end{tabularx}
+\caption{Twelve Task types are included in the \benchmark{} benchmark. The \textit{\# Tasks} column indicates the number of task instances in the 108-task test set for each type. In addition to the task-specific variations, object locations were randomized for all Task types, including the contents of the SinkBasin for Kitchen scenes.}
+\label{tab:1-task-variations}
+\end{table}
+
+
+To create meaningful variations, we designed each Task and its variations so that the required action sequence diverges based on visual observations made during execution, ensuring that interactive plan adaptation is necessary for success. For example, in \autoref{fig:2-assumptions-change-as-agent-discovers-environment} (left panel), the agent forms an initial plan for "\textit{Consume coffee from a mug, then wash and store the mug}" that includes finding the mug and then putting it in the CoffeeMaker. However, upon observing that the Mug is dirty, it must alter the plan to include washing the Mug first (center panel). Subsequently, the agent observes that the SinkBasin contains other objects, and it must further alter its plan to remove items from the SinkBasin before washing the Mug (right panel).
+
+Concretely, at each turn the model produces a complete action sequence covering all remaining steps, but only the first action in that sequence is executed. After execution, the agent receives updated images and minimal success/failure feedback, and the previous plan is carried forward for re-evaluation. This loop ensures that the model must continuously reconcile its plan with what it actually observes, rather than committing to a fixed sequence up front. Full details of the observation space and prompt structure are provided in \autoref{apdx:observation-space}.
+
+By requiring the agent to revise its plan dynamically during execution, the benchmark ensures that the agent must ground its planning in the visual environment. \autoref{fig:6-baseline-vs-detailed-errors} shows that even with detailed feedback on why actions fail, the agent's performance drops dramatically if it does not have access to visual observations. Prior work on derived text only abstractions of embodied benchmarks, most notably ALFWorld \cite{ALFWorld20} for ALFRED \cite{ALFRED20}, shows that agents achieve high success rates in the text only environment but experience severe degradation when transferred to the embodied setting. More broadly, reducing control complexity consistently improves performance across embodied settings: hierarchical skill decompositions substantially outperform flat policies in physics-based manipulation \cite{szot2021habitat}, and oracle stopping conditions boost success in vision-and-language navigation \cite{anderson2018vln}, further underscoring how dependent current agents remain on simplified action abstractions.
+
+
+\subsection{Evaluation Metrics}
+\label{subsec:evaluation-metrics}
+
+A Task is considered to have been completed by the Agent when all task specific goals have been met. For example, the \textit{Coffee has been drunk, the Mug is clean, and the Mug has been placed in a cabinet}. See \autoref{tab:task-specific-goals} for all task specific goals. Additionally, for the kitchen scene, the benchmark requires that the world be left in a reasonable state (i.e., the Refrigerator is not open and the Faucet is not running), mirroring cleanup constraints used in prior embodied benchmarks \cite{ALFRED20, ai2thor}.
+
+These metrics are designed to evaluate visually grounded interactive planning: the agent must not only achieve the final goals but must do so by adapting its plan based on visual observations made during execution. Because different scene variations require different action sequences, success reflects the agent's ability to detect visually observable state, maintain internal task progress, and revise its plan accordingly.
+
+
+\subsection{Termination Conditions}
+\label{subsec:termination-conditions}
+
+Determining when to terminate a test is not straightforward. Agents should be given adequate opportunity to solve a Task, yet time and compute cycles should not be wasted when the Agent is floundering. The easiest Tasks can be completed in only four steps, but in some cases the Agent may take over 100 steps to reach the goal state, a pattern also observed in long-horizon embodied evaluations such as ALFRED and BEHAVIOR-1K \cite{ALFRED20, li2024behavior1k}.
+
+For \benchmark, testing for a Task is terminated under the following conditions, balancing exploration with practical compute limits:
+
+\begin{enumerate}
+    \item All goals are met.
+    \item The Agent attempts ten undoable actions in a row.
+    \item The Agent repeats the same action or sequence of actions more than eight times.
+    \item The Agent exceeds the maximum allowed number of steps (soft or hard limits).
+\end{enumerate}
+
+On the last point, the benchmark imposes soft and hard maxima on the total number of steps that an Agent is allowed to use. The soft limit is 1.5x the number of steps in the known solution created by the plan generator (see the Benchmark Generation section in \ref{apdx:benchmark-generation}), with a minimum of 15 steps. The hard limit is 2x the number of steps, with a minimum of 20 steps. When the Agent reaches the soft limit, it is allowed to continue as long as it has interacted with an object that was not employed by it in the previous ten steps or has completed a new subgoal, until it reaches the hard limit. This novelty check allows an Agent to continue if it is trying new actions but helps terminate agents that have become stuck.
+
+We chose these termination thresholds empirically by examining Agent trajectories. It remains possible that an Agent might eventually reach its goals given additional steps, but we believe the current approach keeps a reasonable balance between allowing recovery from errors and preventing unbounded exploration.  These conditions also ensure that evaluation remains focused on interactive planning: agents are given enough room to revise their plans in response to new visual information, but not so much freedom that uncontrolled exploration obscures whether plan adaptation is occurring.

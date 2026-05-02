@@ -24,3 +24,4 @@
 ## [2026-05-02] ingest | language-conditioned-world-modeling
 ## [2026-05-02] ingest | omnivln-omnidirectional-3d-perception
 ## [2026-05-02] ingest | agentvln-agentic-vln
+## [2026-05-02] ingest | asgardbench-interactive-planning

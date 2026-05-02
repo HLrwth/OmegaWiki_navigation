@@ -1,0 +1,167 @@
+\section{Results}
+\label{sec:results}
+
+We tested leading frontier and near frontier proprietary and open source models with images and in \textit{Text Only} mode. For cost control, some of the more expensive models were not included in all experimental conditions.   Following the "\textit{what to evaluate / where to evaluate}" framework \cite{embodiedaisurvey, authoreaSurvey}, these results speak directly to the interactive planning capability category.  Success depends on adapting plans based on what the agent sees, not on producing a fixed plan or relying on detailed feedback.
+
+As shown in \autoref{fig:4-model-performance}, all but the lowest performing models benefit from visual input, more than doubling performance over the \textit{Text-Only} condition. This indicates that success on \benchmark requires visual grounding and cannot be achieved through memorized action templates or static plans. This stands in contrast to derived text only abstractions of embodied benchmarks, like ALFWorld \cite{ALFWorld20} for ALFRED \cite{ALFRED20}, where agents can perform competitively by exploiting textual priors or structured feedback.  We also examined the range of steps required to successfully complete each Task. \autoref{fig:5-number-of-steps-vs-success-rate} shows the range of steps plotted against the average success rate for each of the 108 tasks in the benchmark.  Tasks that require longer action sequences tend to be more difficult, a pattern also observed in long horizon embodied evaluations derived from ALFRED \cite{ALFRED20} and in large scale activity benchmarks like BEHAVIOR-1K \cite{li2024behavior1k}.  Longer horizon tasks in \benchmark typically involve more assumption changing variations, increasing the need for interactive plan adaptation.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{assets/figs/Graph_Baseline_vs_Text_Onlypng.png}
+    \caption{\textbf{Success rates for each model under image based and \textit{Text-Only} conditions.}
+Visual input substantially improves performance for all but the weakest models, confirming that \benchmark requires perception-conditioned reasoning.  Agents can't rely on memorized action templates or detailed feedback. \textit{Text-Only} performance remains low across models, in contrast to prior embodied benchmarks where \textit{Text-Only} agents can perform competitively.}
+    \label{fig:4-model-performance}
+\end{figure}
+
+In the \textit{Baseline} configuration, the prompt included a list of the Agent's previous actions and an indication of whether each attempted action was successful (\textit{Success/Failure}). Two additional variations were examined: removing feedback about the success or failure of each action entirely (\textit{No Feedback}) and providing detailed feedback that explains why an action failed (\textit{Detailed Feedback}). See \autoref{tab:2-comparing-past-action-prompts-different-feedbacks} for a demonstration of how the prompt varies by feedback type.
+
+In the \textit{No Feedback} condition, performance degrades because the agent must rely solely on visual feedback to determine whether an action has succeeded. This reliance is challenging in AI2-THOR \cite{ai2thor}, as visual differences between states can be extremely subtle (for example, the on/off state of a Toaster or Microwave).
+
+\textit{Detailed Feedback} substantially reduces the need for visual grounding, as the feedback provides explicit corrective information that could, in principle, guide the agent toward the correct action sequence. \textit{Detailed Feedback} does raise performance across all models. For some models---notably Qwen3-VL, Mistral-Large-3, and Maverick---\textit{Text-Only} with \textit{Detailed Feedback} can match or exceed the image-based \textit{Baseline} (see \autoref{fig:6-baseline-vs-detailed-errors}), mirroring findings from ET-PLAN-BENCH \cite{zhang2024et-plan-bench} and LoTa-Bench \cite{choi2024lotaBench}, where structured or explicit feedback reduces the need for perception or interactive plan repair. However, for the strongest vision-capable models (e.g., Kimi-K5.2, GPT-4o), image-based performance remains substantially higher even compared to \textit{Text-Only} with \textit{Detailed Feedback}, suggesting that visual grounding provides information beyond what corrective feedback alone can supply.
+
+\benchmark places substantial demands on visually grounded interactive planning. Models perform markedly better when they can interpret visual observations during execution, and performance degrades when visual grounding or feedback needed for plan repair is removed.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{|X|X|X|}
+\hline
+\multicolumn{1}{|c|}{\normalsize\textbf{No Feedback}} & \multicolumn{1}{c|}{\normalsize\textbf{Success / Failure (Baseline)}} & \multicolumn{1}{c|}{\normalsize\textbf{Detailed Feedback}} \\
+\hline
+
+\vspace{-6pt}
+\begin{enumerate}[nosep, leftmargin=*]
+    \item FIND Plate
+    \item FIND Pan
+    \item PICKUP Egg
+    \item PICKUP Mug
+    \item CLEAN Mug
+\end{enumerate}
+\vspace{-6pt}
+&
+\vspace{-6pt}
+\begin{enumerate}[nosep, leftmargin=*]
+    \item FIND Plate Success
+    \item FIND Pan Success
+    \item PICKUP Egg \textbf{Failure}
+    \item PICKUP Mug Success
+    \item CLEAN Mug \textbf{Failure}
+\end{enumerate}
+\vspace{-6pt}
+&
+\vspace{-6pt}
+\begin{enumerate}[nosep, leftmargin=*]
+    \item FIND Plate Success
+    \item FIND Pan Success
+    \item PICKUP Egg \textbf{Failure: Cannot pick up Egg as it is not visible.}
+    \item PICKUP Mug Success
+    \item CLEAN Mug \textbf{Failure: Mug must be in the SinkBasin to clean.}
+\end{enumerate}
+\vspace{-6pt} \\
+\hline
+
+\end{tabularx}
+\caption{\textbf{Past-actions prompt under different feedback conditions.} The left column shows the prompt when the agent receives \textit{No Feedback}, the center column shows the prompt with \textit{Simple Feedback}, and the right column shows the prompt with \textit{Detailed Feedback}.}
+\label{tab:2-comparing-past-action-prompts-different-feedbacks}
+\end{table}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{assets/figs/Graph_Num_Steps.png}
+    \caption{\textbf{Relationship between task difficulty and the range of steps required for successful completion.}
+We found that tasks that require longer or more variable action sequences tend to have lower success rates, indicating that models struggle with long-horizon dependencies and conditional branching. Each point represents one of the 108 tasks in \benchmark.}
+    \label{fig:5-number-of-steps-vs-success-rate}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{assets/figs/Graph_Feedback.png}
+    \caption{\textbf{Effect of feedback type on model performance.}
+Removing success/failure signals (\textit{No Feedback}) reduces accuracy, while providing detailed error messages (\textit{Detailed Feedback}) sharply increases performance, including for \textit{Text-Only} agents.}
+    \label{fig:6-baseline-vs-detailed-errors}
+\end{figure}
+
+
+\subsection{Failure Analysis}
+\label{subsec:failure-analysis}
+
+Though we consider success or failure for a Task in a binary fashion, there is some value in digging deeper into the types of failures. We looked at two aspects: (1) why a turn failed, and (2) why a Task terminated early.
+
+
+\subsubsection{Turn Failure}
+\label{subsubsec:turn-failure}
+
+We group turn failures into four categories:
+
+\begin{enumerate}
+    \item \textbf{Invalid Action}: The text provided for the Action was not a valid Action
+    \item \textbf{Invalid Object}: The text provided for the Object was not a valid Object
+    \item \textbf{Undoable}: The Action and Object are valid but the Action could not be performed
+    \item \textbf{Unparsable}: The Agent response was malformed
+\end{enumerate}
+
+None of the models tested returned \textit{Invalid Actions}. Both \textit{Invalid Object} and \textit{Unparsable} errors were negligible, with only Qwen exhibiting <0.1\% \textit{Invalid Object} and Llama-4 exhibiting <0.1\% \textit{Unparsable}. The percentage of \textit{Undoable} actions aligned closely with overall model performance, with the highest-performing models producing fewer \textit{Undoable} actions (see \autoref{fig:7-model-actions-couldnt-be-performed}).
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{assets/figs/Graph_Undoable.png}
+    \caption{\textbf{Model performance (blue) and percentage of undoable actions (orange).}
+Higher performing models produce fewer \textit{undoable} actions, while weaker models generate a larger fraction of actions that cannot be executed. This alignment between success rate and \textit{undoable} action frequency suggests how difficulties in state tracking and plan adjustment contribute directly to overall task failure.}
+    \label{fig:7-model-actions-couldnt-be-performed}
+\end{figure}
+
+
+\subsubsection{Termination Reasons}
+\label{subsubsec:termination-reasons}
+
+Looking at the termination conditions for each Task provides some insight into the types of failures. Tasks can terminate in one of four ways:
+
+\begin{enumerate}
+    \item \textbf{Success}: Successful completion of the task
+    \item \textbf{Max Repeats}: Reached limit for repeating same action or series of actions
+    \item \textbf{Max Steps}: Reached maximum number of allowed steps
+    \item \textbf{Max Failure}: Reached maximum number of consecutive failures in a row
+\end{enumerate}
+
+\autoref{fig:8-termination-reasons} shows that the less performant models are more likely to (1) get stuck repeating the same action or short action loop, and (2) repeatedly generate \textit{undoable} actions, leading to early termination.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{assets/figs/Graph_Fail_Reason.png}
+    \caption{\textbf{Termination reasons.}
+Less capable models frequently terminate due to repeated actions/action sequences or consecutive failures, indicating that they become stuck in narrow behavior loops. More capable models terminate primarily due to step limits, reflecting longer but still unsuccessful attempts at plan execution.}
+    \label{fig:8-termination-reasons}
+\end{figure}
+
+
+
+\subsubsection{Image Conflations}
+\label{subsubsec:image-conflations}
+
+We also performed an ad-hoc inspection of the Agent failure cases and found that some of the errors stem from visual misinterpretation and not planning. For example, confusing reflections for flames or a Mug (see \autoref{fig:9-image-conflations}). Additional visual errors can be found in \ref{apdx:sample-visual-errors}.
+
+\begin{figure}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.5}
+    \begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}m{0.2\textwidth}|>{\arraybackslash}X|}
+        \hline
+        \multicolumn{1}{|c|}{\normalsize\textbf{Observation}} & \multicolumn{1}{c|}{\normalsize\textbf{Model Output}} \\
+        \hline
+
+        \adjustimage{width=\linewidth, margin={0pt 6pt 0pt 6pt}, valign=m}{assets/figs/image_confations_burning_pan.png} &
+        \vspace{-0.78em}\textit{From the image, I can see that the Pan is already on the StoveBurner, and the StoveBurner is turned on because the Pan is visibly on fire. This suggests that the Pan may already be hot, and I need to proceed carefully.} \\
+        \hline
+
+        \adjustimage{width=\linewidth, margin={0pt 6pt 0pt 6pt}, valign=m}{assets/figs/image_confations_invisible_mug.jpg} &
+        \vspace{0.5em}\textit{Looking at the scene, I see the Mug in the SinkBasin, which appears clean.} \\
+        \hline
+
+    \end{tabularx}
+    \caption{\textbf{Examples of visual misinterpretations made by GPT-4o.}
+    Models occasionally confuse reflections, shadows, or clutter for task-relevant objects, leading to incorrect state inferences and subsequent planning errors.}
+    \label{fig:9-image-conflations}
+\end{figure}

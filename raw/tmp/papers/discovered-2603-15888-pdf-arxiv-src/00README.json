@@ -1,0 +1,29 @@
+{
+   "sources" : [
+      {
+         "usage" : "toplevel",
+         "filename" : "main.tex"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "assets/fonts/OpenDyslexic-Bold.otf"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "assets/fonts/OpenDyslexic-BoldItalic.otf"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "assets/fonts/OpenDyslexic-Italic.otf"
+      },
+      {
+         "usage" : "ignore",
+         "filename" : "assets/fonts/OpenDyslexic-Regular.otf"
+      }
+   ],
+   "spec_version" : 1,
+   "texlive_version" : "2025",
+   "process" : {
+      "compiler" : "xelatex"
+   }
+}

@@ -1,0 +1,72 @@
+% preamble.tex - packages & macros
+
+\usepackage{asgard_theme}
+
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[export]{adjustbox}
+\usepackage{xspace}
+
+\usepackage{fvextra}
+
+\usepackage[margin=1in]{geometry}
+
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{caption}
+\usepackage{longtable}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+
+\usepackage{amsmath, amssymb}
+
+\usepackage{enumitem}
+\usepackage{float}
+
+\setlist{nosep}
+
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalize]{cleveref}
+\usepackage{authblk}
+\usepackage{etoolbox}
+
+% Reduce whitespace above title
+\makeatletter
+\patchcmd{\@maketitle}{\null\vskip 2em}{\vskip -0.5em}{}{}
+\makeatother
+
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{0.9em}{0.4em}
+\titlespacing*{\subsection}{0pt}{0.7em}{0.3em}
+\titlespacing*{\subsubsection}{0pt}{0.6em}{0.2em}
+
+\newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\andrea}[1]{\textcolor{blue}{[ANDREA: #1]}}
+\newcommand{\benchmark}{AsgardBench\xspace}
+
+
+% -----
+
+\newif\ifdraftdyslexic
+% \draftdyslexictrue
+\draftdyslexicfalse
+
+\ifdraftdyslexic
+  \usepackage{fontspec}
+  \setmainfont{OpenDyslexic}[
+    Path = assets/fonts/,
+    Extension = .otf,
+    UprightFont = *-Regular,
+    BoldFont = *-Bold,
+    ItalicFont = *-Italic,
+    BoldItalicFont = *-BoldItalic
+  ]
+\fi

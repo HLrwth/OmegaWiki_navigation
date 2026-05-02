@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+
+\input{preamble}
+
+\title{AsgardBench: Interactive Planning}
+\author{Andrea Tupini}
+\author{Lars Liden}
+\author{Reuben Tan}
+\author{Yu Wang}
+\author{Jianfeng Gao}
+\affil{Microsoft Research}
+\date{}
+
+\begin{document}
+\maketitle
+
+\vspace{-2em}
+\begin{figure}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.2}
+    \setlength{\tabcolsep}{8pt}
+    \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+    \begin{tabularx}{\textwidth}{|Y|Y|Y|}
+    \hline
+    \multicolumn{1}{|c|}{\normalsize\textbf{Initial Observation}} & \multicolumn{1}{c|}{\normalsize\textbf{Observe Cup Dirty}} & \multicolumn{1}{c|}{\normalsize\textbf{Observe Items In Sink}} \\
+
+    {\centering\includegraphics[width=0.75\linewidth]{assets/figs/fig_2_initial_plan.jpg}\par} &
+    {\centering\includegraphics[width=0.75\linewidth]{assets/figs/fig_2_observe_cup.jpg}\par} &
+    {\centering\includegraphics[width=0.75\linewidth]{assets/figs/fig_2_observe_items_in_sink.jpg}\par} \\
+
+    \vspace{-8pt}
+    {\scriptsize
+    \begin{enumerate}[nosep, leftmargin=*, align=left]
+        \item FIND Mug
+        \item PICKUP Mug
+        \item FIND CoffeeMachine
+        \item PUT CoffeeMachine
+        \item TOGGLE\_ON CoffeeMachine
+        \item TOGGLE\_OFF CoffeeMachine
+        \item PICKUP Mug
+        \item DRINK Mug
+        \item FIND SinkBasin
+        \item ...
+    \end{enumerate}
+    }
+    \vspace{-6pt} &
+
+    \vspace{-8pt}
+    {\scriptsize
+    \begin{enumerate}[nosep, leftmargin=*, align=left]
+        \item FIND Mug (DONE)
+        \item PICKUP Mug
+        \item FIND SinkBasin
+        \item PUT SinkBasin
+        \item FIND DishSponge
+        \item PICKUP DishSponge
+        \item FIND SinkBasin
+        \item TOGGLE ON Faucet
+        \item CLEAN Mug
+        \item ...
+    \end{enumerate}
+    }
+    \vspace{-6pt} &
+
+    \vspace{-8pt}
+    {\scriptsize
+    \begin{enumerate}[nosep, leftmargin=*, align=left]
+        \item FIND Mug (DONE)
+        \item PICKUP Mug (DONE)
+        \item FIND SinkBasin (DONE)
+        \item PUT CounterTop
+        \item PICKUP WineBottle
+        \item PUT CounterTop
+        \item FIND Potato
+        \item PICKUP Potato
+        \item FIND CounterTop
+        \item ...
+    \end{enumerate}
+    }
+    \vspace{-6pt} \\
+    \hline
+
+    \end{tabularx}
+    \caption{\textbf{Agent observations and corresponding action plans in \benchmark{}.}
+    Below each image is the action plan generated from that observation. This illustrates how \benchmark{} requires agents to update or change their plans based on new visual evidence rather than following a fixed
+    action sequence.}
+    \label{fig:2-assumptions-change-as-agent-discovers-environment}
+\end{figure}
+
+\begin{abstract}
+With \benchmark we aim to evaluate visually grounded, high-level action sequence generation and interactive planning, focusing specifically on plan adaptation during execution based on visual observations rather than navigation or low-level manipulation. In the landscape of embodied AI benchmarks, \benchmark targets the capability category of interactive planning, which is more sophisticated than offline high-level planning as it requires agents to revise plans in response to environmental feedback, yet remains distinct from low-level execution.
+
+Unlike prior embodied AI benchmarks that conflate reasoning with navigation or provide rich corrective feedback that substitutes for perception, \benchmark restricts agent input to images, action history, and lightweight success/failure signals, isolating interactive planning in a controlled simulator without low-level control noise.
+
+The benchmark contains 108 task instances spanning 12 task types, each systematically varied through object state, placement, and scene configuration. These controlled variations create conditional branches in which a single instruction can require different action sequences depending on what the agent observes, emphasizing conditional branching and plan repair during execution.
+
+Our evaluations of leading vision language models show that performance drops sharply without visual input, revealing weaknesses in visual grounding and state tracking that ultimately undermine interactive planning. Our benchmark zeroes in on a narrower question: can a model actually use what it sees to adapt a plan when things do not go as expected?
+\end{abstract}
+
+
+
+
+\input{sections/1_introduction}
+\input{sections/3_related_work}
+\input{sections/4_benchmark_design}
+\input{sections/5_results}
+\input{sections/6_ablations}
+\input{sections/7_discussion}
+\input{sections/8_conclusion}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{sections/99_appendix}
+
+\end{document}

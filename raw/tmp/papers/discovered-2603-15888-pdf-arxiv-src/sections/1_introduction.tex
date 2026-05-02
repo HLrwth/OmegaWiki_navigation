@@ -1,0 +1,20 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Vision language models have enabled agents to generate plausible action sequences for embodied tasks, prompting renewed interest in benchmarks that evaluate multimodal reasoning in interactive environments. Many existing benchmarks mix high-level reasoning with navigation and other environment-specific mechanics and agents may succeed by exploiting textual priors, memorized procedures, or detailed corrective feedback that substitutes for perception, even when visual grounding is weak. We found that producing a plan upfront is rarely enough for embodied tasks, as agents must continually reassess what they see and adjust accordingly. They must repeatedly interpret visual observations, detect when assumptions no longer hold, and revise action sequences accordingly. Despite its importance, visually grounded interactive planning is rarely evaluated on its own. In several widely used benchmarks, most notably in ALFWorld \cite{ALFWorld20} and EmbodiedBench \cite{yang2025embodiedbench}, text only agents perform competitively or even better, and detailed failure messages often reveal why an action failed, reducing the need for genuine multimodal reasoning.
+
+We designed \benchmark to isolate this gap, deliberately abstracting away navigation and low-level manipulation to avoid conflating reasoning failures with control errors. Recent embodied AI evaluation surveys \cite{embodiedaisurvey, authoreaSurvey} categorize benchmarks along two axes: the capability being measured (e.g., navigation, manipulation, planning) and the evaluation setting (e.g., simulators, datasets, real world environments). Within this taxonomy, \benchmark targets interactive planning as the capability being evaluated and uses a controlled simulator as the evaluation setting. Agents interact with the environment through a simplified action space and receive only lightweight success or failure signals, requiring them to infer task relevant state, such as object cleanliness, container accessibility, or scene configuration, directly from images.  Tasks in \benchmark are constructed so that a single instruction can require different action sequences depending on what the agent observes during execution. This setup requires conditional branching and plan repair based on visual observations, exposing whether agents can maintain coherent state across steps and adapt plans when observations contradict expectations. Through systematic ablations, we show that visual grounding is essential for success in \benchmark, clarifying where current multimodal agents struggle and distinguishing visually grounded plan adaptation from broader embodied AI benchmarks where multimodal perception can often be bypassed.
+
+\subsection{Contributions}
+\label{subsec:contributions}
+
+Our work makes the following contributions:
+
+\begin{itemize}
+
+    \item \textbf{A benchmark that isolates visually grounded interactive planning.} It removes navigation, low-level manipulation, and rich corrective feedback so the evaluation centers on whether agents can ground action sequencing in visual observations. Because tasks require multiple steps with conditional dependencies, agents must not only react to what they see but also maintain coherent progress toward their goal---tracking intent across steps rather than treating each observation in isolation.
+
+    \item \textbf{Controlled task variations that require conditional branching during execution.} Each instruction admits multiple valid action sequences depending on object cleanliness, accessibility, or scene configuration, enabling precise evaluation of visual grounding, state tracking, and adaptive plan revision.
+
+    \item \textbf{A targeted empirical analysis of state-of-the-art multimodal models within this capability category.} Through image based, text only, and feedback ablated conditions, we reveal consistent failures in visual discrimination, internal state maintenance, and interactive planning, highlighting gaps that are not exposed by broader embodied AI benchmarks.
+\end{itemize}

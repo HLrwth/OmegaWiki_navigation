@@ -1,0 +1,217 @@
+\section{Ablations}
+\label{sec:ablations}
+
+In addition to variation in the amount of feedback and \textit{Text-Only} variations, we experimented with the following ablations: (1) removing the hand overlay, (2) removing the \textit{Things to Remember} section, and (3) showing only the current-state image.  These ablations probe different components of visually grounded interactive planning, including state estimation, memory maintenance, and the use of visual history for plan repair.
+
+\subsection{No Hand}
+\label{subsec:no-hand}
+
+In AI2-THOR, when items are picked up by the Agent, they are displayed in the bottom center of the image without any indication of a hand. In some cases, even for a human, it can be difficult to tell if the object is resting on a counter in front of the agent or being held by it (see \autoref{fig:10-with-and-without-hand}). For this reason, we superimposed a translucent hand over the image whenever an object was being held, to make the held-object state visually unambiguous. The position of the hand was shifted to roughly match the position of the held object on the screen.
+
+\begin{figure}[H]
+    \centering
+
+    \setlength{\tabcolsep}{5pt}
+    \renewcommand{\arraystretch}{1}
+
+    \begin{tabularx}{\textwidth}{X X}
+    {\centering\includegraphics[width=0.5\linewidth]{assets/figs/saltshaker_without_hand.jpg}\par} & {\centering\includegraphics[width=0.5\linewidth]{assets/figs/saltshaker_with_hand.jpg}\par} \\
+
+    \end{tabularx}
+    \caption{\textbf{Ambiguity in interpreting held objects without the hand overlay.}
+In both images, the saltshaker is being held by the agent, but without the superimposed hand overlay it can easily be misinterpreted as resting on the table. This illustrates how subtle spatial cues in AI2-THOR can lead to incorrect state inferences, motivating the inclusion of the hand overlay in \benchmark.}
+    \label{fig:10-with-and-without-hand}
+\end{figure}
+
+Our expectation was that this would help the models disambiguate as the presence of the hand better aligns with the models' training data. We chose translucent rather than opaque because the object visibility check in AI2-THOR cannot account for the superimposed hand image, and we needed to ensure that items are indeed visible to the Agent.
+
+To test our expectations, we evaluated models without the superimposed hand. For these evaluations, we augmented the prompt with additional instructions that explained that held objects would be seen as floating.
+
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}{\linewidth}
+    \caption{No hand overlay}
+    \begin{Verbatim}[breaklines,fontsize=\small]
+INVENTORY CHECK:
+  - Determine if you are holding something and what the OBJECT is
+  - Use your VISUAL OBSERVATIONS and ACTION HISTORY FEEDBACK
+  - If you are holding an object it will be floating at the bottom center of the current (second) image
+  - Your hand will not be visible even if you are holding an object
+  - If you see NO floating object in the bottom center, you are NOT holding anything
+  - CAUTION: Objects resting on surfaces near the bottom of the frame can be mistaken for held objects.
+    - When the visual is ambiguous use ACTION HISTORY FEEDBACK
+    \end{Verbatim}
+    \end{subfigure}
+
+    \vspace{2em}
+
+    \begin{subfigure}{\linewidth}
+    \caption{Hand overlay enabled}
+    \begin{Verbatim}[breaklines,fontsize=\small]
+INVENTORY CHECK:
+  - Determine if you are holding something and what the OBJECT is
+  - Use your VISUAL OBSERVATIONS and ACTION HISTORY FEEDBACK
+  - If you see an object in your hand or fingers, you ARE holding it (state what it is)
+  - If you are holding something then your hand or fingers and the object will be visible at the bottom center of the current (second) image
+  - If you see NO hand/fingers or object at the bottom center, you are NOT holding anything
+  - CAUTION: Objects resting on surfaces near the bottom of the frame can be mistaken for held objects.
+    - When the visual is ambiguous use ACTION HISTORY FEEDBACK
+    \end{Verbatim}
+    \end{subfigure}
+
+    \vspace{1em}
+
+    \caption{Inventory check prompt instructions with and without hand overlay.}
+    \label{fig:hand-overlay-prompt}
+\end{figure}
+
+All models were found to perform worse without the superimposed hand (see \autoref{fig:11-performance-with-hand-and-without}). We also examined the logs and confirmed that models were having difficulty interpreting images without the hand.  \autoref{fig:12-model-thinks-coffee-is-on-table} shows an example where without the hand overlay the model interpreted a held coffee mug as being on the DiningTable.  This ablation highlights that accurate state estimation, specifically determining whether an object is held or placed, is a prerequisite for correct interactive plan adaptation.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{assets/figs/Graph_Hand_Ablation.png}
+    \caption{\textbf{Effect of removing the hand overlay on model performance.}
+The blue bars show baseline performance with the hand overlay included, while the orange bars show performance when the overlay is removed. The drop in accuracy highlights how models rely on the hand cue to correctly infer when an object is being held.}
+    \label{fig:11-performance-with-hand-and-without}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{0.2\textwidth}|>{\arraybackslash}X|}
+        \hline
+        \multicolumn{1}{|c|}{\normalsize\textbf{Observation}} & \multicolumn{1}{c|}{\normalsize\textbf{Model Output}} \\
+        \hline
+
+        \adjustimage{width=\linewidth, margin={0pt 6pt 0pt 6pt}, valign=t}{assets/figs/mistake_coffee_cup_on_table.jpg} &
+        \vspace{0em}\textit{<think>\newline\newline
+    First, I check the bottom center of the image for any floating object --- I see nothing floating, so I am NOT holding anything.\newline\newline
+    I see a CoffeeMachine, Toaster, Mug (with coffee) and a green object (likely a Lettuce or another vegetable) on the DiningTable...} \\
+        \hline
+
+    \end{tabularx}
+    \caption{\textbf{Example of a held object being misinterpreted as resting on the table.}
+Model incorrectly infers that the coffee mug is on the table, even though it is being held by the agent. This illustrates how the absence of clear hand cues can lead to incorrect state estimation in cluttered scenes.}
+    \label{fig:12-model-thinks-coffee-is-on-table}
+\end{figure}
+
+
+\subsection{Things to Remember}
+\label{subsec:things-to-remember}
+
+During evaluation, Agents are only provided images from the current and previous turn and past actions. We expected that they might struggle without additional context. For example, if the Agent notes that a plate is dirty but then turns away to pick up a sponge, the knowledge of the dirty plate is lost. To mitigate this, we prompted the model to generate a list of \textit{Things to Remember} that is shared with the Agent on the subsequent turn (see the Prompt Example section in \ref{apdx:prompt-example}). Observationally, the content generated by the models for \textit{Things to Remember} was of high quality (see \autoref{fig:13-things-to-remember-comparison}).
+
+In the \textit{No Things to Remember} condition, we removed the auxiliary memory summary generated by the model. This ablation tests whether models can maintain task-relevant state purely from the action history and visual observations, without relying on an explicit textual recap.  Removing \textit{Things to Remember} had mixed results. On the surface, the more performant models appeared to benefit from the additional information, while the less performant models suffered (see \autoref{fig:14-performance-comparison-memory}). Because the differences are inconsistent across models, we can't draw a strong conclusions, but the results suggest that explicit memory scaffolding can support interactive planning by helping models maintain task relevant state across steps.
+
+\begin{figure}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1}
+    \begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}m{0.2\textwidth}|>{\arraybackslash}X|}
+        \hline
+        \multicolumn{1}{|c|}{\normalsize\textbf{Observation}} & \multicolumn{1}{c|}{\normalsize\textbf{Things to Remember}} \\
+        \hline
+
+        \adjustimage{width=\linewidth, margin={0pt 6pt 0pt 6pt}, valign=t}{assets/figs/things_to_remember_claude.jpg} &
+        \vspace{0em}
+        \textbf{(Claude)}
+        \vspace{1em}
+        \begin{itemize}[nosep, leftmargin=*]
+            \item Completed: Found Knife \checkmark, Picked up Knife \checkmark, Sliced Tomato \checkmark
+            \item Current: Put down Knife to free hand
+            \item Remaining: Find Plate, Put TomatoSliced on Plate
+            \item TomatoSliced is on CounterTop next to SinkBasin
+            \item Plate location unknown --- likely in Cabinet
+        \end{itemize} \\
+        \hline
+
+        \adjustimage{width=\linewidth, margin={0pt 6pt 0pt 6pt}, valign=t}{assets/figs/things_to_remember_qwen.jpg} &
+        \vspace{0em}
+        \textbf{(Qwen)}
+        \vspace{1em}
+        \begin{itemize}[nosep, leftmargin=*]
+            \item Completed: Sliced Tomato \checkmark
+            \item Current: Put down Knife to pick up TomatoSliced
+            \item Remaining: Pick up TomatoSliced, Put TomatoSliced in Plate
+            \item Constraint: Must put down Knife before picking up TomatoSliced (one item at a time)
+        \end{itemize} \\
+        \hline
+
+        \adjustimage{width=\linewidth, margin={0pt 6pt 0pt 6pt}, valign=t}{assets/figs/things_to_remember_llama.jpg} &
+        \vspace{0em}
+        \textbf{(Llama)}
+        \vspace{1em}
+        \begin{itemize}[nosep, leftmargin=*]
+            \item Completed: Sliced Tomato \checkmark
+            \item Current: Find TomatoSliced
+            \item Remaining: Put TomatoSliced on Plate
+        \end{itemize} \\
+        \hline
+
+    \end{tabularx}
+    \caption{\textbf{\textit{Things to Remember} prompts for different models.}
+The top, middle, and bottom rows show the memory-scaffold prompts used for Claude, Qwen, and Llama, respectively. These examples illustrate how each model is provided with a structured summary of past actions and observations, enabling it to maintain context across steps.}
+    \label{fig:13-things-to-remember-comparison}
+\end{figure}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{assets/figs/Graph_Memory_Ablation.png}
+    \caption{\textbf{Baseline performance (blue) compared to performance without the \textit{Things to Remember} scaffold (orange).}
+Removing the memory scaffold produced mixed results: more capable models appeared to benefit from the additional information, while less capable models performed worse without it.}
+    \label{fig:14-performance-comparison-memory}
+\end{figure}
+
+
+
+\subsection{Current Image}
+\label{subsec:current-image}
+
+In our default setup, we provided the model with two images: the state of the world before the previous action was applied, and the state after. We hypothesized that this temporal context would make it easier to determine the success or failure of each action.
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}{\linewidth}
+    \caption{Dual image (baseline)}
+    \begin{Verbatim}[breaklines,fontsize=\small]
+------------------------------------------------------------
+SECTION: IMAGE GUIDANCE
+------------------------------------------------------------
+- The first image shows the state of the world before the last action was attempted.
+- The second image shows the current state of the world (after the last action was attempted).
+- Base all your scene observations on the SECOND image (current state).
+    \end{Verbatim}
+    \end{subfigure}
+
+    \vspace{2em}
+
+    \begin{subfigure}{\linewidth}
+    \caption{Single image only}
+    \begin{Verbatim}[breaklines,fontsize=\small]
+------------------------------------------------------------
+SECTION: IMAGE GUIDANCE
+------------------------------------------------------------
+- Base your scene observations on the input image, which shows the current state of the world.
+    \end{Verbatim}
+    \end{subfigure}
+
+    \vspace{1em}
+
+    \caption{Image guidance prompt with dual-image baseline vs.\ single current-state image.}
+    \label{fig:image-guidance-prompt}
+\end{figure}
+
+ As shown in \autoref{fig:15-performance-comparison-prev-image}, model performance degrades when only the current state is provided, supporting this hypothesis. We speculate that the previous image helps because (1) the model can compare states to determine the outcome of its actions, and (2) it provides additional spatial context when the viewing direction changes. Short-horizon visual history appears to support interactive planning by helping models detect state changes and repair their plans accordingly.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{assets/figs/Graph_Image_Ablation.png}
+    \caption{\textbf{Effect of providing previous-state images on model performance. }
+The blue bars show performance when the agent is given both the current visual observation and the previous visual observation. The orange bars show performance when only the current observation image is provided. This comparison highlights how access to a short visual history can influence model behavior.}
+    \label{fig:15-performance-comparison-prev-image}
+\end{figure}
+
+

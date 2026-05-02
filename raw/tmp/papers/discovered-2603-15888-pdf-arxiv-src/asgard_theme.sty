@@ -1,0 +1,54 @@
+% asgard_theme.sty - lightweight paper polish (safe defaults)
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{asgard_theme}[2026/02/06 Minimal styling]
+
+% --- Layout / typography ---
+\RequirePackage[margin=1in]{geometry}
+\RequirePackage{microtype} % better kerning/line breaks
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+
+% --- Colors & links ---
+\RequirePackage{xcolor}
+\definecolor{AsgardBlue}{HTML}{1F5AA6}
+\definecolor{AsgardGray}{HTML}{4A4A4A}
+
+\RequirePackage[hidelinks]{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=AsgardBlue,
+  citecolor=AsgardBlue,
+  urlcolor=AsgardBlue
+}
+
+% --- Figures / tables ---
+\RequirePackage{graphicx}
+\RequirePackage{caption}
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  labelsep=period
+}
+\RequirePackage{subcaption}
+\RequirePackage{booktabs}
+
+% --- Math ---
+\RequirePackage{amsmath, amssymb}
+
+% --- Lists ---
+\RequirePackage{enumitem}
+\setlist[itemize]{topsep=4pt, itemsep=2pt, leftmargin=*}
+\setlist[enumerate]{topsep=4pt, itemsep=2pt, leftmargin=*}
+
+% --- Headings (subtle) ---
+\RequirePackage{titlesec}
+\titleformat{\section}
+  {\large\bfseries\color{AsgardGray}}
+  {\thesection}{0.75em}{}
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{AsgardGray}}
+  {\thesubsection}{0.75em}{}
+
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
