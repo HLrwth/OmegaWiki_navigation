@@ -1,0 +1,1 @@
+{"from": "open-world-object-manipulation-using-pre", "to": "open-vocabulary-perception", "type": "supports", "evidence": "MOO uses frozen VLM for zero-shot novel object grounding in manipulation, demonstrating practical open-vocabulary perception", "date": "2026-05-02"}

@@ -39,3 +39,5 @@ Instead of a model trained on "chair, table, sofa", open-vocabulary models can r
 - Efficient inference for real-time navigation use cases
 
 ## Key papers
+
+- [[open-world-object-manipulation-using-pre]]
