@@ -39,3 +39,8 @@
 ## [2026-05-02] ingest | robohop-topological-navigation
 ## [2026-05-02] ingest | llm-grounder
 ## [2026-05-02] ingest | dual-anchoring-state-drift-vln
+## [2026-05-02] analysis: field overview and convergence trends for vision-language navigation
+## [2026-05-02] research: documented closed-loop FM-SG reasoning as core direction — 5 opportunities
+## [2026-05-02] research: strategic plan for closed-loop FM-SG reasoning — 6-month roadmap
+## [2026-05-02] research: essential reading list for closed-loop reasoning — prioritized by relevance
+## [2026-05-02] reading: comprehensive reading plan for all 111 papers — 25-30 hour investment

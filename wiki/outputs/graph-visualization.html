@@ -2,361 +2,124 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>VLN Knowledge Graph - Obsidian Style</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VLN Knowledge Graph</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.css" rel="stylesheet" type="text/css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.css" rel="stylesheet" />
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: #1a1a1a;
-            color: #e0e0e0;
-            overflow: hidden;
-        }
-        #network {
-            width: 100%;
-            height: 100vh;
-            background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%);
-        }
-        .vis-network {
-            background: transparent !important;
-        }
-        .controls {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            background: rgba(26, 26, 26, 0.95);
-            border: 1px solid #444;
-            border-radius: 8px;
-            padding: 16px;
-            font-size: 13px;
-            max-width: 320px;
-            backdrop-filter: blur(10px);
-            z-index: 10;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-        }
-        .controls h3 {
-            margin: 0 0 14px 0;
-            font-size: 16px;
-            color: #fff;
-            font-weight: 600;
-        }
-        .control-group {
-            margin-bottom: 14px;
-        }
-        .control-group label {
-            display: block;
-            font-size: 12px;
-            margin-bottom: 8px;
-            color: #a0a0a0;
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        button {
-            background: #0066cc;
-            color: white;
-            border: none;
-            padding: 7px 12px;
-            border-radius: 4px;
-            font-size: 12px;
-            cursor: pointer;
-            margin-right: 6px;
-            margin-bottom: 6px;
-            transition: all 0.2s;
-            font-weight: 500;
-        }
-        button:hover {
-            background: #0052a3;
-            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
-        }
-        .stats {
-            position: absolute;
-            bottom: 20px;
-            left: 20px;
-            background: rgba(26, 26, 26, 0.95);
-            border: 1px solid #444;
-            border-radius: 8px;
-            padding: 14px 16px;
-            font-size: 12px;
-            backdrop-filter: blur(10px);
-            z-index: 10;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-        }
-        .stats-row {
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            min-width: 200px;
-        }
-        .stats-label { color: #a0a0a0; }
-        .stats-value { color: #0066cc; font-weight: bold; }
-        .info {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: rgba(26, 26, 26, 0.95);
-            border: 1px solid #444;
-            border-radius: 8px;
-            padding: 14px 16px;
-            font-size: 12px;
-            max-width: 280px;
-            backdrop-filter: blur(10px);
-            z-index: 10;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-            color: #a0a0a0;
-            line-height: 1.6;
-        }
-        .info strong { color: #fff; display: block; margin-top: 8px; }
-        .info strong:first-child { margin-top: 0; }
-        .legend {
-            position: absolute;
-            bottom: 20px;
-            right: 20px;
-            background: rgba(26, 26, 26, 0.95);
-            border: 1px solid #444;
-            border-radius: 8px;
-            padding: 14px 16px;
-            font-size: 11px;
-            backdrop-filter: blur(10px);
-            z-index: 10;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-        }
-        .legend-title {
-            color: #fff;
-            font-weight: 600;
-            margin-bottom: 10px;
-            font-size: 12px;
-        }
-        .legend-item {
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: #a0a0a0;
-        }
-        .legend-color {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-        .legend-line {
-            width: 16px;
-            height: 2px;
-            flex-shrink: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #1a1a1a; color: #e0e0e0; font-family: Segoe UI, sans-serif; overflow: hidden; height: 100vh; }
+        #network { width: 100%; height: 100%; }
+        #panel { position: absolute; top: 10px; left: 10px; background: rgba(30,30,30,0.95); backdrop-filter: blur(10px); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); z-index: 100; box-shadow: 0 8px 32px rgba(31,38,135,0.37); }
+        #legend { position: absolute; top: 10px; right: 10px; background: rgba(30,30,30,0.95); backdrop-filter: blur(10px); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); z-index: 100; max-height: 60vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(31,38,135,0.37); }
+        #stats { position: absolute; bottom: 10px; right: 10px; background: rgba(30,30,30,0.95); backdrop-filter: blur(10px); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); z-index: 100; box-shadow: 0 8px 32px rgba(31,38,135,0.37); }
+        h3, h4 { color: #4ECDC4; margin: 0 0 10px 0; font-size: 12px; text-transform: uppercase; }
+        button { background: linear-gradient(135deg, #0066cc 0%, #004fa3 100%); color: white; border: 1px solid #0066cc; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; margin: 4px 2px; width: 100%; }
+        button:hover { background: linear-gradient(135deg, #0080ff 0%, #0066cc 100%); }
+        .item { display: flex; align-items: center; margin-bottom: 6px; font-size: 12px; }
+        .color { width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
     </style>
 </head>
 <body>
     <div id="network"></div>
-
-    <div class="controls">
-        <h3>Knowledge Graph</h3>
-        <div class="control-group">
-            <label>Visualization</label>
-            <button onclick="stabilize()">Stabilize</button>
-            <button onclick="resetView()">Reset View</button>
-        </div>
-        <div class="control-group">
-            <label>Filter</label>
-            <button onclick="filterEdges('all')">All</button>
-            <button onclick="filterEdges('inspired_by')">Inspired</button>
-            <button onclick="filterEdges('extends')">Extends</button>
-        </div>
+    <div id="panel">
+        <h3>🎮 Controls</h3>
+        <button onclick="resetView()">↺ Reset View</button>
+        <button onclick="fitAll()">📍 Fit All</button>
     </div>
-
-    <div class="info">
-        <strong>111 Papers</strong>
-        65 connected, 46 isolated
-        <strong>74 Relationships</strong>
-        Drag • Scroll • Double-click
+    <div id="legend">
+        <h4>📊 Topics</h4>
+        <div id="legend-items"></div>
     </div>
-
-    <div class="stats">
-        <div class="stats-row">
-            <span class="stats-label">Papers:</span>
-            <span class="stats-value">111</span>
-        </div>
-        <div class="stats-row">
-            <span class="stats-label">Connected:</span>
-            <span class="stats-value">65</span>
-        </div>
-        <div class="stats-row">
-            <span class="stats-label">Edges:</span>
-            <span class="stats-value">74</span>
-        </div>
-    </div>
-
-    <div class="legend">
-        <div class="legend-title">Legend</div>
-        <div class="legend-item">
-            <div class="legend-color" style="background: #0066cc;"></div>
-            <span>Paper</span>
-        </div>
-        <div class="legend-item">
-            <div class="legend-color" style="background: #ff6b6b;"></div>
-            <span>Concept</span>
-        </div>
-        <div class="legend-item">
-            <div class="legend-line" style="background: #00aa00;"></div>
-            <span>Inspired By</span>
-        </div>
-        <div class="legend-item">
-            <div class="legend-line" style="background: #0066cc;"></div>
-            <span>Extends</span>
+    <div id="stats">
+        <h4>📈 Stats</h4>
+        <div style="font-size: 12px; color: #b0b0b0;">
+            Papers: <strong>65</strong><br>
+            Edges: <strong>74</strong>
         </div>
     </div>
 
     <script>
-        const concepts = [
-            '3d-scene-graph-navigation', 'llm-skill-affordance-grounding', 'navigation-world-model',
-            'omni-modal-goal-conditioning', 'open-vocabulary-perception', 'scene-graph',
-            'topological-map', 'variable-length-episode-memory'
-        ];
-
-        const edgeColorMap = {
-            'inspired_by': '#00aa00',
-            'extends': '#0066cc',
-            'supports': '#ff9800',
-            'supersedes': '#f44336',
-            'derived_from': '#9c27b0'
-        };
-
-        const allPapers = ['causalnav-long-term-embodied-navigation-system', 'chen-et-al-2024-mapgpt', 'clip-nav-using-clip-zero-shot', 'co-navgpt-multi-robot-cooperative-visual', 'cognav-cognitive-process-modeling-object-goal', 'conceptgraphs-open-vocabulary-3d-scene-graphs', 'cows-pasture-baselines-benchmarks-language-driven', 'describe-anything-anywhere-any-moment', 'dynamic-open-vocabulary-3d-scene-graphs', 'dynavlm-zero-shot-vision-language-navigation', 'embodied-navigation-foundation-model', 'esc-exploration-soft-commonsense-constraints-zero', 'fsr-vln-fast-slow-reasoning-vision', 'gc-vln-instruction-graph-constraints-training', 'gnm-general-navigation-model-drive-any', 'grid-scene-graph-based-instruction-driven', 'hierarchical-open-vocabulary-3d-scene-graphs', 'hierarchical-representations-explicit-memory-learning-effective', 'hirose-et-al-2025-omnivla', 'hirose-et-al-2026-asyncvla', 'history-aware-multimodal-transformer-vision-language', 'how-not-train-dragon-training-free', 'how-train-your-dragon-training-free', 'kurenkov-et-al-2021-semantic', 'language-grounded-dynamic-scene-graphs-interactive', 'language-grounded-dynamic-scene-graphs-mobile', 'learning-reason-over-scene-graphs-case', 'li-et-al-2025-spacedrive', 'llm-a-star-large-language-model-path', 'llm-large-language-model-enhanced-incremental', 'llm-planner-few-shot-grounded-planning', 'lm-nav-robotic-navigation-large-pre', 'lm-nav-robotic-navigation-large', 'lookahead-exploration-neural-radiance-representation-continuous', 'mc-gpt-empowering-vision-language-navigation', 'memonav-working-memory-model-visual-navigation', 'memonav-working-memory-model-visual', 'memory-over-maps-3d-object-localization', 'modeling-dynamic-environments-scene-graph', 'multimodal-transformer-variable-length-memory-vision', 'navgpt-explicit-reasoning-vision-language-navigation', 'navgpt-unleashing-navigational-reasoning-capability-large', 'navigation-large-language-models-semantic-guesswork', 'navigation-world-models', 'navitrace-evaluating-embodied-navigation', 'object-goal-navigation-using-goal-oriented', 'omninav-unified-framework-prospective-exploration-visual', 'open-world-object-manipulation-using-pre', 'poni-potential-functions-objectgoal-navigation-interaction', 'pushing-limits-cross-embodiment-learning-manipulation', 'rag-3dsg-enhancing-3d-scene-graphs', 'say-grounding-language-robotic-affordances', 'saynav-grounding-large-language-models-dynamic', 'sayplan-grounding-large-language-models-using', 'sg-nav-online-3d-scene-graph', 'task-driven-graph-attention-hierarchical-relational', 'task-driven-graph-attention-hierarchical', 'taskography-evaluating-robot-task-planning-over', 'think-global-act-local-dual-scale', 'towards-learning-generalist-model-embodied-navigation', 'uni-navid-video-based-vision-language', 'unigoal-towards-universal-zero-shot-goal', 'vint-foundation-model-visual-navigation', 'vision-language-navigation-survey-taxonomy', 'vision-language-navigation-today-tomorrow-survey', 'visual-language-maps-robot-navigation', 'vl-nav-neuro-symbolic-approach-reasoning', 'vl-nav-neuro-symbolic-vision-language', 'vlfm-vision-language-frontier-maps-zero', 'vlingnav-embodied-navigation-adaptive-reasoning-visual', 'vlm-loc-localization-point-cloud-maps', 'vlmaps-visual-language-maps-robot', 'vln-game-vision-language-equilibrium-search', 'voronav-voronoi-based-zero-shot-object', 'ying-et-al-2024-rp', 'zuo-et-al-2026-dvgt', 'spaact-spatially-activated-transition-learning', 'world2minecraft-occupancy-driven-scene-construction', 'three-step-nav-hierarchical-global-local-planner', 'walk-with-me-long-horizon-social-navigation', 'where-did-it-go-wrong-failure-attribution', 'freqcache-accelerating-embodied-vln', 'asyncshield-edge-adapter-for-vla', 'livevln-breaking-stop-go-loop', 'a-deployable-embodied-vln-system', 'dual-anchoring-state-drift-in-vln', 'instruction-as-state-semantic-understanding', 'vision-language-navigation-for-uavs', 'pokegym-long-horizon-benchmark', 'motionscape-dynamic-uav-dataset', 'worldmap-bootstrapping-with-world-models', 'fsunav-fast-safe-universal-navigation', 'sceneteract-agentic-affordances', 'drive-nav-directional-reasoning', 'language-conditioned-world-modeling', 'omnivln-omnidirectional-3d-perception', 'agentvln-agentic-vln', 'asgard-bench-interactive-planning', 'sysnav-multi-level-cooperation', 'reasonnavi-global-map-reasoning', 'simworld-robotics', 'urbannav', 'msgnav-3d-scene-graphs', 'div-nav-spatial-relationships', 'singer-onboard-vln-for-drones', 'film-nav-efficient-vlm-adaptation', 'openmap-visual-language-mapping', 'one-map-to-find-them-all', 'towards-long-horizon-vln', 'robohop-topological-navigation', 'llm-grounder'];
-
-        const nodes = new vis.DataSet(allPapers.map((id, i) => ({
-            id: id,
-            label: id.substring(0, 12),
-            title: id,
-            color: concepts.includes(id) ? '#ff6b6b' : '#0066cc',
-            size: concepts.includes(id) ? 25 : 15,
-            font: { size: concepts.includes(id) ? 12 : 10, color: '#fff' }
-        })));
-
-        const allEdges = [
-            { from: 'think-global-act-local-dual-scale', to: 'topological-map', type: 'supports' },
-            { from: 'hirose-et-al-2026-asyncvla', to: 'hirose-et-al-2025-omnivla', type: 'extends' },
-            { from: 'navgpt-unleashing-navigational-reasoning-capability-large', to: 'navgpt-explicit-reasoning-vision-language-navigation', type: 'supersedes' },
-            { from: 'embodied-navigation-foundation-model', to: 'vint-foundation-model-visual-navigation', type: 'inspired_by' },
-            { from: 'gnm-general-navigation-model-drive-any', to: 'vint-foundation-model-visual-navigation', type: 'inspired_by' },
-            { from: 'gnm-general-navigation-model-drive-any', to: 'embodied-navigation-foundation-model', type: 'derived_from' },
-            { from: 'pushing-limits-cross-embodiment-learning-manipulation', to: 'gnm-general-navigation-model-drive-any', type: 'extends' },
-            { from: 'pushing-limits-cross-embodiment-learning-manipulation', to: 'vint-foundation-model-visual-navigation', type: 'inspired_by' },
-            { from: 'language-grounded-dynamic-scene-graphs-mobile', to: 'hierarchical-open-vocabulary-3d-scene-graphs', type: 'inspired_by' },
-            { from: 'sg-nav-online-3d-scene-graph', to: 'hierarchical-open-vocabulary-3d-scene-graphs', type: 'inspired_by' },
-            { from: 'dynavlm-zero-shot-vision-language-navigation', to: 'modeling-dynamic-environments-scene-graph', type: 'inspired_by' },
-            { from: 'causalnav-long-term-embodied-navigation-system', to: 'saynav-grounding-large-language-models-dynamic', type: 'inspired_by' },
-            { from: 'saynav-grounding-large-language-models-dynamic', to: 'sayplan-grounding-large-language-models-using', type: 'derived_from' },
-            { from: 'sayplan-grounding-large-language-models-using', to: 'learning-reason-over-scene-graphs-case', type: 'extends' },
-            { from: 'vl-nav-neuro-symbolic-vision-language', to: 'sayplan-grounding-large-language-models-using', type: 'inspired_by' },
-            { from: 'co-navgpt-multi-robot-cooperative-visual', to: 'navgpt-explicit-reasoning-vision-language-navigation', type: 'extends' },
-            { from: 'vision-language-navigation-today-tomorrow-survey', to: 'vision-language-navigation-survey-taxonomy', type: 'inspired_by' },
-            { from: 'towards-learning-generalist-model-embodied-navigation', to: 'omninav-unified-framework-prospective-exploration-visual', type: 'derived_from' },
-            { from: 'grid-scene-graph-based-instruction-driven', to: 'conceptgraphs-open-vocabulary-3d-scene-graphs', type: 'inspired_by' },
-            { from: 'grid-scene-graph-based-instruction-driven', to: 'language-grounded-dynamic-scene-graphs-mobile', type: 'inspired_by' },
-            { from: 'sg-nav-online-3d-scene-graph', to: 'conceptgraphs-open-vocabulary-3d-scene-graphs', type: 'inspired_by' },
-            { from: 'msgnav-3d-scene-graphs', to: 'conceptgraphs-open-vocabulary-3d-scene-graphs', type: 'inspired_by' },
-            { from: 'llm-a-star-large-language-model-path', to: 'learning-reason-over-scene-graphs-case', type: 'inspired_by' },
-            { from: 'navigation-large-language-models-semantic-guesswork', to: 'navgpt-explicit-reasoning-vision-language-navigation', type: 'inspired_by' },
-            { from: 'dynavlm-zero-shot-vision-language-navigation', to: 'clip-nav-using-clip-zero-shot', type: 'inspired_by' },
-            { from: 'hirose-et-al-2025-omnivla', to: 'embodied-navigation-foundation-model', type: 'inspired_by' },
-            { from: 'esc-exploration-soft-commonsense-constraints-zero', to: 'clip-nav-using-clip-zero-shot', type: 'inspired_by' },
-            { from: 'hierarchical-representations-explicit-memory-learning-effective', to: 'conceptgraphs-open-vocabulary-3d-scene-graphs', type: 'inspired_by' },
-            { from: 'cognav-cognitive-process-modeling-object-goal', to: 'navigation-large-language-models-semantic-guesswork', type: 'inspired_by' },
-            { from: 'chen-et-al-2024-mapgpt', to: 'hierarchical-representations-explicit-memory-learning-effective', type: 'inspired_by' },
-            { from: 'embodied-navigation-foundation-model', to: 'gnm-general-navigation-model-drive-any', type: 'inspired_by' },
-            { from: 'esc-exploration-soft-commonsense-constraints-zero', to: 'cows-pasture-baselines-benchmarks-language-driven', type: 'extends' },
-            { from: 'dynamic-open-vocabulary-3d-scene-graphs', to: 'conceptgraphs-open-vocabulary-3d-scene-graphs', type: 'inspired_by' },
-            { from: 'open-world-object-manipulation-using-pre', to: 'clip-nav-using-clip-zero-shot', type: 'inspired_by' },
-            { from: 'rag-3dsg-enhancing-3d-scene-graphs', to: 'conceptgraphs-open-vocabulary-3d-scene-graphs', type: 'inspired_by' },
-            { from: 'co-navgpt-multi-robot-cooperative-visual', to: 'navgpt-unleashing-navigational-reasoning-capability-large', type: 'inspired_by' },
-            { from: 'sayplan-grounding-large-language-models-using', to: 'taskography-evaluating-robot-task-planning-over', type: 'inspired_by' },
-            { from: 'visual-language-maps-robot-navigation', to: 'conceptgraphs-open-vocabulary-3d-scene-graphs', type: 'inspired_by' },
-            { from: 'chen-et-al-2024-mapgpt', to: 'think-global-act-local-dual-scale', type: 'inspired_by' },
-            { from: 'llm-planner-few-shot-grounded-planning', to: 'learning-reason-over-scene-graphs-case', type: 'inspired_by' },
-            { from: 'visual-language-maps-robot-navigation', to: 'open-vocabulary-perception', type: 'inspired_by' },
-            { from: 'history-aware-multimodal-transformer-vision-language', to: 'think-global-act-local-dual-scale', type: 'inspired_by' },
-            { from: 'lm-nav-robotic-navigation-large-pre', to: 'navgpt-explicit-reasoning-vision-language-navigation', type: 'inspired_by' },
-            { from: 'object-goal-navigation-using-goal-oriented', to: 'cognav-cognitive-process-modeling-object-goal', type: 'inspired_by' },
-            { from: 'lm-nav-robotic-navigation-large-pre', to: 'clip-nav-using-clip-zero-shot', type: 'inspired_by' },
-            { from: 'gc-vln-instruction-graph-constraints-training', to: 'navgpt-explicit-reasoning-vision-language-navigation', type: 'inspired_by' },
-            { from: 'say-grounding-language-robotic-affordances', to: 'llm-planner-few-shot-grounded-planning', type: 'inspired_by' },
-            { from: 'say-grounding-language-robotic-affordances', to: 'saynav-grounding-large-language-models-dynamic', type: 'inspired_by' },
-            { from: 'say-grounding-language-robotic-affordances', to: 'sayplan-grounding-large-language-models-using', type: 'inspired_by' },
-            { from: 'hirose-et-al-2026-asyncvla', to: 'vint-foundation-model-visual-navigation', type: 'extends' },
-            { from: 'hirose-et-al-2026-asyncvla', to: 'gnm-general-navigation-model-drive-any', type: 'inspired_by' },
-            { from: 'fsr-vln-fast-slow-reasoning-vision', to: 'hierarchical-open-vocabulary-3d-scene-graphs', type: 'inspired_by' },
-            { from: 'task-driven-graph-attention-hierarchical-relational', to: 'conceptgraphs-open-vocabulary-3d-scene-graphs', type: 'inspired_by' },
-            { from: 'lm-nav-robotic-navigation-large-pre', to: 'visual-language-maps-robot-navigation', type: 'inspired_by' },
-            { from: 'memory-over-maps-3d-object-localization', to: 'object-goal-navigation-using-goal-oriented', type: 'inspired_by' },
-            { from: 'drive-nav-directional-reasoning', to: 'think-global-act-local-dual-scale', type: 'inspired_by' },
-            { from: 'llm-large-language-model-enhanced-incremental', to: 'llm-planner-few-shot-grounded-planning', type: 'inspired_by' },
-            { from: 'navigation-large-language-models-semantic-guesswork', to: 'say-grounding-language-robotic-affordances', type: 'inspired_by' },
-            { from: 'dynamic-open-vocabulary-3d-scene-graphs', to: 'hierarchical-open-vocabulary-3d-scene-graphs', type: 'inspired_by' },
-            { from: 'msgnav-3d-scene-graphs', to: 'hierarchical-open-vocabulary-3d-scene-graphs', type: 'inspired_by' },
-            { from: 'div-nav-spatial-relationships', to: 'think-global-act-local-dual-scale', type: 'inspired_by' },
-            { from: 'towards-learning-generalist-model-embodied-navigation', to: 'embodied-navigation-foundation-model', type: 'inspired_by' },
-            { from: 'reasonnavi-global-map-reasoning', to: 'chen-et-al-2024-mapgpt', type: 'inspired_by' },
-            { from: 'co-navgpt-multi-robot-cooperative-visual', to: 'gnm-general-navigation-model-drive-any', type: 'inspired_by' },
-            { from: 'livevln-breaking-stop-go-loop', to: 'think-global-act-local-dual-scale', type: 'inspired_by' },
-            { from: 'describe-anything-anywhere-any-moment', to: 'conceptgraphs-open-vocabulary-3d-scene-graphs', type: 'inspired_by' },
-            { from: 'llm-grounder', to: 'llm-planner-few-shot-grounded-planning', type: 'inspired_by' },
-            { from: 'vlm-loc-localization-point-cloud-maps', to: 'visual-language-maps-robot-navigation', type: 'inspired_by' }
-        ];
-
-        const edges = new vis.DataSet(allEdges.map(e => ({
-            from: e.from,
-            to: e.to,
-            color: edgeColorMap[e.type] || '#999',
-            type: e.type,
-            arrows: 'to',
-            smooth: { type: 'continuous' },
-            width: 1.5
-        })));
-
-        let currentEdges = edges;
-        const allEdgesCopy = new vis.DataSet(edges.get());
-
-        const network = new vis.Network(document.getElementById('network'), { nodes, links: currentEdges }, {
+        const nodes = new vis.DataSet([{"id": "causalnav-long-term-embodied-navigation-system", "label": "causalnav long term embodied n", "color": "#4ECDC4", "title": "causalnav-long-term-embodied-navigation-system\nTopics: Scene Graphs, LLM Reasoning, Topological/Mapping, Memory, Robustness", "font": {"size": 12}}, {"id": "chen-et-al-2024-mapgpt", "label": "chen et al 2024 mapgpt", "color": "#45B7D1", "title": "chen-et-al-2024-mapgpt\nTopics: LLM Reasoning, Zero-Shot, Topological/Mapping, Benchmarks", "font": {"size": 12}}, {"id": "clip-nav-using-clip-zero-shot", "label": "clip nav using clip zero shot", "color": "#96CEB4", "title": "clip-nav-using-clip-zero-shot\nTopics: Zero-Shot, Benchmarks, Memory, Robustness", "font": {"size": 12}}, {"id": "co-navgpt-multi-robot-cooperative-visual", "label": "co navgpt multi robot cooperat", "color": "#4ECDC4", "title": "co-navgpt-multi-robot-cooperative-visual\nTopics: Scene Graphs, Zero-Shot, Topological/Mapping, Multi-Robot", "font": {"size": 12}}, {"id": "cognav-cognitive-process-modeling-object-goal", "label": "cognav cognitive process model", "color": "#FF6B6B", "title": "cognav-cognitive-process-modeling-object-goal\nTopics: Foundation Models, LLM Reasoning, Topological/Mapping, Benchmarks", "font": {"size": 12}}, {"id": "conceptgraphs-open-vocabulary-3d-scene-graphs", "label": "conceptgraphs open vocabulary ", "color": "#FF6B6B", "title": "conceptgraphs-open-vocabulary-3d-scene-graphs\nTopics: Foundation Models, Scene Graphs, LLM Reasoning, Topological/Mapping, Memory, Manipulation", "font": {"size": 12}}, {"id": "cows-pasture-baselines-benchmarks-language-driven", "label": "cows pasture baselines benchma", "color": "#45B7D1", "title": "cows-pasture-baselines-benchmarks-language-driven\nTopics: LLM Reasoning, Zero-Shot, Benchmarks", "font": {"size": 12}}, {"id": "deploying-embodied-vln-real-world-systems", "label": "deploying embodied vln real wo", "color": "#999999", "title": "deploying-embodied-vln-real-world-systems\nTopics: Other", "font": {"size": 12}}, {"id": "describe-anything-anywhere-any-moment", "label": "describe anything anywhere any", "color": "#4ECDC4", "title": "describe-anything-anywhere-any-moment\nTopics: Scene Graphs, LLM Reasoning, Benchmarks, Memory", "font": {"size": 12}}, {"id": "div-nav-spatial-relationships", "label": "div nav spatial relationships", "color": "#999999", "title": "div-nav-spatial-relationships\nTopics: Other", "font": {"size": 12}}, {"id": "drive-nav-directional-reasoning", "label": "drive nav directional reasonin", "color": "#999999", "title": "drive-nav-directional-reasoning\nTopics: Other", "font": {"size": 12}}, {"id": "dual-anchoring-state-drift-vln", "label": "dual anchoring state drift vln", "color": "#45B7D1", "title": "dual-anchoring-state-drift-vln\nTopics: LLM Reasoning, Memory", "font": {"size": 12}}, {"id": "dual-scale-graph-encoding-improves-vln", "label": "dual scale graph encoding impr", "color": "#999999", "title": "dual-scale-graph-encoding-improves-vln\nTopics: Other", "font": {"size": 12}}, {"id": "dynamic-open-vocabulary-3d-scene-graphs", "label": "dynamic open vocabulary 3d sce", "color": "#4ECDC4", "title": "dynamic-open-vocabulary-3d-scene-graphs\nTopics: Scene Graphs, Memory, Manipulation", "font": {"size": 12}}, {"id": "dynavlm-zero-shot-vision-language-navigation", "label": "dynavlm zero shot vision langu", "color": "#4ECDC4", "title": "dynavlm-zero-shot-vision-language-navigation\nTopics: Scene Graphs, Zero-Shot, Topological/Mapping, Multi-Robot, Benchmarks, Memory, Robustness", "font": {"size": 12}}, {"id": "embodied-navigation-foundation-model", "label": "embodied navigation foundation", "color": "#FF6B6B", "title": "embodied-navigation-foundation-model\nTopics: Foundation Models, Topological/Mapping, Benchmarks, Aerial", "font": {"size": 12}}, {"id": "esc-exploration-soft-commonsense-constraints-zero", "label": "esc exploration soft commonsen", "color": "#4ECDC4", "title": "esc-exploration-soft-commonsense-constraints-zero\nTopics: Scene Graphs, LLM Reasoning, Zero-Shot, Benchmarks", "font": {"size": 12}}, {"id": "fsr-vln-fast-slow-reasoning-vision", "label": "fsr vln fast slow reasoning vi", "color": "#4ECDC4", "title": "fsr-vln-fast-slow-reasoning-vision\nTopics: Scene Graphs, LLM Reasoning, Topological/Mapping, Benchmarks, Memory", "font": {"size": 12}}, {"id": "gc-vln-instruction-graph-constraints-training", "label": "gc vln instruction graph const", "color": "#45B7D1", "title": "gc-vln-instruction-graph-constraints-training\nTopics: LLM Reasoning, Zero-Shot, Benchmarks", "font": {"size": 12}}, {"id": "gnm-general-navigation-model-drive-any", "label": "gnm general navigation model d", "color": "#FF6B6B", "title": "gnm-general-navigation-model-drive-any\nTopics: Foundation Models, Zero-Shot, Multi-Robot, Benchmarks, Robustness, Aerial", "font": {"size": 12}}, {"id": "grid-scene-graph-based-instruction-driven", "label": "grid scene graph based instruc", "color": "#4ECDC4", "title": "grid-scene-graph-based-instruction-driven\nTopics: Scene Graphs, LLM Reasoning, Benchmarks, Memory", "font": {"size": 12}}, {"id": "hierarchical-open-vocabulary-3d-scene-graphs", "label": "hierarchical open vocabulary 3", "color": "#FF6B6B", "title": "hierarchical-open-vocabulary-3d-scene-graphs\nTopics: Foundation Models, Scene Graphs, Topological/Mapping, Benchmarks, Memory", "font": {"size": 12}}, {"id": "hierarchical-representations-explicit-memory-learning-effective", "label": "hierarchical representations e", "color": "#4ECDC4", "title": "hierarchical-representations-explicit-memory-learning-effective\nTopics: Scene Graphs, Topological/Mapping, Memory", "font": {"size": 12}}, {"id": "hirose-et-al-2025-omnivla", "label": "hirose et al 2025 omnivla", "color": "#FF6B6B", "title": "hirose-et-al-2025-omnivla\nTopics: Foundation Models, Benchmarks, Robustness", "font": {"size": 12}}, {"id": "hirose-et-al-2026-asyncvla", "label": "hirose et al 2026 asyncvla", "color": "#FF6B6B", "title": "hirose-et-al-2026-asyncvla\nTopics: Foundation Models, Manipulation, Robustness", "font": {"size": 12}}, {"id": "history-aware-multimodal-transformer-vision-language", "label": "history aware multimodal trans", "color": "#FFEAA7", "title": "history-aware-multimodal-transformer-vision-language\nTopics: Topological/Mapping, Memory", "font": {"size": 12}}, {"id": "language-grounded-dynamic-scene-graphs-mobile", "label": "language grounded dynamic scen", "color": "#4ECDC4", "title": "language-grounded-dynamic-scene-graphs-mobile\nTopics: Scene Graphs, LLM Reasoning, Zero-Shot, Memory, Manipulation", "font": {"size": 12}}, {"id": "learning-reason-over-scene-graphs-case", "label": "learning reason over scene gra", "color": "#4ECDC4", "title": "learning-reason-over-scene-graphs-case\nTopics: Scene Graphs, LLM Reasoning, Zero-Shot, Benchmarks, Memory", "font": {"size": 12}}, {"id": "livevln-breaking-stop-go-loop", "label": "livevln breaking stop go loop", "color": "#999999", "title": "livevln-breaking-stop-go-loop\nTopics: Other", "font": {"size": 12}}, {"id": "llm-a-star-large-language-model-path", "label": "llm a star large language mode", "color": "#4ECDC4", "title": "llm-a-star-large-language-model-path\nTopics: Scene Graphs, LLM Reasoning, Topological/Mapping, Memory", "font": {"size": 12}}, {"id": "llm-grounder", "label": "llm grounder", "color": "#45B7D1", "title": "llm-grounder\nTopics: LLM Reasoning", "font": {"size": 12}}, {"id": "llm-large-language-model-enhanced-incremental", "label": "llm large language model enhan", "color": "#45B7D1", "title": "llm-large-language-model-enhanced-incremental\nTopics: LLM Reasoning, Memory", "font": {"size": 12}}, {"id": "llm-planner-few-shot-grounded-planning", "label": "llm planner few shot grounded ", "color": "#45B7D1", "title": "llm-planner-few-shot-grounded-planning\nTopics: LLM Reasoning, Zero-Shot, Benchmarks", "font": {"size": 12}}, {"id": "lm-nav-robotic-navigation-large-pre", "label": "lm nav robotic navigation larg", "color": "#45B7D1", "title": "lm-nav-robotic-navigation-large-pre\nTopics: LLM Reasoning, Zero-Shot, Topological/Mapping, Benchmarks", "font": {"size": 12}}, {"id": "memory-over-maps-3d-object-localization", "label": "memory over maps 3d object loc", "color": "#4ECDC4", "title": "memory-over-maps-3d-object-localization\nTopics: Scene Graphs, Topological/Mapping, Benchmarks, Memory, Manipulation", "font": {"size": 12}}, {"id": "modeling-dynamic-environments-scene-graph", "label": "modeling dynamic environments ", "color": "#4ECDC4", "title": "modeling-dynamic-environments-scene-graph\nTopics: Scene Graphs, Benchmarks, Memory", "font": {"size": 12}}, {"id": "msgnav-3d-scene-graphs", "label": "msgnav 3d scene graphs", "color": "#4ECDC4", "title": "msgnav-3d-scene-graphs\nTopics: Scene Graphs", "font": {"size": 12}}, {"id": "navgpt-explicit-reasoning-vision-language-navigation", "label": "navgpt explicit reasoning visi", "color": "#45B7D1", "title": "navgpt-explicit-reasoning-vision-language-navigation\nTopics: LLM Reasoning, Zero-Shot, Topological/Mapping", "font": {"size": 12}}, {"id": "navgpt-unleashing-navigational-reasoning-capability-large", "label": "navgpt unleashing navigational", "color": "#FF6B6B", "title": "navgpt-unleashing-navigational-reasoning-capability-large\nTopics: Foundation Models, LLM Reasoning, Topological/Mapping, Benchmarks, Memory", "font": {"size": 12}}, {"id": "navigation-large-language-models-semantic-guesswork", "label": "navigation large language mode", "color": "#45B7D1", "title": "navigation-large-language-models-semantic-guesswork\nTopics: LLM Reasoning, Topological/Mapping, Benchmarks, Robustness", "font": {"size": 12}}, {"id": "navigation-world-models", "label": "navigation world models", "color": "#BC6C25", "title": "navigation-world-models\nTopics: Benchmarks", "font": {"size": 12}}, {"id": "object-goal-navigation-using-goal-oriented", "label": "object goal navigation using g", "color": "#FF6B6B", "title": "object-goal-navigation-using-goal-oriented\nTopics: Foundation Models, Topological/Mapping, Memory", "font": {"size": 12}}, {"id": "omninav-unified-framework-prospective-exploration-visual", "label": "omninav unified framework pros", "color": "#FF6B6B", "title": "omninav-unified-framework-prospective-exploration-visual\nTopics: Foundation Models, Topological/Mapping, Benchmarks, Robustness", "font": {"size": 12}}, {"id": "open-vocabulary-perception", "label": "open vocabulary perception", "color": "#999999", "title": "open-vocabulary-perception\nTopics: Other", "font": {"size": 12}}, {"id": "open-world-object-manipulation-using-pre", "label": "open world object manipulation", "color": "#45B7D1", "title": "open-world-object-manipulation-using-pre\nTopics: LLM Reasoning, Zero-Shot, Manipulation", "font": {"size": 12}}, {"id": "pushing-limits-cross-embodiment-learning-manipulation", "label": "pushing limits cross embodimen", "color": "#96CEB4", "title": "pushing-limits-cross-embodiment-learning-manipulation\nTopics: Zero-Shot, Benchmarks, Manipulation, Aerial", "font": {"size": 12}}, {"id": "rag-3dsg-enhancing-3d-scene-graphs", "label": "rag 3dsg enhancing 3d scene gr", "color": "#4ECDC4", "title": "rag-3dsg-enhancing-3d-scene-graphs\nTopics: Scene Graphs, Benchmarks, Memory, Manipulation", "font": {"size": 12}}, {"id": "reasonnavi-global-map-reasoning", "label": "reasonnavi global map reasonin", "color": "#FFEAA7", "title": "reasonnavi-global-map-reasoning\nTopics: Topological/Mapping", "font": {"size": 12}}, {"id": "say-grounding-language-robotic-affordances", "label": "say grounding language robotic", "color": "#45B7D1", "title": "say-grounding-language-robotic-affordances\nTopics: LLM Reasoning, Zero-Shot, Robustness", "font": {"size": 12}}, {"id": "saynav-grounding-large-language-models-dynamic", "label": "saynav grounding large languag", "color": "#4ECDC4", "title": "saynav-grounding-large-language-models-dynamic\nTopics: Scene Graphs, LLM Reasoning, Benchmarks, Memory, Manipulation", "font": {"size": 12}}, {"id": "sayplan-grounding-large-language-models-using", "label": "sayplan grounding large langua", "color": "#4ECDC4", "title": "sayplan-grounding-large-language-models-using\nTopics: Scene Graphs, LLM Reasoning, Memory, Robustness", "font": {"size": 12}}, {"id": "sg-nav-online-3d-scene-graph", "label": "sg nav online 3d scene graph", "color": "#4ECDC4", "title": "sg-nav-online-3d-scene-graph\nTopics: Scene Graphs, LLM Reasoning, Zero-Shot, Benchmarks, Memory, Robustness", "font": {"size": 12}}, {"id": "task-driven-graph-attention-hierarchical-relational", "label": "task driven graph attention hi", "color": "#4ECDC4", "title": "task-driven-graph-attention-hierarchical-relational\nTopics: Scene Graphs, Topological/Mapping, Memory", "font": {"size": 12}}, {"id": "taskography-evaluating-robot-task-planning-over", "label": "taskography evaluating robot t", "color": "#4ECDC4", "title": "taskography-evaluating-robot-task-planning-over\nTopics: Scene Graphs, Topological/Mapping, Benchmarks, Memory", "font": {"size": 12}}, {"id": "think-global-act-local-dual-scale", "label": "think global act local dual sc", "color": "#FFEAA7", "title": "think-global-act-local-dual-scale\nTopics: Topological/Mapping, Benchmarks, Memory", "font": {"size": 12}}, {"id": "three-step-nav-hierarchical-global-local", "label": "three step nav hierarchical gl", "color": "#999999", "title": "three-step-nav-hierarchical-global-local\nTopics: Other", "font": {"size": 12}}, {"id": "topological-map", "label": "topological map", "color": "#999999", "title": "topological-map\nTopics: Other", "font": {"size": 12}}, {"id": "towards-learning-generalist-model-embodied-navigation", "label": "towards learning generalist mo", "color": "#45B7D1", "title": "towards-learning-generalist-model-embodied-navigation\nTopics: LLM Reasoning, Zero-Shot, Topological/Mapping, Benchmarks", "font": {"size": 12}}, {"id": "vint-foundation-model-visual-navigation", "label": "vint foundation model visual n", "color": "#FF6B6B", "title": "vint-foundation-model-visual-navigation\nTopics: Foundation Models, Zero-Shot, Topological/Mapping, Benchmarks", "font": {"size": 12}}, {"id": "vision-language-navigation", "label": "vision language navigation", "color": "#999999", "title": "vision-language-navigation\nTopics: Other", "font": {"size": 12}}, {"id": "vision-language-navigation-survey-taxonomy", "label": "vision language navigation sur", "color": "#45B7D1", "title": "vision-language-navigation-survey-taxonomy\nTopics: LLM Reasoning, Benchmarks", "font": {"size": 12}}, {"id": "vision-language-navigation-today-tomorrow-survey", "label": "vision language navigation tod", "color": "#FF6B6B", "title": "vision-language-navigation-today-tomorrow-survey\nTopics: Foundation Models, LLM Reasoning, Zero-Shot, Benchmarks, Robustness", "font": {"size": 12}}, {"id": "visual-language-maps-robot-navigation", "label": "visual language maps robot nav", "color": "#45B7D1", "title": "visual-language-maps-robot-navigation\nTopics: LLM Reasoning, Topological/Mapping, Multi-Robot", "font": {"size": 12}}, {"id": "vl-nav-neuro-symbolic-vision-language", "label": "vl nav neuro symbolic vision l", "color": "#4ECDC4", "title": "vl-nav-neuro-symbolic-vision-language\nTopics: Scene Graphs, LLM Reasoning, Memory, Robustness", "font": {"size": 12}}, {"id": "vlm-loc-localization-point-cloud-maps", "label": "vlm loc localization point clo", "color": "#4ECDC4", "title": "vlm-loc-localization-point-cloud-maps\nTopics: Scene Graphs, Topological/Mapping, Benchmarks, Memory, Robustness, Aerial", "font": {"size": 12}}]);
+        const edges = new vis.DataSet([{"from": "think-global-act-local-dual-scale", "to": "topological-map", "color": "#ff9800", "title": "supports"}, {"from": "think-global-act-local-dual-scale", "to": "dual-scale-graph-encoding-improves-vln", "color": "#ff9800", "title": "supports"}, {"from": "hirose-et-al-2026-asyncvla", "to": "hirose-et-al-2025-omnivla", "color": "#0066cc", "title": "extends"}, {"from": "navgpt-unleashing-navigational-reasoning-capability-large", "to": "navgpt-explicit-reasoning-vision-language-navigation", "color": "#f44336", "title": "supersedes"}, {"from": "embodied-navigation-foundation-model", "to": "vint-foundation-model-visual-navigation", "color": "#00aa00", "title": "inspired_by"}, {"from": "gnm-general-navigation-model-drive-any", "to": "vint-foundation-model-visual-navigation", "color": "#00aa00", "title": "inspired_by"}, {"from": "gnm-general-navigation-model-drive-any", "to": "embodied-navigation-foundation-model", "color": "#9c27b0", "title": "derived_from"}, {"from": "navigation-world-models", "to": "vint-foundation-model-visual-navigation", "color": "#00aa00", "title": "inspired_by"}, {"from": "pushing-limits-cross-embodiment-learning-manipulation", "to": "gnm-general-navigation-model-drive-any", "color": "#0066cc", "title": "extends"}, {"from": "pushing-limits-cross-embodiment-learning-manipulation", "to": "vint-foundation-model-visual-navigation", "color": "#00aa00", "title": "inspired_by"}, {"from": "language-grounded-dynamic-scene-graphs-mobile", "to": "hierarchical-open-vocabulary-3d-scene-graphs", "color": "#00aa00", "title": "inspired_by"}, {"from": "sg-nav-online-3d-scene-graph", "to": "hierarchical-open-vocabulary-3d-scene-graphs", "color": "#00aa00", "title": "inspired_by"}, {"from": "dynavlm-zero-shot-vision-language-navigation", "to": "modeling-dynamic-environments-scene-graph", "color": "#00aa00", "title": "inspired_by"}, {"from": "causalnav-long-term-embodied-navigation-system", "to": "saynav-grounding-large-language-models-dynamic", "color": "#00aa00", "title": "inspired_by"}, {"from": "saynav-grounding-large-language-models-dynamic", "to": "sayplan-grounding-large-language-models-using", "color": "#9c27b0", "title": "derived_from"}, {"from": "sayplan-grounding-large-language-models-using", "to": "learning-reason-over-scene-graphs-case", "color": "#0066cc", "title": "extends"}, {"from": "vl-nav-neuro-symbolic-vision-language", "to": "sayplan-grounding-large-language-models-using", "color": "#00aa00", "title": "inspired_by"}, {"from": "co-navgpt-multi-robot-cooperative-visual", "to": "navgpt-explicit-reasoning-vision-language-navigation", "color": "#0066cc", "title": "extends"}, {"from": "vision-language-navigation-today-tomorrow-survey", "to": "vision-language-navigation-survey-taxonomy", "color": "#00aa00", "title": "inspired_by"}, {"from": "towards-learning-generalist-model-embodied-navigation", "to": "omninav-unified-framework-prospective-exploration-visual", "color": "#9c27b0", "title": "derived_from"}, {"from": "grid-scene-graph-based-instruction-driven", "to": "conceptgraphs-open-vocabulary-3d-scene-graphs", "color": "#00aa00", "title": "inspired_by"}, {"from": "grid-scene-graph-based-instruction-driven", "to": "language-grounded-dynamic-scene-graphs-mobile", "color": "#00aa00", "title": "inspired_by"}, {"from": "sg-nav-online-3d-scene-graph", "to": "conceptgraphs-open-vocabulary-3d-scene-graphs", "color": "#00aa00", "title": "inspired_by"}, {"from": "msgnav-3d-scene-graphs", "to": "conceptgraphs-open-vocabulary-3d-scene-graphs", "color": "#00aa00", "title": "inspired_by"}, {"from": "llm-a-star-large-language-model-path", "to": "learning-reason-over-scene-graphs-case", "color": "#00aa00", "title": "inspired_by"}, {"from": "navigation-large-language-models-semantic-guesswork", "to": "navgpt-explicit-reasoning-vision-language-navigation", "color": "#00aa00", "title": "inspired_by"}, {"from": "dynavlm-zero-shot-vision-language-navigation", "to": "clip-nav-using-clip-zero-shot", "color": "#00aa00", "title": "inspired_by"}, {"from": "hirose-et-al-2025-omnivla", "to": "embodied-navigation-foundation-model", "color": "#00aa00", "title": "inspired_by"}, {"from": "esc-exploration-soft-commonsense-constraints-zero", "to": "clip-nav-using-clip-zero-shot", "color": "#00aa00", "title": "inspired_by"}, {"from": "hierarchical-representations-explicit-memory-learning-effective", "to": "conceptgraphs-open-vocabulary-3d-scene-graphs", "color": "#00aa00", "title": "inspired_by"}, {"from": "cognav-cognitive-process-modeling-object-goal", "to": "navigation-large-language-models-semantic-guesswork", "color": "#00aa00", "title": "inspired_by"}, {"from": "chen-et-al-2024-mapgpt", "to": "hierarchical-representations-explicit-memory-learning-effective", "color": "#00aa00", "title": "inspired_by"}, {"from": "embodied-navigation-foundation-model", "to": "gnm-general-navigation-model-drive-any", "color": "#00aa00", "title": "inspired_by"}, {"from": "vision-language-navigation-today-tomorrow-survey", "to": "vision-language-navigation", "color": "#00aa00", "title": "inspired_by"}, {"from": "esc-exploration-soft-commonsense-constraints-zero", "to": "cows-pasture-baselines-benchmarks-language-driven", "color": "#0066cc", "title": "extends"}, {"from": "dynamic-open-vocabulary-3d-scene-graphs", "to": "conceptgraphs-open-vocabulary-3d-scene-graphs", "color": "#00aa00", "title": "inspired_by"}, {"from": "open-world-object-manipulation-using-pre", "to": "clip-nav-using-clip-zero-shot", "color": "#00aa00", "title": "inspired_by"}, {"from": "rag-3dsg-enhancing-3d-scene-graphs", "to": "conceptgraphs-open-vocabulary-3d-scene-graphs", "color": "#00aa00", "title": "inspired_by"}, {"from": "co-navgpt-multi-robot-cooperative-visual", "to": "navgpt-unleashing-navigational-reasoning-capability-large", "color": "#00aa00", "title": "inspired_by"}, {"from": "sayplan-grounding-large-language-models-using", "to": "taskography-evaluating-robot-task-planning-over", "color": "#00aa00", "title": "inspired_by"}, {"from": "visual-language-maps-robot-navigation", "to": "conceptgraphs-open-vocabulary-3d-scene-graphs", "color": "#00aa00", "title": "inspired_by"}, {"from": "chen-et-al-2024-mapgpt", "to": "think-global-act-local-dual-scale", "color": "#00aa00", "title": "inspired_by"}, {"from": "llm-planner-few-shot-grounded-planning", "to": "learning-reason-over-scene-graphs-case", "color": "#00aa00", "title": "inspired_by"}, {"from": "visual-language-maps-robot-navigation", "to": "open-vocabulary-perception", "color": "#00aa00", "title": "inspired_by"}, {"from": "history-aware-multimodal-transformer-vision-language", "to": "think-global-act-local-dual-scale", "color": "#00aa00", "title": "inspired_by"}, {"from": "lm-nav-robotic-navigation-large-pre", "to": "navgpt-explicit-reasoning-vision-language-navigation", "color": "#00aa00", "title": "inspired_by"}, {"from": "object-goal-navigation-using-goal-oriented", "to": "cognav-cognitive-process-modeling-object-goal", "color": "#00aa00", "title": "inspired_by"}, {"from": "lm-nav-robotic-navigation-large-pre", "to": "clip-nav-using-clip-zero-shot", "color": "#00aa00", "title": "inspired_by"}, {"from": "gc-vln-instruction-graph-constraints-training", "to": "navgpt-explicit-reasoning-vision-language-navigation", "color": "#00aa00", "title": "inspired_by"}, {"from": "say-grounding-language-robotic-affordances", "to": "llm-planner-few-shot-grounded-planning", "color": "#00aa00", "title": "inspired_by"}, {"from": "say-grounding-language-robotic-affordances", "to": "saynav-grounding-large-language-models-dynamic", "color": "#00aa00", "title": "inspired_by"}, {"from": "say-grounding-language-robotic-affordances", "to": "sayplan-grounding-large-language-models-using", "color": "#00aa00", "title": "inspired_by"}, {"from": "hirose-et-al-2026-asyncvla", "to": "vint-foundation-model-visual-navigation", "color": "#0066cc", "title": "extends"}, {"from": "hirose-et-al-2026-asyncvla", "to": "gnm-general-navigation-model-drive-any", "color": "#00aa00", "title": "inspired_by"}, {"from": "fsr-vln-fast-slow-reasoning-vision", "to": "hierarchical-open-vocabulary-3d-scene-graphs", "color": "#00aa00", "title": "inspired_by"}, {"from": "task-driven-graph-attention-hierarchical-relational", "to": "conceptgraphs-open-vocabulary-3d-scene-graphs", "color": "#00aa00", "title": "inspired_by"}, {"from": "lm-nav-robotic-navigation-large-pre", "to": "visual-language-maps-robot-navigation", "color": "#00aa00", "title": "inspired_by"}, {"from": "memory-over-maps-3d-object-localization", "to": "object-goal-navigation-using-goal-oriented", "color": "#00aa00", "title": "inspired_by"}, {"from": "drive-nav-directional-reasoning", "to": "think-global-act-local-dual-scale", "color": "#00aa00", "title": "inspired_by"}, {"from": "llm-large-language-model-enhanced-incremental", "to": "llm-planner-few-shot-grounded-planning", "color": "#00aa00", "title": "inspired_by"}, {"from": "navigation-large-language-models-semantic-guesswork", "to": "say-grounding-language-robotic-affordances", "color": "#00aa00", "title": "inspired_by"}, {"from": "dynamic-open-vocabulary-3d-scene-graphs", "to": "hierarchical-open-vocabulary-3d-scene-graphs", "color": "#00aa00", "title": "inspired_by"}, {"from": "three-step-nav-hierarchical-global-local", "to": "hierarchical-representations-explicit-memory-learning-effective", "color": "#00aa00", "title": "inspired_by"}, {"from": "msgnav-3d-scene-graphs", "to": "hierarchical-open-vocabulary-3d-scene-graphs", "color": "#00aa00", "title": "inspired_by"}, {"from": "div-nav-spatial-relationships", "to": "think-global-act-local-dual-scale", "color": "#00aa00", "title": "inspired_by"}, {"from": "dual-anchoring-state-drift-vln", "to": "think-global-act-local-dual-scale", "color": "#00aa00", "title": "inspired_by"}, {"from": "towards-learning-generalist-model-embodied-navigation", "to": "embodied-navigation-foundation-model", "color": "#00aa00", "title": "inspired_by"}, {"from": "reasonnavi-global-map-reasoning", "to": "chen-et-al-2024-mapgpt", "color": "#00aa00", "title": "inspired_by"}, {"from": "co-navgpt-multi-robot-cooperative-visual", "to": "gnm-general-navigation-model-drive-any", "color": "#00aa00", "title": "inspired_by"}, {"from": "deploying-embodied-vln-real-world-systems", "to": "visual-language-maps-robot-navigation", "color": "#00aa00", "title": "inspired_by"}, {"from": "livevln-breaking-stop-go-loop", "to": "think-global-act-local-dual-scale", "color": "#00aa00", "title": "inspired_by"}, {"from": "describe-anything-anywhere-any-moment", "to": "conceptgraphs-open-vocabulary-3d-scene-graphs", "color": "#00aa00", "title": "inspired_by"}, {"from": "llm-grounder", "to": "llm-planner-few-shot-grounded-planning", "color": "#00aa00", "title": "inspired_by"}, {"from": "vlm-loc-localization-point-cloud-maps", "to": "visual-language-maps-robot-navigation", "color": "#00aa00", "title": "inspired_by"}]);
+        const data = { nodes: nodes, edges: edges };
+        const options = {
             physics: {
                 enabled: true,
-                barnesHut: {
-                    gravitationalConstant: -22000,
-                    centralGravity: 0.3,
-                    springLength: 250,
-                    springConstant: 0.05,
-                    damping: 0.5
+                forceAtlas2Based: {
+                    gravitationalConstant: -80,
+                    centralGravity: 0.005,
+                    springLength: 300,
+                    springConstant: 0.05
                 },
-                maxVelocity: 50,
-                minVelocity: 0.5,
-                stabilization: { iterations: 500 }
+                maxVelocity: 30,
+                solver: "forceAtlas2Based",
+                timestep: 0.35,
+                stabilization: { iterations: 150 }
+            },
+            nodes: {
+                physics: true,
+                shape: 'circle',
+                font: { size: 12, color: '#fff' },
+                borderWidth: 2,
+                borderWidthSelected: 3,
+                shadow: true,
+                margin: { top: 10, bottom: 10, left: 10, right: 10 }
+            },
+            edges: {
+                arrows: { to: { enabled: true, scaleFactor: 0.3 } },
+                smooth: { type: 'continuous' },
+                font: { size: 10, color: '#999' },
+                shadow: false,
+                width: 1.5
             },
             interaction: {
-                hideEdgesOnDrag: false,
+                hover: true,
                 navigationButtons: true,
-                keyboard: true
+                keyboard: true,
+                zoomView: true,
+                dragView: true
             }
+        };
+        
+        const network = new vis.Network(document.getElementById('network'), data, options);
+        
+        // Legend
+        const topics = {
+            'Foundation Models': '#FF6B6B',
+            'Scene Graphs': '#4ECDC4',
+            'LLM Reasoning': '#45B7D1',
+            'Zero-Shot': '#96CEB4',
+            'Topological/Mapping': '#FFEAA7',
+            'Multi-Robot': '#DDA15E',
+            'Benchmarks': '#BC6C25',
+            'Memory': '#C9ADA7',
+            'Manipulation': '#9D4EDD',
+            'Robustness': '#FF006E',
+            'Aerial': '#00F5FF'
+        };
+        
+        const legendItems = document.getElementById('legend-items');
+        Object.entries(topics).forEach(([topic, color]) => {
+            const div = document.createElement('div');
+            div.className = 'item';
+            div.innerHTML = `<div class="color" style="background:${color}"></div><span>${topic}</span>`;
+            legendItems.appendChild(div);
         });
-
-        function stabilize() {
-            network.physics.stabilize(1000);
-        }
-
+        
         function resetView() {
-            network.fit({ animation: true });
+            network.fit({ animation: { duration: 1000, easingFunction: 'easeInOutQuad' } });
         }
-
-        function filterEdges(type) {
-            if (type === 'all') {
-                network.setData({ nodes, links: allEdgesCopy });
-            } else {
-                const filtered = new vis.DataSet(allEdgesCopy.get().filter(e => e.type === type));
-                network.setData({ nodes, links: filtered });
-            }
+        
+        function fitAll() {
+            network.fit({ animation: { duration: 1500, easingFunction: 'easeInOutQuad' } });
         }
-
-        setTimeout(() => resetView(), 800);
+        
+        network.once("stabilizationIterationsDone", function() {
+            network.setOptions({ physics: { enabled: false } });
+        });
+        
+        setTimeout(resetView, 500);
     </script>
 </body>
 </html>
