@@ -1,0 +1,75 @@
+\input{tables/simulation_experiment.tex}
+\input{tables/real_expeiment.tex}
+
+% \vspace{-5pt}
+\section{Experiment}
+\label{sec:experiment}
+% \vspace{-5pt}
+\subsection{Experiment Setup}
+\label{sec:experiment_setup}
+% 我们在real-world环境和simulation环境中评估了我们的方法。在real-world环境中，我们在三个不同机器人平台上进行了总共190个episodes的评估，其中78个用于Qualitative results，112个用于Quantitative results，在simulation环境中，我们在四个不同的benchmark上进行了总共8195个episodes的评估。
+We evaluate \ourmethodplain in both real-world environments and simulation benchmarks. In real-world, we conduct 190 episodes, including 78 episodes for qualitative evaluation and 112 episodes for quantitative evaluation. In simulation, we conduct 8,195 episodes across four different benchmarks.
+% \todo{Because \ourmethodplain is an integrated system where each component has a clearly defined role, removing any component would break the system functionality, thus we do not conduct ablation studies.}
+
+\textbf{Real-World Robot Setup:}
+% 在real-world环境中，我们在三个不同机器人平台上，Mecanum wheeled robot~\cite{autonomy_stack_mecanum_wheel}, Unitree Go2 Quadruped and Unitree G1 Humanoid deploy了我们的系统。对于每个平台，我们在其上mount了一个Livox Mid-360 LiDAR和Theta Z1全景相机提供LiDAR点云和全景图输入，对于Unitree Go2和G1，他们还使用了built-in的LiDAR传感器作为其Locomotion policy的输入。所有系统运行在一台装有i9-14900HX和RTX-4090 GPU的Laptop上。
+In real-world experiments, we deploy our system on three different robot platforms: a Mecanum wheeled robot~\cite{autonomy_stack_mecanum_wheel}, Unitree Go2 quadruped and Unitree G1 humanoid. For each platform, we mount a Livox Mid-360 LiDAR and a Ricoh Theta Z1 panoramic camera for sensor inputs. For Unitree Go2 and G1, the built-in LiDAR is additionally used for locomotion control. \ourmethod runs on a laptop with an i9-14900HX CPU and an RTX-4090 GPU.
+
+\textbf{Simulation Benchmark Setup:}
+% 在simulation环境中，我们follow了HabitAt Challenge 2023~\cite{habitatchallenge2023}的设置，robot配备了640x480 RGB-D相机, with depth values from 0.5m to 5.0m and a horizontal field of view (HFOV) of $79^\circ$.
+% The agent moves forward by 0.25m per step and rotates by $30^\circ$.
+% 我们将depth图结合robot pose信息转换为LiDAR点云作为我们系统的输入。
+% We perform simulated experiments on 4 benchmarks: 1) HM3D-v1~\cite{habitatchallenge2022}, including 2000 episodes across 20 high-fidelity scenes with 6 target object categories. 2) HM3D-v2~\cite{puig2023habitat3}, including 1000 episodes across 36 high-fidelity scenes with 6 target object categories. 3) MP3D~\cite{Matterport3D}, including 2195 episodes across 11 scenes with 21 target object categories. 4) HM3D-OVON~\cite{yokoyama2024hm3d} val-unseen split, including 3000 episodes across 36 scenes with \todo{xxx} target object categories.
+In simulation, we follow the Habitat Challenge 2023~\cite{habitatchallenge2023} setup. The robot is equipped with a 640$\times$480 RGB-D camera.
+% , with depth values ranging from 0.5m to 5.0m and a horizontal field of view (HFOV) of $79^\circ$. 
+The agent moves forward by 0.25m per step and rotates by $30^\circ$ per action. We convert depth images into point clouds using the robot pose as input to our system. We conduct experiments on four benchmarks: (1) HM3D-v1~\cite{habitatchallenge2022}, including 2,000 episodes across 20 high-fidelity scenes with 6 target categories; (2) HM3D-v2~\cite{puig2023habitat3}, including 1,000 episodes across 36 high-fidelity scenes with 6 target categories; (3) MP3D~\cite{Matterport3D}, including 2,195 episodes across 11 scenes with 21 target categories; and (4) HM3D-OVON~\cite{yokoyama2024hm3d} val-unseen split, including 3,000 episodes across 36 scenes with 49 target categories.
+
+
+\textbf{Evaluation Metrics:}
+% Following \cite{habitatchallenge2023}, we use 2 metrics
+% to evaluate the performance: 1) Success Rate (SR): the percentage of episodes in
+% which the robot reaches the target object within a success distance. 2) Success
+% penalized by Path Length (SPL): the success rate penalized by the ratio of the shortest
+% path length to the actual path length. In addition，在real-world环境中，因为gt path length无法获得，我们使用了Success Penalized by Time (SPT)作为替代指标，定义为$SPT = SR \cdot (1 - \frac{t}{t_{timeout}})$，其中$t$是robot完成任务的时间，$t_{timeout}$是预设的超时时间，同时我们也报告了所有成功episode的平均完成时间（Average Time, AT）作为补充指标。
+Following~\cite{habitatchallenge2023}, we use two primary metrics: (1) Success Rate (SR), defined as the percentage of episodes in which the robot reaches the target object within a predefined success distance; and (2) Success weighted by Path Length (SPL), which penalizes the success rate by the ratio of the shortest path length to the actual path length. In addition, for real-world experiments where ground-truth shortest path lengths are unavailable, we adopt Success Penalized by Time (SPT) as an alternative metric, defined as $SPT = SR \cdot (1 - \frac{t}{T_{timeout}})$, where $t$ is the task completion time and $T_{timeout}$ is the predefined timeout threshold. We also report the Average Time (AT) over successful episodes.
+
+
+\textbf{Implementation Details:}
+% For semantic mapping, 我们使用Yolov8x-worldv2~\cite{cheng2024yolo}和SAM2.1_hiera_b+~\cite{ravi2024sam2}作为我们的Object Detection和Segmentation模块。For VLM, we use Gemini-2.5-flash~\cite{team2023gemini}。
+For semantic mapping, we use YOLOv8x\-worldv2~\cite{cheng2024yolo} and SAM2.1\_hiera\_b+~\cite{ravi2024sam2} for object detection and segmentation. For the VLM module, we use Gemini-2.5-flash~\cite{team2023gemini}.
+{For the Unitree Go2 and G1, we use the built-in locomotion policy for low-level control.}
+
+\subsection{Qualitative Results in Real-world}
+\label{sec:qualitative_results_real_world}
+% \vspace{-4pt}
+% 我们在真实世界环境中共进行了 78 个 episode 作为定性评估。其中，4 个在建筑尺度（building-scale）环境中完成，41 个为轮式机器人实验，19 个为四足机器人实验，14 个为类人机器人实验。实验结果如 \cref{fig:real_qual} 所示。
+% \cref{fig:real_qual} 的前三行展示了系统在轮式机器人平台上于建筑尺度环境中的表现。结果表明，系统中的语义地图构建模块能够将复杂环境建模为结构化的 scene representation，为后续推理与决策提供统一表示。在此基础上，VLM Query 模块能够结合指令中的语义约束与结构化场景表示进行高层推理，并为 navigation planning 模块提供语义引导的导航决策。例如，在第二行示例中，高层模块能够识别当前环境中的 classroom，并引导机器人优先探索该区域，从而提高目标物体搜索的效率。
+% 同时，VLM Query 模块还能够基于构建的结构化场景表示判断物体是否满足指令中的语义与空间约束。例如，在第三行示例中，高层模块能够识别 microwave 与 refrigerator，并进一步通过scene representation中存储的信息判断其空间关系是否满足“near”的语义约束，从而实现对目标物体的精准定位。
+% \cref{fig:real_qual} 的后五行展示了系统在四足机器人与类人机器人平台上的实验结果。可以看到，我们的方法能够在不同机器人形态下稳定完成包含多样语义约束的 object navigation 任务，体现出良好的跨平台泛化能力以及对复杂指令约束的适应能力。
+% 更多的定性结果和视频请参见我们的网站。
+We conduct 78 real-world episodes for qualitative evaluation, including 4 in building-scale environments, 41 using a wheeled robot platform, 19 using a quadruped robot, and 14 using a humanoid robot. The results are shown in \cref{fig:real_qual}. The first three rows illustrate performance in building-scale environments on the wheeled robot platform.
+The results demonstrate that the semantic mapping module successfully models complex environments into a structured scene representation, which serves as a unified representation for high-level reasoning and decision-making.
+Based on this representation, the VLM Query module performs instruction-aware reasoning over semantic constraints and provides semantically grounded navigation guidance to the planning module. For example, in the second row, the high-level module identifies the classroom in the environment and guides the robot to prioritize exploring that room, thereby improving search efficiency.
+Additionally, the VLM Query module determines whether objects satisfy semantic and spatial constraints based on the structured scene representation. As shown in the third row, the system identifies a microwave and a refrigerator and further evaluates whether their spatial relationship satisfies the semantic constraint “near,” enabling accurate localization of the target object.
+The last five rows show results on quadruped and humanoid platforms, demonstrating strong cross-platform generalization and robustness under diverse semantic constraints.
+% Additional qualitative results and videos are available on our \href{https://sysnav-project.github.io/}{\textit{project page}}.
+Additional results and videos are available on our project page: \href{https://cmu-vln.github.io/}{\textit{cmu-vln.github.io}}.
+
+
+\subsection{Quantitative Results in Real-world}
+\label{sec:quantitative_results_real_world}
+% 为了进行定量评估，我们在轮式机器人平台上共开展了112个episodes，涵盖10种目标物体以及3个不同真实环境。根据任务复杂度，我们将环境划分为easy、medium和hard三个难度等级，其中easy场景（24个episodes）仅包含单个房间，目标物体基本位于机器人初始视野范围内；medium场景（40个episodes）同样为单房间环境，但机器人需要在房间内进行一定程度的探索才能找到目标物体；hard场景（48个episodes）包含3个房间，目标物体与机器人初始位置位于不同房间，机器人需在多个房间之间进行探索与决策才能完成任务。针对不同难度等级，我们设置了不同的超时时间，easy场景为3分钟，medium和hard场景为4分钟。为保证公平比较，我们对baseline方法进行了适配，使其能够接收与我们方法相同的点云与全景图输入。我们报告了成功率（SR）、成功路径效率（SPT）以及平均完成时间（AT）三个指标，结果如\cref{tab:real_quant}所示，其中AT仅统计成功episodes的平均耗时。实验结果表明，我们的方法在所有难度等级下均显著优于baseline，尤其是在hard场景中，SR由37.2\%提升至98.3\%，SPT由20.7\%提升至71.8\%，AT由97.4秒降低至67.6秒。这表明我们的方法能够更有效地利用环境结构与语义信息进行导航决策，从而显著提升任务完成效率与成功率。值得注意的是，在hard场景下部分指标优于medium场景的现象主要源于多房间结构对我们方法带来的额外挑战相对有限，而部分medium场景内部结构更为复杂且包含更多障碍物，限制了机器人运动速度，从而对SPT和AT指标产生了一定影响。
+For quantitative evaluation, we conduct 112 episodes on the wheeled robot platform across 10 target object categories and 3 real-world environments. We categorize the environments into easy, medium, and hard difficulty levels.
+The easy setting (24 episodes) contains a single room with the target mostly in the initial view. The medium setting (40 episodes) also contains a single room but requires moderate exploration. The hard setting (48 episodes) consists of three rooms, where the target is located in a different room from the robot's initial position, requiring cross-room exploration. Timeouts are 3 minutes for easy and 4 minutes for medium and hard.
+For fair comparison, all baselines share the same point cloud and panoramic inputs as well as the same low-level base autonomy stack.
+% We report SR, SPT, and AT (\cref{tab:real_quant}), with AT computed over successful episodes. Our system significantly outperforms the baseline across all difficulty levels. In the hard setting, SR improves from 37.2\% to 98.3\%, SPT from 20.7\% to 71.8\%, and AT decreases from 97.4 seconds to 67.6 seconds.
+We report SR, SPT, and AT (\cref{tab:real_quant}), with AT computed over successful episodes. Our system significantly outperforms the baseline across all difficulty levels. In the hard setting, SR and SPT improve by 61.1\% and 51.1\%, while AT is reduced by 29.8 seconds.
+These results demonstrate that with the proposed semantic reasoning and room-based navigation strategy, our system effectively leverages structural and semantic information for navigation, substantially improving success rate and efficiency. 
+The slightly better performance in the hard setting is because multi-room layouts introduce limited additional difficulty for our system, however the medium scene contains denser obstacles that slow the robot, reducing SPT and AT.
+
+\subsection{Quantitative Results in Simulation}
+\label{sec:quantitative_results_simulation}
+% 我们将我们的方法与多个state-of-the-art baselines在四个不同的simulation benchmark上进行了比较，结果如\cref{tab:sim_quant}所示。总体来看，我们的方法在所有benchmark上均显著优于baseline，尤其是在HM3D-OVON benchmark上，SR由xx\%提升至xx\%，SPL由xx\%提升至xx\%。这一结果表明我们的方法能够更有效地利用环境结构与语义信息进行导航决策，从而显著提升任务完成效率与成功率。值得一提的是，我们在SPL上的提升幅度不明显，是因为我们的系统是为了real-world环境设计的，对于环境的coverage设计的较为严格以应对real-world环境的复杂性以及可能出现的sensor噪声，因此在simulation环境中可能存在一定程度的over-coverage，从而在SPL上表现不如SR的提升幅度明显。
+We compare our system with multiple state-of-the-art baselines on four simulation benchmarks, with results shown in \cref{tab:sim_quant}. Overall, our system consistently outperforms the baselines across all benchmarks. In particular, on the HM3D-OVON benchmark, SR and SPL improve 14.1\% and 6.5\% respectively. These results demonstrate that our approach effectively exploits structural and semantic information for navigation, significantly improving task efficiency and success rate.
+% The relatively smaller improvement in SPL compared to SR is due to the fact that our system is primarily designed for real-world deployment, where stricter environment coverage strategies are adopted to handle environmental complexity and sensor noise. As a result, slight over-coverage may occur in simulation, leading to comparatively modest gains in SPL.
+The smaller improvement in SPL compared to SR arises from our real-world-oriented design, which adopts stricter coverage strategies to handle environmental complexity and sensor noise. This can cause slight over-coverage in simulation, resulting in more modest SPL improvements.

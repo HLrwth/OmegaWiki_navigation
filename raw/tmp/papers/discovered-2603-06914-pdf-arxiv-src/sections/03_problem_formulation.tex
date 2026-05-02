@@ -1,0 +1,19 @@
+\section{Problem Formulation}
+\label{sec:problem_formulation}
+% The environment is modeled as a static three-dimensional indoor space containing a set of objects.
+The robot is initialized in an unknown indoor environment $\mathcal{M}$ containing multiple objects $\mathcal{O}$. At each time step, it receives a multimodal observation of the environment:
+$o_t = \{ I_t^{360}, P_t^{lidar} \}$, where $I_t^{360} \in \mathbb{R}^{H \times W \times 3}$ denotes a 360$^\circ$ RGB panoramic image captured at the robot's current pose, and $P_t^{lidar} \subset \mathbb{R}^3$ denotes the LiDAR point cloud. 
+The robot executes actions $a_t = (\vec{v}_t, \omega_t)$, parameterized by linear and angular velocities, from a continuous control space $\mathcal{A}$.
+
+\textbf{Object Navigation.}
+In the traditional object navigation task setting, the robot is given the goal of a target object category $\mathcal{G} = (c_{tgt})$
+and is required to navigate to an instance $o_i \in \mathcal{O}$ such that $c(o_i) = c_{tgt}$ as soon as possible, without prior knowledge of the environment layout.
+
+In the more general setting, the robot is given $\mathcal{G} = (c_{tgt}, \Phi)$, where $c_{tgt}$ denotes the target object category, and $\Phi = \{\phi_1, \phi_2, \dots, \phi_K\}$ is a set of semantic constraints.
+Each constraint $\phi_k(\cdot)$ may encode object attributes (e.g., color or state) or spatial relationships with other objects, such as \emph{``chair, red''}, \emph{``tv, in the lounge''} or \emph{``person, sitting on a couch''}.
+The robot is required to navigate to an object instance $o_i \in \mathcal{O}$ that satisfies $\{c(o_i) = c_{tgt}\} \; \land \; \{\forall \phi_k \in \Phi,\; \phi_k(o_i) = 1\}$, which introduces additional semantic reasoning requirements beyond category-level object navigation.
+% These semantic constraints introduce additional semantic reasoning requirements beyond category-level object navigation.
+% These semantic constraints introduce additional semantic reasoning requirements.
+
+An episode is considered successful if the robot reaches a pose $p_t$ from which at least one object instance $o_i$ satisfying the task constraints is observable and ${dist}(p_t, o_i) \le \epsilon_{succ}$. 
+

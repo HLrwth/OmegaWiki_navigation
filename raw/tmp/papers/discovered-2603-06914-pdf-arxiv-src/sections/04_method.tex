@@ -1,0 +1,249 @@
+\section{Method}
+\label{sec:method}
+
+%\subsection{Overview}
+\label{sec:method_overview}
+% 我们的导航系统is explicitly decoupled into three levels and 分别负责high-level的semantic reasoing，mid-level的navigation planning以及low-level的motion control。以下我们将详细介绍每个level的设计细节。
+Our navigation system is decoupled into three levels, each responsible for a distinct aspect of the ObjectNav task: high-level semantic reasoning, mid-level navigation planning, and low-level motion control. Below, we provide detailed descriptions of the design and functionality of each level.
+
+% At the high level, the system performs semantic understanding and global structural modeling of the environment. A three-layer scene representation is constructed to organize spatial and semantic information into a structured representation. Based on this representation, a Vision-Language Model (VLM) performs semantically grounded reasoning and provides interpretable guidance for global navigation decisions.
+
+% At the mid level, the system plans exploration strategies and navigation trajectories according to the high-level guidance. We adopt a hierarchical navigation strategy that treats rooms as the minimal decision-making unit. The structured scene representation enables room-level reasoning, while efficient classical exploration algorithms are applied for intra-room coverage.
+
+% At the low level, planned trajectories are translated into executable motor commands and executed consistently across different robot platforms, ensuring embodiment-agnostic deployment.
+
+% By reserving VLM-based reasoning for room-level decisions and leveraging classical methods for local exploration, the proposed framework achieves efficient and robust navigation in complex real-world environments.
+
+\subsection{High-level - Semantic Reasoning}
+\label{sec:method_highlevel}
+% high-level semantic reasoning负责构建环境的结构化语义表示，并利用该表示结合视觉语言模型（VLM）的推理能力，为中层模块的路径与探索策略规划提供语义引导。主要包含两个核心组件：scene-representation building和vlm reasoning。
+The high-level semantic reasoning module constructs a structured scene representation of the environment and leverages the reasoning capabilities of the VLM to provide semantic-grounded navigation guidance for the mid-level navigation planning module. It consists of two core components: Scene Representation Building and VLM Reasoning.
+
+\subsubsection{Scene Representation Building}
+\label{sec:method_scenerepresentation}
+\leavevmode\\
+\indent \textbf{Room Node} \raisebox{-0.15\height}{\includegraphics[height=1em]{figures/room_node.png}} $v^{r}$:
+% 为了将环境划分为一组具有语义意义的高层结构单元，并利用这些结构信息实现高效的 object navigation，我们在 scene representation 的顶层构建 room 节点。每个 room 节点对应环境中的一个独立房间单元。
+To decompose the environment into a set of semantically meaningful high-level structural units and exploit this structure for efficient exploration, we introduce room nodes at the top layer of the scene representation, where each room node represents an individual room in the environment.
+% Inspired by~\cite{werby2024hierarchical, hughes2022hydra}, 我们通过平面拟合和统计z方向上的点云数量来识别环境中的墙体，通过dilate墙体，我们将联通环境分割成多个联通分量。然后每个联通分量作为一个房间节点$v^{r}_i$添加到我们的表示$\mathcal{R}$中。对于每个房间节点$v^{r}_i$，我们维护其一系列属性
+Inspired by~\cite{werby2024hierarchical,hughes2022hydra}, we identify wall structures in the environment by fitting planar surfaces and analyzing the distribution of point clouds along the vertical ($z$) axis. By dilating the detected wall regions, we partition the initially connected space into multiple disconnected components, each of which is treated as an individual room and added to our representation $\mathcal{R}$ as a room node $v_i^r$.
+
+For each room node $v_i^r$, we maintain a set of attributes
+$
+\boldsymbol{A}\left(v_i^r\right) = \{ m^r_i,\; c^r_i,\; I^r_i \},
+$
+where $m_i$ denotes the 2D top-down room mask, $c_i$ represents the room category (e.g., kitchen or bedroom), and $I_i$ is a representative RGB image that provides the best view of the room
+\footnote{The best view means the image maximizing the room's visible voxels.}.
+
+
+\textbf{Viewpoint Node} \raisebox{-0.2\height}{\includegraphics[height=1em]{figures/viewpoint_node.png}} $v^{v}$:
+% 为了高效化和结构化的存储环境的semantic信息，并且离散化表征已经探索的环境，方便高效的re-cover以探索的环境，我们在scene representation的中间层引入viewpoint节点。每个viewpoint节点对应机器人在环境中曾经到达过的一个位置，并且在该位置上，机器人能够fully observe其周围一定范围内的semantic信息和几何信息。viewpoint共同组成了一组对于环境的高效离散化表示。
+To efficiently store semantic information and discretely represent explored areas, we introduce viewpoint nodes at the middle layer of the scene representation. Each viewpoint node corresponds to a previously visited location, capturing surrounding semantic and geometric information within a defined range. These nodes together form a compact discrete representation of the environment.
+
+% 对于viewpoint，我们首先定义一个距离$d_{cover}$，表示从robot当前位置出发，这个距离内的semantic info和几何info都可以被robot fully covered。在robot exploration的过程中，我们周期性的检查在robot当前位置上，能够fully covered的区域与之前所有viewpoint节点的覆盖区域并集的差异。如果差异超过一个阈值$\epsilon$，那么我们就将当前位置添加为一个新的viewpoint节点$v^{v}_i$到我们的表示$\mathcal{R}$中。
+For viewpoint construction, we define a coverage distance $d_{cover}$. Voxels within this distance from a viewpoint are considered fully observed, both semantically and geometrically, forming the coverage region $\mathcal{C}(v_i^v)$ of viewpoint node $v_i^v$.
+During exploration, we continuously evaluate the coverage region at the robot's current pose and compare it against the union of coverage regions of all existing viewpoint nodes. Let
+$\mathcal{C}_{prev} = \bigcup_{v_i^v \in \mathcal{R}} \mathcal{C}(v_i^v)$
+denote the accumulated coverage of viewpoints in representation $\mathcal{R}$.
+If the newly observed region provides sufficient novel coverage beyond what has already been captured, i.e.,
+$\left| \mathcal{C}_t \setminus \mathcal{C}_{prev} \right| > \epsilon,$
+we add the robot's current pose as a new viewpoint node $v_j^v$ to $\mathcal{R}$.
+
+For each viewpoint node $v^{v}_i$, we maintain a set of attributes
+$\boldsymbol{A}(v^{v}_i) = \{ p_i, \mathcal{C}_i, I_i \},$
+where $p_i$ is the position, $\mathcal{C}_i$ is the coverage region associated with the viewpoint, and $I_i$ is the panorama image captured at the viewpoint.
+% 通过这样的设计，我们就不用保存所有历史轨迹上的RGB图片，而是只保存一些具有代表性的viewpoint节点上的RGB图片，就能够高效的存储环境的semantic信息。
+With this design, RGB images are stored only at representative viewpoint nodes rather than along the entire trajectory, enabling efficient storage of semantic information.
+
+\textbf{Object Node} \raisebox{-0.25\height}{\includegraphics[height=1.15em]{figures/object_node.png}} $v^{o}$:
+% 为了存储环境中的object实例信息，我们在scene representation的底层引入object节点。每个object节点对应环境中的一个独立物体实例。
+% To store information about object instances in the environment, we introduce object nodes at the bottom layer of the scene representation, where each object node represents an individual object instance in the environment.
+% We leverage open-vocabulary detection and segmentation methods~\cite{cheng2024yolo,wang2025yoloe,ravi2024sam2} to obtain segmented 3D object instances. Specifically, given the observations at time step $t$, we reconstruct the 3D point cloud of each detected object using the predicted masks, LiDAR point cloud and robot pose. For each newly detected object, we add a new object node $v^{o}_i$ to our representation $\mathcal{R}$ and each new added node is merged with previously observed nodes if they correspond to the same physical object instance.
+To model object instances, we introduce object nodes at the lowest layer of the scene representation, where each node corresponds to an object instance in the environment. We use open-vocabulary detection and segmentation methods~\cite{cheng2024yolo,wang2025yoloe,ravi2024sam2} to obtain segmented 3D object instances. At time step $t$, we reconstruct each object's 3D point cloud from the predicted masks, LiDAR data, and robot pose. For each newly detected object, we add an object node $v^{o}_i$ to $\mathcal{R}$ and merge it with existing nodes if they represent the same physical instance.
+
+For each object node $v^{o}_i$, we maintain a set of attributes
+$\boldsymbol{A}(v^{o}_i) = \{ c_i, {conf}_i, P_i, {bbox}_i, I_i, (\varphi_1, \varphi_2, ...)\},$
+where $c_i$ is the object category, ${conf}_i$ is the detection confidence score, $P_i$ is the reconstructed 3D point cloud of the object, ${bbox}_i$ is the 3D bounding box of the object, $I_i$ is a representative RGB image of the object that provides the best view of the object\footnote{
+The best view means the image maximizing the object's viewing angle.}, and $(\varphi_1, \varphi_2, ...)$ are the self-attribute of the object (e.g., color, material). 
+% 为了scene-representation的简洁高效和满足universal的self-attribute constraint,我们并不预定义这些self-attribute，而是只在当前任务的instruction中声明了哪种object category $c_i$的物体实例需要哪些self-attribute constraint $\phi$时，才取出当前scene representation中所有满足该object category $c_i$的object节点$v^{o}_i$，并且通过存储在这些object节点上的RGB图片，使用VLM进行推理，得到这些object实例的self-attribute $\varphi$,并将其添加到这些object节点$v^{o}_i$的属性集合中。
+To keep the representation compact and general, object self-attributes are inferred on demand rather than predefined.
+% Specifically, only when the current task instruction specifies that object instances of category $c_i$ must satisfy certain self-attribute constraints $\phi$, we retrieve all object nodes $v_i^{o}$ belonging to category $c_i$ from the scene representation. Using the RGB images stored in these object nodes, we leverage a VLM to reason about the corresponding self-attributes $\varphi$, which are then appended to the attribute set of each object node $v_i^{o}$.
+When a task specifies self-attribute constraints $\phi$ for category $c_i$, we retrieve the corresponding nodes $\{v_j^{o} \: | \: c(v_j^o)=c_i\}$ and use their RGB images to prompt the VLM for attribute inference, appending the results $\varphi$ to each node.
+% 通过这样的设计，我们能够高效的满足universal 的 self-attribute constraint需求，同时避免了预定义属性带来的冗余和低效。
+This design efficiently satisfies universal self-attribute constraints while avoiding the redundancy.
+
+
+\textbf{Room-Room Edge} \raisebox{-0.25\height}{\includegraphics[height=0.9em]{figures/room_room_edge.png}} $e^{r-r}$:
+% 为了表示环境中不同房间之间的连接关系，我们在scene representation的顶层引入room-room边。如果两个room节点对应的房间单元在环境中通过一个doorway相连，那么我们就在这两个room节点之间添加一条room-room边$e^{r-r}_{i,j}$到我们的表示$\mathcal{R}$中。
+To model room connectivity, we introduce room-room edges. An edge $e^{r-r}_{i,j}$ is added in $\mathcal{R}$ when two room nodes correspond to rooms connected in the environment via a doorway.
+
+
+\textbf{Room-Viewpoint Edge} \raisebox{-0.25\height}{\includegraphics[height=0.9em]{figures/room_viewpoint_edge.png}} $e^{r-v}$:
+% 为了表示环境中viewpoint和room之间的从属关系，我们在scene representation的中间层引入room-viewpoint边。如果一个viewpoint节点$v^{v}_i$落在了某个room节点$v^{r}_j$对应的房间单元内，那么我们就在这两个节点之间添加一条room-viewpoint边$e^{r-v}_{j,i}$到我们的表示$\mathcal{R}$中。
+To model viewpoint-room affiliation, we introduce room-viewpoint edges. Edge $e_{j,i}^{r-v}$ is added to $\mathcal{R}$ when $v_i^{v}$ lies in room $v_j^{r}$.
+
+\textbf{Room-Object Edge} \raisebox{-0.25\height}{\includegraphics[height=0.9em]{figures/room_object_edge.png}} $e^{r-o}$:
+% 为了表示环境中object实例和room之间的包含关系，我们在scene representation中引入room-object边。如果一个object节点$v^{o}_i$对应的物体实例落在了某个room节点$v^{r}_j$对应的房间单元内，那么我们就在这两个节点之间添加一条room-object边$e^{r-o}_{j,i}$到我们的表示$\mathcal{R}$中。
+To model object-room containment, we introduce room-object edges. An edge $e_{i,j}^{r-o}$ is added in $\mathcal{R}$ when $v_j^{o}$ lies within room $v_i^{r}$.
+
+\textbf{Viewpoint-Object Edge} \raisebox{-0.25\height}{\includegraphics[height=0.9em]{figures/viewpoint_object_edge.png}} $e^{v-o}$:
+% 为了表示环境中object实例和viewpoint之间的可见关系以及将全局的semantic信息高效的存储在viewpoint节点上，我们在scene representation的底层引入viewpoint-object边。如果robot在viewpoint节点$v^{v}_i$对应的位置上，能够看到object节点$v^{o}_j$对应的物体实例，那么我们就在这两个节点之间添加一条viewpoint-object边$e^{v-o}_{i,j}$到我们的表示$\mathcal{R}$中。
+% To represent the visibility relationship between object instances and viewpoints in the environment, and to efficiently store global semantic information at viewpoint nodes, we introduce viewpoint-object edges at the bottom layer of the scene representation. If the robot can see the object instance corresponding to object node $v^{o}_j$ from the location represented by viewpoint node $v^{v}_i$, we add a viewpoint-object edge $e^{v-o}_{i,j}$ between these two nodes in our representation $\mathcal{R}$.
+To model object-viewpoint visibility, we introduce viewpoint-object edges. An edge $e_{i,j}^{v-o}$ is added in $\mathcal{R}$ when the robot at viewpoint $v_i^{v}$ can observe object node $v_j^{o}$.
+
+
+
+\textbf{Object-Object Edge} \raisebox{-0.25\height}{\includegraphics[height=1.1em]{figures/object_object_edge.png}} $e^{o-o}$:
+% 为了表示环境中不同object实例之间的spatial关系，我们在scene representation的底层引入object-object边。因为object实例之间的边过多会导致scene representation过于dense，所以我们只在需要的时候添加object-object边。如果在当前任务的instruction中声明了对于$v^{o}_i$和$v^{o}_j$两个object节点对应的物体实例之间存在spatial关系约束$\phi$(例如“杯子在桌子上”)，那么我们就取出对于这两个object节点visible的所有viewpoint节点集合$\mathcal{V}_{i,j} = \{v^{v}_k | e^{v-o}_{k,i} \in \mathcal{R}, e^{v-o}_{k,j} \in \mathcal{R}\}$，并且通过存储在这些viewpoint节点上的RGB图片，使用VLM进行推理，判断这两个object实例之间是否满足关系约束$\phi$。如果满足，那么我们就在这两个object节点之间添加一条object-object边$e^{o-o}_{i,j}$到我们的表示$\mathcal{R}$中。每一条边$e^{o-o}_{i,j}$都维护一个属性$\boldsymbol{A}(e^{o-o}_{i,j}) = \{\varphi\}$，表示这两个object实例之间满足的的spatial关系约束。
+To model spatial relationships between object instances, we introduce object-object edges. To avoid excessive graph density, such edges are added only when required by the task.
+Specifically, if the instruction specifies a spatial constraint $\phi$ (e.g., “the cup is on the table”) between $v_i^{o}$ and $v_j^{o}$, we retrieve viewpoint nodes $\mathcal{V}_{i,j} = \{ v_k^{v} \mid e_{k,i}^{v-o} \in \mathcal{R}, e_{k,j}^{v-o} \in \mathcal{R} \}$ that observe both objects.
+Using their RGB images, the VLM determines whether $\phi$ holds. If so, we add an edge $e_{i,j}^{o-o}$ in $\mathcal{R}$ with attribute $\boldsymbol{A}(e_{i,j}^{o-o}) = {\varphi}$ indicating the satisfied spatial relation.
+% 通过这样的设计，我们能够高效的满足不同任务对于object-object spatial关系的universal需求，同时避免了预定义关系带来的冗余和低效。
+This design efficiently satisfies task-specific object-object spatial constraints while avoiding the redundancy.
+
+
+\subsubsection{VLM Reasoning}
+\label{sec:method_vlmreasoning}
+% 在我们的system的high-level module中还有一个vlm reasoning组件。该组件的主要功能是利用存储在scene representation中的图片信息，结合任务instruction中的各种constraint，使用vlm强大的common sense reasoning能力，为当前的navigation提供semantic-grounded的guidance。
+In the high-level module, we incorporate a VLM Reasoning component. It leverages the contextual information encoded in the scene representation $\mathcal{R}$ to provide semantic-grounded guidance for navigation through the common-sense reasoning capabilities of VLMs.
+
+\subsection{Mid-level - Room-based Navigation}
+\label{sec:method_midlevel}
+% 中层模块（mid-level module）负责利用高层模块构建的 scene representation 以及 VLM 提供的语义引导，在全局环境范围内进行路径与探索策略规划，从而使机器人能够高效完成 object navigation 任务。该模块最终输出一条 exploration path 及对应的 waypoint，供低层模块进行轨迹跟踪与执行。
+% 我们观察到，对于室内环境下的 object navigation 任务，VLM 所提供的语义引导最适合应用于 房间尺度（room-level），并应将房间作为最小的语义规划单元。一方面，大多数室内环境中的房间规模相对较小，机器人可以在单个房间内通过传统的探索算法高效覆盖其自由空间，从而快速发现目标物体。另一方面，在房间内部的空间探索过程中引入细粒度的 VLM 语义引导，反而可能由于 VLM 对三维几何空间缺乏精确理解而降低探索效率。
+% 基于上述观察，我们在中层模块中以房间作为最小规划单元，并设计了两种策略：房间内探索规划策略（in-room exploration policy）与跨房间导航策略（cross-room navigation policy）。前者负责在当前房间单元内规划高效的探索路径，后者则引导机器人在不同房间之间进行选择与切换，从而在全局范围内高效地搜索并定位目标物体。
+% shorten it, may need to move the intuition to introduction or into the subsection of in-room planning
+% \todo{
+% We observe that for object navigation tasks in indoor environments, the navigation guidance provided by VLMs is most effectively applied at the room level, treating rooms as the smallest semantic planning units. On one hand, rooms in most indoor environments are relatively small in scale, allowing the robot to efficiently cover the free space within a single room using traditional exploration algorithms, thereby quickly discovering target objects. On the other hand, introducing fine-grained VLM navigation guidance during intra-room exploration may actually reduce exploration efficiency due to the VLM's lack of precise understanding of three-dimensional geometric space.
+% Based on these observations, we design the mid-level module to use rooms as the smallest planning units and develop two strategies: an in-room exploration planning policy and a cross-room navigation policy. The former is responsible for planning efficient exploration paths within the current room unit, while the latter guides the robot in selecting and switching between different rooms, thereby efficiently searching for and locating target objects on a global scale.
+% }
+The mid-level module leverages the structured scene representation and VLM guidance from the high-level module to plan global exploration strategies and navigation paths, outputting waypoints for the low-level control module.
+In mid-level, rooms serve as the minimal semantic planning units. Within each room, efficient classical exploration algorithms are used to cover free space, while VLM reasoning is reserved for room-level decision-making.
+Accordingly, the module includes two components: an in-room exploration policy for efficient coverage and a cross-room navigation policy that selects and switches rooms under high-level semantic guidance, enabling efficient global object search.
+
+% The mid-level module leverages the structured scene representation and VLM guidance from the high-level module to plan global exploration strategies and navigation paths, outputting waypoints for low-level control. Rooms serve as the minimal semantic planning units: classical exploration algorithms efficiently cover free space within each room, while VLM reasoning is reserved for room-level decisions. Accordingly, the module includes two components: an in-room exploration policy for efficient coverage and a cross-room navigation policy that selects and switches rooms under semantic guidance, enabling efficient global object search.
+
+
+\subsubsection{In-room Exploration Policy}
+\label{sec:method_inroom}
+% Following~\cite{cao2021tare}，我们的inroom-planning同样采取两层次规划结构，分为local和global两个层次。
+% 当robot当前处在room $v^{r}_j$内时,
+% 我们定义local planning horizon$\mathcal{H} = \{c_1, c_2, ..., c_n\} \subset \mathcal{M}$, 作为全局环境$\mathcal{M}$的一部分并且是由一系列的pose candidate组成的，and let$\mathcal{H}^{v^r_j}_trav = \{c_i | c_i \in \mathcal{H}, c_i { is traversable} & m^r_j(c_i) = 1\}$ denote the traversable area in the current room $v^r_j$ within the local planning horizon considering collision and visibility.
+% 对于每个pose candidate $c_i$, 我们定义一个点$p_j$被pose candidate $c_i$covered，如果$dist(p_j, c_i) < d_{cover}$，并且$p_j$对于$c_i$是visible的。
+% 我们定义surface $\mathcal{S} = \{p_1, p_2, ..., p_n \} \subset \mathcal{M}$ as the generalized boundary, made up of points, between free space and non-free space, the latter includes both occupied and unknown spaces. 
+% Let $\mathcal{S}(c)$ denote the set of surface points that are visible from pose candidate $c$, $\mathcal{S}_{cov}(c) $ denote the set of surface points that are covered from pose candidate $c$ and $\mathcal{traj}$ denote all the poses along the robot's history trajectory. Then the observed surface points so far is $\mathcal{S} = \bigcup_{c \in \mathcal{traj}} \mathcal{S}_c$, which contains both the covered surface points $\mathcal{S}_{cov}$ and the uncovered surface points $\hat{\mathcal{S}} = \mathcal{S} \setminus \mathcal{S}_{cov}$.
+% 对于local planning horizon中的每一个$c_i$，我们首先定义一个coverage score $w_{cov}(c_i) = Num(\mathcal{S}_{cov}(c_i))$，表示从该pose candidate出发，能够cover到的当前未cover区域$\hat{\mathcal{S}}$中的点的数量。
+% 然后我们模仿ransac的方式，从$\mathcal{H}^{v^r_j}_trav$按照coverage score $w_{cov}$为概率分布进行采样，每采样一个点就更新当前未cover区域$\hat{\mathcal{S}} = \hat{\mathcal{S}} \setminus \mathcal{S}_{cov}(c_i)$，coverage score $w_{cov}$以及$\mathcal{H}^{v^r_j}_trav = \mathcal{H}^{v^r_j}_trav \setminus c_i$。直到当前$\mathcal{H}^{v^r_j}_trav$中的所有$c_i$的coverage score $w_{cov}(c_i) < \delta$为止，我们对采样得到的一系列pose candidate $\{c_{i_1}, c_{i_2}, ..., c_{i_k}\}$进行TSP规划，得到一条local exploration path 和 其对应的cost。我们总共重复上述采样和规划过程$k$次，最终选择cost最小的local exploration path作为当前room $v^{r}_j$内的exploration path。\todo{具体的算法见附录。}
+
+% local和global通过rolling window机制进行更新,如果一个点在local planning horizon内被选中了，但是还没被visit过就被roll out出了local planning horizon，那么我们就将该点添加到global planning horizon中，作为一个golbal pose candidate，global planning就是在所有的global pose candidate上解TSP，最终得到一条global exploration path。
+% 我们最终将local exploration path和global exploration path进行拼接，得到最终的exploration path，并结合robot的orientation，输出对应的waypoint，供low-level module进行轨迹跟踪与执行。
+Following~\cite{cao2021tare}, our in-room exploration adopts a two-level planning structure consisting of \emph{local planning} and \emph{global planning} to achieve efficient coverage within each room.
+
+When exploring room $v^{r}_j$, we define a local planning horizon 
+$\mathcal{H} = \{c_1, \ldots, c_n\} \subset \mathcal{M}$ as a set of sampled pose candidates. 
+The traversable candidates within the room are 
+$\mathcal{H}^{v^{r}_j}_{{trav}} = \{ c_i \in \mathcal{H} \mid c_i \text{ is traversable } \& \; m^{r}_j(c_i)=1 \}$, 
+where $m^{r}_j$ denotes the room mask of $v^{r}_j$.
+
+We define a surface point set $\mathcal{S} \subset \mathcal{M}$ representing the generalized boundary between free and non-free space (including occupied and unknown space). For each pose candidate $c$, let $\mathcal{S}_{{cov}}(c)$ denote the surface points it can cover, which means ${dist}(p, c) < d_{{cover}}$ and $p$ is visible from $c$. Let $\mathcal{T}_{{traj}}$ be the set of previously visited poses, and define the uncovered surface points as
+$\hat{\mathcal{S}} = \bigcup_{c \in \mathcal{T}_{{traj}}} \mathcal{S}(c) \setminus \mathcal{S}_{{cov}}.$
+
+For each $c_i \in \mathcal{H}^{v^{r}_j}_{trav}$, the coverage score is 
+$w_{cov}(c_i) = \left| \mathcal{S}_{cov}(c_i) \cap \hat{\mathcal{S}} \right|.$
+We apply stochastic sampling guided by $w_{{cov}}$ to select pose candidates, iteratively updating the uncovered surface set until all remaining scores fall below $\delta$. 
+A TSP is then solved over the selected candidates to generate a local exploration path. 
+This procedure is repeated $K$ times, and the minimum-cost path is chosen.
+% \todo{Algorithm is in Appendix.}
+
+Local and global planning are coordinated through a rolling window mechanism: chosen pose candidates leaving the local horizon are transferred to the global horizon, where a TSP generates the global exploration path. The final path concatenates local and global plans and is converted into waypoints for low-level control.
+
+
+
+\subsubsection{Cross-room Navigation Policy}
+\label{sec:method_crossroom}
+% 针对跨房间（cross-room）导航，我们提出了一种基于语义推理的房间级决策机制，用于在全局层面协调机器人在不同房间之间的探索顺序。该机制以视觉语言模型（VLM）作为高层语义推理器，在探索过程中以在线方式持续评估不同房间对当前任务的潜在价值。
+
+% early-stop导航模式：当机器人在探索当前房间 $v^{r}_i$ 的过程中发现新的房间节点 $v^{r}_j$ 时，
+% 我们会给VLM提供以下的context infomation $\mathcal{C}_{es} = \{\boldsymbol{A}(v^{r}_i), \{v^o_u | e^{r-o}_{i,u} \in \mathcal{R}\}, \boldsymbol{A}(v^{r}_j), \{v^o_v | e^{r-o}_{i,v} \in \mathcal{R}\}, \mathcal{G}\}$，其中$\boldsymbol{A}(v^{r}_i), \boldsymbol{A}(v^{r}_j)$分别是当前房间节点$v^{r}_i$和新发现的房间节点$v^{r}_j$的属性，$\{v^o_u | e^{r-o}_{i,u} \in \mathcal{R}\}$,$\{v^o_v | e^{r-o}_{j,v} \in \mathcal{R}\}$是当前房间节点$v^{r}_i$和新发现的房间节点$v^{r}_j$中的object集合，$\mathcal{G}$是当前任务的goal nstruction。
+% 让VLM基于以上的contextual info判断是否有必要提前终止当前房间的探索并转向新的房间。通过在探索早期引入这种语义感知的中断机制，系统能够及时调整探索重心，避免在语义相关性较低的房间中进行冗余覆盖。
+
+% room query navigation模式：当robot在当前room节点$v^{r}_i$内完成了in-room探索规划，并且没有发现目标物体时，我们会将当前scene representation中所有未完全covered的room节点集合，robot的history trajectory以及当前任务的goal instruction作为contextual information提供给VLM，$\mathcal{C}_{rq} = \{\{\boldsymbol{A}(v^{r}_k) | v^{r}_k \in \mathcal{R}_{uncov}\}, Traj, \mathcal{G}\}$。在全局的尺度上重新评估尚未充分探索的房间集合。此时，VLM 基于当前任务目标与场景结构，在候选房间之间进行语义推理，并选择最有可能包含目标物体的房间作为下一步探索目标。通过将语义推理限制在房间级别的关键决策点，该策略在充分发挥 VLM 推理能力的同时，有效保持了整体导航过程的效率与鲁棒性。
+For cross-room navigation, we propose a room-level decision mechanism that uses VLM reasoning to coordinate the exploration order across rooms. The VLM acts as a high-level reasoner, evaluating each room's relevance to the current task online.
+
+\textbf{Early-stop navigation mode.}
+When exploring room $v^{r}_i$ and discovering a new room $v^{r}_j$, we provide the VLM with contextual information
+$\mathcal{C}_{es} =
+\{ \boldsymbol{A}(v^{r}_i),\;
+\{ v^o_u \mid e^{r{-}o}_{i,u} \in \mathcal{R} \},\;
+\boldsymbol{A}(v^{r}_j),\;
+\{ v^o_v \mid e^{r{-}o}_{j,v} \in \mathcal{R} \},\;
+\mathcal{G} \}$,
+where $\boldsymbol{A}(\cdot)$ and $\{ v^o_\cdot \mid e^{r-o}_{\cdot,\cdot} \in \mathcal{R} \}$ denote room attributes and the object sets belonging to the corresponding room respectively, and $\mathcal{G}$ is the task goal.
+Based on $\mathcal{C}_{es}$, the VLM decides whether to terminate exploration in the current room and switch to the new one.
+This semantic-aware interruption mechanism enables dynamic focus adjustment and avoids redundant exploration of semantically irrelevant rooms.
+
+\textbf{Room-query navigation mode.}
+% When the robot completes in-room exploration within the current room $v^{r}_i$ without locating the target object, the decision mechanism switches to a global reassessment stage.
+% In this mode, we provide the VLM with contextual information
+% $\mathcal{C}_{{rq}} =
+% \{ \{ \boldsymbol{A}(v^{r}_k) \mid v^{r}_k \in \mathcal{R}_{{uncov}} \},\;
+% {Traj},\;
+% \mathcal{G} \}$,
+% which includes the attributes of all room nodes that are not yet fully covered in the current scene representation, the robot's historical trajectory, and the task goal instruction.
+% Conditioned on this context, the VLM performs semantic reasoning over the candidate rooms and selects the room that is most likely to contain the target object as the next exploration target.
+% By restricting semantic reasoning to room-level decision points, this strategy effectively leverages the strengths of VLMs while maintaining overall navigation efficiency and robustness.
+If in-room exploration in $v^{r}_i$ completes without locating the target, the system switches to a global reassessment mode. 
+In this mode, the VLM is provided with contextual information
+$\mathcal{C}_{{rq}} =
+\{ \{ \boldsymbol{A}(v^{r}_k) \mid v^{r}_k \in \mathcal{R}_{{uncov}} \},\;
+{Traj},\;
+\mathcal{G} \}$,
+including attributes of uncovered rooms, the robot's trajectory and the task goal.
+Based on this context, the VLM performs semantic reasoning over the candidate rooms and selects the room that is most likely to contain the target object.
+By restricting semantic reasoning to room-level decisions, the system leverages VLM strengths while preserving overall navigation efficiency.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.99\linewidth]{figures/arxiv/main_experiment.pdf}
+  % \includegraphics[width=0.99\linewidth]{figures/RAL_10mb/main_experiment.pdf}
+  % \vspace{-4pt}
+  \caption{
+  \textbf{Qualitative results from real-world deployment of \ourmethodplain.}
+  The first three rows show building-scale object navigation with multiple constraints on a wheeled robot, including step-by-step VLM reasoning analysis. 
+  The last five rows demonstrate cross-embodiment performance on quadruped and humanoid robots. 
+  For each episode, we visualize the final scene representation, first-person view and global overview at task completion (zoom in for details of $\mathcal{R}$).
+  \textbf{\textcolor{myred}{Red}} denotes \textbf{\textcolor{myred}{self-attribute constraints}},
+  \textbf{\textcolor{myblue}{blue}} denotes \textbf{\textcolor{myblue}{spatial relationship constraints}}
+  and \textbf{\textcolor{myorange}{orange}} denotes \textbf{\textcolor{myorange}{target object categories}}.
+  }
+  \vspace{-15pt}
+  \label{fig:real_qual}
+\end{figure*}
+
+\subsection{Low-level - Base Autonomy}
+\label{sec:method_lowlevel}
+% 低层模块（low-level module）负责将中层模块规划的 exploration path 和 waypoint 转化为依据机器人类型而定的运动控制指令，并通过轨迹跟踪算法以及避障机制，确保机器人能够安全高效地执行规划路径，最终完成 object navigation 任务。
+% 为了实现cross-embodiment的通用性以及navigation的鲁棒性，我们在低层模块中设计了一个base autonomy系统，~\cite{cao2022autonomous}，which translates planned waypoints into embodiment-specific motion commands through different motion control modules $M$. It incorporates waypoint-following, collision avoidance and terrain traversability analysis  strategies to ensure safe and efficient execution.
+To achieve cross-embodiment generality and robust navigation, we design a low-level base autonomy module~\cite{cao2022autonomous} that translates planned waypoints into embodiment-specific motion commands through different motion control modules $M$. It incorporates waypoint-following, collision avoidance and terrain traversability analysis to ensure safe execution.
+% The low-level module~\cite{cao2022autonomous} translates planned waypoints into embodiment-specific motion commands through different motion control modules $M$. It incorporates waypoint-following, collision avoidance and terrain traversability analysis  strategies to ensure safe and efficient execution.
+
+% The onboard autonomy system incorporates navigation modules from our benchmark environment, e.g. collision avoidance, terrain traversability analysis, way-point following, as the midlayer, while the exploration algorithm is at the top layer.
+
+
+
+
+% Object navigation is a system-level problem. Arguments can be improved in the abstract and introduction. Needs 1-2 sentences to make the point.
+
+% Fig 2 is not obvious that the system has 3 levels.
+
+% Section III, make the extended problem an option of the standard problem. Also, navigate to the instance as quickly as possible. Linear velocity is a vector.
+
+% Section IV-C, call it base autonomy level and cite this paper. A brief description of the base autonomy system is in the TARE paper.
+% C. Cao, H. Zhu, F. Yang, Y. Xia, H. Choset, J. Oh, and J. Zhang. Autonomous Exploration Development Environment and the Planning Algorithms. IEEE Intl. Conf. on Robotics and Automation (ICRA). Philadelphia, PA, May 2022.
+
+% RAL does not use double-blind review. Add authors and the weblink as the full link. Mention that the code will be open-sourced.
+
+% Add sponsors not or later for final submission. Denso and Alpha-Z for the development, and Dimensional just for the humanoid platform.
+
+% Do we want to say anything about which parts contributed to the failures, e.g. segmentation/detection?
+

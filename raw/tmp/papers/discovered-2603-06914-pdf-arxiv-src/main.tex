@@ -1,0 +1,172 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%2345678901234567890123456789012345678901234567890123456789012345678901234567890
+%        1         2         3         4         5         6         7         8
+
+\documentclass[letterpaper, 10 pt, conference]{ieeeconf}  % Comment this line out if you need a4paper
+
+%\documentclass[a4paper, 10pt, conference]{ieeeconf}      % Use this line for a4 paper
+
+\IEEEoverridecommandlockouts                              % This command is only needed if 
+                                                          % you want to use the \thanks command
+
+\overrideIEEEmargins                                      % Needed to meet printer requirements.
+
+%In case you encounter the following error:
+%Error 1010 The PDF file may be corrupt (unable to open PDF file) OR
+%Error 1000 An error occurred while parsing a contents stream. Unable to analyze the PDF file.
+%This is a known problem with pdfLaTeX conversion filter. The file cannot be opened with acrobat reader
+%Please use one of the alternatives below to circumvent this error by uncommenting one or the other
+%\pdfobjcompresslevel=0
+%\pdfminorversion=4
+
+% See the \addtolength command later in the file to balance the column lengths
+% on the last page of the document
+
+% The following packages can be found on http:\\www.ctan.org
+\usepackage{graphics} % for pdf, bitmapped graphics files
+%\usepackage{epsfig} % for postscript graphics files
+%\usepackage{mathptmx} % assumes new font selection scheme installed
+%\usepackage{times} % assumes new font selection scheme installed
+\usepackage{amsmath} % assumes amsmath package installed
+\usepackage{amssymb}  % assumes amsmath package installed
+\usepackage{algorithm}
+% \usepackage{algorithmic}
+\usepackage{hyperref} % 应该先加载 hyperref
+\usepackage{graphicx}
+\usepackage{cleveref}
+\usepackage{pifont}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{wrapfig}
+\usepackage{caption}
+\usepackage[dvipsnames, table]{xcolor}  % 支持更多颜色
+\usepackage{pifont}
+\usepackage{mwe}
+\usepackage{xspace}
+% \usepackage{inconsolata}
+\usepackage{footmisc} % 可选，用于更多脚注控制
+\usepackage{listings}
+\usepackage{lipsum}
+\usepackage{adjustbox} 
+\usepackage{hyperref}
+
+\usepackage[normalem]{ulem}
+\useunder{\uline}{\ul}{}
+
+\newcommand{\todo}[1]{\textcolor{red}{#1}}
+\newcommand{\cmark}{\textcolor{ForestGreen}{\ding{51}}}       % 绿色✓
+\newcommand{\xmark}{\textcolor{Maroon}{\ding{55}}}           % 红色×
+\newcommand{\ourmethod}{\emph{SysNav}\xspace}
+\newcommand{\ourmethodplain}{{SysNav}\xspace}
+\definecolor{myred}{RGB}{231,76,60}
+\definecolor{myblue}{RGB}{52,152,219}
+\definecolor{myorange}{RGB}{243,156,18}
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=cvprblue,
+    citecolor=cvprblue,
+    urlcolor=cvprblue
+}
+
+% Force capitalized abbreviations for all common reference types
+\crefname{equation}{Eq.}{Eqs.} \crefname{section}{Sec.}{Secs.} \crefname{subsection}{Sec.}{Secs.}
+\crefname{figure}{Fig.}{Figs.} \crefname{table}{Tab.}{Tabs.} \crefname{algorithm}{Alg.}{Algs.}
+\crefname{theorem}{Thm.}{Thms.} \crefname{lemma}{Lem.}{Lems.} \crefname{corollary}{Cor.}{Cors.}
+\crefname{proposition}{Prop.}{Props.} \crefname{definition}{Def.}{Defs.}
+\crefname{remark}{Rem.}{Rems.} \crefname{example}{Ex.}{Exs.} \crefname{appendix}{App.}{Apps.}
+\crefname{line}{Line}{Lines} \crefname{footnote}{Fn.}{Fns.} \crefname{enumi}{Item}{Items}
+
+\title{SysNav: Multi-Level Cooperation}
+
+% \author{Anonymous Authors}
+
+\author{
+	\textbf{Haokun Zhu}$^{1}$,  
+	\textbf{Zongtai Li}$^{1}$, 
+	\textbf{Zihan Liu}$^{1,2}$, 
+	\textbf{Kevin Guo}$^{1}$, 
+	\textbf{Zhengzhi Lin}$^{1}$, \\
+	\textbf{Yuxin Cai}$^{1,3}$,
+	\textbf{Guofei Chen}$^{1}$,
+	\textbf{Chen Lv}$^{3}$, 
+	\textbf{Wenshan Wang}$^{1}$,
+	\textbf{Jean Oh}$^{1}$,
+	\textbf{Ji Zhang}$^{1}$ \\
+	$^{1}$Carnegie Mellon University \quad
+	$^{2}$New York University \quad
+	$^{3}$Nanyang Technological University \\
+}
+
+\begin{document}
+
+
+
+% \maketitle
+% \thispagestyle{empty}
+% \pagestyle{empty}
+
+\twocolumn[{%
+\renewcommand\twocolumn[1][]{#1}%
+\maketitle
+\begin{center}
+    \centering \small
+    \captionsetup{type=figure}
+    % \includegraphics[width=0.98\linewidth]{figures/teaser.pdf}
+    \includegraphics[width=0.98\linewidth]{figures/arxiv/teaser.pdf}
+    % \includegraphics[width=0.98\linewidth]{figures/RAL_10mb/teaser_compressed.pdf}
+    % \includegraphics[width=0.98\linewidth]{figures/RAL_10mb/teaser_small.pdf}
+    % 我们的系统可以在multiple 机器人平台上，在多种多样的复杂的现实环境中完成zero-shot object navigation任务，并且是首个在building-scale环境中成功并鲁棒完成ObjectNav的系统。
+    \vspace{-3pt}
+    \captionof{figure}{{\ourmethodplain achieves object navigation in diverse real-world environments and generalizes across multiple embodiments. To our knowledge, it is the first system to reliably and efficiently complete object navigation at building-scale.}}\vspace{-5pt}
+    \label{fig:teaser}
+\end{center}%
+}]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+\input{sections/00_abstract.tex}
+\end{abstract}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\input{sections/01_introduction.tex}
+\input{sections/02_related_works.tex}
+\input{sections/03_problem_formulation.tex}
+\input{sections/04_method.tex}
+\input{sections/05_experiment.tex}
+\input{sections/06_conclusion.tex}
+\vspace{-3pt}
+
+% \addtolength{\textheight}{-5cm}   % This command serves to balance the column lengths
+%                                   % on the last page of the document manually. It shortens
+%                                   % the textheight of the last page by a suitable amount.
+%                                   % This command does not take effect until the next page
+%                                   % so it should come on the page before the last. Make
+%                                   % sure that you do not shorten the textheight too much.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \section*{APPENDIX}
+
+% Appendixes should appear before the acknowledgment.
+
+\section*{ACKNOWLEDGMENT}
+This work is partially sponsored by Denso and Alpha-Z. The humanoid robot hardware is provided by Dimensional.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\bibliographystyle{IEEEtran}
+\bibliography{IEEEabrv,main}
+
+\end{document}

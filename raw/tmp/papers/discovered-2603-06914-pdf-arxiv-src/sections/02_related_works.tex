@@ -1,0 +1,38 @@
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=1.0\linewidth]{figures/arxiv/main_figure_compressed.pdf}
+    % \includegraphics[width=1.0\linewidth]{figures/RAL_10mb/main_figure_compressed.pdf}
+    % \includegraphics[width=1.0\linewidth]{figures/RAL_10mb/main_figure_small.pdf}
+    % \vspace{-15pt}
+    \caption{\textbf{Overview of the proposed \ourmethodplain.} The high-level {\ul \textit{Semantic Reasoning}} module organizes environmental information into a structured scene representation (\cref{sec:method_scenerepresentation}) and leverages VLM reasoning to provide semantic-grounded navigation guidance (\cref{sec:method_vlmreasoning}). The mid-level {\ul \textit{Room-based Navigation}} module performs hierarchical navigation with in-room exploration (\cref{sec:method_inroom}) and cross-room navigation (\cref{sec:method_crossroom}). The low-level {\ul \textit{Base Autonomy}} module executes planned waypoints through embodiment-specific motion control (\cref{sec:method_lowlevel}).}
+    \vspace{-15pt}
+    \label{fig:piepline}
+\end{figure*}
+
+\vspace{-8pt}
+\section{Related Works}
+\label{sec:related_works}
+
+\subsection{Object Navigation}
+\label{sec:related_works_object_navigation}
+Existing ObjectNav methods fall into two categories: end-to-end learning and modular approaches. End-to-end methods~\cite{wijmans2019dd, ye2021auxiliary, ramrakhya2022habitat, ramrakhya2023pirlnav, zhang2024uni} use reinforcement learning or VLM fine-tuning to directly map observations to discrete actions.
+In contrast, modular methods~\cite{chaplot2020object, ramakrishnan2022poni, zhang20233dawareobjectgoalnavigation, Yu_2023, zhou2023escexplorationsoftcommonsense, yokoyama2024vlfm, yin2024sg, zhu2025move, zhang2025apexnav} decompose navigation into steps such as mapping, planning, and action execution, and often leveraging semantic maps for more interpretable and scalable navigation behavior.
+% 但是大多数方法还是在simulator中简单环境下developed，只将ObjectNav作为一个policy的问题来解决，无法应对现实世界的实时性需求和复杂性。
+% 我们提出了一整套的三层架构ObjectNav系统，每层解耦并负责不同的功能模块，以应对现实世界中复杂多变的环境和实时性需求。
+However, most existing methods are developed in simplified simulation settings and treat ObjectNav primarily as a policy learning problem, limiting their ability to handle real-world complexity and real-time constraints. To address this gap, we propose a comprehensive three-level ObjectNav system designed for complex real-world environments and cross-embodiment deployment.
+
+\subsection{VLM-Guided Navigation}
+\label{sec:related_works_vlm_guided_navigation}
+% 大部分vlm-guided object navigation都完全使用vlm来进行导航和探索决策，即使像apexnav一样使用了传统的exploration算法，也只是使用了frontier-based exploration来进行探索决策，这套算法在simulator中表现良好，但在现实世界中无法鲁棒的应对噪声。
+With internet-scale training data, Vision-Language Models (VLMs)~\cite{li2022blipbootstrappinglanguageimagepretraining, radford2021learning, wu2024gpt4visionhumanalignedevaluatortextto3d, team2023gemini} have shown strong commen-sense reasoning abilities and have been widely applied in Object Navigation tasks to guide the decision-making process. For example, InstructNav~\cite{longinstructnav} leverages multi-sourced value maps to model key navigation elements. ApexNav~\cite{zhang2025apexnav} employs VLMs to score each frontier for exploration planning. However, due to VLMs' limited 3D spatial understanding ability~\cite{zhang2024vision, chen2024spatialvlm, qi2025gpt4scene}, over-reliance on VLMs for navigation can lead to inefficient behavior, such as frequent backtracking. To address this, we propose to treat rooms as the minimal decision-making unit for VLMs to provide semantic-grounded navigation guidance.
+
+\subsection{Scene Representation for Indoor Navigation}
+\label{sec:related_works_scene_representation}
+% 针对高效的完成现实世界中多种多样的Object Navigation任务需求，我们提出了一套3-layer的场景表示，并在导航过程中对该表示进行在线维护。该表示在不同空间粒度上构建多层次的表示节点，同时显式建模层间与层内关系，以刻画环境中的空间与语义关联，从而为 VLM 推理提供更加结构化、上下文丰富的环境信息。
+% To efficiently accomplish diverse Object Navigation tasks in real-world scenarios, 
+Scene representation~\cite{hughes2022hydra} transforms raw observations into structured information for navigation. Frontier-based methods~\cite{ramakrishnan2022poni, chen2023not, gadre2023cows, gervet2023navigating, zhang2025apexnav} record frontiers on grid maps and incorporate semantic cues for exploration.
+In contrast, graph-based methods represent environments as scene graphs to support higher-level reasoning. Prior works~\cite{yin2024sg, loo2024open} use scene graphs to summarize semantic information and let VLMs to select frontier locations. Others~\cite{an2024etpnav,zhu2025strive, wu2024voronav} explicitly construct viewpoints in the scene graph, enabling VLMs to reason over the graph and choose among viewpoints to guide navigation.
+% While these approaches prove the effectiveness of scene graphs, their representations lack spatial structure and contextual information for high-level reasoning.
+While effective, existing scene representation in ObjectNav often lack spatial structure and contextual information for high-level reasoning.
+We propose a three-layer scene representation that models multi-granularity nodes and their spatial relationships, providing structured context for VLM reasoning.
+% We propose a three-layer scene representation that is maintained online during navigation. This representation constructs multi-level nodes at different spatial granularities while explicitly modeling inter-layer and intra-layer relationships to capture spatial and semantic associations in the environment. This structured and context-rich environmental information enhances VLM reasoning for navigation tasks.

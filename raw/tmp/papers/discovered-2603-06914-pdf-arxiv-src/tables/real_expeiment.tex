@@ -1,0 +1,33 @@
+% \begin{table}[t]
+% \setlength{\tabcolsep}{4pt}
+% \resizebox{\linewidth}{!}{
+% \begin{tabular}{c|ccc|ccc|ccc}
+% \toprule
+% \multirow{2}{*}{Method} & \multicolumn{3}{c|}{Easy}                                   & \multicolumn{3}{c|}{Medium}                               & \multicolumn{3}{c}{Hard}                                 \\ \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+%                         & $SR$ $\uparrow$   & $SPT$$\uparrow$  & $T_{avg} \; \downarrow$ & $SR$$\uparrow$   & $SPT$$\uparrow$  & $T_{avg}\; \downarrow$ & $SR$$\uparrow$   & $SPT$$\uparrow$  & $T_{avg}\; \downarrow$ \\ \midrule
+% VLFM                    & 58.33           & 40.30          & 52.11                   & 47.50          & 34.37          & 75.34                  & 25.56          & 12.87          & 97.40                  \\
+% Instruct                & 45.83           & 29.49          & 67.37                   & 55.00          & 27.83          & 84.62                  & 37.22          & 20.73          & 103.42                 \\
+% Ours        & \textbf{100.00} & \textbf{83.84} & \textbf{29.09}          & \textbf{97.50} & \textbf{67.92} & \textbf{72.84}         & \textbf{98.33} & \textbf{71.84} & \textbf{67.61} \\
+% \bottomrule
+% \end{tabular}
+% }
+% \end{table}
+
+\begin{table}[t]
+\caption{{Quantitative comparison of \ourmethodplain with the state-of-the-art methods in real-world environments.}}
+\vspace{-3pt}
+\label{tab:real_quant}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{l|ccc|ccc|ccc}
+\toprule
+\multirow{2}{*}{Method} & \multicolumn{3}{c|}{Easy}                                   & \multicolumn{3}{c|}{Medium}                               & \multicolumn{3}{c}{Hard}                                 \\ \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+                        & \textbf{\textit{SR}}$\uparrow$   & \textbf{\textit{SPT}}$\uparrow$  & \textbf{{\textit{AT}}}$\downarrow$ & \textbf{\textit{SR}}$\uparrow$   & \textbf{\textit{SPT}}$\uparrow$  & \textbf{\textit{AT}}$\downarrow$ & \textbf{\textit{SR}}$\uparrow$   & \textbf{\textit{SPT}}$\uparrow$  & \textbf{\textit{AT}}$\downarrow$ \\ \midrule
+VLFM~\cite{yokoyama2024vlfm}                    & 58.3           & 40.3          & 52.1                   & 47.5          & 34.4          & 75.3                  & 25.6          & 12.9          & 97.4                  \\
+Instruct~\cite{longinstructnav}                & 45.8           & 29.5          & 67.4                   & 55.0          & 27.8          & 84.6                  & 37.2          & 20.7          & 103.4                 \\
+\ourmethodplain        & \textbf{100.0} & \textbf{83.8} & \textbf{29.1}          & \textbf{97.5} & \textbf{67.9} & \textbf{72.8}         & \textbf{98.3} & \textbf{71.8} & \textbf{67.6} \\
+\bottomrule
+\end{tabular}
+}
+\vspace{-17pt}
+\end{table}

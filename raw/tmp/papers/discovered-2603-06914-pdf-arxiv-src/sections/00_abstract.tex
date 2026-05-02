@@ -1,0 +1,20 @@
+% Object navigation (ObjectNav) in real-world environments is a challenging task that requires a full system design capable of robust semantic reasoning and long-horizon navigation planning.
+% \todo{While recent Vision-Language Model (VLM)-based methods have demonstrated strong semantic reasoning abilities in simulation, directly relying on VLMs for real-world ObjectNav often leads to inefficiencies and reduced robustness due to the complexity of real-world environments.}
+% Object navigation (ObjectNav) 在现实环境中是一项具有挑战性的任务。因为它需要一个完整的多层系统设计，以及系统不同层之间的紧密协作，才能实现稳健的语义推理和长距离导航规划。同时，鉴于最近VLM展现出的强大的commensense reasoning能力，这套系统如何有效的利用VLM的推理能力为现实世界的ObjectNav提供指导也是一个难点。
+Object navigation (ObjectNav) in real-world environments is a complex problem that requires simultaneously addressing multiple challenges, including complex spatial structure, long-horizon planning and semantic understanding.
+% 最近VLM展现出的强大推理能力为解决其中的语义理解问题提供了新的可能性，但如何有效地利用VLM的推理能力为现实世界的ObjectNav提供指导仍然是一个难点。
+% % 过渡句删除
+% \todo{Recent advances in Vision-Language Models (VLMs) have provided new opportunities for addressing semantic understanding in ObjectNav.}
+% 在这句前头添加一点点过度
+Recent advances in Vision-Language Models (VLMs) offer promising capabilities for semantic understanding, yet effectively integrating them into real-world navigation systems remains a non-trivial challenge.
+% In this work, we propose \ourmethod, a three-level ObjectNav system designed for real-world cross-embodiment deployment.
+% \todo{add one sentence here that says we propose to solve it with a system solution}
+In this work, we formulate real-world ObjectNav as a system-level problem and introduce \ourmethod, a three-level ObjectNav system designed for real-world cross-embodiment deployment.
+\ourmethodplain decouples semantic reasoning, navigation planning and motion control to ensure robustness and generalizability.
+At the high-level, we summarize the environment into a structured scene representation and leverage VLMs to provide semantic-grounded navigation guidance.
+% At the high-level, we construct a structured three-layer scene representation and leverage VLMs to provide semantic-grounded navigation guidance.
+At the mid-level, we introduce a hierarchical room-based navigation strategy that reserves VLM guidance for room-level decisions, which effectively utilizes its reasoning ability while ensuring system efficiency.
+At the low-level, planned waypoints are executed through different embodiment-specific motion control modules.
+We deploy our system on three embodiments, a custom-built wheeled robot, the Unitree Go2 quadruped and the Unitree G1 humanoid, and conduct 190 real-world experiments. Our system achieves substantial improvements in both success rate and navigation efficiency. To the best of our knowledge, \ourmethodplain is the first system capable of reliably and efficiently completing building-scale long-range object navigation in complex real-world environments. Furthermore, extensive experiments on four simulation benchmarks demonstrate state-of-the-art performance.
+Project page is available at \href{https://cmu-vln.github.io/}{\textit{https://cmu-vln.github.io/}}.
+% real-world ObjectNav是一个复杂的多面的问题，由多个可以被decoupled的小问题组成，e.g.，所以我们提出使用一个多层系统并且通过系统之间的协调来解决这个问题
