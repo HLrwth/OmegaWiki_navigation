@@ -1,0 +1,387 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{48}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{} and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showURL}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showURL #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[Achiam et~al\mbox{.}(2023)]%
+        {achiam2023gpt}
+\bibfield{author}{\bibinfo{person}{Josh Achiam}, \bibinfo{person}{Steven Adler}, \bibinfo{person}{Sandhini Agarwal}, \bibinfo{person}{Lama Ahmad}, \bibinfo{person}{Ilge Akkaya}, \bibinfo{person}{Florencia~Leoni Aleman}, \bibinfo{person}{Diogo Almeida}, \bibinfo{person}{Janko Altenschmidt}, \bibinfo{person}{Sam Altman}, \bibinfo{person}{Shyamal Anadkat}, {et~al\mbox{.}}} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Gpt-4 technical report}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2303.08774}} (\bibinfo{year}{2023}).
+\newblock
+
+
+\bibitem[Chen et~al\mbox{.}(2023b)]%
+        {chen2023open}
+\bibfield{author}{\bibinfo{person}{Boyuan Chen}, \bibinfo{person}{Fei Xia}, \bibinfo{person}{Brian Ichter}, \bibinfo{person}{Kanishka Rao}, \bibinfo{person}{Keerthana Gopalakrishnan}, \bibinfo{person}{Michael~S Ryoo}, \bibinfo{person}{Austin Stone}, {and} \bibinfo{person}{Daniel Kappler}.} \bibinfo{year}{2023}\natexlab{b}.
+\newblock \showarticletitle{Open-vocabulary queryable scene representations for real world planning}. In \bibinfo{booktitle}{\emph{ICRA}}.
+\newblock
+
+
+\bibitem[Chen et~al\mbox{.}(2023a)]%
+        {chen2023clip2scene}
+\bibfield{author}{\bibinfo{person}{Runnan Chen}, \bibinfo{person}{Youquan Liu}, \bibinfo{person}{Lingdong Kong}, \bibinfo{person}{Xinge Zhu}, \bibinfo{person}{Yuexin Ma}, \bibinfo{person}{Yikang Li}, \bibinfo{person}{Yuenan Hou}, \bibinfo{person}{Yu Qiao}, {and} \bibinfo{person}{Wenping Wang}.} \bibinfo{year}{2023}\natexlab{a}.
+\newblock \showarticletitle{Clip2scene: Towards label-efficient 3d scene understanding by clip}. In \bibinfo{booktitle}{\emph{CVPR}}.
+\newblock
+
+
+\bibitem[Duan et~al\mbox{.}(2022)]%
+        {duan2022survey}
+\bibfield{author}{\bibinfo{person}{Jiafei Duan}, \bibinfo{person}{Samson Yu}, \bibinfo{person}{Hui~Li Tan}, \bibinfo{person}{Hongyuan Zhu}, {and} \bibinfo{person}{Cheston Tan}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{A survey of embodied ai: From simulators to research tasks}.
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on Emerging Topics in Computational Intelligence}} (\bibinfo{year}{2022}).
+\newblock
+
+
+\bibitem[Fan et~al\mbox{.}(2024)]%
+        {fan2024navigation}
+\bibfield{author}{\bibinfo{person}{Sheng Fan}, \bibinfo{person}{Rui Liu}, \bibinfo{person}{Wenguan Wang}, {and} \bibinfo{person}{Yi Yang}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Navigation instruction generation with bev perception and large language models}. In \bibinfo{booktitle}{\emph{ECCV}}.
+\newblock
+
+
+\bibitem[Ghiasi et~al\mbox{.}(2022)]%
+        {ghiasi2022scaling}
+\bibfield{author}{\bibinfo{person}{Golnaz Ghiasi}, \bibinfo{person}{Xiuye Gu}, \bibinfo{person}{Yin Cui}, {and} \bibinfo{person}{Tsung-Yi Lin}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{Scaling open-vocabulary image segmentation with image-level labels}. In \bibinfo{booktitle}{\emph{European conference on computer vision}}.
+\newblock
+
+
+\bibitem[Gu et~al\mbox{.}(2024)]%
+        {gu2024conceptgraphs}
+\bibfield{author}{\bibinfo{person}{Qiao Gu}, \bibinfo{person}{Ali Kuwajerwala}, \bibinfo{person}{Sacha Morin}, \bibinfo{person}{Krishna~Murthy Jatavallabhula}, \bibinfo{person}{Bipasha Sen}, \bibinfo{person}{Aditya Agarwal}, \bibinfo{person}{Corban Rivera}, \bibinfo{person}{William Paul}, \bibinfo{person}{Kirsty Ellis}, \bibinfo{person}{Rama Chellappa}, {et~al\mbox{.}}} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Conceptgraphs: Open-vocabulary 3d scene graphs for perception and planning}. In \bibinfo{booktitle}{\emph{2024 IEEE International Conference on Robotics and Automation (ICRA)}}.
+\newblock
+
+
+\bibitem[Gupta et~al\mbox{.}(2019)]%
+        {gupta2019lvis}
+\bibfield{author}{\bibinfo{person}{Agrim Gupta}, \bibinfo{person}{Piotr Dollar}, {and} \bibinfo{person}{Ross Girshick}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Lvis: A dataset for large vocabulary instance segmentation}. In \bibinfo{booktitle}{\emph{CVPR}}.
+\newblock
+
+
+\bibitem[Huang et~al\mbox{.}(2023b)]%
+        {huang2023visual}
+\bibfield{author}{\bibinfo{person}{Chenguang Huang}, \bibinfo{person}{Oier Mees}, \bibinfo{person}{Andy Zeng}, {and} \bibinfo{person}{Wolfram Burgard}.} \bibinfo{year}{2023}\natexlab{b}.
+\newblock \showarticletitle{Visual language maps for robot navigation}. In \bibinfo{booktitle}{\emph{2023 IEEE International Conference on Robotics and Automation (ICRA)}}.
+\newblock
+
+
+\bibitem[Huang et~al\mbox{.}(2024b)]%
+        {huang2024ivlmap}
+\bibfield{author}{\bibinfo{person}{Jiacui Huang}, \bibinfo{person}{Hongtao Zhang}, \bibinfo{person}{Mingbo Zhao}, {and} \bibinfo{person}{Zhou Wu}.} \bibinfo{year}{2024}\natexlab{b}.
+\newblock \showarticletitle{Ivlmap: Instance-aware visual language grounding for consumer robot navigation}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2403.19336}} (\bibinfo{year}{2024}).
+\newblock
+
+
+\bibitem[Huang et~al\mbox{.}(2023a)]%
+        {huang2023clip2point}
+\bibfield{author}{\bibinfo{person}{Tianyu Huang}, \bibinfo{person}{Bowen Dong}, \bibinfo{person}{Yunhan Yang}, \bibinfo{person}{Xiaoshui Huang}, \bibinfo{person}{Rynson~WH Lau}, \bibinfo{person}{Wanli Ouyang}, {and} \bibinfo{person}{Wangmeng Zuo}.} \bibinfo{year}{2023}\natexlab{a}.
+\newblock \showarticletitle{Clip2point: Transfer clip to point cloud classification with image-depth pre-training}. In \bibinfo{booktitle}{\emph{Proceedings of the IEEE/CVF International Conference on Computer Vision}}.
+\newblock
+
+
+\bibitem[Huang et~al\mbox{.}(2024a)]%
+        {huang2024openins3d}
+\bibfield{author}{\bibinfo{person}{Zhening Huang}, \bibinfo{person}{Xiaoyang Wu}, \bibinfo{person}{Xi Chen}, \bibinfo{person}{Hengshuang Zhao}, \bibinfo{person}{Lei Zhu}, {and} \bibinfo{person}{Joan Lasenby}.} \bibinfo{year}{2024}\natexlab{a}.
+\newblock \showarticletitle{Openins3d: Snap and lookup for 3d open-vocabulary instance segmentation}. In \bibinfo{booktitle}{\emph{European Conference on Computer Vision}}.
+\newblock
+
+
+\bibitem[Jia et~al\mbox{.}(2021)]%
+        {jia2021scaling}
+\bibfield{author}{\bibinfo{person}{Chao Jia}, \bibinfo{person}{Yinfei Yang}, \bibinfo{person}{Ye Xia}, \bibinfo{person}{Yi-Ting Chen}, \bibinfo{person}{Zarana Parekh}, \bibinfo{person}{Hieu Pham}, \bibinfo{person}{Quoc Le}, \bibinfo{person}{Yun-Hsuan Sung}, \bibinfo{person}{Zhen Li}, {and} \bibinfo{person}{Tom Duerig}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Scaling up visual and vision-language representation learning with noisy text supervision}. In \bibinfo{booktitle}{\emph{International conference on machine learning}}.
+\newblock
+
+
+\bibitem[Krantz et~al\mbox{.}(2020)]%
+        {krantz2020beyond}
+\bibfield{author}{\bibinfo{person}{Jacob Krantz}, \bibinfo{person}{Erik Wijmans}, \bibinfo{person}{Arjun Majumdar}, \bibinfo{person}{Dhruv Batra}, {and} \bibinfo{person}{Stefan Lee}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Beyond the nav-graph: Vision-and-language navigation in continuous environments}. In \bibinfo{booktitle}{\emph{Computer Vision--ECCV 2020: 16th European Conference, Glasgow, UK, August 23--28, 2020, Proceedings, Part XXVIII 16}}.
+\newblock
+
+
+\bibitem[Lai et~al\mbox{.}(2023)]%
+        {lai2023mask}
+\bibfield{author}{\bibinfo{person}{Xin Lai}, \bibinfo{person}{Yuhui Yuan}, \bibinfo{person}{Ruihang Chu}, \bibinfo{person}{Yukang Chen}, \bibinfo{person}{Han Hu}, {and} \bibinfo{person}{Jiaya Jia}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Mask-attention-free transformer for 3d instance segmentation}. In \bibinfo{booktitle}{\emph{Proceedings of the IEEE/CVF International Conference on Computer Vision}}.
+\newblock
+
+
+\bibitem[Li et~al\mbox{.}(2023)]%
+        {li2023leovr}
+\bibfield{author}{\bibinfo{person}{Danyang Li}, \bibinfo{person}{Jingao Xu}, \bibinfo{person}{Zheng Yang}, \bibinfo{person}{Qiang Ma}, \bibinfo{person}{Li Zhang}, {and} \bibinfo{person}{Pengpeng Chen}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Leovr: Motion-inspired visual-lidar fusion for environment depth estimation}.
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on Mobile Computing}} (\bibinfo{year}{2023}).
+\newblock
+
+
+\bibitem[Li et~al\mbox{.}(2022b)]%
+        {li2022motion}
+\bibfield{author}{\bibinfo{person}{Danyang Li}, \bibinfo{person}{Jingao Xu}, \bibinfo{person}{Zheng Yang}, \bibinfo{person}{Qian Zhang}, \bibinfo{person}{Qiang Ma}, \bibinfo{person}{Li Zhang}, {and} \bibinfo{person}{Pengpeng Chen}.} \bibinfo{year}{2022}\natexlab{b}.
+\newblock \showarticletitle{Motion inspires notion: Self-supervised visual-LiDAR fusion for environment depth estimation}. In \bibinfo{booktitle}{\emph{Proceedings of the 20th annual international conference on mobile systems, applications and services}}.
+\newblock
+
+
+\bibitem[Li et~al\mbox{.}(2024)]%
+        {li2024edgeslam2}
+\bibfield{author}{\bibinfo{person}{Danyang Li}, \bibinfo{person}{Yishujie Zhao}, \bibinfo{person}{Jingao Xu}, \bibinfo{person}{Shengkai Zhang}, \bibinfo{person}{Longfei Shangguan}, {and} \bibinfo{person}{Zheng Yang}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{EdgeSLAM2: Rethinking edge-assisted visual SLAM with on-chip intelligence}. In \bibinfo{booktitle}{\emph{IEEE INFOCOM 2024-IEEE Conference on Computer Communications}}.
+\newblock
+
+
+\bibitem[Li et~al\mbox{.}(2022a)]%
+        {li2022blip}
+\bibfield{author}{\bibinfo{person}{Junnan Li}, \bibinfo{person}{Dongxu Li}, \bibinfo{person}{Caiming Xiong}, {and} \bibinfo{person}{Steven Hoi}.} \bibinfo{year}{2022}\natexlab{a}.
+\newblock \showarticletitle{Blip: Bootstrapping language-image pre-training for unified vision-language understanding and generation}. In \bibinfo{booktitle}{\emph{International conference on machine learning}}.
+\newblock
+
+
+\bibitem[Liang et~al\mbox{.}(2023)]%
+        {liang2023open}
+\bibfield{author}{\bibinfo{person}{Feng Liang}, \bibinfo{person}{Bichen Wu}, \bibinfo{person}{Xiaoliang Dai}, \bibinfo{person}{Kunpeng Li}, \bibinfo{person}{Yinan Zhao}, \bibinfo{person}{Hang Zhang}, \bibinfo{person}{Peizhao Zhang}, \bibinfo{person}{Peter Vajda}, {and} \bibinfo{person}{Diana Marculescu}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Open-vocabulary semantic segmentation with mask-adapted clip}. In \bibinfo{booktitle}{\emph{CVPR}}.
+\newblock
+
+
+\bibitem[Liu et~al\mbox{.}(2023)]%
+        {liu2023bird}
+\bibfield{author}{\bibinfo{person}{Rui Liu}, \bibinfo{person}{Xiaohan Wang}, \bibinfo{person}{Wenguan Wang}, {and} \bibinfo{person}{Yi Yang}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Bird's-eye-view scene graph for vision-language navigation}. In \bibinfo{booktitle}{\emph{Proceedings of the IEEE/CVF International Conference on Computer Vision}}.
+\newblock
+
+
+\bibitem[Long et~al\mbox{.}(2024)]%
+        {long2024instructnav}
+\bibfield{author}{\bibinfo{person}{Yuxing Long}, \bibinfo{person}{Wenzhe Cai}, \bibinfo{person}{Hongcheng Wang}, \bibinfo{person}{Guanqi Zhan}, {and} \bibinfo{person}{Hao Dong}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{InstructNav: Zero-shot System for Generic Instruction Navigation in Unexplored Environment}. In \bibinfo{booktitle}{\emph{8th Annual Conference on Robot Learning}}.
+\newblock
+
+
+\bibitem[Lu et~al\mbox{.}(2023b)]%
+        {qilu2023high}
+\bibfield{author}{\bibinfo{person}{Qi Lu}, \bibinfo{person}{Jason Kuen}, \bibinfo{person}{Shen Tiancheng}, \bibinfo{person}{Gu Jiuxiang}, \bibinfo{person}{Guo Weidong}, \bibinfo{person}{Jia Jiaya}, \bibinfo{person}{Lin Zhe}, {and} \bibinfo{person}{Yang Ming-Hsuan}.} \bibinfo{year}{2023}\natexlab{b}.
+\newblock \showarticletitle{High-Quality Entity Segmentation}. In \bibinfo{booktitle}{\emph{ICCV}}.
+\newblock
+
+
+\bibitem[Lu et~al\mbox{.}(2023a)]%
+        {lu2023ovir}
+\bibfield{author}{\bibinfo{person}{Shiyang Lu}, \bibinfo{person}{Haonan Chang}, \bibinfo{person}{Eric~Pu Jing}, \bibinfo{person}{Abdeslam Boularias}, {and} \bibinfo{person}{Kostas Bekris}.} \bibinfo{year}{2023}\natexlab{a}.
+\newblock \showarticletitle{Ovir-3d: Open-vocabulary 3d instance retrieval without training on 3d data}. In \bibinfo{booktitle}{\emph{Conference on Robot Learning}}.
+\newblock
+
+
+\bibitem[Nguyen et~al\mbox{.}(2024)]%
+        {nguyen2024open3dis}
+\bibfield{author}{\bibinfo{person}{Phuc Nguyen}, \bibinfo{person}{Tuan~Duc Ngo}, \bibinfo{person}{Evangelos Kalogerakis}, \bibinfo{person}{Chuang Gan}, \bibinfo{person}{Anh Tran}, \bibinfo{person}{Cuong Pham}, {and} \bibinfo{person}{Khoi Nguyen}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Open3dis: Open-vocabulary 3d instance segmentation with 2d mask guidance}. In \bibinfo{booktitle}{\emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}}.
+\newblock
+
+
+\bibitem[Park and Kim(2023)]%
+        {park2023visual}
+\bibfield{author}{\bibinfo{person}{Sang-Min Park} {and} \bibinfo{person}{Young-Gab Kim}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Visual language navigation: A survey and open challenges}.
+\newblock \bibinfo{journal}{\emph{Artificial Intelligence Review}} (\bibinfo{year}{2023}).
+\newblock
+
+
+\bibitem[Peng et~al\mbox{.}(2023)]%
+        {peng2023openscene}
+\bibfield{author}{\bibinfo{person}{Songyou Peng}, \bibinfo{person}{Kyle Genova}, \bibinfo{person}{Chiyu Jiang}, \bibinfo{person}{Andrea Tagliasacchi}, \bibinfo{person}{Marc Pollefeys}, \bibinfo{person}{Thomas Funkhouser}, {et~al\mbox{.}}} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Openscene: 3d scene understanding with open vocabularies}. In \bibinfo{booktitle}{\emph{CVPR}}.
+\newblock
+
+
+\bibitem[Qi et~al\mbox{.}(2023)]%
+        {qi2023high}
+\bibfield{author}{\bibinfo{person}{Lu Qi}, \bibinfo{person}{Jason Kuen}, \bibinfo{person}{Tiancheng Shen}, \bibinfo{person}{Jiuxiang Gu}, \bibinfo{person}{Wenbo Li}, \bibinfo{person}{Weidong Guo}, \bibinfo{person}{Jiaya Jia}, \bibinfo{person}{Zhe Lin}, {and} \bibinfo{person}{Ming-Hsuan Yang}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{High Quality Entity Segmentation}. In \bibinfo{booktitle}{\emph{ICCV}}.
+\newblock
+
+
+\bibitem[Radford et~al\mbox{.}(2021)]%
+        {radford2021learning}
+\bibfield{author}{\bibinfo{person}{Alec Radford}, \bibinfo{person}{Jong~Wook Kim}, \bibinfo{person}{Chris Hallacy}, \bibinfo{person}{Aditya Ramesh}, \bibinfo{person}{Gabriel Goh}, \bibinfo{person}{Sandhini Agarwal}, \bibinfo{person}{Girish Sastry}, \bibinfo{person}{Amanda Askell}, \bibinfo{person}{Pamela Mishkin}, \bibinfo{person}{Jack Clark}, {et~al\mbox{.}}} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Learning transferable visual models from natural language supervision}. In \bibinfo{booktitle}{\emph{ICML}}.
+\newblock
+
+
+\bibitem[Rozenberszki et~al\mbox{.}(2022)]%
+        {rozenberszki2022language}
+\bibfield{author}{\bibinfo{person}{David Rozenberszki}, \bibinfo{person}{Or Litany}, {and} \bibinfo{person}{Angela Dai}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{Language-grounded indoor 3d semantic segmentation in the wild}. In \bibinfo{booktitle}{\emph{ECCV}}.
+\newblock
+
+
+\bibitem[Schult et~al\mbox{.}(2023)]%
+        {schult2023mask3d}
+\bibfield{author}{\bibinfo{person}{Jonas Schult}, \bibinfo{person}{Francis Engelmann}, \bibinfo{person}{Alexander Hermans}, \bibinfo{person}{Or Litany}, \bibinfo{person}{Siyu Tang}, {and} \bibinfo{person}{Bastian Leibe}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Mask3d: Mask transformer for 3d semantic instance segmentation}. In \bibinfo{booktitle}{\emph{ICRA}}.
+\newblock
+
+
+\bibitem[Shridhar et~al\mbox{.}(2020)]%
+        {shridhar2020alfred}
+\bibfield{author}{\bibinfo{person}{Mohit Shridhar}, \bibinfo{person}{Jesse Thomason}, \bibinfo{person}{Daniel Gordon}, \bibinfo{person}{Yonatan Bisk}, \bibinfo{person}{Winson Han}, \bibinfo{person}{Roozbeh Mottaghi}, \bibinfo{person}{Luke Zettlemoyer}, {and} \bibinfo{person}{Dieter Fox}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Alfred: A benchmark for interpreting grounded instructions for everyday tasks}. In \bibinfo{booktitle}{\emph{IEEE/CVF CVPR}}.
+\newblock
+
+
+\bibitem[Sun et~al\mbox{.}(2024)]%
+        {sun2024survey}
+\bibfield{author}{\bibinfo{person}{Jingwen Sun}, \bibinfo{person}{Jing Wu}, \bibinfo{person}{Ze Ji}, {and} \bibinfo{person}{Yu-Kun Lai}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{A survey of object goal navigation}.
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on Automation Science and Engineering}} (\bibinfo{year}{2024}).
+\newblock
+
+
+\bibitem[Takmaz et~al\mbox{.}(2023)]%
+        {takmaz2023openmask3d}
+\bibfield{author}{\bibinfo{person}{Ay{\c{c}}a Takmaz}, \bibinfo{person}{Elisabetta Fedele}, \bibinfo{person}{Robert~W Sumner}, \bibinfo{person}{Marc Pollefeys}, \bibinfo{person}{Federico Tombari}, {and} \bibinfo{person}{Francis Engelmann}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Openmask3d: Open-vocabulary 3d instance segmentation}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2306.13631}} (\bibinfo{year}{2023}).
+\newblock
+
+
+\bibitem[Triggs et~al\mbox{.}(2000)]%
+        {triggs2000bundle}
+\bibfield{author}{\bibinfo{person}{Bill Triggs}, \bibinfo{person}{Philip~F McLauchlan}, \bibinfo{person}{Richard~I Hartley}, {and} \bibinfo{person}{Andrew~W Fitzgibbon}.} \bibinfo{year}{2000}\natexlab{}.
+\newblock \showarticletitle{Bundle adjustment—a modern synthesis}. In \bibinfo{booktitle}{\emph{Vision Algorithms: Theory and Practice: International Workshop on Vision Algorithms Corfu, Greece, September 21--22, 1999 Proceedings}}.
+\newblock
+
+
+\bibitem[Wang et~al\mbox{.}(2023a)]%
+        {wang2023find}
+\bibfield{author}{\bibinfo{person}{Hongcheng Wang}, \bibinfo{person}{Andy Guan~Hong Chen}, \bibinfo{person}{Xiaoqi Li}, \bibinfo{person}{Mingdong Wu}, {and} \bibinfo{person}{Hao Dong}.} \bibinfo{year}{2023}\natexlab{a}.
+\newblock \showarticletitle{Find what you want: Learning demand-conditioned object attribute space for demand-driven navigation}.
+\newblock \bibinfo{journal}{\emph{Advances in Neural Information Processing Systems}} (\bibinfo{year}{2023}).
+\newblock
+
+
+\bibitem[Wang et~al\mbox{.}(2023b)]%
+        {wang2023gridmm}
+\bibfield{author}{\bibinfo{person}{Zihan Wang}, \bibinfo{person}{Xiangyang Li}, \bibinfo{person}{Jiahao Yang}, \bibinfo{person}{Yeqi Liu}, {and} \bibinfo{person}{Shuqiang Jiang}.} \bibinfo{year}{2023}\natexlab{b}.
+\newblock \showarticletitle{Gridmm: Grid memory map for vision-and-language navigation}. In \bibinfo{booktitle}{\emph{Proceedings of the IEEE/CVF International conference on computer vision}}.
+\newblock
+
+
+\bibitem[Werby et~al\mbox{.}(2024)]%
+        {werby2024hierarchical}
+\bibfield{author}{\bibinfo{person}{Abdelrhman Werby}, \bibinfo{person}{Chenguang Huang}, \bibinfo{person}{Martin B{\"u}chner}, \bibinfo{person}{Abhinav Valada}, {and} \bibinfo{person}{Wolfram Burgard}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Hierarchical open-vocabulary 3d scene graphs for language-grounded robot navigation}. In \bibinfo{booktitle}{\emph{First Workshop on Vision-Language Models for Navigation and Manipulation at ICRA 2024}}.
+\newblock
+
+
+\bibitem[Wu et~al\mbox{.}(2024b)]%
+        {wu2024towards}
+\bibfield{author}{\bibinfo{person}{Jianzong Wu}, \bibinfo{person}{Xiangtai Li}, \bibinfo{person}{Shilin Xu}, \bibinfo{person}{Haobo Yuan}, \bibinfo{person}{Henghui Ding}, \bibinfo{person}{Yibo Yang}, \bibinfo{person}{Xia Li}, \bibinfo{person}{Jiangning Zhang}, \bibinfo{person}{Yunhai Tong}, \bibinfo{person}{Xudong Jiang}, {et~al\mbox{.}}} \bibinfo{year}{2024}\natexlab{b}.
+\newblock \showarticletitle{Towards open vocabulary learning: A survey}.
+\newblock \bibinfo{journal}{\emph{IEEE TPAMI}} (\bibinfo{year}{2024}).
+\newblock
+
+
+\bibitem[Wu et~al\mbox{.}(2024a)]%
+        {wu2024vision}
+\bibfield{author}{\bibinfo{person}{Wansen Wu}, \bibinfo{person}{Tao Chang}, \bibinfo{person}{Xinmeng Li}, \bibinfo{person}{Quanjun Yin}, {and} \bibinfo{person}{Yue Hu}.} \bibinfo{year}{2024}\natexlab{a}.
+\newblock \showarticletitle{Vision-language navigation: a survey and taxonomy}.
+\newblock \bibinfo{journal}{\emph{Neural Computing and Applications}} (\bibinfo{year}{2024}).
+\newblock
+
+
+\bibitem[Xu et~al\mbox{.}(2020)]%
+        {xu2020edge}
+\bibfield{author}{\bibinfo{person}{Jingao Xu}, \bibinfo{person}{Hao Cao}, \bibinfo{person}{Danyang Li}, \bibinfo{person}{Kehong Huang}, \bibinfo{person}{Chen Qian}, \bibinfo{person}{Longfei Shangguan}, {and} \bibinfo{person}{Zheng Yang}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Edge assisted mobile semantic visual SLAM}. In \bibinfo{booktitle}{\emph{IEEE INFOCOM 2020-IEEE Conference on computer communications}}.
+\newblock
+
+
+\bibitem[Xu et~al\mbox{.}(2022)]%
+        {xu2022swarmmap}
+\bibfield{author}{\bibinfo{person}{Jingao Xu}, \bibinfo{person}{Hao Cao}, \bibinfo{person}{Zheng Yang}, \bibinfo{person}{Longfei Shangguan}, \bibinfo{person}{Jialin Zhang}, \bibinfo{person}{Xiaowu He}, {and} \bibinfo{person}{Yunhao Liu}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{$\{$SwarmMap$\}$: Scaling up real-time collaborative visual $\{$SLAM$\}$ at the edge}. In \bibinfo{booktitle}{\emph{19th USENIX Symposium on Networked Systems Design and Implementation (NSDI 22)}}.
+\newblock
+
+
+\bibitem[Yadav et~al\mbox{.}(2023)]%
+        {yadav2023habitat}
+\bibfield{author}{\bibinfo{person}{Karmesh Yadav}, \bibinfo{person}{Ram Ramrakhya}, \bibinfo{person}{Santhosh~Kumar Ramakrishnan}, \bibinfo{person}{Theo Gervet}, \bibinfo{person}{John Turner}, \bibinfo{person}{Aaron Gokaslan}, \bibinfo{person}{Noah Maestre}, \bibinfo{person}{Angel~Xuan Chang}, \bibinfo{person}{Dhruv Batra}, \bibinfo{person}{Manolis Savva}, {et~al\mbox{.}}} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Habitat-matterport 3d semantics dataset}. In \bibinfo{booktitle}{\emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}}.
+\newblock
+
+
+\bibitem[Yan et~al\mbox{.}(2024)]%
+        {yan2024maskclustering}
+\bibfield{author}{\bibinfo{person}{Mi Yan}, \bibinfo{person}{Jiazhao Zhang}, \bibinfo{person}{Yan Zhu}, {and} \bibinfo{person}{He Wang}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Maskclustering: View consensus based mask graph clustering for open-vocabulary 3d instance segmentation}. In \bibinfo{booktitle}{\emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}}.
+\newblock
+
+
+\bibitem[Yuan et~al\mbox{.}(2024a)]%
+        {yuan2024open}
+\bibfield{author}{\bibinfo{person}{Haobo Yuan}, \bibinfo{person}{Xiangtai Li}, \bibinfo{person}{Chong Zhou}, \bibinfo{person}{Yining Li}, \bibinfo{person}{Kai Chen}, {and} \bibinfo{person}{Chen~Change Loy}.} \bibinfo{year}{2024}\natexlab{a}.
+\newblock \showarticletitle{Open-vocabulary SAM: Segment and recognize twenty-thousand classes interactively}. In \bibinfo{booktitle}{\emph{European Conference on Computer Vision}}.
+\newblock
+
+
+\bibitem[Yuan et~al\mbox{.}(2024b)]%
+        {yuan2024ovsam}
+\bibfield{author}{\bibinfo{person}{Haobo Yuan}, \bibinfo{person}{Xiangtai Li}, \bibinfo{person}{Chong Zhou}, \bibinfo{person}{Yining Li}, \bibinfo{person}{Kai Chen}, {and} \bibinfo{person}{Chen~Change Loy}.} \bibinfo{year}{2024}\natexlab{b}.
+\newblock \showarticletitle{Open-Vocabulary SAM: Segment and Recognize Twenty-thousand Classes Interactively}. In \bibinfo{booktitle}{\emph{ECCV}}.
+\newblock
+
+
+\bibitem[Zhang et~al\mbox{.}(2024)]%
+        {zhang2024vision}
+\bibfield{author}{\bibinfo{person}{Jingyi Zhang}, \bibinfo{person}{Jiaxing Huang}, \bibinfo{person}{Sheng Jin}, {and} \bibinfo{person}{Shijian Lu}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Vision-language models for vision tasks: A survey}.
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}} (\bibinfo{year}{2024}).
+\newblock
+
+
+\bibitem[Zhu and Chen(2024)]%
+        {zhu2024survey}
+\bibfield{author}{\bibinfo{person}{Chaoyang Zhu} {and} \bibinfo{person}{Long Chen}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{A survey on open-vocabulary detection and segmentation: Past, present, and future}.
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}} (\bibinfo{year}{2024}).
+\newblock
+
+
+\end{thebibliography}

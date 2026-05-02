@@ -1,0 +1,70 @@
+\section{Introduction}
+\label{sec:intro}
+
+\begin{figure*}
+  \centering
+  \setlength\abovecaptionskip{4pt}
+  \captionsetup[subfloat]{skip=0pt}
+    \subfloat[Instance-level semantic mapping.]{
+      \includegraphics[height=0.195\textwidth]{pdf/intro1.pdf}
+      \label{fig:intro_1}
+    }
+    \subfloat[Grounding generic navigation instructions to target instances.]{
+      \includegraphics[height=0.195\textwidth]{pdf/intro2.pdf}
+      \label{fig:intro_2}
+    }
+    \caption{\sysname constructs an open-vocabulary visual-language map. \textnormal{(a) \sysname performs fine-grained, instance-level semantic mapping on navigation scenes from Matterport3D \cite{yadav2023habitat}. (b) Three types of navigation instructions are shown from left to right: object-goal, demand-driven, and language-guided. \sysname accurately grounds generic instructions to the intended targets, where darker regions in the heatmaps indicate stronger alignment between the instruction and the predicted instance.}}
+  \label{fig:intro}
+\end{figure*}
+
+As the field of embodied intelligence continues to evolve, enabling agents to navigate using natural language instructions has emerged as a core challenge \cite{duan2022survey}.  
+In Vision-and-Language Navigation (VLN), agents are expected to interpret language commands and perform goal-directed planning based on visual observations in complex 3D environments \cite{park2023visual, wu2024vision}.  
+To support this process, semantic maps are essential, as they enhance perceptual understanding and enable precise, instruction-driven navigation \cite{takmaz2023openmask3d, wang2023gridmm}.  
+Recent advances have further incorporated semantic features from VLMs \cite{radford2021learning, jia2021scaling} into 3D scene representations, giving rise to open-vocabulary visual-language maps \cite{huang2023visual, werby2024hierarchical, gu2024conceptgraphs} that generalize well across a wide range of navigation tasks.
+However, effectively grounding natural language instructions to specific 3D instances within these maps—\ie, instruction grounding—remains an open challenge.
+
+Existing open-vocabulary visual-language maps typically follow a two-stage pipeline:  
+(1)~\textbf{Semantic mapping}: As agents navigate the environment, they collect visual observations and use VLMs to extract open-vocabulary features at the pixel level. These features are back-projected into 3D and aggregated across views to construct the semantic map.  
+(2)~\textbf{Instruction grounding}: Given a free-form instruction, large language models (LLMs) generate descriptive target expressions, which are then grounded to the map by matching them against visual-language features.
+
+While promising, these approaches still face significant limitations. In many cases, the alignment between natural language instructions and map instances underperforms even basic text-to-image matching capabilities of VLMs. Two core challenges remain:
+
+
+\noindent$\bullet$ \textbf{In semantic mapping}, existing methods often rely on spatial or structural constraints to merge observations from different viewpoints. Some cluster point clouds by proximity or predefined grids \cite{chen2023open, huang2023visual}, which may lead to over- or under-segmentation. More advanced techniques leverage structural overlaps \cite{werby2024hierarchical, yan2024maskclustering}, but incomplete point clouds and object occlusion can still cause erroneous merges between semantically distinct instances.
+
+\noindent$\bullet$ \textbf{In instruction grounding}, despite operating on open-vocabulary features, most methods remain tied to predefined object lexicons. Some rely on static category labels \cite{werby2024hierarchical, gu2024conceptgraphs}, while others restrict LLM outputs to a fixed set of terms \cite{huang2024ivlmap, huang2023visual}. 
+These constraints hinder the expressive capacity of LLMs and limit their ability to capture fine-grained, contextualized object references. For example, given the instruction \textit{"Get the chair ready—I want to eat"}, identifying the chair near the dining table, rather than a generic chair, is non-trivial.
+
+
+
+In summary, existing visual-language maps—across both semantic mapping and instruction grounding—largely follow closed-vocabulary paradigms, limiting the potential of VLMs and LLMs in open-world navigation. On one hand, they fail to fully exploit structural and semantic cues for robust instance association; on the other, they underutilize the generative flexibility of LLMs in grounding diverse instructions.
+
+\textbf{Our Work.}  
+We introduce \textbf{\sysname}, a zero-shot \textbf{Open} vocabulary visual-language \textbf{Map} designed for accurate instruction grounding in embodied navigation.  
+\sysname addresses the above challenges by aligning natural language instructions with 3D instances through a unified visual-language representation. Specifically, we propose a structural-semantic consensus constraint that leverages both geometric and semantic consistency to drive robust instance merging during mapping (\fig\ref{fig:intro_1}).  
+Furthermore, we introduce an instruction-to-instance grounding module that allows LLMs to generate fine-grained target descriptions and reason over spatial context for precise grounding (\fig\ref{fig:intro_2}).
+\sysname offers key advantages in two core aspects:
+
+\noindent$\bullet$ We propose a \textit{structural-semantic consensus mapping} strategy (\S\ref{sec:design1}) to resolve feature inconsistencies commonly introduced during the aggregation stage of existing mapping methods. Our approach incrementally constructs a 3D instance-level semantic map from 2D masks, using structural and semantic consensus as joint criteria for observation fusion. Specifically, two masks are merged only when supported by both global structural and semantic consistency—that is, they are mutually observable from other viewpoints (\ie, exhibit containment relationships in the point cloud) and closely aligned in the vision-language feature space (\ie, refer to the same object or its constituent parts). Guided by these consensus cues, \sysname iteratively aggregates 2D instances across views, effectively extending 2D vision-language alignment to 3D instance-level representations.
+
+
+
+\noindent$\bullet$ We introduce a \sysname-enhanced \textit{Instruction-to-Instance grounding} module (\S\ref{sec:design2}). Unlike prior approaches that constrain LLM outputs using a predefined scene instance lexicon when interpreting navigation instructions \cite{huang2023visual, long2024instructnav, werby2024hierarchical}, \sysname enables more precise grounding of natural language to scene instances. This allows large language models to generate fine-grained instance descriptions—for example, interpreting “\textit{I am thirsty}” as “\textit{a cup filled with water}” rather than simply “\textit{cup}.” Furthermore, \sysname incorporates spatial context to support reasoning over candidate instances; for instance, given the instruction “\textit{Get the chair ready—I want to eat},” it can identify the intended chair by considering nearby objects such as a dining table. The synergy between LLMs and \sysname enables accurate indexing from high-level navigation instructions to specific map instances.
+
+We evaluate \sysname on the public benchmark ScanNet200 \cite{rozenberszki2022language}, focusing on instance segmentation precision and semantic accuracy. To further assess its target retrieval capabilities in navigation scenarios, we conduct experiments on the Matterport3D dataset \cite{yadav2023habitat} using a variety of instruction types, including object-goal \cite{sun2024survey}, demand-driven \cite{wang2023find}, and language-guided instructions \cite{krantz2020beyond}. Compared to state-of-the-art (SOTA) methods, \sysname consistently outperforms them in both zero-shot semantic mapping and instruction-to-target grounding.
+
+\begin{figure*}[t]
+  \centering
+  \setlength\abovecaptionskip{1pt}
+  \includegraphics[width=0.96\textwidth]{pdf/Mapping.pdf}
+  \caption{\sysname Overview. \textnormal{\sysname takes RGB-D inputs from multiple viewpoints and applies pretrained models to predict 2D masks and extract open-vocabulary features. During semantic mapping (\S\ref{sec:design1}), it iteratively aggregates 2D masks into 3D instances using a structural-semantic consensus constraint. During instruction grounding  (\S\ref{sec:design2}), an LLM selects the target instance by reasoning over candidate proposals and scene context provided by \sysname.}}
+  \label{fig:overview}
+\end{figure*}
+
+Our contributions are summarized as follows:
+
+\noindent $\bullet$ We develop \textbf{\sysname}, an open-vocabulary visual-language mapping framework that bridges LLM-based instruction parsing and 3D instance grounding, enabling precise instruction grounding from free-form navigation commands.
+
+\noindent $\bullet$ We propose a novel structural-semantic consensus constraint that jointly leverages global geometric consistency and vision-language semantics to enable fine-grained 3D instance-level mapping.
+
+\noindent $\bullet$ We evaluate \sysname on ScanNet200 and Matterport3D, covering both semantic mapping and target retrieval tasks, and show consistent improvements over existing methods. \textit{Our code is publicly available at https://github.com/openmap-project/OpenMap}.

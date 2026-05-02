@@ -1,0 +1,46 @@
+\subsection{Instruction-to-Instance Grounding}
+% \subsection{\s}
+\label{sec:design2}
+
+
+In everyday life, when colleagues hand over a task, from the arranger's perspective, it is essential to describe the requirements as accurately as possible, rather than being vague. From the executor's perspective, any unclear requirements should be clarified based on contextual information to eliminate ambiguities.
+
+These experiences are equally applicable to embodied navigation tasks, and the parsing of instructions to instances adheres to the following principles:
+
+\noindent $\bullet$ When utilizing LLMs for instruction translation, the instructions should be converted into instances described precisely in natural language, instead of choosing from a limited set of dataset labels or an instance dictionary specific to a certain scenario.
+
+\noindent $\bullet$ Even with accurate instance descriptions, there may be multiple suitable targets in the scene, and agents should enhance their decision-making by considering contextual information such as the locations of candidates and their surrounding environment.
+
+Next, we will discuss how to utilize \sysname to assist LLMs in implementing these concepts.
+
+\noindent \textbf{Generic Instruction Parsing.}
+We first utilize an LLM to convert generic navigation instructions into precise instance descriptions that enable target retrieval within \sysname. Unlike existing methods that translate various types of navigation instructions into targets from a fixed instance dictionary \cite{long2024instructnav}, our approach fundamentally differs in that we do not restrict the LLM outputs to predefined dictionary terms, thus fully unleashing its vast knowledge and analytical capabilities. 
+
+The textual prompt is composed of the following key components:
+(1) \textit{Navigation Task Definition}: Similar to existing work in navigation instruction analysis, we provide the background of the navigation task, including environmental information and the format of the instructions.
+(2) \textit{Instance Description Criteria}: We retain the descriptions of instance characteristics from the original navigation instructions and infer additional features based on environmental information to reduce linguistic ambiguities.
+(3) \textit{Output Format Constraints}: We streamline the instance descriptions to avoid excessive length, given that most existing VLMs (e.g., the original CLIP) have limited capabilities to process long and complex texts.
+
+For an instance description derived from a navigation instruction, where the VLM encodes the feature vector as \(f_l\), we calculate the similarity with all instance features in \sysname \(\{f_1, f_2, ..., f_N\}\) and rank them. The top \(N_c\) are selected as candidate instances.
+
+
+\begin{figure}[t]
+  \centering
+  \setlength\abovecaptionskip{1pt}
+  \includegraphics[width=0.46\textwidth]{pdf/LLM.pdf}
+  \caption{Instruction-to-Instance Grounding pipeline. \textnormal{In the first round, the LLM generates a precise description of the navigation target and retrieves candidate instances from \sysname. In the second round, it reasons over the candidates and their surrounding context to infer the final target instance.}}
+  \label{fig:LLM}
+\end{figure}
+
+
+\noindent \textbf{Instance Selection with \sysname.}
+Due to the potential presence of multiple instances in a scene that closely match the target description, relying solely on semantic similarity often fails to provide accurate measurements.
+However, leveraging environmental constraints around candidate instances can significantly enhance the performance of targeted retrieval. A typical case is "\textit{Prepare the chair, I want to eat}". Typically, chairs can found in every room, but the follow-up prompt "\textit{I want to eat}", implies that the chair needed is one near the dining table.
+
+For \(N_c\) candidates, we further refine our selection using the instance information provided by \sysname. Specifically, for each candidate instance \(\texttt{I}_k\), we use a KD-tree to search within \sysname for the \(N_s\) nearest instances \(\texttt{I}^i_k\) (i = 1, 2, ..., \(N_s\)) within a 2-meter radius. Subsequently, we label these \(\texttt{I}^i_k\) (e.g., match with the labels from the LVIS dataset \cite{gupta2019lvis}). Note that applying fixed labels here is solely to assist the LLM in instance selection and does not compromise the open-vocabulary querying capabilities of \sysname.
+
+Next, we initiate a second round of dialogue with the LLM, providing details about the candidate instance and its surrounding objects, and determining the final retrieval target through a multiple-choice format.
+The template for providing instance information in the prompt is abstracted as follows:
+
+\noindent 
+"Candidate Instance \(\texttt{I}_k\): \{location: (\(x_k\), \(y_k\), \(z_k\)); semantic similarity: \(r_k\); surrounding objects: [\(\texttt{I}^i_k\), location: (\(x^i_k\), \(y^i_k\), \(z^i_k\)), label: \(l^i_k\)], ...\}"

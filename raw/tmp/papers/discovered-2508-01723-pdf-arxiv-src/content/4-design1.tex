@@ -1,0 +1,90 @@
+\subsection{Structural-Semantic Consensus Mapping}
+\label{sec:design1}
+
+The core philosophy behind constructing \sysname is to concurrently consider both spatial structure and semantic feature constraints across different observations.
+
+To visualize this concept, consider a scenario where three observers (\eg, $O_A$, $O_B$, and $O_C$) are examining the same object (\eg, a bunch of roses) from distinct angles. 
+How should they describe it to ascertain that they are indeed looking at the same object? 
+
+
+\noindent $\bullet$ Semantically, the observations should exhibit similarities—for instance, $O_A$ might note `\textit{a few green leaves}', $O_B$ could describe `\textit{three roses}', and $O_C$ might see a `\textit{bunch of flowers}'. 
+
+\noindent $\bullet$ Structurally, there should be a consensus, such that the parts of the instance observed by $O_A$ and $O_B$ are also encompassed in $O_C$’s observation, suggesting that these observations originate from the same instance. 
+
+We proceed by modeling these structural-semantic consensus constraints to facilitate precise instance merging.
+
+\subsubsection{\textbf{Structural-Semantic Consensus Rate Computing.}}
+\label{sec:design1_rate}
+
+% \noindent \textbf{Structural-Semantic Consensus Rate Computing.}
+For any two masks \(m_i\) and \(m_j\), we evaluate their potential for merging by assessing the structural-semantic consensus rate between them. 
+
+\noindent \textbf{Structural Consensus Rate.}
+Drawing on well-established structural consensus analysis \cite{triggs2000bundle,xu2022swarmmap}, we strategically harness the redundancy of observations to ensure structural self-consistency of instances
+Specifically, following \cite{yan2024maskclustering}, we back-project each mask \(m_k\) into a 3D point cloud \(P_k\) using depth maps. If the point cloud of an image \(I\) overlaps with \(P_k\) (\ie,  overlap exceeds $\tau_{obs}$), then mask \(m_k\) is deemed observable in image \(I\), and we define \(\mathcal{I}(m_k)\) as the set of all images that can observe mask \(m_k\).
+
+We then identify the set of images that can simultaneously observe both masks \(m_i\) and \(m_j\) intended for merging, denoted as \(O(m_i, m_j) = \mathcal{I}(m_i) \cap \mathcal{I}(m_j)\).
+Subsequently, we seek frames capable of supporting the merger of \(m_i\) and \(m_j\). Specifically, for an image \(I_t\) containing a mask \(m_k\) that spatially encompasses both \(m_i\) and \(m_j\) (\ie, both have at least \(\tau_{sub}\) of their point clouds within \(m_k\)), this subset of images is defined as \(S(m_i, m_j) = \{I_t \in O(m_i, m_j) | P_i, P_j \subseteq P_k\}\).
+Consequently, the structural consensus rate for the two masks \(m_i\) and \(m_j\) is calculated as the ratio of supporters to observers:
+\begin{equation}
+    R_{struc.}(m_i, m_j) = {|S(m_i, m_j)|}/{|O(m_i, m_j)|}.
+    \label{eq:rate_structural}
+\end{equation}
+
+
+\noindent \textbf{Semantic Similarity Rate.}
+Another criterion for determining whether masks can be merged is their semantic similarity. 
+% We first analyze the characteristics of open-vocabulary feature, then propose a simple yet effective evaluation metric.
+Diverging from traditional models that rely on a closed vocabulary, VLMs like CLIP capture subtle semantic connections between observations, even different components of the same instance.
+As shown in \fig\ref{fig:tSNE}, features from the same instance are tightly clustered in the latent space, while spatially close but distinct instances exhibit clear feature separation.
+
+\begin{figure}[t]
+  \centering
+  \setlength\abovecaptionskip{2pt}
+  \includegraphics[width=0.46\textwidth]{pdf/tSNE.pdf}
+  \caption{Feature distribution of adjacent objects. \textnormal{Although the triangle ruler is physically attached to the laptop, it remains clearly distinguishable in the vision-language feature space.}}
+  \label{fig:tSNE}
+\end{figure}
+
+
+% We illustrate this characteristic with a case study. 
+
+
+Consequently, by integrating open-vocabulary feature similarity metrics into instance merging, we can effectively reduce the misalignment of different instances that are close in spatial structure but semantically distinct.
+We define the semantic similarity rate between masks \(m_i\) and \(m_j\) as the cosine similarity between their respective features \(f_i\) and \(f_j\):
+
+\begin{equation}
+    R_{seman.}(m_i, m_j) = \cos(f_i, f_j).
+    \label{eq:rate_semantic}
+\end{equation}
+
+\noindent \textbf{Put Together.}
+In mask merging, we balance the above structural consensus and semantic similarity. Specifically, when 
+\begin{equation}
+    R_{struc.}(m_i, m_j) * R_{seman.}(m_i, m_j) \geq \tau_{thres},
+    \label{eq:rate_all}
+\end{equation}
+masks \(m_i\) and \(m_j\) are considered to form the same instance, where \(\tau_{thres}\) is a predefined threshold.
+
+
+
+\subsubsection{\textbf{Iterative Mask Merging}}
+\label{sec:design1_merge}
+
+
+After computing pairwise relationships between masks, we iteratively merge them following the general procedure in \cite{yan2024maskclustering}. This results in a set of 3D point clouds, each representing a distinct instance, with open-vocabulary semantic features aggregated from the corresponding masks.
+
+Specifically, we prioritize merging mask pairs associated with more robust observations (\ie, a larger \(|O(m_i, m_j)|\)). Therefore, during the iterative process, we set a gradually decreasing threshold for observer counts, \(N_o\). In each merging cycle, two masks, \(m_i\) and \(m_j\), are merged into a new mask, \(m_{i,j}\), with its corresponding point cloud, \(P_{i,j}\), if they not only meet the conditions set by \eq\ref{eq:rate_all} but also exceed the observer count threshold, \(|O(m_i, m_j)| > N_o\).
+
+After each merging cycle, it's necessary to recalculate the structural semantic consensus rate among the newly formed instances. The strategy is as follows: 
+
+\noindent $\bullet$ Given the structural changes in the new instance, along with altered observational and containment relationships, we update its observers and supporters and recompute \(R_{struc.}\).
+
+\noindent $\bullet$ Furthermore, due to the aggregation of diverse observations, the semantic features of the combined instance need to be updated. We select the features from the mask that most completely captures the point cloud of the new instance and recalculate \(R_{seman.}\).
+
+Each iteration cycle reduces threshold \(N_o\), allowing the instance to incorporate more masks, and this process continues until no further merging is feasible. At the end of the iterations, a list of 3D instances is generated, each linked to multiple 2D masks.
+
+Finally, based on the completeness of the instance's observation, we strategically aggregate features for each instance. Following OpenMask3D \cite{takmaz2023openmask3d}, we select the top-$k$ masks that best cover the instance and obtain $L$ multi-level crops from the corresponding image areas. Subsequently, features are extracted from these $k*L$ crops using CLIP, with the average pooling results serving as the open-vocabulary feature vector for the instance.
+
+% In summary, our structural-semantic consensus mapping module enables robust construction of 3D open-vocabulary instances by jointly leveraging geometric consistency and visual-language semantics. The iterative merging strategy progressively aligns multi-view observations into unified instances, while a completeness-guided feature aggregation ensures representative semantic embeddings. This structured and semantically coherent map lays the foundation for precise instruction grounding in downstream navigation tasks.
+% In summary, our structural-semantic consensus mapping enables robust 3D instance construction by jointly leveraging geometry and semantics. The resulting structured and semantically coherent map provides a strong foundation for precise instruction grounding in downstream navigation tasks.

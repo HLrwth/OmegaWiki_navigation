@@ -1,0 +1,232 @@
+
+
+\begin{table*}[t]
+\centering
+\renewcommand{\arraystretch}{1}
+\begin{tabular}{lccccccccccc}
+\toprule
+\multirow{2}{*}{\textbf{Model}} & \multirow{2}{*}{\textbf{Features}} & \multicolumn{6}{c}{\textbf{Semantic}} & \multicolumn{3}{c}{\textbf{Class-agnostic}} \\
+\cmidrule(lr){3-8} \cmidrule(lr){9-11}
+ & & AP & AP$_{50}$ & AP$_{25}$ & head(AP) & common(AP) & tail(AP) & AP & AP$_{50}$ & AP$_{25}$ \\
+\midrule
+\textit{sup. mask + sup. semantic} & & & & & & & & & & \\
+ Mask3D \cite{schult2023mask3d} & -- & 26.9 & 36.2 & 41.4 & 39.8 & 21.7 & 17.9 & 39.7 & 53.6 & 62.5 \\
+\cmidrule(lr){1-11}
+\textit{sup. mask + z.s. semantic} & & & & & & & & & & \\
+ OpenScene \cite{peng2023openscene} + Masks & OpenSeg \cite{ghiasi2022scaling} & 11.7 & 15.2 & 17.8 & 13.4 & 11.6 & 9.9 & 39.7 & 53.6 & 62.5 \\
+ OpenMask3D \cite{takmaz2023openmask3d} & CLIP \cite{radford2021learning} & 15.4 & 19.9 & 23.1 & 17.1 & 14.1 & 14.9 & 39.7 & 53.6 & 62.5 \\
+\cmidrule(lr){1-11}
+\textit{z.s. mask + z.s. semantic} & & & & & & & & & & \\
+ OVIR-3D \cite{lu2023ovir} & CLIP \cite{radford2021learning} & 9.3 & 18.7 & 25.0 & 10.1 & 9.4 & 8.1 & 14.4 & 27.5 & 38.8 \\
+ MaskClustering \cite{yan2024maskclustering} & CLIP \cite{radford2021learning} & 12.0 & 23.3 & 30.1 & 11.9 & 10.5 & 13.8 & 19.0 & 36.6 & 50.8 \\
+ \textbf{\sysname (Ours)} & CLIP \cite{radford2021learning} & \textbf{14.3} & \textbf{26.0} & \textbf{33.3} & \textbf{14.5} & \textbf{13.8} & \textbf{14.7} & \textbf{19.8} & \textbf{38.0} & \textbf{51.8} \\
+\bottomrule
+\end{tabular}
+\caption{3D Instance Segmentation Results on ScanNet200 \cite{rozenberszki2022language}. \textnormal{Mask3D \cite{schult2023mask3d} requires supervised (\textit{sup.}) training on ScanNet200 for mask and semantic extraction. OpenScene \cite{peng2023openscene} + Masks and OpenMask3D \cite{takmaz2023openmask3d} depend on masks provided by Mask3D. In a fully zero-shot (\textit{z.s.}) setting, our method, \sysname, surpasses both OVIR-3D \cite{lu2023ovir} and MaskClustering \cite{yan2024maskclustering} across all metrics.}}
+\label{table:map}
+\end{table*}
+
+\begin{table}[t]
+\centering
+% \renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc}
+\toprule
+\textbf{Method} & SR[\%] & SR$_{4}$[\%] & SR$_{8}$[\%] & SR$_{16}$[\%] \\
+\midrule
+NLMap \cite{chen2023open} & 25.1 & 28.4 & 31.5 & 37.1 \\
+VLMap \cite{huang2023visual}  & 27.2 & 29.7 & 32.1 & 37.5 \\
+ConceptGraphs \cite{gu2024conceptgraphs} & 40.9 & 43.4 & 50.6 & 54.9 \\
+\textbf{\sysname (Ours)} & \textbf{49.6} & \textbf{58.3} & \textbf{68.2} & \textbf{73.7} \\
+\bottomrule
+\end{tabular*}
+\caption{Navigation target retrieval results on Matterport3D \cite{yadav2023habitat}. \textnormal{Compared with existing open-vocabulary mapping methods designed for navigation tasks, \sysname\ achieves the best performance across all target retrieval success rate metrics.}}
+\label{table:nav}
+\end{table}
+
+
+
+
+\section{Experiments}
+\label{sec:experiments}
+In this section, we evaluate \sysname against current SOTA methods in terms of semantic mapping and target retrieval. 
+% \S\ref{sec:setup} details the experimental setup. \S\ref{sec:exp_maping} and \S\ref{sec:exp_navigation} provide both quantitative and qualitative analyses of \sysname in semantic mapping and target retrieval tasks, respectively. Finally, \S\ref{sec:exp_ablation} presents ablation studies on \sysnameposs components and key parameters.
+
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\noindent \textbf{Dataset.}
+We utilize the ScanNet200 validation dataset \cite{rozenberszki2022language} to evaluate \sysnameposs semantic mapping capabilities. This dataset features 312 indoor scans across 200 categories, organized into three subsets based on the frequency of instance occurrences, allowing for an effective assessment across a long-tail distribution.
+Additionally, we examine \sysnameposs navigation target retrieval effectiveness with the Matterport3D Semantics dataset \cite{yadav2023habitat}, following established navigation map research \cite{huang2023visual}\cite{werby2024hierarchical}. 
+Our evaluation spans 20 scenes—11 from the R2R-CE val-unseen split~\cite{krantz2020beyond} and 9 from the VLMap evaluation dataset~\cite{huang2023visual}. We construct a comprehensive set of test cases using subsets of navigation instructions from R2R-CE, VLMap, and ALFRED~\cite{shridhar2020alfred}, covering three instruction types: object-goal, demand-driven, and language-guided. 
+
+\vspace{2pt}
+
+
+\noindent \textbf{Baselines.}
+We evaluated \sysname against SOTA 3D semantic mapping and VLN target retrieval methods.
+For semantic mapping, \textbf{Mask3D} \cite{schult2023mask3d} is a representative work trained under supervision on ScanNet200.
+\textbf{OpenScene} \cite{peng2023openscene} is an open-vocabulary 3D scene understanding model that generates per-point feature vectors, for which we average the per-point features within each instance mask, following the approach in \cite{takmaz2023openmask3d}.
+\textbf{OpenMask3D} \cite{takmaz2023openmask3d} utilizes supervised mask proposals from Mask3D and employs CLIP for open-vocabulary semantic aggregation.
+\textbf{OVIR-3D} \cite{lu2023ovir} and \textbf{MaskCLustering} \cite{yan2024maskclustering} are zero-shot open-vocabulary mapping methods that aggregate instances progressively from 2D to 3D, closely related to our approach.
+For target retrieval, \textbf{NLMap} \cite{chen2023open} and \textbf{VLMap} \cite{huang2023visual} utilize LLMs to retrieve targets of known categories on constructed queryable maps. 
+\textbf{ConceptGraphs} \cite{gu2024conceptgraphs} and \textbf{HOV-SG} \cite{werby2024hierarchical} further enhance the object retrieval and reasoning capabilities by constructing graphs between instances.
+
+\vspace{2pt}
+
+\noindent \textbf{Metrics.}
+To validate our mapping accuracy, we report Average Precision (AP) at 25\% and 50\% Intersection over Union (IoU) thresholds, along with the mean AP from 50\% to 95\% at 5\% intervals. We also evaluate performance in a class-agnostic setting that focuses solely on mask quality, ignoring semantic labels.
+For target retrieval in \sysname, we use the Success Rate (SR), defined as successful if the target is retrieved within 1 meter of the ground truth center. Additionally, we measure the top-$k$ Success Rate (SR$_k$), indicating success within up to $k$ retrieval attempts in the scene.
+
+\vspace{2pt}
+
+\noindent \textbf{Implementation Details.}
+To obtain complete object masks rather than overly fragmented results (\ie, all pixels of an object belonging to one mask), we employ CropFormer \cite{qilu2023high,qi2023high} for 2D segmentation. An intuitive approach for encoding visual-language features for each mask involves cropping bounding boxes and extracting features using CLIP. However, this process generates an excessive number of image patches and, limited by CLIP's processing speed, proves inefficient. We utilize OVSAM \cite{yuan2024ovsam} to extract features for candidate regions within an image in one go, which is achieved by using the bounding boxes of these regions as prompts for OVSAM. Note that OVSAM features are only used for computing the semantic similarity rate. For a fair comparison of semantic matching capabilities with existing methods, we use features extracted by CLIP \cite{radford2021learning} ViT-H for the final feature aggregation. We apply post-processing methods from MaskCLustering to filter under-segmented masks and separate disconnected point clusters into distinct instances.
+Regarding parameter settings, in \S\ref{sec:design1_rate}, the observational threshold for masks \(\tau_{obs} = 0.3\), the containment threshold for masks \(\tau_{sub} = 0.8\), and the  threshold of structural-semantic consensus rate \(\tau_{thres} = 0.6\); in \S\ref{sec:design1_merge}, the initial threshold for the number of observers \(N_o\) is set at the top 5\% of all mask pairs, reducing by 5\% in each iteration until the process concludes; in \S\ref{sec:design2}, the number of candidate instances \(N_c = 8\) and the number of neighboring instances \(N_s = 5\).
+
+
+\begin{figure*}[t]
+  \centering
+  \setlength\abovecaptionskip{2pt}
+  \includegraphics[width=0.96\textwidth]{pdf/exp_show_1.pdf}
+  \caption{Semantic mapping results of \sysname on Matterport3D.}
+  \label{fig:exp_show_1}
+\end{figure*}
+
+
+\begin{figure}[t]
+  \centering
+  \setlength\abovecaptionskip{2pt}
+  \includegraphics[width=0.46\textwidth]{pdf/exp_show_2.png}
+  \caption{Semantic mapping results on ScanNet200.}
+  \label{fig:exp_show2}
+\end{figure}
+
+\subsection{Mapping Performance}
+\label{sec:exp_maping}
+
+
+
+\noindent \textbf{Quantitative Results.}
+Following standard practice in both supervised and zero-shot semantic mapping, we primarily report results on ScanNet200 as it serves as the most widely adopted benchmark, enabling fair comparison with prior work. As shown in \tab\ref{table:map}, we categorize the comparison methods into three groups.
+% : Mask3D, which simultaneously trains a mask predictor and semantic head on ScanNet200; OpenScene and OpenMask3D, which use masks from Mask3D with semantic features provided by VLMs; and methods closely related to ours, OVIR-3D and MaskClustering, which elevate open-vocabulary vectors to 3D instances through a 2D-3D aggregation process.
+
+Compared to the fully zero-shot OVIR-3D and MaskClustering, \sysname achieves the highest accuracy on ScanNet200 in both semantic and class-agnostic metrics. Specifically, \sysname shows a 19.2\% improvement in average semantic AP over MaskClustering, which only considers structural features during aggregation.
+% , with even more significant increases of 21.8\% and 31.4\% in the head(AP) and common(AP) categories, respectively, which represent a substantial proportion of instances in scenes. 
+Furthermore, compared to OVIR-3D, which processes local geometric and semantic features frame by frame, \sysname, which incorporates global feature semantic consensus, shows even more pronounced improvements, with increases of 53.8\% in semantic AP and 37.5\% in class-agnostic AP.
+Notably, compared to these zero-shot methods, \sysname maintains consistently high performance across head, common, and tail categories, with an AP gap not exceeding 1.1\%. This capability to handle instances of varying frequencies highlights \sysname's robust open-vocabulary abilities.
+
+In contrast with OpenScene and OpenMask3D, \sysname, lacking any prior knowledge from ScanNet200, still shows a significant gap in the class-agnostic metrics. Nevertheless, \sysname significantly surpasses OpenScene in all semantic metrics due to its lack of strategic open-vocabulary feature aggregation. Moreover, \sysname is close to OpenMask3D in semantic AP, even exceeding it in AP50 and AP25 by +6.1\% and +10.2\%, respectively.
+Additionally, OpenMask3D is a semantic mapping method based on 3D-to-2D projection, using a complete 3D point cloud of the scene as a prior. In navigation tasks where the scene is progressively explored, our method, \sysname, fits more seamlessly, able to integrate into existing navigation tools as a fundamental semantic map to support downstream tasks.
+
+
+\noindent \textbf{Qualitative Results.}
+As shown in \fig\ref{fig:exp_show_1} and \fig\ref{fig:exp_show2}, we present qualitative instance segmentation results of \sysname on Matterport3D and ScanNet200 scenes. \sysname demonstrates strong performance in two key scenarios: (1) accurately segmenting small objects attached to larger surfaces (\eg, scattered items on a table or glasses on a tray); and (2) preserving the completeness of large objects despite limited viewpoint coverage (\eg, preventing large sofas, tables, and beds from being mistakenly fragmented).  
+Notably, in the first subview of the Matterport3D scene, \sysname successfully segments individual items on the tray, such as bowls and glasses. However, the ground truth merges these into a single instance, leading to a false negative during evaluation despite the correctness of the prediction.
+
+
+\subsection{Target Retrieval Performance}
+\label{sec:exp_navigation}
+\noindent \textbf{Quantitative Results.}  
+\sysname is designed to achieve accurate grounding of navigation instructions to scene instances, a task that jointly evaluates the quality of semantic mapping and the effectiveness of instruction-to-instance grounding.
+We compare \sysname against two representative visual-language mapping baselines, NLMap \cite{chen2023open} and VLMap \cite{huang2023visual}, as well as the recent SOTA method ConceptGraphs \cite{gu2024conceptgraphs}, in terms of target retrieval success rate. For each trial, all methods first perform full-scene mapping, followed by instruction parsing via a LLM, and then query the target location based on the generated map. To ensure a fair comparison, all methods employ GPT-4 \cite{achiam2023gpt} as the LLM.
+
+As shown in \tab\ref{table:nav}, \sysname significantly outperforms the baselines across all success rate metrics. In particular, under the SR metric—which reflects the most practical requirement in navigation (i.e., succeeding on the first attempt)—\sysname surpasses NLMap, VLMap, and ConceptGraphs by +24.5\%, +22.4\%, and +8.7\%, respectively.  
+Among the baselines, VLMap suffers from a coarse feature aggregation strategy (i.e., average pooling over 2D grids), which fundamentally limits the quality of the underlying semantic map and thus its retrieval capability. ConceptGraphs, on the other hand, relies on pre-defined labels for instances, which restricts its generalization to diverse natural language descriptions.
+
+% These results demonstrate that \sysname achieves superior performance in navigation target retrieval by advancing both semantic mapping \S\ref{sec:design1} and instruction parsing \S\ref{sec:design2}.
+
+
+\begin{table}[t]
+\centering
+% \renewcommand{\arraystretch}{1.2}
+\begin{tabular}{cc|ccc}
+\toprule
+\textbf{Structural.} & \textbf{Semantic.} & AP & AP$_{50}$ & AP$_{25}$ \\
+\midrule
+\ding{51} & \ding{55} & 12.2 & 23.4 & 30.2 \\
+\ding{55} & \ding{51} & 10.1 & 19.3 & 26.7 \\
+\ding{51} & \ding{51} & \textbf{14.3} & \textbf{26.0} & \textbf{33.3} \\
+\bottomrule
+\end{tabular}
+\caption{Ablation study on Mapping methods.}
+\label{table:ablation_map}
+\end{table}
+
+
+\begin{table}[t]
+\centering
+% \renewcommand{\arraystretch}{1.2}
+\begin{tabular}{cc|ccc}
+\toprule
+\textbf{Ins. Parsing} & \textbf{Ins. Selec.} & SR[\%] & SR$_{8}$[\%] & SR$_{16}$[\%] \\
+\midrule
+\ding{55} & \ding{55} & 38.1 & 61.0 & 67.6 \\
+\ding{51} & \ding{55} & 47.2 & 68.2 & 73.7 \\
+\ding{55} & \ding{51} & 44.7 & 61.0 & 67.6 \\
+\ding{51} & \ding{51} & \textbf{49.6} & \textbf{68.2} & \textbf{73.7} \\
+\bottomrule
+\end{tabular}
+\caption{Ablation study on Grounding methods.}
+\label{table:ablation_nav}
+\end{table}
+
+
+\noindent \textbf{Qualitative Results.}  
+\fig\ref{fig:intro} shows instance-colored segmentation results and similarity heatmaps generated by \sysname on a Matterport3D scene (ID: 8194nk5LbLH). As shown in \fig\ref{fig:intro_1}, the semantic map yields accurate instance-level segmentation for both common objects (\eg, sofas) and uncommon structures (\eg, columns). White regions in the overview indicate missing scan data.
+In \fig\ref{fig:intro_2}, \sysname accurately localizes target instances for object-goal, demand-driven, and language-guided navigation tasks. Notably, the heatmaps reveal that even non-top candidates retain task-relevant attributes. For example, in the object-goal case (\eg, “a pair of lounge chairs”), secondary matches preserve key spatial and functional cues such as seating layout and back-to-back configuration. In demand-driven scenarios (\eg, “Where should I eat?”), nearby tables also reflect contextual relevance.
+
+
+\subsection{Ablation Studies}
+\label{sec:exp_ablation}
+
+
+
+\noindent \textbf{Ablation Study on Mapping.}  
+In \tab\ref{table:ablation_map}, we evaluate the impact of two key components in \sysname's mapping pipeline (\S\ref{sec:design1}): structural consensus (Structural.) and semantic similarity (Semantic.). When using only structural consensus, the AP drops from 14.3 to 12.2, yet remains higher than all zero-shot baselines.
+Moreover, since spatial structural relations are essential for associating instances in 3D reconstruction, structural constraints cannot be entirely removed. To evaluate the performance of using only semantic similarity, we adopt the local structural similarity metric from OVIR-3D as a baseline. The result shows a significant AP drop of 4\%.
+When both components are used jointly, \sysname achieves the best performance, as expected. These results confirm that both structural and semantic cues are critical to the effectiveness of \sysnameposs mapping strategy.
+
+
+
+
+\noindent \textbf{Ablation Study on Instruction Grounding.}  
+\tab\ref{table:ablation_nav} presents an ablation study on two key strategies in the instruction-to-instance grounding (\S\ref{sec:design2}): unconstrained instruction parsing without restricting LLM outputs to a predefined vocabulary (Ins. Parsing), and \sysname-assisted instance selection (Ins. Selec.). When Ins. Parsing is removed, we follow the parsing approach used in VLMap as a baseline.
+Experimental results show that removing both strategies leads to a drop of over 10\% in SR compared to the full \sysname pipeline. Nevertheless, due to the accurate semantic map, our method still outperforms VLMap and NLMap (see \tab\ref{table:nav}), and achieves better performance than ConceptGraphs on SR$_8$ and SR$_{16}$.
+Individually, removing Ins. Parsing results in a 4.9\% decrease in SR, while excluding Ins. Selec. causes a 2.4\% drop. Notably, since Ins. Selec. performs filtering within the top-8 most relevant candidates, its removal does not affect SR$_8$ and SR$_{16}$.
+The results demonstrate that \sysname effectively unlocks the instruction interpretation capabilities of LLMs.
+
+
+\noindent \textbf{Ablation Study on Hyperparameters.}  
+We conducted additional evaluations to assess the robustness of our algorithm with respect to key hyperparameters. As shown in \tab\ref{table:ablation_p1}, we first examined the effect of the consensus threshold used in the mapping stage. Within the range of 0.5–0.7, the AP variation remains within 0.34. The lowest performance occurs at a threshold of 0.7, yielding an AP of 13.7, while the highest AP of 14.3 is achieved at 0.6, which we adopt in practice.
+We further evaluated the impact of the number of candidate instances used in instruction-to-instance grounding. As shown in \tab\ref{table:ablation_p2}, SR remains stable within a 1.9\% fluctuation when the candidate count ranges from 4 to 12, with the best performance (49.6\% SR) observed at 8 candidates.
+These ablation results demonstrate the consistent and robust performance of \sysname across a range of hyperparameter settings.
+
+
+\begin{table}[t]
+\centering
+% \renewcommand{\arraystretch}{1.2}
+\begin{tabular}{l|ccc}
+\toprule
+ & AP & AP$_{50}$ & AP$_{25}$ \\
+\midrule
+$\tau_{thres}$ (0.5 -- 0.7) & $14.0 \pm 0.34$ & $36.9 \pm 1.14$ & $49.4 \pm 2.41$ \\
+\bottomrule
+\end{tabular}
+\caption{Impact of consensus threshold.}
+\label{table:ablation_p1}
+\end{table}
+
+\begin{table}[t]
+\centering
+% \renewcommand{\arraystretch}{1.2}
+\begin{tabular}{l|ccc}
+\toprule
+ & SR[\%] & SR$_{8}$[\%] & SR$_{16}$[\%] \\
+\midrule
+$N_{c}$ (4-12) & $47.7 \pm 1.9$ & $57.6 \pm 0.7$ & $68.2 \pm 0.0$ \\
+\bottomrule
+\end{tabular}
+\caption{Impact of candidate number.}
+\label{table:ablation_p2}
+\end{table}

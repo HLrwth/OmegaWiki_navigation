@@ -1,0 +1,13 @@
+\section{Methodology}
+\label{sec:methodology}
+
+
+\subsection{Method Overview}
+\label{sec:overview}
+
+An overview of \sysname is shown in \fig\ref{fig:overview}. 
+We follow a generic agent setting for embodied localization \cite{xu2020edge,li2024edgeslam2} and navigation~\cite{huang2023visual, long2024instructnav}, where an agent collects a sequence of RGB-D observations during exploration \cite{li2022motion,li2023leovr}, denoted as $\mathcal{I} = \{ I_1, I_2, ..., I_T \}$ and $\mathcal{D} = \{ D_1, D_2, ..., D_T \}$. For each frame $I_t$, we apply an off-the-shelf 2D segmentation model to generate masks $\{m^t_i \mid i = 1, ..., n_t\}$ and use a vision-language model to extract corresponding open-vocabulary features $\{f^t_i \mid i = 1, ..., n_t\}$, where $n_t$ is the number of masks in $I_t$.
+
+During the semantic mapping stage (\S\ref{sec:design1}), we apply structural and semantic consensus constraints to determine whether any two masks across the image sequence correspond to the same instance, and iteratively merge those that satisfy both into a unified 3D instance. We then adopt a completeness-guided strategy to select representative masks and aggregate their features to form a holistic semantic embedding for each instance.
+
+In the instruction grounding stage (\S\ref{sec:design2}), the agent receives a natural language instruction and leverages an LLM to parse it into a target instance description. Unlike conventional methods constrained by predefined vocabularies, our approach allows for free-form, fine-grained descriptions of navigation goals. Guided by \sysname, the LLM selects the most semantically relevant instance by reasoning over candidate regions and their associated features within the constructed map.

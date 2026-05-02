@@ -1,0 +1,320 @@
+\documentclass[sigconf]{acmart}
+
+%%
+%% \BibTeX command to typeset BibTeX logo in the docs
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+\copyrightyear{2025}
+\acmYear{2025}
+\setcopyright{cc}
+\setcctype{by}
+\acmConference[MM '25]{Proceedings of the 33rd ACM International Conference on Multimedia}{October 27--31, 2025}{Dublin, Ireland}
+\acmBooktitle{OpenMap: Visual-Language Mapping}\acmDOI{10.1145/3746027.3754887}
+\acmISBN{979-8-4007-2035-2/2025/10}
+
+
+%%
+%% Submission ID.
+%% Use this when submitting an article to a sponsored event. You'll
+%% receive a unique submission ID from the organizers
+%% of the event, and this ID should be used as the parameter to this command.
+% \acmSubmissionID{952}
+
+%%
+%% For managing citations, it is recommended to use bibliography
+%% files in BibTeX format.
+%%
+%% You can then either use BibTeX with the ACM-Reference-Format style,
+%% or BibLaTeX with the acmnumeric or acmauthoryear sytles, that include
+%% support for advanced citation of software artefact from the
+%% biblatex-software package, also separately available on CTAN.
+%%
+%% Look at the sample-*-biblatex.tex files for templates showcasing
+%% the biblatex styles.
+%%
+
+%%
+%% The majority of ACM publications use numbered citations and
+%% references.  The command \citestyle{authoryear} switches to the
+%% "author year" style.
+%%
+%% If you are preparing content for an event
+%% sponsored by ACM SIGGRAPH, you must use the "author year" style of
+%% citations and references.
+%% Uncommenting
+%% the next command will enable that style.
+%%\citestyle{acmauthoryear}
+
+\usepackage{subcaption}
+\usepackage{xspace}
+\usepackage{color}
+\usepackage{xcolor}
+
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+
+\usepackage{pifont} % for \ding{51} (✓) and \ding{55} (✗)
+
+
+
+\ifodd 1
+\newcommand{\todo}[1]{\textbf{\color{blue}(TDOO: #1)}} %comment of the text
+\newcommand{\rev}[1]{{\color{blue}#1}} %revise of the text
+\newcommand{\dyrev}[1]{{\color{cyan}#1}} %revise of the text
+\newcommand{\sjrev}[1]{{\color[rgb]{0.17,0.52,0.17}#1}} %revise of the text
+\newcommand{\com}[1]{\textbf{\color{red}(COMMENT: #1)}} %comment of the text
+\newcommand{\edt}[1]{{\color[rgb]{0.7,0.1,0.8}#1}} % revision/extention of the text
+\else
+\newcommand{\rev}[1]{#1}
+\newcommand{\eqrev}[1]{#1} %revise of the text
+\newcommand{\com}[1]{}
+\newcommand{\edt}[1]{#1}
+\fi
+% *** Do not adjust lengths that control margins, column widths, etc. ***
+% *** Do not use packages that alter fonts (such as pslatex).         ***
+% There should be no need to do such things with IEEEtran.cls V1.6 and later.
+% (Unless specifically asked to do so by the journal or conference you plan
+% to submit to, of course. )
+\def\fig{Fig.\xspace}
+\def\eq{Eq.\xspace}
+\def\sec{Section\xspace}
+\def\tab{Table\xspace}
+
+\def\fullfigwidth{1.0\textwidth}
+\def\1figwidth{0.55\textwidth}
+\def\2figwidth{0.38\textwidth}
+\def\3figwidth{0.31\textwidth}
+\def\4figwidth{0.23\textwidth}
+
+
+% \usepackage{amsmath,amssymb,amsfonts}
+% \usepackage{algorithmic}
+
+\newcommand{\sysname}{{OpenMap}\xspace}
+\newcommand{\sysnameposs}{{OpenMap's}\xspace}
+\newcommand{\empha}[1]{{\bf #1}}
+\newcommand{\ie}{\emph{i.e.}\xspace}
+\newcommand{\eg}{\emph{e.g.}\xspace}
+\newcommand{\etc}{\emph{etc.}\xspace}
+\newcommand{\etal}{\emph{et al.}\xspace}
+\newcommand{\bm}[1]{\boldsymbol #1}
+\newcommand{\tocite}{\rev{[?]}\xspace}
+\newcommand{\toaddfig}{\rev{Fig.?}\xspace}
+
+\newcommand{\term}[1]{{\it #1}}
+\newcommand{\head}[1]{{\bf #1}}
+\newcommand{\scare}[1]{`#1'}
+\newcommand{\code}[1]{{\tt #1}}
+
+
+\setlength{\textfloatsep}{4pt}       % 图/表 与正文之间的垂直间距（默认是 ~20pt）
+\setlength{\floatsep}{0pt}           % 两个 float（图与表）之间的距离
+\setlength{\intextsep}{0pt}          % 插入正文中的 float 与正文的距离
+% \setlength{\abovecaptionskip}{2pt}   % 图/表标题与图之间距离
+% \setlength{\belowcaptionskip}{2pt}   % 图/表标题与正文之间距离
+
+
+%%
+%% end of the preamble, start of the body of the document source.
+\begin{document}
+% \setlength{\belowcaptionskip}{-4pt}  % 图/表标题下方间距
+
+%%
+%% The "title" command has an optional parameter,
+%% allowing the author to define a "short title" to be used in page headers.
+
+% \title[OpenMap: Zero-Shot Open Vocabulary Instance Map for Generic Visual-Language Navigation]{OpenMap: Zero-Shot Open Vocabulary Instance Map \\ for Generic Visual-Language Navigation}
+
+% \title[Rethinking Visual-Language Map with Instance-Instruction Alignment for embodied Navigation]{Rethinking Visual-Language Map with Instance-Instruction \\ Alignment for embodied Navigation}
+
+\title[OpenMap: Instruction Grounding via Open-Vocabulary Visual-Language Mapping]{OpenMap: Instruction Grounding via Open-Vocabulary Visual-Language Mapping}
+
+% Rethinking Visual-Language Map with Instance-Instruction Alignment for embodied Navigation
+
+%%
+%% The "author" command and its associated commands are used to define
+%% the authors and their affiliations.
+%% Of note is the shared affiliation of the first two authors, and the
+%% "authornote" and "authornotemark" commands
+%% used to denote shared contribution to the research.
+
+
+\author{Danyang Li}
+\authornote{Both authors contributed equally to this research.}
+\email{lidanyang1919@gmail.com}
+\orcid{0000-0002-7527-4669}
+\affiliation{%
+  \institution{School of Software, Tsinghua University}
+  \city{Beijing}
+  \country{China}
+}
+\author{Zenghui Yang}
+\authornotemark[1]
+\email{zenghuiyang36@gmail.com}
+\orcid{0009-0008-1232-1190}
+\affiliation{%
+  \institution{School of computer science and engineering, Central South University}
+  \city{Hunan}
+  \country{China}
+}
+
+
+\author{Guangpeng Qi}
+\email{qigp@inspur.com}
+\orcid{0009-0006-4733-8975}
+\affiliation{%
+  \institution{Inspur Yunzhou Industrial Internet Co., Ltd}
+  \city{Shandong}
+  \country{China}
+}
+\author{Songtao Pang}
+\email{pangst@inspur.com}
+\orcid{0009-0004-4192-5568}
+\affiliation{%
+  \institution{Inspur Yunzhou Industrial Internet Co., Ltd}
+  \city{Shandong}
+  \country{China}
+}
+\author{Guangyong Shang}
+\email{shangguangyong@inspur.com}
+\orcid{0009-0000-8571-3605}
+\affiliation{%
+  \institution{Inspur Yunzhou Industrial Internet Co., Ltd}
+  \city{Shandong}
+  \country{China}
+}
+
+
+\author{Qiang Ma}
+\email{tsinghuamq@gmail.com}
+\orcid{0000-0001-5791-1890}
+\authornote{Qiang Ma is the corresponding author.}
+\affiliation{%
+  \institution{Tsinghua University}
+  \city{Beijing}
+  \country{China}
+}
+
+\author{Zheng Yang}
+\email{hmilyyz@gmail.com}
+\orcid{0000-0003-4048-2684}
+\affiliation{%
+  \institution{School of Software, Tsinghua University}
+  \city{Beijing}
+  \country{China}
+}
+
+
+
+
+%%
+%% By default, the full list of authors will be used in the page
+%% headers. Often, this list is too long, and will overlap
+%% other information printed in the page headers. This command allows
+%% the author to define a more concise list
+%% of authors' names for this purpose.
+
+\renewcommand{\shortauthors}{Danyang Li et al.}
+% \settopmatter{printacmref=false}
+% \renewcommand\footnotetextcopyrightpermission[1]{}
+
+%%
+%% The abstract is a short summary of the work to be presented in the
+%% article.
+
+\input{content/0-abstract}
+
+
+%%
+%% The code below is generated by the tool at http://dl.acm.org/ccs.cfm.
+%% Please copy and paste the code instead of the example below.
+%%
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10002951.10003227.10003251</concept_id>
+       <concept_desc>Information systems~Multimedia information systems</concept_desc>
+       <concept_significance>500</concept_significance>
+       </concept>
+   <concept>
+       <concept_id>10010147.10010178.10010187.10010194</concept_id>
+       <concept_desc>Computing methodologies~Cognitive robotics</concept_desc>
+       <concept_significance>500</concept_significance>
+       </concept>
+ </ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Information systems~Multimedia information systems}
+\ccsdesc[500]{Computing methodologies~Cognitive robotics}
+
+
+% \begin{CCSXML}
+% <ccs2012>
+%    <concept>
+%        <concept_id>10010147.10010371.10010352.10010238</concept_id>
+%        <concept_desc>Computing methodologies~Motion capture</concept_desc>
+%        <concept_significance>500</concept_significance>
+%        </concept>
+%  </ccs2012>
+% \end{CCSXML}
+
+% \ccsdesc[500]{Computing methodologies~Motion capture}
+
+%%
+%% Keywords. The author(s) should pick words that accurately describe
+%% the work being presented. Separate the keywords with commas.
+% \keywords{Open-Vocabulary Mapping, Instruction Grounding, Vision-Language Navigation, Instance Segmentation }
+
+\keywords{Instruction Grounding, Open-Vocabulary Mapping, Vision-Language Models, 3D Semantic Mapping, Embodied Navigation}
+
+
+%% A "teaser" image appears between the author and affiliation
+%% information and the body of the document, and typically spans the
+%% page.
+
+
+%\received{20 February 2007}
+%\received[revised]{12 March 2009}
+%\received[accepted]{5 June 2009}
+
+%%
+%% This command processes the author and affiliation and title
+%% information and builds the first part of the formatted document.
+\maketitle
+ 
+\input{content/1-introduction}
+\input{content/2-related_work}
+\input{content/3-overview}
+\input{content/4-design1}
+\input{content/4-design2}
+\input{content/5-experiments}
+\input{content/6-conclusion}
+
+
+
+%%
+%% The acknowledgments section is defined using the "acks" environment
+%% (and NOT an unnumbered section). This ensures the proper
+%% identification of the section in the article metadata, and the
+%% consistent spelling of the heading.
+\begin{acks}
+We sincerely thank the MobiSense group and the Tsinghua University - Inspur Yunzhou Joint Research  Center for New Industrialization and Trustworthy Networks. This work is supported in part by the National Key Research Plan under grant No. 2021YFB2900100, the NSFC under grant No. 62372265, No. 62302254, and No. 62402276.
+\end{acks}
+
+%%
+%% The next two lines define the bibliography style to be used, and
+%% the bibliography file.
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{reference}
+
+
+%%
+%% If your work has an appendix, this is the place to put it.
+\end{document}
+\endinput
+%%
+%% End of file `sample-sigconf-authordraft.tex'.

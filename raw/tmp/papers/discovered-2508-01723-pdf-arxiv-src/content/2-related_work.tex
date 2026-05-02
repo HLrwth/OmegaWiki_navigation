@@ -1,0 +1,35 @@
+
+
+\section{Related Work}
+\label{sec:related_work}
+
+\noindent\textbf{Vision-Language Foundation Models.}  
+Large-scale VLMs, such as CLIP~\cite{radford2021learning} and BLIP~\cite{li2022blip}, align visual and textual modalities within a shared embedding space~\cite{zhang2024vision}. These advances have facilitated open-vocabulary understanding~\cite{wu2024towards} across tasks such as classification and retrieval.
+Recent efforts extend these capabilities to 2D segmentation, with models like OVSeg~\cite{liang2023open} and OVSAM~\cite{yuan2024open} incorporating segmentation heads to support instance-level open-vocabulary queries~\cite{zhu2024survey}. However, transferring this alignment into 3D space remains challenging due to sparse and incomplete data, especially in navigation settings where environments are incrementally explored~\cite{huang2023clip2point, chen2023clip2scene}. 
+% Our work addresses this gap by constructing open-vocabulary 3D semantic maps grounded in 2D visual-language representations.
+
+\noindent\textbf{Open-Vocabulary 3D Instance Mapping.} 
+Among various forms of open-vocabulary 3D semantic mapping, instance-level mapping is particularly challenging yet essential for accurate instruction grounding.
+Recent methods for open-vocabulary 3D instance segmentation~\cite{lai2023mask,nguyen2024open3dis} follow two main paradigms. The first, \textit{3D-to-2D} \cite{takmaz2023openmask3d, huang2024openins3d, peng2023openscene}, performs segmentation in 3D and projects results to 2D for feature extraction, but often suffers from poor completeness and semantic consistency due to sparse point clouds. The second, \textit{2D-to-3D}~\cite{gu2024conceptgraphs, lu2023ovir, yan2024maskclustering}, segments 2D frames, uses depth maps for 3D back-projection, and aggregates instance masks via geometric overlap or spatial clustering. While effective, these methods typically overlook semantic similarity in the merging process. 
+% In contrast, we propose a structural-semantic consensus constraint that jointly considers geometry and visual-language features, enabling more robust instance aggregation under open-vocabulary settings.
+
+
+\noindent\textbf{Semantic Mapping for Instruction Grounding.} 
+Semantic maps are critical in VLN, as they allow agents to reason over spatial and semantic structures for instruction interpretation and execution~\cite{wu2024vision, huang2023visual}. Early works project 2D instance masks onto bird’s-eye-view layouts~\cite{fan2024navigation, liu2023bird}, or aggregate features into top-down grids to support open-vocabulary querying~\cite{wang2023gridmm, huang2024ivlmap}. VLMap~\cite{huang2023visual} introduces semantic grid maps and uses LLMs to translate instructions into open-vocabulary object names. 
+ConceptGraphs~\cite{gu2024conceptgraphs} and HOV-SG~\cite{werby2024hierarchical} further enhance instruction interpretation by constructing spatial graphs over scene instances, enabling explicit modeling of inter-object relationships. 
+However, these methods still rely on predefined labels or coarse semantic features, limiting their ability to support fine-grained, open-vocabulary instruction grounding. 
+% In contrast, our approach integrates open-vocabulary 3D instance mapping with LLM-guided instruction grounding over semantic maps, enabling precise alignment between free-form commands and specific 3D targets.
+
+
+
+% \section{RELATED WORK}
+% \label{sec:related_work}
+
+% \noindent\textbf{Visual-Language Foundation Models.}
+% Recent advances in visual-language foundation models (\eg, CLIP \cite{radford2021learning}, BLIP \cite{li2022blip,li2023blip}) have significantly improved open-vocabulary semantic understanding by aligning visual features with text embeddings in a unified semantic space \cite{zhang2024vision}. Building on these foundational works, open-vocabulary segmentation methods (\eg, OVSeg \cite{liang2023open}, OVSAM \cite{yuan2024open}) now incorporate segmentation capabilities with semantic alignment, enabling generalizable 2D instance segmentation and recognition \cite{zhu2024survey}. However, efforts to directly extend such visual-language alignments into 3D environments continue to encounter significant challenges, primarily due to the inherent sparsity of data and the scarcity of large-scale annotated 3D datasets \cite{huang2023clip2point,chen2023clip2scene}. Our work aims to bridge this gap by effectively extending the proven 2D visual-language alignment models to encompass 3D instances.
+
+% \noindent\textbf{Open-Vocabulary 3D Instance Segmentation. }
+% Progress in end-to-end open-vocabulary 3D instance segmentation has been slow due to the lack of large-scale 3D data \cite{yan2024maskclustering}. Current approaches include (1) 3D-to-2D \cite{takmaz2023openmask3d,huang2024openins3d,peng2023openscene}, which segments scenes in 3D, projects these instances onto 2D frames, and extracts features for aggregation, but struggles with incomplete point clouds in navigation tasks where the environment is incrementally explored; (2) 2D-to-3D \cite{gu2024conceptgraphs,lu2023ovir,yan2024maskclustering}, which segments 2D frames, uses depth maps to back-project masks into 3D point clouds, and merges masks using geometric overlaps or spatial clustering while aggregating semantic features. Our work enhances these methods by leveraging semantic features during merging and aggregating phases, proposing a balanced strategy to integrate instance structure and semantics effectively.
+
+% \noindent\textbf{Semantic Map for Visual-Language Navigation.}
+% Accurate semantic maps significantly boost agent navigation efficiency by optimizing \textit{search for} and \textit{navigate to} functions \cite{wu2024vision,huang2023visual}. Some research projects 2D instances onto bird’s-eye views, serving as spatial priors for VLN tasks like R2R-CE \cite{fan2024navigation,liu2023bird}. Other studies aggregate features into top-down grid maps to facilitate open-vocabulary queries for target locations \cite{huang2023visual,wang2023gridmm,huang2024ivlmap}. Most relevant to our work, VLMap \cite{huang2023visual} constructs semantic grid maps aiming to leverage LLMs for translating instructions into open-vocabulary targets, enhancing navigation point queries. However, these approaches are limited by coarse feature aggregation techniques (\ie, averaging features within grids), which inadequately process natural language queries and still depend on a fixed lexicon to restrict LLM outputs. In contrast, our work leverages \sysnameposs advanced natural language target retrieval capabilities, effectively harnessing LLMs to produce precise target descriptions.
