@@ -1,0 +1,446 @@
+
+\documentclass[runningheads]{llncs}
+
+\usepackage{eccv}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{hyperref}
+\usepackage[capitalize]{cleveref}
+\usepackage{multirow} % Added for complex tables
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning, fit, backgrounds, arrows.meta, shapes.geometric, calc}
+\newtcolorbox{promptbox}[2][]{
+    colback=gray!5!white,
+    colframe=black!70!white,
+    coltitle=black,
+    fonttitle=\bfseries,
+    title=#2, 
+    arc=2mm, 
+    boxrule=0.5pt,
+    breakable, 
+    left=4pt, right=4pt, top=4pt, bottom=4pt, 
+    #1
+}
+\renewcommand{\thesection}{\Alph{section}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\begin{document}
+
+\title{Dual-Anchoring: State Drift in VLN}
+\author{Kangyi Wu\inst{1}\thanks{Equal contribution.} \and
+Pengna Li\inst{1}\textsuperscript{\textdagger} \and
+Kailin Lyu\inst{2} \and
+Xi Lin\inst{3} \and
+Lin Zhao\inst{4}\thanks{Project Leader.} \and
+Qingrong He\inst{4} \and
+Jinjun Wang\inst{1} \and
+Jianyi Liu\inst{1}\thanks{Corresponding author.}}
+
+
+\authorrunning{K.~Wu et al.}
+
+
+\institute{National Key Laboratory of Human-Machine Hybrid Augmented Intelligence,\\
+National Engineering Research Center for Visual Information and Applications,\\
+Institute of Artificial Intelligence and Robotics, Xi'an Jiaotong University \and
+Institute of Automation, Chinese Academy of Sciences,\\
+School of Artificial Intelligence, University of Chinese Academy of Sciences \and
+Johns Hopkins University \and
+Joy Future Academy, JD}
+\maketitle
+
+
+
+\section{Implementation Details}
+\label{sec:impl_details}
+
+\subsection{Training Details}
+Our model is implemented based on the LLaVA-Video~\cite{zhang2025llavavideovideoinstructiontuning} architecture, utilizing Qwen-1.5 as the large language model and SigLIP-2 (SO400M-Patch14-384) as the vision encoder. 
+To capture multi-scale visual details, we extract features from the penultimate layer (Layer -2) of the vision encoder and process them using an any-resolution grid configuration (supporting up to 9 grids) before passing them through an MLP2x\_GELU projector. 
+
+The training process is conducted on 32 NVIDIA H200 GPUs. 
+To ensure efficient memory utilization and stable scaling across multiple nodes, we employ DeepSpeed ZeRO-2 optimization, Gradient Checkpointing, and BF16 mixed precision with TF32 enabled. 
+For the temporal dimension, we uniformly sample 32 frames from the streaming video and strictly append 8 history frames to maintain the context, supporting a maximum sequence length of up to 32,768 tokens. 
+
+For our proposed Dual-Anchoring mechanism, both the Instruction Progress Anchoring (formulated as Chain-of-Thought intermediate steps) and the Memory Landmark Anchoring (formulated as the World Model retrospective prediction) are activated with a 50\% probability during the training batches. 
+Specifically, the Landmark-Centric World Model leverages the last-layer hidden states of the language model to reconstruct the target SAM feature map, which has a spatial dimension of $256 \times 64 \times 64$. 
+We summarize the detailed hyperparameters for both Stage 1 (Navigation Data Pre-training) and Stage 2 (DAgger and Generalist Fine-tuning) in \cref{tab:hyperparams}.
+
+\begin{table}[h]
+    \centering
+    \caption{\textbf{Training Hyperparameters.} Detailed configurations for both stages.}
+    \label{tab:hyperparams}
+    \setlength{\tabcolsep}{10pt}
+    \begin{tabular}{lcc}
+    \toprule
+    Hyperparameter & Stage 1 & Stage 2 \\
+    \midrule
+    Base Model & \multicolumn{2}{c}{Qwen-1.5 + SigLIP-2 (SO400M)} \\ 
+    Optimizer & AdamW & AdamW \\ 
+    Base Learning Rate & 1e-5 & 1e-5 \\ 
+    Vision Tower Learning Rate & 5e-6 & 5e-6 \\ 
+    LR Scheduler & \multicolumn{2}{c}{Cosine with 0.03 Warmup} \\
+    Batch Size (Global) & 64 & 32 \\ 
+    Weight Decay & 0.0 & 0.0 \\
+    Epochs & 1 & 1 \\
+    Max Sequence Length & 32768 & 32768 \\ 
+    Input Frames & 32 & 32 \\ 
+    History Frames & 8 & 8 \\ 
+    $\lambda_{WM}$ (World Model Loss Weight) & 0.1 & 0.1 \\ 
+    Dual-Anchoring Probability & 50\% & 50\% \\ 
+    \bottomrule
+    \end{tabular}
+\end{table}
+
+
+\subsection{DAgger Algorithm Details}
+To address the distribution shift between training (teacher-forcing) and inference (student-forcing) in continuous environments, we employ a modified Dataset Aggregation (DAgger) algorithm for robust data collection.
+Our implementation details are as follows:
+
+\begin{itemize}
+    \item \textbf{Rollout Strategy:} We execute the policy trained in Stage 1 across the training environments. 
+    To fully expose the model to its own induced state distribution, we set the mixed policy probability to $0$, meaning the agent relies entirely on its own visual observations and historical context to predict actions autoregressively without initial expert guidance.
+    
+    \item \textbf{Expert Intervention:} Instead of a simple distance threshold, we utilize a dynamic intervention mechanism monitored by a shortest-path expert.
+    The expert forcefully takes over control if any of the following critical errors occur: 
+    (1) The model outputs an empty action sequence;  
+    (2) The model predicts a STOP action prematurely while the distance to the goal is $\ge 3.0$ meters; 
+    (3) The accumulated action errors exceed a predefined tolerance threshold, indicating severe deviation from the reference path. 
+    Once triggered, the expert executes optimal actions to guide the agent back to the next reference waypoint before returning control to the student model. 
+    
+    \item \textbf{Data Filtering and Aggregation:} To ensure the high quality and pedagogical value of the collected dataset, we apply strict filtering criteria. 
+    An episode is only aggregated if the agent successfully reaches the vicinity of the goal (distance $< 0.5$ meters). 
+    Furthermore, it must meet one of the following efficiency criteria: 
+    (1) For \textit{corrected trajectories} (where the expert intervened), the relative path length (PL) must be $< 0.93$; 
+    (2) For \textit{autonomous trajectories} (no expert intervention), the PL must be $< 0.85$.
+    This strictly filters for high-quality error-recovery demonstrations and highly efficient autonomous navigations. 
+    
+    \item \textbf{Co-Training Strategy:} In Stage 2, we integrate the newly collected DAgger samples (approximately 240K) into a unified co-training dataset. 
+    This dataset combines the oracle VLN trajectories, our collected dataset, the DAgger-collected corrective demonstrations, and general vision-language (VL) data (e.g., VideoQA and MMC4) to simultaneously enhance navigation robustness and maintain general multimodal reasoning capabilities. 
+\end{itemize}
+
+
+\subsection{Data Generation and Training Prompts}
+This section provides the complete prompts used across different stages of our Dual-Anchoring Framework, including data generation, quality assessment, and model training.
+
+\subsubsection{Progress Annotation Generation Prompts}
+These prompts are utilized in the automated pipeline to synthesize 3.6 million fine-grained progress description data (as detailed in Section 3.2 of the main paper).
+
+\begin{promptbox}{Prompt 1: Dual-Step Reasoning Prompt}
+\textbf{Description:} This prompt is fed to the Multimodal LLM (Qwen3-VL) to perform a Chain-of-Thought (CoT) reasoning process. It aligns the agent's visual kinematics with the navigation instruction to deduce the completed sub-goals.
+
+\vspace{0.5em}
+\hrule
+\vspace{0.5em}
+
+\noindent \textbf{Prompt Text:} \\
+\texttt{You are a vision-and-language navigation analyzer.} \\
+\\
+\texttt{Navigation instruction:} \\
+\texttt{\{instruction\}} \\
+\\
+\texttt{You will see ONLY the FIRST \{t\} observation frames of the trajectory (one frame per step).} \\
+\\
+\texttt{Task:} \\
+\texttt{1) Determine which part(s) of the instruction have ALREADY been completed from step 0 to step \{t\}.} \\
+\texttt{2) Do NOT describe every step/frame. Do NOT list step numbers.} \\
+\texttt{3) Do NOT speculate about future actions.} \\
+\\
+\texttt{Output format (MUST follow exactly):} \\
+\texttt{$<$Analysis$>$} \\
+\texttt{- Briefly compare the instruction vs. visible evidence (landmarks/actions). Use at most 3 bullet points.} \\
+\texttt{$<$/Analysis$>$} \\
+\texttt{$<$Answer$>$} \\
+\texttt{Write 1--2 short sentences ONLY: state the completed sub-goals using the SAME wording as the instruction (quote key phrases if needed). If progress is unclear, say "Unclear" and give the most likely completed part.} \\
+\texttt{$<$/Answer$>$} \\
+\\
+\texttt{Important constraints:} \\
+\texttt{- $<$Answer$>$ must be $\le 35$ words.} \\
+\texttt{- No markdown headings, no numbered lists, no extra text outside the tags.}
+\end{promptbox}
+
+\begin{promptbox}{Prompt 2: Instruction-Aligned Refinement Prompt}
+\textbf{Description:} This prompt is used by the LLM (Qwen3) to distill the intermediate reasoning from the previous step into a concise, verbatim prefix of the original instruction, eliminating potential hallucinations.
+
+\vspace{0.5em}
+\hrule
+\vspace{0.5em}
+
+\noindent \textbf{Prompt Text:} \\
+\texttt{You are a navigation progress summarizer.} \\
+\\
+\texttt{Input:} \\
+\texttt{- Navigation instruction} \\
+\texttt{- A previous model's analysis and answer describing progress from step 0 to step t} \\
+\\
+\texttt{Your task:} \\
+\texttt{Rewrite the progress into ONE concise sentence that states ONLY which part(s) of the instruction have already been completed.} \\
+\\
+\texttt{Rules:} \\
+\texttt{1) Use ONLY information that is explicitly stated in the previous output.} \\
+\texttt{2) Do NOT add new actions, landmarks, or interpretations.} \\
+\texttt{3) Do NOT speculate about future steps.} \\
+\texttt{4) Do NOT describe observations or reasoning.} \\
+\texttt{5) Use the SAME wording or quoted phrases from the instruction whenever possible.} \\
+\texttt{6) If multiple sub-goals are mentioned, merge them into a single sentence.} \\
+\texttt{7) If the completed part is ambiguous, choose the most conservative interpretation.} \\
+\\
+\texttt{Output format (MUST follow exactly):} \\
+\texttt{$<$Answer$>$} \\
+\texttt{One single sentence describing the completed part of the instruction.} \\
+\texttt{$<$/Answer$>$} \\
+\\
+\texttt{---} \\
+\texttt{Navigation instruction:} \\
+\texttt{\{instruction\}} \\
+\\
+\texttt{Previous model output:} \\
+\texttt{\{orig\_answer\}}
+\end{promptbox}
+
+
+\subsubsection{Landmark Frame Mining Prompts}
+These prompts are employed to construct the retrospective supervision signals by extracting 937k grounded landmark data (as detailed in Section 3.3).
+
+\begin{promptbox}{Prompt 3: Instruction Decomposition Prompt}
+\textbf{Description:} This prompt guides the LLM (Qwen3) to break down complex, long-horizon navigation instructions into a sequence of atomic sub-goals containing specific actions or landmarks.
+
+\vspace{0.5em}
+\hrule
+\vspace{0.5em}
+
+\noindent \textbf{Prompt Text:} \\
+\texttt{You are a Visual-Language Navigator. Your task is to break down the given instruction into multiple sub-instructions. Each sub-instruction should contain a simple and specific action or a target to reach.} \\
+\\
+\texttt{Here is the instruction provided by the user:} \\
+\texttt{$<$instruction$>$} \\
+\texttt{\{\}} \\
+\texttt{$<$/instruction$>$} \\
+\\
+\texttt{When breaking down the instruction, please follow these rules:} \\
+\texttt{- Each sub-instruction should have a single, clear action or a clear target.} \\
+\texttt{- Sub-instructions should be non-overlapping and as simple as possible.} \\
+\\
+\texttt{Please put your breakdown results below:}
+\end{promptbox}
+
+\begin{promptbox}{Prompt 4: Temporal Grounding / Landmark Identification Prompt}
+\textbf{Description:} Provided to the MLLM (Qwen3-VL), this prompt identifies the exact timestamp (first appearance frame) of each decomposed landmark within the full video trajectory.
+
+\vspace{0.5em}
+\hrule
+\vspace{0.5em}
+
+\noindent \textbf{Prompt Text:} \\
+\texttt{The first-person video is captured by a robot completing a series of instructions in chronological order.} \\
+\texttt{The instructions are \{sub\_instruction\_prompt\}.} \\
+\texttt{The robot finishes them one-by-one.} \\
+\texttt{We put the frame number at the top left of the video.} \\
+\\
+\texttt{First, you need to describe how the robot moves in the video. You should specify the frame number in this part.} \\
+\texttt{Finally, You need to do temporal grounding for each of the instruction.} \\
+\\
+\texttt{The output format is :} \\
+\texttt{$<$Description$>$} \\
+\texttt{$<$/Description$>$} \\
+\texttt{$<$Temporal Grounding$>$} \\
+\texttt{\# Instruction1: from frame ? to frame ?;} \\
+\texttt{\# Instruction2: from frame ? to frame ?;} \\
+\texttt{........} \\
+\texttt{$<$/Temporal Grounding$>$}
+\end{promptbox}
+
+
+\subsubsection{Quality Assessment Prompts (LLM-as-a-Judge)}
+To ensure the reliability of our self-collected datasets, we utilize the following prompts to compute reference-free metrics (as evaluated in Section 4.3).
+
+\begin{promptbox}{Prompt 5: Progress Description Evaluation Prompt}
+\textbf{Description:} This prompt instructs the LLM to evaluate the generated progress descriptions, calculating the Hallucination Rate (HR) and Logical Consistency Score (LCS).
+
+\vspace{0.5em}
+\hrule
+\vspace{0.5em}
+
+\noindent \textbf{Prompt Text:} \\
+\texttt{You are a strict evaluator for VLN. Input: Full Instruction and Generated Progress.} \\
+\texttt{Task 1 (Hallucination): Return true if the progress mentions objects/actions NOT in the instruction.} \\
+\texttt{Task 2 (Logical Consistency): Return a score (1-5). 5 means the progress is a perfect contiguous prefix of the instruction. 1 means it skips steps or contradicts order.} \\
+\\
+\texttt{Output Format: JSON \{ "is\_hallucinated": boolean, "consistency\_score": int \}}
+\end{promptbox}
+
+\begin{promptbox}{Prompt 6: Landmark Verification Prompt}
+\textbf{Description:} This prompt is used to evaluate the Landmark Presence Rate (LPR). It prompts Qwen3-VL to verify whether the target landmark entity is visually recognizable in the mined frames.
+
+\vspace{0.5em}
+\hrule
+\vspace{0.5em}
+
+\noindent \textbf{Prompt Text:} \\
+\texttt{Determine if the target landmark entity '\{entity\}' is clearly and unambiguously identifiable in the image, meaning the entity can be visually recognized with no ambiguity. Output only 1 or 0, with no additional explanation whatsoever.}
+\end{promptbox}
+
+
+\subsubsection{Navigation Agent Training Prompt}
+This prompt is applied during the actual training and deployment phases of the navigation agent.
+
+\begin{promptbox}{Prompt 7: System/Task Prompt for Instruction-Aware Co-training}
+\textbf{Description:} Used during the co-training phase (Section 3.2), this system prompt forces the agent to explicitly articulate its instruction progress (the mental checklist) before predicting the next navigational action.
+
+\vspace{0.5em}
+\hrule
+\vspace{0.5em}
+
+\noindent \textbf{Prompt Text (w/o progress):} \\
+\texttt{You are an autonomous navigation assistant. Your task is to $<$instruction$>$. Devise an action sequence to follow the instruction using the four actions: TURN LEFT ($\leftarrow$) or TURN RIGHT ($\rightarrow$) by 15 degrees, MOVE FORWARD ($\uparrow$) by 25 centimeters, or STOP.} \\
+
+\vspace{0.5em}
+\noindent \textbf{Prompt Text (w/ progress):} \\
+\texttt{You are an autonomous navigation assistant. Your task is to $<$instruction$>$. Now you have to find out which part of the task you have completed and devise an action sequence to follow the instruction using the four actions: TURN LEFT ($\leftarrow$) or TURN RIGHT ($\rightarrow$) by 15 degrees, MOVE FORWARD ($\uparrow$) by 25 centimeters, or STOP.}
+\end{promptbox}
+
+\subsection{Robot Control Details}
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    >=Stealth,
+    node distance=1.5cm and 3cm,
+    block/.style={rectangle, draw=black!80, fill=blue!10, thick, text width=3.5cm, align=center, rounded corners, minimum height=1.2cm, font=\small},
+    serverblock/.style={rectangle, draw=black!80, fill=red!10, thick, text width=3.5cm, align=center, rounded corners, minimum height=1.2cm, font=\small},
+    database/.style={cylinder, draw=black!80, fill=yellow!20, thick, aspect=0.2, shape border rotate=90, text width=2.5cm, align=center, minimum height=1.2cm, font=\small},
+    arrow/.style={->, thick, draw=black!70},
+    labeltext/.style={font=\footnotesize, align=center}
+  ]
+
+  \node[block] (camera) {\textbf{RealSense D435i}\\RGB ($640\times480$)};
+  \node[block, below=1.5cm of camera] (mapping) {\textbf{Action Mapping}\\Target Pose Gen.};
+  \node[block, below=1cm of mapping] (pd) {\textbf{PD Controller}\\$K_p=2.0, K_d=0.0$};
+  \node[block, below=1cm of pd] (sdk) {\textbf{Unitree Go2 SDK}\\Execute Command};
+
+  
+  \node[serverblock, right=3.5cm of camera] (api) {\textbf{HTTP Endpoint}\\\texttt{/eval\_vln}};
+  \node[serverblock, right=3.5cm of mapping] (model) {\textbf{VLN Model}\\(NVIDIA H20 GPUs)};
+
+
+  \node[database, left=2.2cm of mapping] (logger) {\textbf{Data Logger}\\RGB, Pose, Act.};
+
+  \begin{scope}[on background layer]
+    \node[fill=blue!5, draw=blue!60, dashed, thick, rounded corners, inner sep=15pt, fit=(camera) (mapping) (pd) (sdk) (logger), label={[font=\bfseries, text=blue!80]above:Robot Client (ROS2 / CycloneDDS)}] (robot_box) {};
+    \node[fill=red!5, draw=red!60, dashed, thick, rounded corners, inner sep=15pt, fit=(api) (model), label={[font=\bfseries, text=red!80]above:Remote Server}] (server_box) {};
+  \end{scope}
+
+
+  \draw[arrow] (camera) -- node[labeltext, above] {HTTP Post (Image)} node[labeltext, below] {${\sim}200$ms delay} (api);
+  \draw[arrow] (api) -- (model);
+  \draw[arrow] (model) -- node[labeltext, above] {HTTP Response} node[labeltext, below] {Discrete Action [1,2,3...]} (mapping);
+  \draw[arrow] (mapping) -- node[labeltext, right] {Target Pose} (pd);
+  \draw[arrow] (pd) -- node[labeltext, right] {\texttt{Twist} Cmd (10 Hz)} (sdk);
+
+
+  \draw[arrow, dashed] (camera.west) -| node[labeltext, above left] {Images} (logger.north);
+  \draw[arrow, dashed] (mapping.west) -- node[labeltext, above] {Actions/Pose} (logger.east);
+
+
+  \draw[arrow] (sdk.south) -- ++(0,-0.5) -| ++(-7.0, 0) |- node[labeltext, near start, left] {Physical Execution\\Environment Update} (camera.west);
+
+  \end{tikzpicture}
+  }
+  \caption{\textbf{Real-World Deployment Architecture.} The client-server control loop illustrates the communication between the Unitree Go2 robot (operating on ROS2) and the remote server. The streaming observations are processed by the VLN model via HTTP API, and the returned discrete actions are converted and executed continuously via an onboard PD controller.}
+  \label{fig:control_arch}
+\end{figure}
+
+To facilitate the real-world deployment on the Unitree Go2 robot, we utilize a client-server architecture. The robot acts as the physical client for perception and execution, while the compute-heavy Vision-Language Navigation (VLN) model is hosted on a remote server equipped with NVIDIA H20 GPUs. 
+
+\noindent\textbf{Perception and Communication.} The robot's front-facing Intel RealSense D435i camera captures RGB observations at a resolution of $640 \times 480$ and a framerate of 30 FPS. The onboard environment is managed via ROS2 with CycloneDDS middleware, which ensures robust message passing and initializes the Unitree Go2 SDK. The captured RGB frames are transmitted to the server via an HTTP API endpoint (\texttt{/eval\_vln}), with an average network transmission delay of ${\sim}200$ ms depending on network conditions.
+
+\noindent\textbf{Action Mapping and Low-Level Control.} Upon receiving the streaming observations, the remote model processes them to predict the next discrete navigational action in real-time. These discrete outputs are mapped to physical spatial shifts: move forward 25 cm, turn left $15^{\circ}$, turn right $15^{\circ}$, or stop. The predicted action is transmitted back to the Go2 robot, which executes it by calling the robot motion API. To execute these discrete waypoint shifts smoothly in a continuous environment, we implement a Proportional-Derivative (PD) controller onboard. The controller converts the target pose into continuous velocity commands (\texttt{Twist} messages) by publishing to the \texttt{/cmd\_vel\_bridge} topic. For translation control, we set the proportional gain $K_p = 2.0$ and derivative gain $K_d = 0.0$, capping the maximum linear velocity at 0.6 m/s. For yaw (rotation) control, we set $K_p = 1.5$ and $K_d = 0.0$, with a maximum angular velocity of 0.5 rad/s.
+
+\noindent\textbf{System Performance and Data Collection.} The entire control loop operates reliably at a frequency of 10 Hz (100 ms cycle time). This low-level setup achieves high-precision execution, maintaining a position error of $<0.1$ m and an angular error of $<0.1$ rad, which limits the overall trajectory tracking error to less than 5\%. Concurrently, a data collection node securely records the synchronized RGB images, global pose matrices, action commands, and timestamps to the local directory for offline analysis and evaluation.
+
+\section{Additional Experiments}
+\label{sec:add_exp}
+
+
+\subsection{Evaluation of Generated Progress}
+
+To evaluate the quality of the generated progress during inference and its direct impact on downstream tasks, we conduct additional experiments on the R2R-CE~\cite{anderson2018vision} dataset. The evaluation is formulated as follows: at any given time step $t$, the model is provided with the history sequence $o_{0:t}$ alongside the natural language instruction $\mathcal{I}$, and is tasked with describing the current execution progress. We compare our approach against two references: a \textbf{Baseline} model trained without our Instruction Progress Anchoring, and the offline \textbf{Progress Annotation Generation} (PAG) pipeline (utilizing Qwen3-VL) detailed in Sec. 3.2, which serves as the theoretical upper bound for this task.
+
+Following our data assessment protocol, we initially employ an LLM-as-a-Judge to calculate two automated metrics: Hallucination Rate (HR) and Logical Consistency Score (LCS). However, while these reference-free metrics effectively penalize fabricated entities and verify structural contiguity, they cannot definitively determine whether the generated progress accurately grounds to the true physical state. To address this, we conducted a supplementary user study to evaluate User Study Correctness (USC), where 10 AI researchers provided a strict binary judgment ($1$ or $0$) on whether the generated progress matches the visual history $o_{0:t}$. Furthermore, to reveal the correlation between internal progress tracking and final task execution, we concurrently report the downstream navigation metrics: Success Rate (SR) and Success weighted by Path Length (SPL).
+
+As shown in Table \ref{tab:progress_evaluation}, the Baseline model struggles significantly to track its status, exhibiting a high Hallucination Rate (19.2\%) and failing to maintain logical contiguity (LCS of 1.45). Most strikingly, its extremely low USC score of 29.3\% indicates that without explicit anchoring, the model's internal state almost completely decouples from physical reality. This severe cognitive deficit directly translates to inferior downstream execution, yielding a navigation SR of only 56.9\% and an SPL of 51.9\%. In contrast, our proposed method effectively mitigates these deficits, drastically reducing the HR to 7.62\% and boosting the USC to 86.7\%, closely approaching the offline PAG upper bound (USC 93.2\%). Crucially, this massive improvement in absolute physical grounding directly correlates with superior navigation performance, boosting the SR to 65.6\% and SPL to 62.1\%. These aligned results compellingly validate that accurate progress verification is a fundamental prerequisite for successful long-horizon navigation.
+
+
+\begin{table}[h]
+    \centering
+    \caption{Evaluation results on the R2R-CE val unseen split, demonstrating the correlation between progress generation quality and final navigation performance. We report Hallucination Rate (HR), Logical Consistency Score (LCS), User Study Correctness (USC), alongside navigation Success Rate (SR) and Success weighted by Path Length (SPL). Navigation metrics for the offline PAG pipeline are omitted (-) as it serves strictly as a theoretical upper bound for progress annotation.}
+    \label{tab:progress_evaluation}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{l c c c c c}
+        \toprule
+        \textbf{Method} & \textbf{HR (\%)} ($\downarrow$) & \textbf{LCS} ($\uparrow$) & \textbf{USC (\%)} ($\uparrow$) & \textbf{SR (\%)} ($\uparrow$) & \textbf{SPL (\%)} ($\uparrow$) \\
+        \midrule
+        Baseline & 19.2 & 1.45 & 29.3 & 56.9 & 51.9 \\
+        \textbf{Ours} & \textbf{7.62} & \textbf{3.89} & \textbf{86.7} & \textbf{65.6} & \textbf{62.1} \\
+        \midrule
+        \textcolor{gray}{\textit{PAG (Upper Bound)}} & \textcolor{gray}{\textit{6.87}} & \textcolor{gray}{\textit{4.12}} & \textcolor{gray}{\textit{93.2}} & \textcolor{gray}{\textit{-}} & \textcolor{gray}{\textit{-}} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+\subsection{Additional Visualization in Simulated Environment}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{sup_sim.png}
+  \caption{\textbf{Additional Qualitative Visualization in R2R-CE.} The Baseline agent fails due to Progress Drift (prematurely hallucinating sub-goal completion). Our Dual-Anchoring agent avoids this by explicitly maintaining an accurate progress description and retrospectively anchoring its visual memory to the previously visited ``kitchen area'' landmark, thereby ensuring robust execution in long-horizon scenarios.}
+  \label{fig:supp_sim_visual}
+\end{figure}
+In Fig. \ref{fig:supp_sim_visual}, we present another challenging comparative episode from the R2R-CE unseen validation set. The instruction requires the agent to execute a long-horizon navigation: \textit{``Walk through the living room around the backside of the couches. Walk into the kitchen area and walk along the barstools and countertop. Continue ahead towards the arched entryway that leads to a hall beside the stairs.''}
+
+As shown in the left panel, the Baseline model suffers from severe Progress Drift. Around Step 17, when encountering a visual environment that partially matches the instruction, the baseline agent prematurely assumes it has progressed further than it actually has. This internal state decoupling leads to a misguided turn, ultimately resulting in a navigation failure by Step 55.
+
+In contrast, our Dual-Anchoring Framework (middle and right panels) successfully maintains a synchronized internal state with the physical environment. Even though our agent's trajectory slightly deviates from the ground truth around Step 34, its cognitive process remains robust:
+\begin{itemize}
+    \item \textbf{Instruction Progress Anchoring:} At Step 34, the agent explicitly generates the semantic state: \textit{``The agent has walked through the living room into the kitchen area, and is now walking along the barstools and countertop.''}. This accurate mental checklist prevents the agent from losing track of its progress in the complex instruction.
+    \item \textbf{Memory Landmark Anchoring:} Simultaneously, the Landmark-Centric World Model acts as a ``rear-view mirror'' to mitigate perceptual aliasing. By retrospectively reconstructing the SAM features of the previously visited \textit{``kitchen area''} (visualized in the right-bottom probe), the agent maintains a firm spatial grounding of its history, enabling it to successfully reach the final target at Step 81.
+\end{itemize}
+
+
+\subsection{Visualization of Retrospective Grounding}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.95\linewidth]{wm_img.png} 
+  \caption{\textbf{Visualization of Retrospective Landmark Anchoring at Step 34.} We plot the cosine similarity between the World Model's predicted feature at Step 34 and all SAM features within the trajectory. The top panel shows the similarity distribution, which peaks significantly at frames 15 through 19. The bottom panel visualizes the top 5 most similar frames, which precisely align with the agent's observation of the ``kitchen area'' (the true last landmark passed). This confirms that the agent successfully maintains specific, grounded visual memories to support robust navigation.}
+  \label{fig:wm_similarity}
+\end{figure}
+
+To qualitatively validate that our Landmark-Centric World Model effectively mitigates Memory Drift via retrospective grounding, we visualize the semantic alignment between its intermediate predictions and the agent's actual visual history. Specifically, at a given navigation step $t$, the World Model predicts a dense spatial feature map $\hat{F}_t$. We then compute the spatial-averaged cosine similarity between this predicted feature $\hat{F}_t$ and the actual ground-truth SAM features $F_{SAM}(o_i)$ across all history frames $i \in \{0, \dots, t\}$. 
+
+As illustrated in Fig. \ref{fig:wm_similarity}, we present the similarity distribution specifically for Step 34 of the challenging navigation episode previously introduced in Fig.~\ref{fig:supp_sim_visual}. At Step 34, the agent's internal progress explicitly registers that it has passed through the living room and is currently in the ``kitchen area''. The similarity score remains relatively low across irrelevant segments of the trajectory but exhibits a sharp, prominent peak around frames 15 to 19. Furthermore, as shown in the bottom panel, the top 5 most similar history frames distinctly capture the ``kitchen area'', which perfectly aligns with the true last landmark the agent passed. These visualizations compellingly confirm that our World Model acts as a robust ``rear-view mirror'': it explicitly ``looks back'' and retains a distinct, grounded visual memory of critical waypoints, thereby successfully preventing perceptual aliasing during complex, long-horizon navigation.
+
+
+
+\subsection{Additional Real-World Deployment Results}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{sup_real.png} 
+  \caption{\textbf{Additional Real-World Deployment Trajectory.} The agent navigates an office hallway, makes a left turn, and passes through glass doors. The dashed boxes display the agent's internal progress state, decoded by probing the progress generation head at different timestamps. The precise alignment between the agent's physical location and its probed linguistic progress state highlights the framework's robustness in complex real-world scenarios.}
+  \label{fig:supp_real_visual}
+\end{figure}
+To validate the generalization of our framework beyond simulation, we present an additional real-world deployment trajectory in Fig. \ref{fig:supp_real_visual}. The experiment was conducted in an unseen office environment using the Unitree Go2 quadruped robot. The instruction is highly compositional: \textit{``Walk straight down the hallway and make the first left. Continue through the glass doors and stop at the wall.''}
+
+As depicted in the first-person RGB stream, the agent faces a feature-sparse hallway, a classic scenario that typically exacerbates State Drift. To reveal how our Dual-Anchoring framework maintains a synchronized internal state during this long-horizon execution, we employ the progress generation head as a probe to decode the agent's latent representations. For instance, before making the turn, the decoded progress state (orange box) accurately reflects: \textit{``The sub-goal `Walk straight down the hallway' has been completed. The instruction to `make the first left' has not been completed.''} Once the left turn is executed and the agent approaches the next sub-goal (green box), the probed internal state updates perfectly: \textit{``The agent has completed `Walk straight down the hallway and make the first left'. `Continue through the glass doors' is not yet complete.''} This visualization confirms that our explicit state regularization effectively prevents the decision-making process from decoupling from physical reality, demonstrating the robust Sim-to-Real transferability of our framework.
+\bibliographystyle{splncs04}
+\bibliography{main}
+\end{document}

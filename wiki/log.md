@@ -38,3 +38,4 @@
 ## [2026-05-02] ingest | towards-long-horizon-vln
 ## [2026-05-02] ingest | robohop-topological-navigation
 ## [2026-05-02] ingest | llm-grounder
+## [2026-05-02] ingest | dual-anchoring-state-drift-vln

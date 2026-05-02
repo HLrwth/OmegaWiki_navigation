@@ -280,7 +280,8 @@
       "title": "LLM-Grounder",
       "arxiv": "2309.12311",
       "year": 2023,
-      "venue": "arXiv"
+      "venue": "arXiv",
+      "ingested": true
     }
   ]
 }
