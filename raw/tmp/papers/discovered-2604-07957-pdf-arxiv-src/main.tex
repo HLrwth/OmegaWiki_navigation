@@ -1,0 +1,72 @@
+\pdfminorversion=7
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\newcommand{\etal}{et~al.}
+\providecommand{\Description}[1]{}
+\renewcommand{\footnoterule}{\kern -3pt \hrule width 0.4\columnwidth \kern 2.6pt}
+\makeatletter
+\long\def\@makefntext#1{\noindent #1}
+\makeatother
+
+\begin{document}
+
+\title{WorldMAP: Bootstrapping with World Models}
+
+\author{
+\IEEEauthorblockN{
+Hongjin Chen$^{1,5,*}$,
+Shangyun Jiang$^{2,*}$,
+Tonghua Su$^{1,\dagger}$,
+Chen Gao$^{3,5,\dagger}$,
+Xinlei Chen$^{3}$,
+Yong Li$^{3}$,
+Zhibo Chen$^{4,5,\dagger}$\\[3pt]
+}
+\IEEEauthorblockA{
+$^{1}$Harbin Institute of Technology \quad
+$^{2}$Shandong University \quad
+$^{3}$Tsinghua University \\
+$^{4}$University of Science and Technology of China \quad
+$^{5}$Zhongguancun Academy \\
+}
+\thanks{$^{*}$Authors contributed equally to this research. Shangyun Jiang conducted this work during an internship at Tsinghua University.\newline $^{\dagger}$Corresponding authors: Tonghua Su (thsu@hit.edu.cn), Chen Gao (chgao96@gmail.com), and Zhibo Chen (chenzhibo@ustc.edu.cn); Chen Gao and Zhibo Chen are the project leaders.}
+}
+
+\pagestyle{plain}
+\maketitle
+\thispagestyle{plain}
+
+\input{sections/00_abstract}
+
+\begin{IEEEkeywords}
+world models, vision-language models, navigation trajectory prediction, teacher--student distillation
+\end{IEEEkeywords}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_method}
+\input{sections/04_experiments}
+\input{sections/05_discussion}
+\input{sections/06_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{main}
+
+\input{sections/07_supplementary}
+
+\end{document}

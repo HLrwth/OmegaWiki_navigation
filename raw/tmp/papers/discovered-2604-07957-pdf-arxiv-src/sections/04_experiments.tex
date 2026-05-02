@@ -1,0 +1,134 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Experimental Setup}
+
+\noindent\textbf{Benchmark.}
+We evaluate on Target-Bench~\cite{wang2025target}, a real-world benchmark for evaluating world models on path planning toward semantic targets in unstructured indoor and outdoor environments. Each sample provides a first-person RGB observation, a natural-language navigation instruction, and a SLAM-estimated 3D trajectory of a quadruped robot. Following our preprocessing pipeline, we project the robot trajectory onto the corresponding real first-frame image to obtain a 2D pixel-space trajectory, which is used as ground truth for final evaluation.
+
+\noindent\textbf{Metrics.}
+We report trajectory error in 2D pixel space. Let $\hat{\mathbf{P}}=\{\hat{\mathbf{p}}_t\}_{t=1}^{T}$ and $\mathbf{P}=\{\mathbf{p}_t\}_{t=1}^{T}$ denote the predicted and ground-truth trajectories projected onto the real first-frame image. Average Displacement Error (ADE) is defined as
+\begin{equation}
+\mathrm{ADE}=\frac{1}{T}\sum_{t=1}^{T}\left\lVert \hat{\mathbf{p}}_t-\mathbf{p}_t \right\rVert_2,
+\end{equation}
+Final Displacement Error (FDE) is defined as
+\begin{equation}
+\mathrm{FDE}=\left\lVert \hat{\mathbf{p}}_T-\mathbf{p}_T \right\rVert_2,
+\end{equation}
+and normalized Dynamic Time Warping (DTW) is defined as
+\begin{equation}
+\mathrm{DTW}_{\mathrm{norm}}=\frac{1}{L}\,\mathrm{DTW}(\hat{\mathbf{P}},\mathbf{P}),
+\end{equation}
+where $L$ denotes the DTW warping-path length. All three metrics are computed on the projected 2D trajectories in the real first-frame image, and lower values indicate better performance.
+
+\noindent\textbf{Implementation.}
+Unless otherwise noted, the reported main results correspond to the final WorldMAP student. The teacher leverages multiple streams of world-model-generated future videos to generate structured trajectory supervision through semantic-spatial grounding and explicit planning. The student is a lightweight predictor built on a small open-source VLM backbone and trained from teacher pseudo-labels together with benchmark GT when available. The ablations below vary only the composition of this supervision while keeping the student architecture fixed.
+\subsection{Main Results}
+\label{sec:exp-main}
+WorldMAP is evaluated as a trained student predictor, whereas proprietary/open-source VLM baselines and MindJourney are evaluated as direct or test-time reasoning systems under the same benchmark protocol.
+We compare three families of methods: proprietary VLMs (GPT-5.4, o3, and Gemini-3-Pro), open-source VLMs used as direct trajectory predictors (Qwen3-VL-4B/8B/32B and InternVL3-14B), and world-model-augmented methods, including MindJourney and WorldMAP. This comparison addresses two related questions: whether direct VLM trajectory prediction is already sufficient in this benchmark, and whether world models are more effective when used to generate training signals rather than merely to provide additional imagined evidence for downstream reasoning.
+
+
+\noindent\textbf{Evaluation in projected 2D image space (\cref{tab:main-2d}).}
+
+WorldMAP achieves the best ADE and FDE among all compared methods. Relative to the best competing baseline, Gemini-3-Pro, it reduces ADE from 51.27 to 42.06 (18.0\%) and FDE from 67.19 to 38.87 (42.1\%), while remaining close on normalized DTW (31.95 vs.\ 31.63). Taken together, these results reveal a clear pattern: direct trajectory prediction remains unreliable even for strong VLMs, whereas training a small open-source backbone with teacher-generated, planning-derived pseudo-labels lift a small open-source backbone into a much stronger performance regime.
+Notably, the o3-based MindJourney model also underperforms the direct o3 baseline on all three metrics, indicating that additional imagined views are not automatically beneficial in this benchmark.
+
+Figure~\ref{fig:qualitative} shows that these gains are not only numerical. Compared with direct-prediction and world-model-augmented baselines, WorldMAP more consistently follows traversable floor geometry, avoids implausible shortcuts, and stops closer to the intended target.
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Main results in projected 2D image space on Target-Bench.}\\
+  \parbox[t]{\columnwidth}{\normalfont\raggedright ADE, FDE, and normalized DTW are computed on projected trajectories in the real first-frame image. Lower is better for all metrics. MindJourney$^{\dagger}$ follows the best-performing configuration reported in the original paper~\cite{yang2025mindjourney}, using an o-series reasoning model with SVC~\cite{zhou2025stable}, while WorldMAP uses Qwen3-VL-8B as the student backbone.}}
+  \label{tab:main-2d}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{0.30\columnwidth}p{0.30\columnwidth}rrr}
+    \toprule
+    Method & Method Family & ADE $\downarrow$ & FDE $\downarrow$ & DTW $\downarrow$ \\
+    \midrule
+    GPT-5.4 & \multirow{3}{*}{Proprietary} & 94.65 & 150.52 & 66.49 \\
+    o3 &  & 112.14 & 177.27 & 57.30 \\
+    Gemini-3-Pro &  & 51.27 & 67.19 & \textbf{31.63} \\
+    \midrule
+    Qwen3-VL-4B & \multirow{4}{*}{Open-source} & 140.42 & 256.00 & 136.53 \\
+    Qwen3-VL-8B &  & 183.93 & 339.58 & 177.33 \\
+    Qwen3-VL-32B &  & 151.21 & 298.65 & 108.06 \\
+    InternVL3-14B &  & 123.33 & 218.19 & 115.01 \\
+    \midrule
+    MindJourney$^{\dagger}$ & \multirow{2}{*}{\shortstack[l]{World-model-\\augmented}} & 152.41 & 250.17 & 84.84 \\
+    WorldMAP (Ours) &  & \textbf{42.06} & \textbf{38.87} & 31.95 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure*}[!tbp]
+  \centering
+  \includegraphics[width=0.94\textwidth]{Figures/Fig-main_results.pdf}
+  \caption{\textbf{Qualitative comparison on Target-Bench.} Each row shows one instruction and the projected trajectories from the ground truth and competing methods in the real first-frame image. WorldMAP more consistently follows traversable floor geometry and stops closer to the intended target, whereas baselines are more prone to drift, overshoot, or pass through non-traversable regions.}
+  \Description{A qualitative comparison figure for navigation tasks. Each row shows an instruction and projected trajectories from the ground truth and competing methods in the real first-frame image, illustrating that WorldMAP produces more grounded trajectories than direct VLM and world-model-augmented baselines.}
+  \label{fig:qualitative}
+\end{figure*}
+\subsection{Analysis}
+\label{sec:exp-discussion}
+
+\noindent\textbf{Direct VLM trajectory prediction remains inconsistent.}
+Strong proprietary VLMs can already produce reasonably good trajectories in 2D pixel space, but the comparison in Table~\ref{tab:main-2d} shows that direct prediction remains unreliable as a general solution. WorldMAP attains the best ADE and FDE while remaining close to the strongest proprietary baseline on normalized DTW, indicating that grounded trajectory prediction still benefits substantially from an explicit supervision pathway. The gap is even larger for open-source models, whose direct trajectory predictions degrade markedly in this setting.
+\noindent\textbf{Generated views are not automatically helpful for precise trajectory prediction.}
+The comparison with MindJourney is especially informative. 
+In particular, MindJourney underperforms the direct o-series baseline in Table~\ref{tab:main-2d}, suggesting that additional imagined views are not automatically helpful for precise trajectory prediction. Because navigation depends on accurate geometric alignment of traversable space, target location, and stopping position, generated views that are semantically plausible yet cross-view inconsistent can introduce misleading evidence rather than useful guidance. This echoes the core finding of AVIC~\cite{yu2026and}: imagination is useful only when it is invoked appropriately, rather than applied indiscriminately.
+
+\noindent\textbf{WorldMAP lifts a small open-source backbone into a stronger regime.}
+The same open-source semantic backbone behaves very differently depending on how it is used. When asked to predict trajectories directly from egocentric observations, it performs poorly; when trained as the WorldMAP student, it becomes competitive with much stronger proprietary systems. This comparison does not isolate supervision as the only changed factor, since the teacher also contributes retrieval, grounding, and explicit planning. Nevertheless, together with the ablations below, it consistently supports the importance of the teacher-student supervision pathway in our setting.
+\subsection{Ablation Studies}
+\label{sec:exp-ablation}
+
+\noindent\textbf{Effect of student backbone scale.}
+We further compare WorldMAP students built on different Qwen3-VL backbones while keeping the same teacher-side pipeline and evaluation protocol fixed. This isolates how much of the final performance comes from student backbone scale itself once the model is trained under WorldMAP supervision. As shown in Table~\ref{tab:ablation-backbone}, the Qwen3-VL-8B student outperforms the 4B student on all three metrics, indicating that additional student capacity remains beneficial when the supervision pipeline is held constant. At the same time, the gain is moderate relative to the much larger improvements observed from changing the supervision recipe, suggesting that teacher-generated supervision is the dominant source of improvement in our setting.
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Ablation on WorldMAP student backbone scale.}}
+  \label{tab:ablation-backbone}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{p{0.50\columnwidth}rrr}
+    \toprule
+    WorldMAP student backbone & ADE $\downarrow$ & FDE $\downarrow$ & DTW $\downarrow$ \\
+    \midrule
+    Qwen3-VL-4B & 45.07 & 42.84 & 33.56 \\
+    Qwen3-VL-8B & 42.06 & 38.87 & 31.95 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Effect of training supervision composition.}
+We ablate the supervision used to train the student by comparing four settings: (1)~Train GT only, (2)~Train GT + WM pseudo-labels (usable), (3)~Train GT + WM pseudo-labels (usable / borderline), and (4)~WM pseudo-labels only (usable / borderline). This tests whether WM pseudo-labels are beneficial and how quality filtering interacts with Train GT. Table~\ref{tab:ablation-supervision} shows that supervision composition has a large effect: Train GT only and WM pseudo-labels only both perform poorly, while combining Train GT with teacher-generated pseudo-labels gives the strongest results. The usable-only setting yields the best ADE and FDE, while adding borderline samples slightly improves DTW.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{Figures/Fig-QC_Judge.pdf}
+  \caption{\textbf{VLM-based quality assessment of world-model pseudo-labels.} Generated trajectories are evaluated using five criteria: task success, stop accuracy, collision safety, trajectory naturalness, and cross-view consistency. Each trajectory is then categorized as usable, borderline, or reject, and these quality tiers are used in the supervision ablation below. The bottom panel summarizes the resulting quality distribution across world models.}
+  \Description{A quality-assessment figure for world-model pseudo-labels. The top panel shows five evaluation criteria and example usable, borderline, and rejected trajectories. The bottom panel shows the proportions of usable, borderline, and rejected trajectories for different world models.}
+  \label{fig:qc-judge}
+\end{figure}
+
+Figure~\ref{fig:qc-judge} summarizes the VLM-based quality-assessment protocol used to curate WM pseudo-labels. In the student training pipeline, usable trajectories form the default pseudo-label set, while borderline trajectories are treated as an optional expansion set.
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Ablation on student training supervision.}}
+  \label{tab:ablation-supervision}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{p{0.58\columnwidth}rrr}
+    \toprule
+    Training supervision & ADE $\downarrow$ & FDE $\downarrow$ & DTW $\downarrow$ \\
+    \midrule
+    WM pseudo-labels only (usable / borderline) & 95.98 & 141.10 & 88.25 \\
+    Train GT only & 78.34 & 121.75 & 75.09 \\
+    Train GT + WM pseudo-labels (usable / borderline) & 42.85 & 40.97 & 31.78 \\
+    Train GT + WM pseudo-labels (usable) & 42.06 & 38.87 & 31.95 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

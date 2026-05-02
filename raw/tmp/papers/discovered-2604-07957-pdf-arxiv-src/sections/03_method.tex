@@ -1,0 +1,108 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Overview}
+\label{sec:method-overview}
+
+\begin{figure*}[t!]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/Fig-Architecture.pdf}
+  \caption{\textbf{Architecture of WorldMAP.} A world-model-driven teacher converts generated futures into semantic-spatial memory, task-aware grounding, and cost-BEV planning, and then produces trajectory pseudo-labels for student training. At inference time, only the lightweight student is used to predict the final navigation trajectory.}
+  \Description{A teacher-student architecture diagram for WorldMAP. The teacher takes a first-person RGB image and a language instruction, uses world-model-generated future videos, consolidates them into semantic-spatial memory with 3D reconstruction, visual embeddings, and caption memory, then performs task-aware grounding and FMM planning on a cost BEV to generate trajectory pseudo-labels. The student takes vision and language inputs, processes them with a VLM backbone and a trajectory decoder with cross-pooling and a multi-hypothesis head, and outputs a navigation trajectory.}
+  \label{fig:framework}
+\end{figure*}
+
+Following the \textit{World-Memory-Action-Perception} decomposition introduced in \cref{sec:intro}, WorldMAP consists of two coupled components: a \emph{world-model-driven teacher} and a lightweight \emph{student trajectory predictor} (\cref{fig:framework}).
+
+Given a first-person RGB observation and a natural-language instruction, the teacher first synthesizes a short future video and consolidates it into semantic-spatial memory with associated visual embeddings and captions. This memory is then queried to ground the target and identify navigation-relevant obstacles. The grounded multi-view evidence is projected onto a shared navigation plane, converted into a cost map, and used by an explicit planner to generate structured trajectory supervision. The student is finally trained to predict navigation trajectories directly from vision-language inputs using this supervision.
+
+The central design choice is to separate \emph{semantic grounding} from \emph{geometric planning}. Semantics are extracted from the generated multi-view video through memory retrieval and VLM-guided perception, while geometry is expressed in a common navigation plane and BEV coordinate system. This design allows the teacher to convert generated futures into structured supervision rather than forcing either the world model or the VLM to predict trajectories directly from raw egocentric evidence.
+\subsection{World-Model-Driven Trajectory Teacher}
+\label{sec:method-teacher}
+
+The teacher converts generated future observations into structured trajectory supervision through three stages: world construction, memory-guided perception, and explicit geometric planning.
+
+\subsubsection{World Construction}
+\label{sec:method-world}
+
+The teacher begins by converting a single observation into two complementary outputs: a 3D reconstruction for planning and a semantic-spatial memory for retrieval.
+
+\noindent\textbf{Future video generation.}
+We leverage multiple streams of world-model-generated future videos. Although individual generations can be imperfect, they offer complementary nearby viewpoints and scene hypotheses that are useful for downstream grounding and map construction.
+
+\noindent\textbf{3D reconstruction and memory construction.}
+For each generated frame, we estimate monocular depth using Depth Anything 3~\cite{lin2025depth} and backproject it into a shared scene representation. In parallel, each frame is encoded into semantic-spatial memory with its visual embedding, caption, and camera pose. Together, these two representations provide the geometric and semantic support needed for later grounding and planning.
+
+\noindent\textbf{Navigation plane.}
+To keep downstream geometry consistent, we estimate a scene-level ground plane and use it as the shared navigation plane for projection, BEV construction, and trajectory generation. This plane serves as the common spatial reference for both teacher planning and student supervision.
+\subsubsection{Task-Aware Grounding}
+\label{sec:method-grounding}
+
+Given the task instruction and the semantic-spatial memory, the teacher next determines \emph{where the target is} and \emph{which scene elements should be avoided}. This grounding step is performed before planning so that the planner operates on explicit entities rather than raw image evidence.
+
+\noindent\textbf{Target grounding.}
+\label{sec:method-goal}
+We first retrieve the top-ranked memory frames that are most relevant to the instruction using CLIP-based visual-text similarity~\cite{radford2021learning}. These candidate frames provide multiple viewpoints of the likely target region. A VLM then summarizes the task into a target description conditioned on the retrieved frames and their memory context, which is passed to the open-vocabulary segmentation model UniPixel~\cite{liu2025unipixel} to predict target masks. The selected masks are fused in 3D and projected into the BEV coordinate system, producing a grounded target region rather than a single image-space point.
+
+\noindent\textbf{Obstacle grounding.}
+We use the same memory to identify navigation-relevant obstacles. A VLM reads the task together with retrieved frame captions and proposes object categories that may physically block the path to the target. These categories are then used to retrieve additional supporting views and drive open-vocabulary segmentation with UniPixel~\cite{liu2025unipixel}. The resulting obstacle masks are projected into the same BEV coordinate system as the target region.
+
+Target grounding is task-specific and tied to the instruction semantics, whereas obstacle grounding is path-specific and emphasizes objects that interfere with traversal. Both are ultimately expressed in the same geometric frame for downstream planning.
+\subsubsection{Geometric Planning and Supervision}
+\label{sec:method-bev-render}
+
+We next convert grounded multi-view evidence into a top-down planning representation for teacher trajectory generation.
+
+\subsubsection{Cost BEV Construction}
+To unify grounding and planning, we project grounded multi-view evidence onto a shared navigation plane and accumulate it in a top-down BEV grid. For each generated frame, we backproject depth pixels into world coordinates and accumulate their RGB values on this grid. Only points within a ground-level height band are retained, which keeps traversable surfaces and low obstacles while suppressing high structures and sky artifacts. When multiple frames observe the same BEV cell, their colors are fused using confidence-aware averaging.
+
+The result is a metric-preserving RGB BEV that aggregates coverage from multiple future views. We then overlay the grounded target and obstacle regions so that target, obstacles, and free space are all expressed in the same coordinate system.
+
+
+\subsubsection{Cost-Aware Planning and Supervision}
+\label{sec:method-cost-plan}
+\noindent\textbf{Cost map construction.}
+We convert this BEV representation into a planning cost map. Cells corresponding to explicit obstacle masks are blocked. In addition, unobserved background regions are treated conservatively as non-traversable structure, since they typically correspond to walls or areas unsupported by the generated views. Around blocked cells, we apply a safety margin and assign higher traversal costs to near-obstacle regions, encouraging paths through the middle of free corridors.
+
+\noindent\textbf{FMM planning.}
+Given the start position and the grounded target region, we run the Fast Marching Method (FMM)~\cite{sethian1996fast, sethian1999fast} on the BEV cost map to obtain a minimum-cost path from start to goal. The raw grid path is then smoothed and resampled into a sparse waypoint sequence.
+
+These BEV waypoints are finally mapped back onto the navigation plane to form the teacher trajectory. In this way, explicit planning serves not as the final navigation policy, but as the mechanism that converts grounded scene structure into structured trajectory supervision.
+\subsection{Student Trajectory Learning}
+\label{sec:method-student}
+
+The student is a lightweight vision-language trajectory predictor trained on the supervision generated by the teacher. At inference time, it takes a first-person observation and a language instruction as input and predicts the final navigation trajectory directly, without re-running the teacher pipeline.
+
+\noindent\textbf{Architecture.}
+The student uses a compact trajectory decoder on top of multimodal conditioning features. Text tokens, vision tokens, and their pooled cross-modal summary are fused into a compact representation, which is then decoded into future waypoints. To better absorb the ambiguity present in teacher supervision, the decoder predicts $K$ trajectory hypotheses rather than a single trajectory, together with a confidence score for each hypothesis.
+
+\noindent\textbf{Training supervision.}
+The student is trained from trajectories generated by the world-model-driven teacher. This supervision is richer than direct image-to-trajectory regression because it already encodes target grounding, obstacle awareness, and explicit geometric planning. The role of the student is therefore not to rediscover these structures from scratch, but to distill them into a compact predictor that runs from vision-language inputs alone.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{Figures/Fig-world_model_pseudo_labels.pdf}
+  \caption{\textbf{Teacher-generated trajectory pseudo-labels from world-model futures.} The teacher grounds targets and obstacles across generated views, projects them into a shared BEV planning space, constructs a cost map, and runs FMM to obtain trajectory pseudo-labels for student training.}
+  \Description{An illustration of teacher-generated trajectory pseudo-labels in WorldMAP. The left panel shows target and obstacle grounding across multiple generated views. The middle panel shows the BEV planning space, cost map construction, and FMM path planning. The right panel shows projected pseudo-label trajectories overlaid on the original image together with the ground-truth trajectory.}
+  \label{fig:wm-pseudo-labels}
+\end{figure}
+
+\noindent\textbf{Training objective.}
+Let $\hat{\mathbf{Y}}=\{\hat{\mathbf{Y}}^{(k)}\}_{k=1}^{K}$ denote the $K$ predicted waypoint sequences and let $\mathbf{Y}=\{\mathbf{y}_t\}_{t=1}^{T}$ be the target trajectory. For each hypothesis, WorldMAP combines a waypoint regression term with a segment-direction consistency term:
+\begingroup
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\small
+\begin{equation}
+\label{eq:student_loss}
+\mathcal{L}^{(k)} = \frac{1}{T}\sum_{t=1}^{T}\lVert \hat{\mathbf{y}}^{(k)}_t-\mathbf{y}_t \rVert_2 + \frac{\lambda_d}{T}\sum_{t=1}^{T}\Bigl(1-\cos(\Delta\hat{\mathbf{y}}^{(k)}_t,\Delta\mathbf{y}_t)\Bigr).
+\end{equation}
+\endgroup
+The first term is a per-waypoint $\ell_2$ regression loss, while the second term encourages local segment-direction consistency, where $\Delta\mathbf{y}_t=\mathbf{y}_t-\mathbf{y}_{t-1}$ denotes the trajectory segment at step $t$.
+The final supervision uses the best-matching hypothesis,
+\begin{equation}
+\label{eq:best_of_k}
+\mathcal{L}_{\mathrm{student}} =
+\frac{1}{B}\sum_{i=1}^{B}\min_{k \in \{1,\dots,K\}} \mathcal{L}^{(k)}_i,
+\end{equation}
+where $\lambda_d=0.5$ in our implementation. This objective encourages one hypothesis to align closely with the target trajectory while preserving flexibility during learning, and the direction term helps maintain local trajectory shape beyond pointwise regression alone. During evaluation, a single trajectory is selected from the predicted hypotheses as the final output.

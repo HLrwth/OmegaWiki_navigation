@@ -1,0 +1,16 @@
+\subsection{Student Distillation}
+\label{sec:supp-student}
+
+This subsection summarizes the student configuration used in our experiments.
+
+Our student follows a two-stage setup.
+Stage A adapts a Qwen3-VL-8B backbone with a LoRA adapter so that the first-person RGB observation and language instruction are encoded into geometry-aware text and vision features rather than directly decoded into waypoint text.
+Stage B trains a lightweight trajectory decoder on top of these multimodal features.
+
+The decoder combines the normalized start point with pooled text, vision, and cross-modal features and predicts multiple future waypoint hypotheses in image space.
+Our trajectory decoder uses a hidden dimension of 256, three MLP layers, dropout 0.1, a 256-dimensional pooled feature projection, and 8 cross-attention heads.
+Teacher-generated trajectories provide the supervision.
+
+Training uses AdamW with learning rate $5\times 10^{-4}$, weight decay $10^{-4}$, batch size 64, and 100 epochs with a cosine scheduler.
+All training and inference experiments were conducted on a machine with four NVIDIA A100 80GB GPUs.
+At inference time, the student runs without the teacher and returns one final trajectory selected from the predicted hypotheses using the same best-of-$K$ formulation as in the main paper.

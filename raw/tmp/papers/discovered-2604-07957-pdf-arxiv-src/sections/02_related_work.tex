@@ -1,0 +1,30 @@
+
+
+\section{Related Work}
+
+\subsection{Structured Spatial Representations for Navigation}
+
+Classical robot navigation has long relied on explicit localization, mapping, and planning over geometric spatial representations. Embodied navigation extends this line with learned semantic maps and structured 3D environment representations for language grounding and action planning\cite{thrun2002probabilistic,cadena2017past,mur2015orb,chaplot2020learning,chaplot2020object,georgakis2022cross,liu2024volumetric}. 
+Such structured representations provide interpretable intermediate state, reliable geometric control, and strong support for traversability-aware planning. 
+However, they often depend on persistent map construction, repeated scene interaction, or online state estimation, which is less natural in single-observation navigation settings where an agent must infer a plausible path from limited egocentric evidence.
+
+\subsection{World Models and Vision-Language Reasoning for Navigation}
+
+\noindent\textbf{World models for navigation.}
+World models have been increasingly explored as predictive engines for embodied navigation, where future observations or latent scene dynamics are imagined to support planning beyond the current view \cite{koh2021pathdreamer,wang2023dreamwalker,bar2025navigation,yao2025navmorph}. 
+PathDreamer synthesizes unobserved panoramic observations for downstream route evaluation \cite{koh2021pathdreamer}, while DREAMWALKER performs mental planning in an abstract world model for continuous vision-language navigation \cite{wang2023dreamwalker}. 
+More recent work studies controllable future prediction and adaptive world modeling for navigation, including Navigation World Models \cite{bar2025navigation} and NavMorph \cite{yao2025navmorph}. 
+At the same time, Target-Bench shows that mapless path planning toward semantic targets from a single observation remains challenging for current world models, even when generated views appear plausible \cite{wang2025target}.
+
+\noindent\textbf{Vision-language models for navigation.}
+Recent work has also explored large vision-language models as embodied decision-makers for navigation. 
+LM-Nav composes pre-trained language, vision, and navigation modules for language-conditioned robotic navigation \cite{shah2023lm}, VLMnav treats navigation as end-to-end action selection with a VLM \cite{goetting2025end}, and PIVOT uses iterative visual prompting to let a VLM choose among progressively refined action, localization, or trajectory proposals \cite{nasiriany2024pivot}. 
+Related hybrid designs further combine language reasoning with predictive environment modeling; for example, WMNav integrates VLM reasoning into a world-model-based loop for object-goal navigation \cite{nie2025wmnav}. 
+However, benchmark evidence from NaviTrace suggests that even strong contemporary VLMs still exhibit substantial errors in spatial grounding and goal localization when asked to output navigation traces directly in image space \cite{windecker2025navitrace}.
+
+
+\noindent\textbf{Test-time reasoning with generated views.}
+A closely related line augments vision-language reasoning with generated or imagined viewpoints at test time. 
+ImagineNav uses imagined future views to turn mapless navigation into a viewpoint-selection problem for VLM-based decision making \cite{zhaoimaginenav}. 
+MindJourney couples a VLM with a controllable world model to gather multi-view imagined evidence for spatial reasoning \cite{yang2025mindjourney}, while AVIC shows that the benefit of imagination depends on when it is invoked and how much imagined evidence is used, rather than increasing world-model calls indiscriminately \cite{yu2026and}. 
+Compared with prior work, which mainly uses generated futures as transient evidence for planning or test-time reasoning, our method repositions world-model generation as a source of persistent semantic-spatial structure and, more importantly, as a mechanism for synthesizing structured supervision for grounded navigation learning.

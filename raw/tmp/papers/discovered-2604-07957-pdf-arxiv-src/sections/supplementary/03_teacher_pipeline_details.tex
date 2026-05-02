@@ -1,0 +1,34 @@
+\section{Implementation Details}
+\label{sec:supp-impl}
+
+\subsection{Teacher Pipeline}
+\label{sec:supp-teacher}
+
+This subsection summarizes the teacher-side details most relevant to how supervision is constructed.
+
+\noindent\textbf{Scene Construction and Navigation Plane.}
+Each world-model scene provides generated frames together with DA3-derived camera metadata.
+A semantic memory built from these views supports retrieval, and a single navigation plane estimated from valid depth backprojections with a RANSAC fit defines the shared geometric reference for grounding and planning.
+
+\noindent\textbf{Task-Aware Grounding and Multi-View Fusion.}
+The teacher first retrieves semantically relevant memory views and rewrites the instruction into a segmentation-ready target phrase.
+Target and obstacle regions are then segmented with UniPixel-7B on the retrieved generated frames.
+For target grounding, we start from the top-retrieved views, apply a VLM-based mask judge, and fuse a small set of reliable candidates.
+For obstacle grounding, heavily over-segmented masks are discarded.
+The selected masks are backprojected with DA3 depth and camera poses, merged in 3D, and reprojected both to the first frame and to a shared BEV map.
+In BEV, target regions are consolidated into compact support areas, while obstacle regions remain spatially separated.
+Figure~\ref{fig:supp-teacher-overview} summarizes this transition from memory-based retrieval and open-vocabulary grounding to BEV-based planning.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.94\columnwidth]{Figures/Fig-supplement-Multi-View-Grounding.pdf}
+  \caption{Intermediate stages of the teacher pipeline.}
+  \Description{A summary diagram of the teacher pipeline. Generated future views are encoded into semantic memory, retrieved for target and obstacle grounding, fused into a shared bird's-eye-view representation, and used by FMM path planning to produce trajectory supervision.}
+  \label{fig:supp-teacher-overview}
+\end{figure}
+
+\noindent\textbf{BEV Planning and Teacher Supervision.}
+After target and obstacle projection, the planner builds a BEV cost map at 5 mm per cell over a vertical band from 0.5 m below to 1.5 m above the estimated plane.
+FMM planning treats projected obstacles and BEV background as blocked structure, applies a small safety margin around occupied regions, and increases traversal cost near blocked or uncertain cells.
+The goal is derived from grounded target geometry by combining the nearest accessible boundary region with the target centroid.
+The resulting path is smoothed, resampled, and used as teacher trajectory supervision.

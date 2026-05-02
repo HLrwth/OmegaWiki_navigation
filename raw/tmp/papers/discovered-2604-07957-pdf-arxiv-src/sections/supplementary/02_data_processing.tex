@@ -1,0 +1,44 @@
+\section{Data Processing Details}
+\label{sec:supp-data}
+
+This section projects Target-Bench trajectories onto the real-world first frame, aligns them with the world-model first frame, and summarizes the processed data.
+
+Each Target-Bench sample contains a first-person observation, a language instruction, and a SLAM-estimated 3D robot trajectory.
+\noindent\textbf{Trajectory Projection.}
+As part of preprocessing, we project the 3D SLAM trajectory onto the real-world first frame to obtain a 2D pixel-space ground-truth trajectory.
+Figure~\ref{fig:supp-gt-gallery} shows representative projected trajectories on the real-world first frames before homography-based transfer.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{Figures/Fig-supplement-GT_sample.pdf}
+  \caption{Representative examples of projecting Target-Bench 3D SLAM trajectories onto 2D real-world first frames.}
+  \Description{A gallery of representative indoor and outdoor scenes showing instructions together with projected ground-truth trajectories overlaid on the real-world first frame.}
+  \label{fig:supp-gt-gallery}
+\end{figure}
+
+\noindent\textbf{Homography-Based Alignment.}
+Since the real-world first frame and the world-model first frame are not directly aligned, we use a scene-specific homography protocol to establish correspondence between the two views.
+For each scene, we estimate this mapping automatically with ORB feature matching and a RANSAC-based homography fit.
+In practice, we keep up to 400 matched features, require at least 20 inliers, and reject unstable fits whose transferred image center shifts excessively.
+The accepted homography transfers the projected trajectory from the real-world first frame to the corresponding world-model first frame and also supports inverse mapping back to the benchmark frame.
+This alignment is used only during preprocessing; downstream planning remains in the world-model frame.
+Figure~\ref{fig:supp-gt-homography} shows two examples of this transfer process and the corresponding waypoint matches.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.94\columnwidth]{Figures/Fig-supplement-GT_Homo.pdf}
+  \caption{Illustration of our homography protocol.}
+  \Description{Two example rows showing homography-based transfer between the real first frame and the world-model first frame. In each row, the left image is the real-world first frame with the projected ground-truth trajectory, and the right image is the corresponding world-model first frame with the homography-transferred trajectory. Green lines connect corresponding waypoints across the two frames.}
+  \label{fig:supp-gt-homography}
+\end{figure}
+
+\noindent\textbf{Visualization and Statistics.}
+Figure~\ref{fig:supp-dataset-stats} summarizes the processed validation split in terms of the indoor/outdoor ratio, target-category composition, and projected trajectory-length distribution.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.84\columnwidth]{Figures/Fig-supplement-dataset-stats.png}
+  \caption{Statistics of the processed data.}
+  \Description{Three bar-chart style plots summarizing the processed validation split. The left plot shows the counts of indoor and outdoor scenes. The middle plot shows the counts of target categories mentioned in the instructions, including vehicles, furniture or seating, doors or entrances, plants or nature, road or parking targets, stairs or access structures, facilities or fixtures, and signs or markers. The right plot is a histogram of projected ground-truth trajectory lengths in image space.}
+  \label{fig:supp-dataset-stats}
+\end{figure}

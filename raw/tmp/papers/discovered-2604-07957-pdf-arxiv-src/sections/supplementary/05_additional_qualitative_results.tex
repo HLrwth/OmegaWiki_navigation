@@ -1,0 +1,24 @@
+\section{Additional Qualitative Results}
+\label{sec:supp-qualitative}
+
+\noindent\textbf{Qualitative Comparison Setup.}
+Figure~\ref{fig:supp-main-results} shows additional qualitative results of the final predictor on representative indoor and outdoor scenes.
+Each row corresponds to one instruction, and the columns compare final predicted trajectories under the same start view.
+
+\noindent\textbf{Qualitative Observations.}
+Several rows illustrate complementary strengths of our method.
+In the zebra-crossing, nearest-car-door, and snack-machine cases, our predictor stops closer to the intended curb, door-facing region, or diagonal stopping pose instead of merely moving toward the correct semantic category.
+In the plant, fork-in-the-road, and building-exit cases, it also approaches from a more plausible direction and follows a trajectory shape that better matches the scene layout.
+
+\noindent\textbf{Common Failure Patterns in Baselines.}
+The compared baselines show larger variance across the same cases.
+Typical failure modes include drifting toward the wrong target, overshooting the destination, stopping with a large offset, and approaching from an implausible heading even when the coarse target category is correct.
+As a result, some trajectories reach the right area but still fail to satisfy the instruction at the level of stopping position, approach side, or route shape.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{Figures/Fig-supplement-Main-Results.pdf}
+  \caption{Additional qualitative comparisons across models.}
+  \Description{A multi-row qualitative comparison figure for navigation results. Each row corresponds to one instruction and visualizes predicted trajectories from several models together with the ground-truth path. The figure shows representative cases in which the proposed method tracks the target more accurately and stops closer to the intended endpoint than competing methods.}
+  \label{fig:supp-main-results}
+\end{figure*}
