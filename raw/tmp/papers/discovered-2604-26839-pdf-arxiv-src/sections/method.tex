@@ -1,0 +1,133 @@
+\section{Methodology}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2.pdf}
+\caption{
+\textbf{Overall framework of \textit{Walk with Me}.}
+\textbf{Left panel:} given an abstract human instruction (e.g., ``\textit{I want to go for a walk}''), a \textbf{High-Level VLM} reads the user's GPS context and a set of candidate POIs queried from a public map service, and selects a concrete destination with a natural-language rationale. A coarse walking route obtained from the map service's walking-route API is re-sampled into a sequence of geo-referenced waypoints.
+\textbf{Right panel:} at every control step, the robot aggregates the current RGB image, agent pose, trajectory history, and next waypoint into an environment observation. The observation is sent to the \textbf{High-Level VLM}, which jointly assesses whether the current step is routine or complex and decides whether the robot should proceed or stop and wait. If the decision is to proceed, the step is dispatched to the \textbf{Low-Level VLA} for socially compliant local trajectory prediction; otherwise, the robot follows the High-Level VLM's stop-and-wait decision.
+\textbf{Bottom panel:} the resulting trajectory or safety decision is executed by the robot, after which the state is updated and the loop repeats until the destination is reached.
+}
+\vspace{-1em}
+\label{fig:framework}
+\end{figure*}
+
+
+\subsection{Problem Formulation and Framework Overview}
+
+We consider a mobile robot that accompanies a human user to an open-world outdoor destination specified only by an abstract natural-language instruction $l$, such as ``I want to go for a walk.'' The robot is equipped with onboard visual perception, GPS context, and local state estimation for closed-loop execution. The only external geographic prior available to the system is a public map service, such as Baidu Maps, Google Maps, or Gaode Maps, which provides lightweight place and walking-route information.
+
+The robot does not rely on a pre-built HD map. Instead, the public map service is used only as a lightweight semantic and geographic prior for destination grounding and coarse route construction. Local navigation, social interaction, and safety-aware behavior are handled by onboard perception and learned policies.
+
+Given the high-level instruction $l$, the goal is to produce, at each control step $t$, a local navigation action $a_t$ such that the robot: 
+(i) grounds the abstract instruction into a semantically appropriate destination;
+(ii) follows a long-horizon route toward that destination;
+(iii) generates socially compliant local motion; and
+(iv) explicitly reasons about safety in complex outdoor scenarios such as crossings, dense crowds, and ambiguous traffic situations.
+
+As shown in Fig.~\ref{fig:framework}, \textit{Walk with Me} addresses this problem with a hierarchical framework composed of three stages. First, a high-level semantic planner uses a Vision-Language Model (VLM), GPS context, and POI candidates from a public map service to select a concrete destination and construct a coarse waypoint sequence. Second, an adaptive dual-policy navigation module builds online observations and queries the High-Level VLM for a joint scene assessment and safety decision. The High-Level VLM determines whether the current step is routine or complex and simultaneously decides whether the robot should proceed or stop and wait. Steps with a proceed decision are dispatched to a Low-Level Vision-Language-Action (VLA) policy for local trajectory generation, while unsafe steps trigger stop-and-wait behavior. Third, a closed-loop execution module converts the selected trajectory or safety decision into robot actions, updates the robot state, and iterates until the destination is reached.
+
+\subsection{High-Level Semantic Planning}
+
+The high-level semantic planner converts an abstract user instruction into a concrete, robot-executable route. It first grounds the user intent into a destination using POI candidates from a public map service, and then transforms the resulting walking route into a sequence of coarse local waypoints.
+
+\subsubsection{POI-aware Destination Grounding}
+
+Given user instruction $l$ and coarse GPS context, the High-Level VLM first proposes a short list of semantic place categories that are consistent with the instruction. For example, for the instruction ``I want to go for a walk,'' the model may propose categories such as park, plaza, or riverside walkway.
+
+Each category is then issued as a POI search query to the map service using the user's approximate location as geographic context. The map service returns a ranked candidate set
+\begin{equation}
+    C=\{c_i\},
+\end{equation}
+where each candidate $c_i$ contains lightweight place information such as a name, category, and approximate location. The High-Level VLM is prompted with the original instruction $l$, the current geographic context, and the candidate set $C$. It is asked to select a single concrete destination
+$c^\star \in C$
+and provide a short natural-language rationale grounded in the user intent and candidate attributes.
+
+This design allows the robot to translate open-ended human intent into an explicit real-world goal without requiring a pre-built semantic map. The destination is selected from places available around the user, rather than from a closed set of manually predefined goals.
+
+\subsubsection{Route Retrieval and Waypoint Construction}
+
+Once the destination $c^\star$ is selected, the planner queries the walking-route API with the current location and the selected destination. The returned route provides a coarse pedestrian path and a sequence of turn-by-turn walking steps. These route steps may also contain lightweight semantic cues such as pedestrian-crossing or traffic-light information.
+
+The route is then simplified into an ordered waypoint sequence used by the downstream navigation module. Each waypoint provides coarse directional guidance, and route-level semantic cues are preserved when available so that the robot can recognize segments that may require additional safety reasoning. Before entering the main navigation loop, the waypoint sequence is aligned with the robot's local execution frame, allowing downstream modules to operate on local navigation goals without requiring a pre-built HD map.
+
+\subsection{Adaptive Dual-Policy Navigation}
+
+After the high-level route has been constructed, the robot navigates in a closed loop. At each control step, it builds an environment observation and queries the High-Level VLM for a joint scene assessment and safety decision. The High-Level VLM determines whether the current situation is routine or safety-critical and simultaneously decides whether the robot should proceed or stop and wait. Based on this joint output, the system either invokes the Low-Level VLA for local trajectory generation or executes a stop-and-wait behavior.
+
+At step $t$, the robot constructs an environment observation
+\begin{equation}
+    o_t=(I_t,s_t,H_t,w_t^{goal}),
+\end{equation}
+where $I_t$ is the current RGB image, $s_t$ is the current local pose estimate, $H_t$ is a short history of recent poses, and $w_t^{goal}$ is the current lookahead waypoint.
+
+The lookahead waypoint is selected from the global waypoint sequence using a simple forward-looking rule. This produces a stable local navigation goal that advances smoothly along the route and naturally adapts to both straight paths and turns.
+
+\subsubsection{Joint Routing and Safety Decision}
+
+The observation-aware routing process is implemented through the High-Level VLM as a joint decision. Given the current visual observation and the upcoming route segment, the High-Level VLM determines whether the current control step corresponds to a routine navigation segment or a complex situation, while simultaneously deciding whether the robot should proceed or stop and wait.
+
+Before querying the VLM, the system constructs a step-aware natural-language instruction $l_t$. This instruction is generated from the walking-route step associated with the current lookahead waypoint, for example indicating whether the robot should continue straight or prepare for a turn. This text grounds the joint decision and the local policy in the high-level route plan.
+
+Formally, the High-Level VLM outputs
+\begin{equation}
+    \text{VLM}_{route}(I_t,l_t,w_t^{goal})
+    \rightarrow
+    (r_t,d_t,conf,reason),
+\end{equation}
+where
+\begin{equation}
+    r_t \in \{\text{routine}, \text{complex}\},
+    \quad
+    d_t \in \{\text{proceed}, \text{stop-and-wait}\}.
+\end{equation}
+The decision is conditioned on both route-level cues, such as whether the upcoming segment contains a crossing, and visual cues, such as crowd density, pedestrian motion, traffic-light state, and vehicle movement.
+
+If $d_t=\text{proceed}$, the system dispatches the step to the Low-Level VLA for efficient local trajectory prediction. If $d_t=\text{stop-and-wait}$, the robot remains stationary and queries the High-Level VLM again after receiving a fresh observation. Complex situations, such as pedestrian crossings, dense crowds, or visually ambiguous traffic conditions, are therefore handled within the same High-Level VLM decision rather than through a second-stage fallback.
+
+\subsubsection{Proceeding with Low-Level VLA}
+
+For steps allowed to proceed, the Low-Level VLA receives the current image, route instruction, local goal, and recent trajectory history. These inputs are represented in the robot's egocentric frame so that the policy can focus on local motion generation.
+
+The Low-Level VLA predicts a short-horizon trajectory:
+\begin{equation}
+    \hat{W}_t^{body}
+    =
+    \{\hat{w}_{t,1}^{body},\ldots,\hat{w}_{t,H}^{body}\}.
+\end{equation}
+
+This trajectory represents a short socially compliant motion plan toward the lookahead goal. At execution time, the predicted trajectory is converted into a near-term tracking target for the robot controller, while the full trajectory provides local motion guidance and visualization. The trajectory is re-planned at every control step using the latest observation and state estimate.
+
+This design allows the Low-Level VLA to focus on local socially aware navigation, while the high-level route provides long-horizon guidance.
+
+\subsubsection{Safety-Aware Stop-and-Wait Execution}
+
+The same joint High-Level VLM output also provides the safety decision used during execution. The VLM analyzes traffic-light state, moving vehicles, pedestrian flow, crowd density, and other visually observable safety cues, and returns the decision $d_t$, confidence $conf$, and explanation $reason$ together with the routing label $r_t$.
+
+The robot proceeds through the crossing or crowded region only when
+\begin{equation}
+    d_t = \text{proceed}
+    \quad \text{and} \quad 
+    conf \geq \alpha,
+\end{equation}
+If the scene is judged unsafe or the confidence is below threshold, the robot executes a stop-and-wait behavior. It remains in place, captures a fresh image after a short interval, and queries High-Level VLM again.
+
+This process is repeated within a limited safety budget. If no confident proceed decision is reached, the episode is aborted and handed back to the operator. Once the VLM returns a confident proceed decision, the Low-Level VLA resumes local trajectory generation.
+
+By using the High-Level VLM to provide a joint routing and safety decision at every step, \textit{Walk with Me} separates routine local control from safety-critical semantic reasoning without introducing a second-stage fallback module. This prevents crossings and crowded areas from being treated as ordinary geometric obstacles and enables explicit stop-and-wait behavior when needed.
+
+\subsection{Closed-loop Robot Execution}
+
+The final stage converts the selected policy output into executable robot actions and closes the perception--reasoning--action loop.
+
+For proceed steps, the VLA prediction is combined with the current SLAM pose estimate to produce an executable low-level control command that advances the robot toward the current lookahead goal while keeping its heading aligned with the intended direction of travel. This fusion of learned trajectory prediction and SLAM feedback improves robustness to local unexpected events, such as pedestrians suddenly entering the robot's path.
+
+For safety-critical stop-and-wait steps, no VLA trajectory is produced. In this case, the action degenerates into a zero-displacement stop action.
+
+Before translation, the robot performs a short in-place yaw alignment toward the intended direction of motion. This keeps the forward-facing camera consistent with the route direction. The robot then tracks the target pose using its onboard SLAM feedback and built-in low-level motion controller.
+
+After execution, the onboard localization module provides an updated pose $s_{t+1}$. The trajectory history is updated to $H_{t+1}$, the lookahead waypoint is recomputed as $w_{t+1}^{goal}$, and a new observation $o_{t+1}$ is constructed. The system then repeats the routing, policy selection, and execution process.
+
+At each step, the system checks whether the robot has reached the destination by measuring its distance to the final waypoint. The episode terminates successfully when this distance is below an arrival tolerance. A hard iteration budget is also enforced as a safety fallback.
+
+Overall, \textit{Walk with Me} realizes a map-free, long-horizon outdoor social navigation system by combining high-level semantic planning, adaptive routing between routine and safety-critical behaviors, and closed-loop robot execution. The semantic planner grounds abstract human intent into a concrete route, the dual-policy navigation module handles both ordinary walking and complex social situations, and the execution loop continuously updates the robot state until the destination is reached.

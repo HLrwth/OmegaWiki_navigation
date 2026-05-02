@@ -1,0 +1,172 @@
+\ifx\pdfoutput\undefined
+\else
+  \pdfoutput=1
+\fi
+\documentclass[]{xiaomiev}
+
+\usepackage[toc,page,header]{appendix}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{minitoc}
+\usepackage{solarized-light}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{siunitx,array}
+\usepackage[table]{xcolor}
+\usepackage{makecell,array,booktabs}
+\usepackage{makecell}
+\usepackage{framed}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{bbding}
+\usepackage{hyperref}
+\usepackage{amsmath} 
+\usepackage{placeins}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage{longtable}
+\usepackage{hhline}
+\usepackage{fancyvrb}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{fvextra}
+\usepackage{CJKutf8}
+\usepackage{multicol}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{cleveref}
+%\usepackage{xeCJK}
+\usepackage{tablefootnote}
+\usepackage{threeparttable}
+\usepackage{tabularx}
+\usepackage{mdframed}
+\usepackage{subcaption}
+\usepackage[usestackEOL]{stackengine}
+\usepackage[numbers]{natbib}
+\newcommand{\commentout}[1]{}
+\renewcommand{\paragraph}[1]{\noindent\textbf{#1.}\hspace*{1em}}
+\newcommand{\na}{\cellcolor{gray!6}- -}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\setlist[itemize]{leftmargin=15pt}
+\usepackage{siunitx,array}
+\sisetup{
+table-number-alignment = center, % 若偏好小数点居中，改为 center
+table-space-text-post = \textsuperscript{*},
+output-decimal-marker = .
+}
+
+
+\RequirePackage{xspace}
+\makeatletter
+\DeclareRobustCommand\onedot{\futurelet\@let@token\@onedot}
+\def\@onedot{\ifx\@let@token.\else.\null\fi\xspace}
+
+\def\eg{\emph{e.g}\onedot} \def\Eg{\emph{E.g}\onedot}
+\def\ie{\emph{i.e}\onedot} \def\Ie{\emph{I.e}\onedot}
+\def\cf{\emph{cf}\onedot} \def\Cf{\emph{Cf}\onedot}
+\def\etc{\emph{etc}\onedot} \def\vs{\emph{vs}\onedot}
+\def\wrt{w.r.t\onedot} \def\dof{d.o.f\onedot}
+\def\iid{i.i.d\onedot} \def\wolog{w.l.o.g\onedot}
+\makeatother
+\newcommand{\XFM}{MiMo-Embodied}
+\newcommand{\mimovl}{MiMo-VL-2508-SFT\xspace}
+\renewcommand\lstlistingname{Algorithm}
+\setlength{\FrameSep}{2pt}
+
+ 
+%%%%%%%%%%%%%%%%%%%%
+
+\title{Walk With Me: Long-Horizon Social Navigation}
+
+\author{
+  Lingfeng Zhang$^{1,2,3}$, 
+  Xiaoshuai Hao$^{3,\dagger,\ddagger}$,
+  Xizhou Bu$^{3,4}$,
+  Yingbo Tang$^{5}$, \\
+  Hongsheng Li$^{1}$,
+  Jinghui Lu$^{3}$,
+  Xiu-shen Wei$^{6}$,
+  Jiayi Ma$^{7}$,
+  Yu Liu$^{8}$,
+   \\
+   Jing Zhang$^{7}$,
+  Hangjun Ye$^{3}$,
+  Xiaojun Liang$^{2}$,
+  Long Chen$^{3}$,
+  Wenbo Ding$^{1,\dagger}$
+}
+
+% \vspace{10em}
+\affiliation[1]{Tsinghua University}
+\affiliation[2]{Pengcheng Laboratory}
+\affiliation[3]{Xiaomi EV}
+\affiliation[4]{Fudan University\\ $^{5}$Institute of Automation, Chinese Academy of Sciences}
+\affiliation[6]{Southeast University\\ $^{7}$Wuhan University}
+\affiliation[8]{Hefei University of Technology}
+
+
+
+% \contribution[*]{Co-first authors}
+\contribution[\dagger]{Corresponding authors}
+\contribution[\ddagger]{Project leader}
+
+
+% \vspace{-11pt}
+\website{\url{https://linglingxiansen.github.io/Walk-with-Me/}}
+
+% \contribution{See \hyperref[sec:contributions]{Contributions and Acknowledgments} section for a full author list.}
+
+\abstract{
+Assisting humans in open-world outdoor environments requires a robot to translate high-level natural-language intentions into safe, long-horizon, and socially compliant navigation behavior. This capability is essential for human-centric applications such as last-mile delivery and blind guidance, yet remains challenging in complex outdoor scenarios. Existing map-based methods typically rely on costly pre-built HD maps, which are difficult to construct and maintain at scale, while still offering limited semantic understanding of high-level human intent. In contrast, learning-based navigation policies are mostly restricted to indoor and short-horizon settings. To bridge this gap, we propose \textbf{\textit{Walk with Me}}, a map-free framework for long-horizon social navigation from high-level human instructions. Instead of requiring a pre-built HD map, Walk with Me only leverages GPS context and lightweight candidate points-of-interest from a public map API for semantic destination grounding and waypoint proposal. Specifically, a High-Level Vision-Language Model first grounds the user’s abstract instruction into a concrete destination and plans a coarse waypoint sequence. During execution, an observation-aware routing mechanism decides whether the current situation can be handled by the Low-Level Vision-Language-Action policy or should be escalated back to the High-Level VLM for explicit safety reasoning. Routine navigation segments are executed by the Low-Level VLA, which predicts socially compliant navigation actions from visual observations, the next waypoint, and recent trajectory context, while complex situations such as crowded crossings trigger high-level reasoning and stop-and-wait behavior when unsafe. The robot then executes the predicted actions, updates its state, and iterates until reaching the destination. By combining semantic intent grounding, map-free long-horizon planning, safety-aware high-level reasoning, and low-level action generation, \textbf{\textit{Walk with Me}} enables practical outdoor social navigation for human-centric assistance.}
+
+
+
+
+\begin{document}
+\maketitle
+\vspace{-4pt}
+
+\begin{figure}[!t]
+    \centering
+    % \vspace{-0pt}
+\includegraphics[width=\linewidth]{figures/fig1.pdf}
+    \caption{\textbf{Motivation of \textit{Walk with Me}.} Previous navigation methods typically rely on pre-built HD maps, manually specified goals, or short-horizon indoor settings, making them difficult to apply to open-world human-centric assistance. In contrast, our framework grounds high-level human instructions into real-world destinations, plans long-horizon routes with lightweight public map priors, and performs socially compliant navigation with explicit safety reasoning. This enables practical outdoor applications such as last-mile delivery and blind guidance.}
+    \label{fig1}
+\end{figure}
+
+
+
+% \newpage
+% \tableofcontents
+% \newpage
+
+
+
+%\newpage
+\input{sections/intro}
+\input{sections/related_work}
+\input{sections/method}
+\input{sections/experiment}
+% \input{sections/evaluation}
+\input{sections/conclusion}
+
+
+% \clearpage
+
+\bibliographystyle{plainnat}
+\bibliography{main}
+% \let\clearpage\relax
+% \clearpage
+% \input{sections/contribution}
+% \clearpage
+% \beginappendix
+
+% \input{sections/append}
+% \let\clearpage\relax
+
+\end{document}

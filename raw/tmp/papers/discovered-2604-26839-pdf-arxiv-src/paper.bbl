@@ -1,0 +1,437 @@
+\begin{thebibliography}{56}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{Anthropic}(2025)]{anthropic2025claudesonnet45}
+{Anthropic}.
+\newblock Claude sonnet 4.5 system card, 2025.
+\newblock URL \url{https://www.anthropic.com/claude-sonnet-4-5-system-card}.
+
+\bibitem[Bai et~al.(2025)Bai, Cai, Chen, Chen, Chen, Cheng, Deng, Ding, Gao,
+  Ge, et~al.]{bai2025qwen3}
+Shuai Bai, Yuxuan Cai, Ruizhe Chen, Keqin Chen, Xionghui Chen, Zesen Cheng,
+  Lianghao Deng, Wei Ding, Chang Gao, Chunjiang Ge, et~al.
+\newblock Qwen3-vl technical report.
+\newblock \emph{arXiv preprint arXiv:2511.21631}, 2025.
+
+\bibitem[Black et~al.(2025)Black, Brown, Darpinian, Dhabalia, Driess, Esmail,
+  Equi, Finn, Fusai, Galliker, et~al.]{black2025pi05}
+Kevin Black, Noah Brown, James Darpinian, Karan Dhabalia, Danny Driess, Adnan
+  Esmail, Michael~Robert Equi, Chelsea Finn, Niccolo Fusai, Manuel~Y Galliker,
+  et~al.
+\newblock $\pi_{0.5}$: a vision-language-action model with open-world
+  generalization.
+\newblock In \emph{Annual Conference on Robot Learning}, 2025.
+
+\bibitem[Bu et~al.(2025)Bu, Yang, Cai, Gao, Ren, Yao, Luo, and
+  Li]{bu2025univla}
+Qingwen Bu, Yanting Yang, Jisong Cai, Shenyuan Gao, Guanghui Ren, Maoqing Yao,
+  Ping Luo, and Hongyang Li.
+\newblock Univla: Learning to act anywhere with task-centric latent actions.
+\newblock \emph{Proceedings of Robotics: Science and Systems}, 2025.
+
+\bibitem[Cadena et~al.(2016)Cadena, Carlone, Carrillo, Latif, Scaramuzza,
+  Neira, Reid, and Leonard]{cadena2017past}
+Cesar Cadena, Luca Carlone, Henry Carrillo, Yasir Latif, Davide Scaramuzza,
+  Jose Neira, Ian Reid, and John~J Leonard.
+\newblock Past, present, and future of simultaneous localization and mapping:
+  Toward the robust-perception age.
+\newblock \emph{IEEE Transactions on Robotics}, 32\penalty0 (6):\penalty0
+  1309--1332, 2016.
+
+\bibitem[Chen et~al.(2019)Chen, Liu, Kreiss, and Alahi]{chen2019crowd}
+Changan Chen, Yuejiang Liu, Sven Kreiss, and Alexandre Alahi.
+\newblock Crowd-robot interaction: Crowd-aware robot navigation with
+  attention-based deep reinforcement learning.
+\newblock In \emph{2019 International Conference on Robotics and Automation
+  (ICRA)}, pages 6015--6022. IEEE, 2019.
+
+\bibitem[Chen et~al.(2024)Chen, Lin, Xu, Chai, Liang, and Wong]{chen2024mapgpt}
+Jiaqi Chen, Bingqian Lin, Ran Xu, Zhenhua Chai, Xiaodan Liang, and Kwan-Yee~K.
+  Wong.
+\newblock Mapgpt: Map-guided prompting with adaptive path planning for
+  vision-and-language navigation.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics}, pages 9796--9810, 2024.
+
+\bibitem[Chen et~al.(2025)Chen, Guo, Chu, Luo, Shen, Sun, Hu, Xie, Yang, Shi,
+  Gu, Liu, Han, Wu, Xu, and Zhang]{chen2025socialnav}
+Ziyi Chen, Yingnan Guo, Zedong Chu, Minghua Luo, Yanfen Shen, Mingchao Sun,
+  Junjun Hu, Shichao Xie, Kuan Yang, Pei Shi, Zhining Gu, Lu~Liu, Honglin Han,
+  Xiaolong Wu, Mu~Xu, and Yu~Zhang.
+\newblock Socialnav: Training human-inspired foundation model for
+  socially-aware embodied navigation.
+\newblock \emph{arXiv preprint arXiv:2511.21135}, 2025.
+
+\bibitem[Cheng et~al.(2025{\natexlab{a}})Cheng, Ji, Yang, Gongye, Zou, Kautz,
+  B{\i}y{\i}k, Yin, Liu, and Wang]{cheng2024navila}
+An-Chieh Cheng, Yandong Ji, Zhaojing Yang, Zaitian Gongye, Xueyan Zou, Jan
+  Kautz, Erdem B{\i}y{\i}k, Hongxu Yin, Sifei Liu, and Xiaolong Wang.
+\newblock Navila: Legged robot vision-language-action model for navigation.
+\newblock \emph{Robotics: Science and Systems}, 2025{\natexlab{a}}.
+
+\bibitem[Cheng et~al.(2025{\natexlab{b}})Cheng, Xiao, Wang, Zhang, Zhang, Cao,
+  Xu, Sun, Hao, Gu, et~al.]{cheng2025exploring}
+Hao Cheng, Erjia Xiao, Yichi Wang, Lingfeng Zhang, Qiang Zhang, Jiahang Cao,
+  Kaidi Xu, Mengshu Sun, Xiaoshuai Hao, Jindong Gu, et~al.
+\newblock Exploring typographic visual prompts injection threats in
+  cross-modality generation models.
+\newblock \emph{arXiv preprint arXiv:2503.11519}, 2025{\natexlab{b}}.
+
+\bibitem[Francis et~al.(2023)Francis, Perez-d'Arpino, Li, Xia, Alahi, Alami,
+  Bera, Biswas, Biswas, Chandra, et~al.]{francis2023principles}
+Anthony Francis, Claudia Perez-d'Arpino, Chengshu Li, Fei Xia, Alexandre Alahi,
+  Rachid Alami, Aniket Bera, Abhijat Biswas, Joydeep Biswas, Rohan Chandra,
+  et~al.
+\newblock Principles and guidelines for evaluating social robot navigation
+  algorithms.
+\newblock \emph{arXiv preprint arXiv:2306.16740}, 2023.
+
+\bibitem[Fu et~al.(2026)Fu, Zhang, Li, Hu, Li, Liu, Tan, Chen, Ye, and
+  Hao]{fu2026sef}
+Haoxiang Fu, Lingfeng Zhang, Hao Li, Ruibing Hu, Zhengrong Li, Guanjing Liu,
+  Zimu Tan, Long Chen, Hangjun Ye, and Xiaoshuai Hao.
+\newblock Sef-map: Subspace-decomposed expert fusion for robust multimodal hd
+  map prediction.
+\newblock \emph{arXiv preprint arXiv:2602.21589}, 2026.
+
+\bibitem[Gong et~al.(2024)Gong, Hu, Qiu, and Liang]{gong2024falcon}
+Zeying Gong, Tianshuai Hu, Ronghe Qiu, and Junwei Liang.
+\newblock From cognition to precognition: A future-aware framework for social
+  navigation.
+\newblock \emph{arXiv preprint arXiv:2409.13244}, 2024.
+
+\bibitem[Gong et~al.(2025)Gong, Li, Hu, Qiu, Kong, Zhang, Ding, Zhang, and
+  Liang]{gong2025stairway}
+Zeying Gong, Rong Li, Tianshuai Hu, Ronghe Qiu, Lingdong Kong, Lingfeng Zhang,
+  Yiyi Ding, Leying Zhang, and Junwei Liang.
+\newblock Stairway to success: Zero-shot floor-aware object-goal navigation via
+  llm-driven coarse-to-fine exploration.
+\newblock \emph{arXiv e-prints}, pages arXiv--2505, 2025.
+
+\bibitem[{Google DeepMind}(2025)]{google2025gemini3flash}
+{Google DeepMind}.
+\newblock Gemini 3 flash model card, 2025.
+\newblock URL
+  \url{https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-Flash-Model-Card.pdf}.
+
+\bibitem[Hao et~al.(2025{\natexlab{a}})Hao, Tang, Zhang, Ma, Diao, Jia, Ding,
+  Ye, and Chen]{hao2025roboafford++}
+Xiaoshuai Hao, Yingbo Tang, Lingfeng Zhang, Yanbiao Ma, Yunfeng Diao, Ziyu Jia,
+  Wenbo Ding, Hangjun Ye, and Long Chen.
+\newblock Roboafford++: A generative ai-enhanced dataset for multimodal
+  affordance learning in robotic manipulation and navigation.
+\newblock \emph{arXiv preprint arXiv:2511.12436}, 2025{\natexlab{a}}.
+
+\bibitem[Hao et~al.(2025{\natexlab{b}})Hao, Zhou, Huang, Hou, Tang, Zhang, Li,
+  Lu, Ren, Meng, et~al.]{hao2025mimo}
+Xiaoshuai Hao, Lei Zhou, Zhijian Huang, Zhiwen Hou, Yingbo Tang, Lingfeng
+  Zhang, Guang Li, Zheng Lu, Shuhuai Ren, Xianhui Meng, et~al.
+\newblock Mimo-embodied: X-embodied foundation model technical report.
+\newblock \emph{arXiv preprint arXiv:2511.16518}, 2025{\natexlab{b}}.
+
+\bibitem[Hao et~al.(2026)Hao, Lyu, Zhang, Liu, Wu, Zhang, and Chen]{hao2026h2r}
+Xiaoshuai Hao, Huaihai Lyu, Lingfeng Zhang, Rui Liu, Dayan Wu, Jing Zhang, and
+  Long Chen.
+\newblock H2r-bm: Can leveraging human videos enhance performance and
+  generalizability in robotic bimanual manipulation?
+\newblock \emph{Pattern Recognition}, page 113637, 2026.
+
+\bibitem[Karnan et~al.(2022)Karnan, Nair, Xiao, Warnell, Pirk, Toshev, Hart,
+  Biswas, and Stone]{karnan2022socially}
+Haresh Karnan, Anirudh Nair, Xuesu Xiao, Garrett Warnell, Soren Pirk, Alexander
+  Toshev, Justin Hart, Joydeep Biswas, and Peter Stone.
+\newblock Socially compliant navigation dataset ({SCAND}): A large-scale
+  dataset of demonstrations for social navigation.
+\newblock \emph{IEEE Robotics and Automation Letters}, 7\penalty0 (4):\penalty0
+  11807--11814, 2022.
+
+\bibitem[Kawabata et~al.(2025)Kawabata, Song, Xiao, Yamasaki, and
+  Xiao]{kawabata2025socialnavmoe}
+Tomohito Kawabata, Daeun Song, Xuesu Xiao, Toshihiko Yamasaki, and Ling Xiao.
+\newblock Socialnav-moe: A mixture-of-experts vision language model for
+  socially compliant navigation with reinforcement fine-tuning.
+\newblock \emph{arXiv preprint arXiv:2512.14757}, 2025.
+
+\bibitem[Li et~al.(2026)Li, Zhang, Yang, Li, Yin, Hao, and Ding]{li2026weather}
+Hongsheng Li, Lingfeng Zhang, Zexian Yang, Liang Li, Rong Yin, Xiaoshuai Hao,
+  and Wenbo Ding.
+\newblock Weather-conditioned branch routing for robust lidar-radar 3d object
+  detection.
+\newblock \emph{arXiv preprint arXiv:2604.05405}, 2026.
+
+\bibitem[Liu et~al.(2025{\natexlab{a}})Liu, Zhang, Peng, Zhang, Qin, Zhou, Ma,
+  Xu, and Ji]{liu2025toponav}
+Peiran Liu, Qiang Zhang, Daojie Peng, Lingfeng Zhang, Yihao Qin, Hang Zhou, Jun
+  Ma, Renjing Xu, and Yiding Ji.
+\newblock Toponav: Topological graphs as a key enabler for advanced object
+  navigation.
+\newblock \emph{arXiv preprint arXiv:2509.01364}, 2025{\natexlab{a}}.
+
+\bibitem[Liu et~al.(2021)Liu, Chang, Liang, Chakraborty, and
+  Driggs-Campbell]{liu2021decentralized}
+Shuijing Liu, Peixin Chang, Weihang Liang, Neeloy Chakraborty, and Katherine
+  Driggs-Campbell.
+\newblock Decentralized structural-rnn for robot crowd navigation with deep
+  reinforcement learning.
+\newblock In \emph{2021 IEEE International Conference on Robotics and
+  Automation (ICRA)}, pages 3517--3524. IEEE, 2021.
+
+\bibitem[Liu et~al.(2023)Liu, Chang, Huang, Chakraborty, Hong, Liang,
+  McPherson, Geng, and Driggs-Campbell]{liu2023intention}
+Shuijing Liu, Peixin Chang, Zhe Huang, Neeloy Chakraborty, Kaiwen Hong, Weihang
+  Liang, D~Livingston McPherson, Junyi Geng, and Katherine Driggs-Campbell.
+\newblock Intention aware robot crowd navigation with attention-based
+  interaction graph.
+\newblock In \emph{2023 IEEE International Conference on Robotics and
+  Automation (ICRA)}, pages 12015--12021. IEEE, 2023.
+
+\bibitem[Liu et~al.(2025{\natexlab{b}})Liu, Li, Jiang, Sujay, Yang, Zhang,
+  Abanes, Zhang, and Feng]{liu2025citywalker}
+Xinhao Liu, Jintong Li, Yicheng Jiang, Niranjan Sujay, Zhicheng Yang, Juexiao
+  Zhang, John Abanes, Jing Zhang, and Chen Feng.
+\newblock Citywalker: Learning embodied urban navigation from web-scale videos.
+\newblock In \emph{Proceedings of the Computer Vision and Pattern Recognition
+  Conference}, pages 6875--6885, 2025{\natexlab{b}}.
+
+\bibitem[Lu et~al.(2026)Lu, Guan, Huang, Li, Li, Kong, Li, Wang, Xu, Luo,
+  et~al.]{lu2026onevl}
+Jinghui Lu, Jiayi Guan, Zhijian Huang, Jinlong Li, Guang Li, Lingdong Kong,
+  Yingyan Li, Han Wang, Shaoqing Xu, Yuechen Luo, et~al.
+\newblock Onevl: One-step latent reasoning and planning with vision-language
+  explanation.
+\newblock \emph{arXiv preprint arXiv:2604.18486}, 2026.
+
+\bibitem[Macenski et~al.(2020)Macenski, Martin, White, and
+  Gines~Clavero]{macenski2020marathon2}
+Steve Macenski, Francisco Martin, Ruffin White, and Jonatan Gines~Clavero.
+\newblock The marathon 2: A navigation system.
+\newblock In \emph{2020 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems (IROS)}, pages 2718--2725. IEEE, 2020.
+
+\bibitem[Mavrogiannis et~al.(2023)Mavrogiannis, Baldini, Wang, Zhao, Trautman,
+  Steinfeld, and Oh]{mavrogiannis2023core}
+Christoforos Mavrogiannis, Francesca Baldini, Allan Wang, Dapeng Zhao, Pete
+  Trautman, Aaron Steinfeld, and Jean Oh.
+\newblock Core challenges of social robot navigation: A survey.
+\newblock \emph{ACM Transactions on Human-Robot Interaction}, pages 1--39,
+  2023.
+
+\bibitem[Mun et~al.(2022)Mun, Itkina, Liu, and Driggs-Campbell]{mun2022pas}
+Ye-Ji Mun, Masha Itkina, Shuijing Liu, and Katherine Driggs-Campbell.
+\newblock Occlusion-aware crowd navigation using people as sensors.
+\newblock \emph{arXiv preprint arXiv:2210.00552}, 2022.
+
+\bibitem[Munje et~al.(2025)Munje, Tang, Liu, Hu, Zhu, Cui, Warnell, Biswas, and
+  Stone]{munje2025socialnavsub}
+Michael~J. Munje, Chen Tang, Shuijing Liu, Zichao Hu, Yifeng Zhu, Jiaxun Cui,
+  Garrett Warnell, Joydeep Biswas, and Peter Stone.
+\newblock Socialnav-sub: Benchmarking vlms for scene understanding in social
+  robot navigation.
+\newblock In \emph{Proceedings of the Conference on Robot Learning (CoRL)},
+  2025.
+
+\bibitem[{OpenAI}(2025)]{openai2025gpt5systemcard}
+{OpenAI}.
+\newblock Openai gpt-5 system card, 2025.
+\newblock URL \url{https://openai.com/research/gpt-5-system-card}.
+
+\bibitem[Shah et~al.(2023{\natexlab{a}})Shah, Sridhar, Bhorkar, Hirose, and
+  Levine]{shah2023gnm}
+Dhruv Shah, Ajay Sridhar, Arjun Bhorkar, Noriaki Hirose, and Sergey Levine.
+\newblock Gnm: A general navigation model to drive any robot.
+\newblock In \emph{2023 IEEE International Conference on Robotics and
+  Automation (ICRA)}, pages 7226--7233. IEEE, 2023{\natexlab{a}}.
+
+\bibitem[Shah et~al.(2023{\natexlab{b}})Shah, Sridhar, Dashora, Stachowicz,
+  Black, Hirose, and Levine]{shah2023vint}
+Dhruv Shah, Ajay Sridhar, Nitish Dashora, Kyle Stachowicz, Kevin Black, Noriaki
+  Hirose, and Sergey Levine.
+\newblock Vint: A foundation model for visual navigation.
+\newblock \emph{arXiv preprint arXiv:2306.14846}, 2023{\natexlab{b}}.
+
+\bibitem[Song et~al.(2025)Song, Liang, Payandeh, Raj, Xiao, and
+  Manocha]{song2024vlmsocialnav}
+Daeun Song, Jing Liang, Amirreza Payandeh, Amir~Hossain Raj, Xuesu Xiao, and
+  Dinesh Manocha.
+\newblock Vlm-social-nav: Socially aware robot navigation through scoring using
+  vision-language models.
+\newblock \emph{IEEE Robotics and Automation Letters}, 10\penalty0
+  (1):\penalty0 508--515, 2025.
+
+\bibitem[Sridhar et~al.(2024)Sridhar, Shah, Glossop, and
+  Levine]{sridhar2024nomad}
+Ajay Sridhar, Dhruv Shah, Catherine Glossop, and Sergey Levine.
+\newblock Nomad: Goal masked diffusion policies for navigation and exploration.
+\newblock In \emph{2024 IEEE International Conference on Robotics and
+  Automation (ICRA)}, pages 63--70. IEEE, 2024.
+
+\bibitem[Tang et~al.(2025)Tang, Zhang, Zhang, Zhao, and
+  Hao]{tang2025roboafford}
+Yingbo Tang, Lingfeng Zhang, Shuyi Zhang, Yinuo Zhao, and Xiaoshuai Hao.
+\newblock Roboafford: A dataset and benchmark for enhancing object and spatial
+  affordance learning in robot manipulation.
+\newblock In \emph{Proceedings of the 33rd ACM International Conference on
+  Multimedia}, pages 12706--12713, 2025.
+
+\bibitem[Team et~al.(2025)Team, Cao, Tan, Ji, Chen, Lin, Li, Cao, Wang, Zhou,
+  et~al.]{team2025robobrain}
+BAAI~RoboBrain Team, Mingyu Cao, Huajie Tan, Yuheng Ji, Xiansheng Chen, Minglan
+  Lin, Zhiyu Li, Zhou Cao, Pengwei Wang, Enshen Zhou, et~al.
+\newblock Robobrain 2.0 technical report.
+\newblock \emph{arXiv preprint arXiv:2507.02029}, 2025.
+
+\bibitem[Thrun(2002)]{thrun2002probabilistic}
+Sebastian Thrun.
+\newblock Probabilistic robotics.
+\newblock \emph{Communications of the ACM}, 45\penalty0 (3):\penalty0 52--57,
+  2002.
+
+\bibitem[Wang et~al.(2025)Wang, Zhang, Liu, Kawabata, Song, Xiao, and
+  Xiao]{wang2025mactionsocialnav}
+Zishuo Wang, Xinyu Zhang, Zhuonan Liu, Tomohito Kawabata, Daeun Song, Xuesu
+  Xiao, and Ling Xiao.
+\newblock Maction-socialnav: Multi-action socially compliant navigation via
+  reasoning-enhanced prompt tuning.
+\newblock \emph{arXiv preprint arXiv:2512.21722}, 2025.
+
+\bibitem[Wu et~al.(2025)Wu, Lyu, Tang, Zhang, Zhang, Zhou, and
+  Hao]{wuevaluating}
+Yujie Wu, Huaihai Lyu, Yingbo Tang, Lingfeng Zhang, Zhihui Zhang, Wei Zhou, and
+  Siqi Hao.
+\newblock Evaluating gpt-4o's embodied intelligence: A comprehensive empirical
+  study.
+\newblock \emph{TechRxiv preprint techrxiv.174495686.69962588/v1}, 2025.
+
+\bibitem[Xiao et~al.(2025)Xiao, Zhang, Tang, Cheng, Xu, Ding, Zhou, Chen, Ye,
+  and Hao]{xiao2025team}
+Erjia Xiao, Lingfeng Zhang, Yingbo Tang, Hao Cheng, Renjing Xu, Wenbo Ding, Lei
+  Zhou, Long Chen, Hangjun Ye, and Xiaoshuai Hao.
+\newblock Team xiaomi ev-ad vla: Learning to navigate socially through
+  proactive risk perception--technical report for iros 2025 robosense challenge
+  social navigation track.
+\newblock \emph{arXiv e-prints}, pages arXiv--2510, 2025.
+
+\bibitem[Xiao et~al.(2026)Xiao, Song, Xiao, and Yamasaki]{xiao2026esocialnav}
+Ling Xiao, Daeun Song, Xuesu Xiao, and Toshihiko Yamasaki.
+\newblock E-socialnav: Efficient socially compliant navigation with language
+  models.
+\newblock \emph{arXiv preprint arXiv:2603.20664}, 2026.
+
+\bibitem[Zhang et~al.(2024)Zhang, Zhang, Wang, Xiao, Jiang, Chen, and
+  Xu]{zhang2024trihelper}
+Lingfeng Zhang, Qiang Zhang, Hao Wang, Erjia Xiao, Zixuan Jiang, Honglei Chen,
+  and Renjing Xu.
+\newblock Trihelper: Zero-shot object navigation with dynamic assistance.
+\newblock In \emph{2024 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems (IROS)}, pages 10035--10042. IEEE, 2024.
+
+\bibitem[Zhang et~al.(2025{\natexlab{a}})Zhang, Hao, Tang, Fu, Zheng, Wang,
+  Wang, Ding, and Zhang]{zhang2025nava}
+Lingfeng Zhang, Xiaoshuai Hao, Yingbo Tang, Haoxiang Fu, Xinyu Zheng, Pengwei
+  Wang, Zhongyuan Wang, Wenbo Ding, and Shanghang Zhang.
+\newblock $nava^{3}$: Understanding any instruction, navigating anywhere,
+  finding anything.
+\newblock \emph{arXiv preprint arXiv:2508.04598}, 2025{\natexlab{a}}.
+
+\bibitem[Zhang et~al.(2025{\natexlab{b}})Zhang, Hao, Xu, Zhang, Zhang, Wang,
+  Zhang, Wang, Zhang, and Xu]{zhang2025mapnav}
+Lingfeng Zhang, Xiaoshuai Hao, Qinwen Xu, Qiang Zhang, Xinyao Zhang, Pengwei
+  Wang, Jing Zhang, Zhongyuan Wang, Shanghang Zhang, and Renjing Xu.
+\newblock Mapnav: A novel memory representation via annotated semantic maps for
+  vlm-based vision-and-language navigation.
+\newblock In \emph{The 63rd Annual Meeting of the Association for Computational
+  Linguistics}, 2025{\natexlab{b}}.
+
+\bibitem[Zhang et~al.(2025{\natexlab{c}})Zhang, Wang, Xiao, Zhang, Zhang,
+  Jiang, and Xu]{zhang2025multi}
+Lingfeng Zhang, Hao Wang, Erjia Xiao, Xinyao Zhang, Qiang Zhang, Zixuan Jiang,
+  and Renjing Xu.
+\newblock Multi-floor zero-shot object navigation policy.
+\newblock In \emph{2025 IEEE International Conference on Robotics and
+  Automation (ICRA)}, pages 6416--6422. IEEE, 2025{\natexlab{c}}.
+
+\bibitem[Zhang et~al.(2025{\natexlab{d}})Zhang, Xiao, Hao, Fu, Gong, Chen,
+  Liang, Xu, Ye, and Ding]{zhang2025socialnavmap}
+Lingfeng Zhang, Erjia Xiao, Xiaoshuai Hao, Haoxiang Fu, Zeying Gong, Long Chen,
+  Xiaojun Liang, Renjing Xu, Hangjun Ye, and Wenbo Ding.
+\newblock Socialnav-map: Dynamic mapping with human trajectory prediction for
+  zero-shot social navigation.
+\newblock \emph{arXiv preprint arXiv:2511.12232}, 2025{\natexlab{d}}.
+
+\bibitem[Zhang et~al.(2025{\natexlab{e}})Zhang, Xiao, Zhang, Fu, Hu, Ma, Ding,
+  Chen, Ye, and Hao]{zhang2025team}
+Lingfeng Zhang, Erjia Xiao, Yuchen Zhang, Haoxiang Fu, Ruibin Hu, Yanbiao Ma,
+  Wenbo Ding, Long Chen, Hangjun Ye, and Xiaoshuai Hao.
+\newblock Team xiaomi ev-ad vla: Caption-guided retrieval system for
+  cross-modal drone navigation--technical report for iros 2025 robosense
+  challenge track 4.
+\newblock \emph{arXiv preprint arXiv:2510.02728}, 2025{\natexlab{e}}.
+
+\bibitem[Zhang et~al.(2025{\natexlab{f}})Zhang, Zhang, Li, Fu, Tang, Ye, Chen,
+  Liang, Hao, and Ding]{zhang2025your}
+Lingfeng Zhang, Yuchen Zhang, Hongsheng Li, Haoxiang Fu, Yingbo Tang, Hangjun
+  Ye, Long Chen, Xiaojun Liang, Xiaoshuai Hao, and Wenbo Ding.
+\newblock Is your vlm sky-ready? a comprehensive spatial intelligence benchmark
+  for uav navigation.
+\newblock \emph{arXiv preprint arXiv:2511.13269}, 2025{\natexlab{f}}.
+
+\bibitem[Zhang et~al.(2026{\natexlab{a}})Zhang, Fu, Hao, Zhang, Zhang, Liu,
+  Chen, and Ding]{zhang2026you}
+Lingfeng Zhang, Haoxiang Fu, Xiaoshuai Hao, Shuyi Zhang, Qiang Zhang, Rui Liu,
+  Long Chen, and Wenbo Ding.
+\newblock What you see is what you reach: Towards spatial navigation with
+  high-level human instructions.
+\newblock \emph{arXiv preprint}, 2026{\natexlab{a}}.
+
+\bibitem[Zhang et~al.(2026{\natexlab{b}})Zhang, Tang, Zheng, Li, Xu, and
+  Hao]{zhang2026embodiedplan}
+Lingfeng Zhang, Yingbo Tang, Xinyu Zheng, Liang Li, Jinglin Xu, and Xiaoshuai
+  Hao.
+\newblock Embodiedplan-1k: A benchmark for complex navigation-manipulation task
+  planning.
+\newblock \emph{arXiv preprint}, 2026{\natexlab{b}}.
+
+\bibitem[Zhang et~al.(2025{\natexlab{g}})Zhang, Han, Sun, Zhao, Cao, Wang,
+  Cheng, Zhang, Guo, and Xu]{zhang2025lips}
+Qiang Zhang, Gang Han, Jingkai Sun, Wen Zhao, Jiahang Cao, Jiaxu Wang, Hao
+  Cheng, Lingfeng Zhang, Yijie Guo, and Renjing Xu.
+\newblock Lips: Large-scale humanoid robot reinforcement learning with
+  parallel-series structures.
+\newblock \emph{arXiv preprint arXiv:2503.08349}, 2025{\natexlab{g}}.
+
+\bibitem[Zhang et~al.(2025{\natexlab{h}})Zhang, Hao, Tang, Zhang, Wang, Wang,
+  Ma, and Zhang]{zhang2025video}
+Shuyi Zhang, Xiaoshuai Hao, Yingbo Tang, Lingfeng Zhang, Pengwei Wang,
+  Zhongyuan Wang, Hongxuan Ma, and Shanghang Zhang.
+\newblock Video-cot: A comprehensive dataset for spatiotemporal understanding
+  of videos based on chain-of-thought.
+\newblock In \emph{Proceedings of the 33rd ACM International Conference on
+  Multimedia}, pages 12745--12752, 2025{\natexlab{h}}.
+
+\bibitem[Zheng et~al.(2025)Zheng, He, Luo, Zhang, Wang, Shi, and
+  Bai]{zheng2025railway}
+Xinyu Zheng, Yangfan He, Yuhao Luo, Lingfeng Zhang, Jianhui Wang, Tianyu Shi,
+  and Yun Bai.
+\newblock Railway side slope hazard detection system based on generative
+  models.
+\newblock \emph{IEEE Sensors Journal}, 2025.
+
+\bibitem[Zhou et~al.(2024)Zhou, Hong, and Wu]{zhou2024navgpt}
+Gengze Zhou, Yicong Hong, and Qi~Wu.
+\newblock Navgpt: Explicit reasoning in vision-and-language navigation with
+  large language models.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, pages 7641--7649, 2024.
+
+\bibitem[Zhou et~al.(2021)Zhou, Zhu, Zeng, Xiao, Lu, and Zhou]{zhou2021sgdqn}
+Zhiqian Zhou, Pengming Zhu, Zhiwen Zeng, Junhao Xiao, Huimin Lu, and Zongtan
+  Zhou.
+\newblock Robot navigation in a crowd by integrating deep reinforcement
+  learning and online planning.
+\newblock \emph{arXiv preprint arXiv:2102.13265}, 2021.
+
+\end{thebibliography}
