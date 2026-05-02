@@ -1,0 +1,2 @@
+{"from": "vint-foundation-model-visual-navigation", "to": "topological-map", "type": "extends", "evidence": "ViNT builds topological affordance maps from diverse navigation data for goal-conditioned navigation", "date": "2026-05-02"}
+{"from": "vint-foundation-model-visual-navigation", "to": "navigation-foundation-models-outperform-specialist-models", "type": "supports", "evidence": "Positive transfer over specialist models; zero-shot cross-embodiment generalization", "date": "2026-05-02"}
