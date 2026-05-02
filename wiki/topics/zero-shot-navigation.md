@@ -29,6 +29,7 @@ Zero-shot navigation leverages pre-trained foundation models (CLIP, GPT-4, LLaVA
 - NavGPT (Zhou et al., 2023)
 - VLFM (Yokoyama et al., 2023)
 - MapGPT (Chen et al., 2024)
+- SayCan [[say-grounding-language-robotic-affordances]] (Ahn et al., 2022) — affordance-grounded LLM planning for long-horizon robot tasks
 
 ## SOTA tracker
 
