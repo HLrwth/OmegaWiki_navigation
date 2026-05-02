@@ -6,6 +6,7 @@ maturity: emerging
 part_of: []
 key_papers:
   - navigation-world-models
+tags: []
 ---
 
 ## Overview

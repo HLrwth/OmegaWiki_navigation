@@ -1,0 +1,10 @@
+{
+  "task_id": "init-session",
+  "completed": [],
+  "failed": [],
+  "metadata": {
+    "base_branch": "main",
+    "base_commit": "16ddfc24779304408d8e84175934298bf4156d8d",
+    "stash_ref": ""
+  }
+}
