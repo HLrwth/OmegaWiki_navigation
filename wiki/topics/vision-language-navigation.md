@@ -40,6 +40,7 @@ See ingested papers for current benchmark numbers on R2R, REVERIE, and object-go
 
 ### Recent work
 
+- (2022) [[multimodal-transformer-variable-length-memory-vision]] — variable-length memory bank for VLN; +2% SR on R2R (ECCV 2022)
 - (2024) [[mc-gpt-empowering-vision-language-navigation]] — topological map + NCoT for interpretable LLM-based VLN on REVERIE and R2R
 
 ## Open problems
