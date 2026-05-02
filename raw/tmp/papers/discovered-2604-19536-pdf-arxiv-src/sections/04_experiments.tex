@@ -1,0 +1,51 @@
+\section{Experiments}\label{sec:experiments}
+
+% 为什么能提点
+\input{tables/continuity_main_results}
+
+We evaluate \methodname\ from three perspectives: simulation task performance, deployment continuity under native real-robot streaming, and ablations. Simulation results are reported on R2R and RxR \texttt{val\_unseen}. Real-robot results are measured with a shared client-side timing protocol and cover continuity, wall-clock efficiency, and whether the final stopping position falls within $2$\,m of the ground-truth goal.
+
+\subsection{Experimental Setup}
+We evaluate VLN-CE on R2R and RxR \texttt{val\_unseen} under the same streaming interface. For StreamVLN and NaVIDA \cite{Wei2025StreamVLN,Zhu2026NaVIDA}, all comparisons use the same checkpoints and deployment settings as their native runtimes. Table~\ref{tab:task_main_results} reports the standard R2R/RxR metrics \cite{Anderson2018R2R,Ku2020RxR}: navigation error (NE), oracle success (OS), success rate (SR), success weighted by path length (SPL), and normalized dynamic time warping (nDTW), which respectively measure endpoint accuracy, whether the path ever reaches the goal region, final success, success under path-efficiency weighting, and trajectory-path fidelity. For StreamVLN, both the offline and real-robot results use the stronger extra-navigation-data checkpoint.
+
+For the real-robot study, both navigators are deployed on the same Unitree G1 client-server platform in a shared scene, with Wi-Fi jitter remaining within $50$\,ms during collection. Each navigator is evaluated for $40$ runs ($8$ instructions $\times$ $5$ repetitions). Table~\ref{tab:continuity_main_results} reports episode- and round-level continuity metrics together with wall-clock episode time and whether the robot's final stopping position falls within $2$\,m of the ground-truth goal.
+
+Because the two navigators expose different native action primitives and sense-and-inference cadences, we keep each method in its intended runtime configuration. For StreamVLN \cite{Wei2025StreamVLN}, the native runtime decodes and executes a 4-action continuation per round, whereas \methodname\ releases only a short guard buffer and updates the revisable tail online; $\tau(a)$ is therefore the fixed action duration implied by the control frequency. On the real robot, considering this inference-execution timing pattern and StreamVLN's reuse of KV-cache states across multi-turn decoding, we fix the guard buffer to two actions and place those two actions in the execution buffer at each handoff. For NaVIDA, each action unit is a native controller chunk rather than a fixed-duration primitive, so \methodname\ commits the shortest prefix whose predicted execution covers the next hidden sense-and-inference budget, with $\tau(a)$ estimated from empirical controller-side durations.
+
+\subsection{Main Results}
+
+Table~\ref{tab:task_main_results} shows that \methodname\ preserves benchmark navigation quality while changing only the runtime framework. Across both StreamVLN and NaVIDA, the wrapped runtime stays close to the native checkpoint, with only small and mixed fluctuations on R2R and RxR. This pattern indicates that the gains below come from the runtime framework rather than from retraining or stronger benchmark scores.
+
+Table~\ref{tab:continuity_main_results} shows a much larger effect in real-robot streaming. Across both navigators, \methodname\ reduces waiting time by more than $70\%$, markedly reduces pause count, and shortens wall-clock episode time from $41.98$\,s to $36.71$\,s on StreamVLN and from $34.90$\,s to $28.06$\,s on NaVIDA. Meanwhile, success under the ``stop within $2$\,m of the ground-truth goal'' criterion remains comparable, indicating that the main gain comes from the runtime framework rather than from a change in endpoint capability.
+
+The per-round timing statistics support the same interpretation. With \methodname, the visible gap drops from about one second to about one tenth of a second, while the number of inference rounds increases substantially. For StreamVLN, the real-robot numbers also explain why the fixed two-action guard is the right operating point: one atomic action lasts about $1.14$\,s on average, so a two-action guard covers about $2.28$\,s of controller time, whereas the hidden inference round takes only $0.52$\,s on average. A single-action guard would leave much less slack once sensing, communication jitter, and handoff overhead are included, while a longer fixed guard would unnecessarily shrink the revisable tail and weaken online correction. In other words, more frequent refresh becomes useful only when it is hidden behind committed execution instead of being exposed as repeated blocking stalls.
+
+Figure~\ref{fig:real_world} qualitatively corroborates Table~\ref{tab:continuity_main_results}. Under the same instruction and wall-clock budget, \methodname\ maintains sustained motion and reaches the goal region, whereas the native blocking StreamVLN runtime still exhibits stop-and-go behavior and remains visibly farther from the target.
+
+\subsection{Ablation Study}
+
+\input{tables/navida_ablation_plan}
+Table~\ref{tab:navida_ablation_plan} focuses on inference rounds, waiting ratio, and pause count, with R2R \texttt{val\_unseen} SR included as a stability reference. The first comparison shows that increasing refresh frequency alone does not solve the deployment problem. Relative to the native blocking reference, \textit{Blocking w/ more rounds} nearly doubles the average inference frequency from $9.75$ to $18.50$, yet the waiting ratio rises from $30.5\%$ to $52.2\%$. By contrast, full \methodname\ runs at a similarly high inference frequency while reducing the waiting ratio to $10.3\%$ and the pause count to $1.20$. The key difference is therefore not how often the system refreshes, but whether refresh is overlapped with execution so that the updated prefix is handed off before the committed actions are exhausted.
+
+The component ablations further clarify which part of the design provides which benefit. Removing the revisable tail weakens both task stability and continuity, indicating that the hidden tail remains important after part of the continuation has already been committed. Removing real-time adaptation shows a different pattern: SR remains comparable, but the waiting ratio rises to $18.4\%$ and the pause count to $3.00$. Taken together, these results suggest that the revisable tail primarily preserves adaptability, whereas real-time adaptation primarily preserves continuity by matching the released guard budget to the latency of the next hidden refresh. This is also why the fixed StreamVLN setting keeps exactly two guard actions: it is the smallest practical committed prefix that safely exceeds the measured hidden refresh budget on the robot, whereas NaVIDA uses the same rule in wall-clock form by selecting the shortest controller chunk prefix whose predicted execution covers the next inference pass.
+
+\subsection{Discussion}
+\paragraph{Real-Robot Continuity Depends Strongly on How Runtime Latency Is Exposed}
+The main difference between the native runtime and \methodname\ is not policy quality but how sense-and-inference latency is presented to the controller. When that latency is exposed directly, the robot experiences visible stop-and-go motion; when it is hidden behind committed execution, motion becomes substantially more continuous without materially changing benchmark performance.
+
+\paragraph{Asynchronous Overlap Alone Is Not Enough}
+The ablation study shows that the gain does not come from issuing more refreshes by itself. Full \methodname\ achieves the best continuity, whereas removing either the revisable tail or real-time adaptation weakens performance. The two components also play different roles: the revisable tail contributes more to preserving task success, while real-time adaptation contributes more directly to hiding latency. Continuity therefore improves only when refresh is paired with a revisable tail and a real-time guard budget, so that new evidence can still update the tail without re-exposing the controller to a blocking stall.
+
+\paragraph{Efficiency Gains Remain Bounded By Physical Execution}
+Reducing waiting time also shortens episode time, but the effect is limited since physical execution still dominates. This bounded episode-time gain is expected from the decomposition above: \methodname\ reduces $T_{\mathrm{wait}}$ without speeding up the physical execution component $T_{\mathrm{execution}}$. This explains why the continuity gain is large while the episode-time gain is more moderate.
+
+
+\paragraph{Implication For Deployment-Oriented VLN Evaluation}
+Taken together, deployment-oriented VLN should evaluate not only endpoint success but also whether actions remain continuously available at execution time. Two systems with similar benchmark SR can produce noticeably different robot behavior if one exhibits a higher pause count. Our findings therefore support treating continuity-related timing measures as first-class deployment metrics alongside standard navigation benchmarks such as SR and SPL.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{fig/real_world.pdf}
+\caption{Real-robot deployment in the shared office scene for the instruction ``turn left until you see the green chair, walk to the green chair, and stop beside it.'' Top: native blocking StreamVLN. Bottom: \methodname\ under the same setup. \methodname\ moves more continuously and completes the task in 14\,s, while native StreamVLN remains visibly farther from the goal under the same wall-clock budget overall.}
+\label{fig:real_world}
+\end{figure}

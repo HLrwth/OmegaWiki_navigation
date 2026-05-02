@@ -1,0 +1,21 @@
+\begin{table}[t]
+\caption{NaVIDA ablation on simulation and real-robot continuity. $\bar{N}_{\mathrm{round}}$ denotes average inference rounds per episode.}
+\label{tab:navida_ablation_plan}
+\centering
+{\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}p{0.43\columnwidth}cccc@{}}
+\toprule
+Variant &  R2R SR $\uparrow$ & $\bar{N}_{\mathrm{round}}$ & $\bar{\eta}_{\mathrm{wait}} \downarrow$ & $\bar{N}_{\mathrm{pause}} \downarrow$ \\
+\midrule
+Native blocking reference &  61.4 &9.75 & 30.5\% & 9.25 \\
+Blocking w/ more rounds &  61.0 &18.50 & 52.2\% & 17.75 \\
+\midrule
+Full \methodname &  59.9 &18.25 & 10.3\% & 1.20 \\
+\methodname\ w/o revisable tail &  57.6 &16.50 & 15.6\% & 2.25 \\
+\shortstack[l]{\methodname\ w/o real-time adaptation} & 60.3 &  19.75 & 18.4\% & 3.00 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

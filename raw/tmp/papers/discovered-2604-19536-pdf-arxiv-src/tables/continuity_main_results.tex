@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\caption{Real-robot continuity and efficiency for native StreamVLN and NaVIDA versus their \methodname\ wrappers under matched robot, scene, and checkpoints. Up arrows indicate higher-is-better metrics, and down arrows indicate lower-is-better metrics.}
+\label{tab:continuity_main_results}
+\centering
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{lccccccccccc}
+\toprule
+Method & \multicolumn{7}{c}{\textit{Episode-level}} & \multicolumn{4}{c}{\textit{Per-round timing}} \\
+\cmidrule(lr){2-8}\cmidrule(lr){9-12}
+& $\bar{N}_{\mathrm{round}}$ & $\bar{T}_{\mathrm{execution}}$ & $\bar{T}_{\mathrm{wait}} \downarrow$ & $\bar{T}_{\mathrm{episode}} \downarrow$ & $\bar{\eta}_{\mathrm{wait}} \downarrow$ & $\bar{N}_{\mathrm{pause}} \downarrow$ & Stop within $2$\,m $\uparrow$ & $\bar{\ell}_{\mathrm{infer}} \downarrow$ & $\bar{\ell}_{\mathrm{gap}} \downarrow$ & $\bar{\ell}_{\mathrm{execution}}$ & $\bar{\ell}_{\mathrm{total}} \downarrow$ \\
+\midrule
+StreamVLN & 7.60 & 34.66 & 7.32 & 41.98 & 17.4\% & 6.75 & 15/40 & 0.81 & 0.96 & 4.56 & 5.52 \\
+\rowcolor{gray!15}
+StreamVLN + \methodname & 14.80 & 35.08 & 1.63 & 36.71 & 4.4\% & 0.80 & 16/40 & 0.52 & 0.11 & 2.37 & 2.48 \\
+NaVIDA & 9.75 & 24.26 & 10.64 & 34.90 & 30.5\% & 9.25 & 12/40 &  0.97 & 1.09 & 2.49 & 3.58 \\
+\rowcolor{gray!15}
+NaVIDA + \methodname & 18.25 & 25.17 & 2.89 & 28.06 & 10.3\% & 1.20 & 12/40 & 0.61 & 0.16 & 1.38 & 1.54 \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}

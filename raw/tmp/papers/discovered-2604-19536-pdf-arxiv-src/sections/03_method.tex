@@ -1,0 +1,105 @@
+\section{Method}
+
+\methodname\ mitigates stop-and-go deployment without changing the pretrained VLN policy. It replaces the serialized \emph{sense}-\emph{inference}-\emph{execution} interface with a dual-thread runtime that lets execution continue during the next sense-and-inference pass. At each round, the controller keeps executing the current guard buffer while a background inference thread refreshes a new continuation in parallel; if the refresh finishes before the guard is exhausted, handoff moves that guard into executed actions, promotes the refreshed prefix to the next guard buffer, and leaves the remaining tail revisable. Given an autoregressive navigator $\mathcal{B}$ that emits multi-step executable continuations, the runtime uses two coupled mechanisms. \emph{Guarded handoff with a revisable tail} organizes each short-horizon action state into executed actions, a guard buffer, and a revisable tail, while \emph{real-time adaptation} sizes that guard buffer against deployment latency across compatible pretrained VLM navigators. \methodname\ treats $\mathcal{B}$ as a continuation generator conditioned on the current guard buffer and defines the corresponding handoff and release rules.
+
+At inference round $t$, \emph{sense} provides the newest observation, \emph{inference} predicts the next continuation, and \emph{execution} consumes the current guard buffer on the controller. Relative to Sec.~II, the continuation $b_r$ is now written as $u_t$ and split into executed actions $e_t$, guard buffer $g_t$, and revisable tail $r_t$. Let $c_t$ denote the full conditioning context at inference round $t$ (instruction, current observation, and any model-specific history input), and let $u_t=[a_t^{(1)},\dots,a_t^{(H_t)}]$ denote the continuation predicted by $\mathcal{B}$. The runtime never exposes all of $u_t$ at once: it releases only the committed prefix needed for continuity and keeps the remaining tail revisable until the next handoff. The next refresh is therefore conditioned on the already committed guard buffer $g_t=[a_t^{(1)},\dots,a_t^{(k)}]$ rather than on the still-revisable tail. The backbone's native autoregressive factorization is unchanged; only the runtime handoff boundary exposed to the controller moves.
+
+
+
+\subsection{Guarded Handoff with a Revisable Tail}\label{subsec:dual-thread}
+\methodname\ targets compatible pretrained VLM navigators that infer multi-step action continuations autoregressively during online execution. The navigator must (i) take the latest sensed observation and the already committed guard buffer as inference inputs, and (ii) emit an ordered multi-step sequence of executable action units, where each unit may be a primitive action or a controller-accepted macro-action. Recent VLM-style VLN systems satisfy these assumptions and already use multi-step action continuations~\cite{Zhang2024NaVid,Wei2025StreamVLN,Cheng2025NaVILA,Zhang2025UniNaVid,Zhu2026NaVIDA}. The handoff rule depends only on the emitted continuation, not on backbone-specific architectural design or retraining.
+
+In streaming deployment, the instruction remains fixed throughout the episode and visual observations arrive sequentially during motion. The runtime controller maintains the following short-horizon interface state
+\begin{equation}
+q_t=[e_t \mid g_t \mid r_t],
+\end{equation}
+which decomposes the current short-horizon state into three runtime roles: executed actions, a guard buffer, and a revisable tail.
+
+Equivalently, the same continuation is viewed as already executed actions, a currently executable guard buffer, and a still-hidden revisable tail.
+
+\paragraph{Executed Actions}
+$e_t$ records the actions that have been executed in the current short-horizon state. It excludes earlier episode history and tracks only what has been consumed since the latest handoff.
+
+\paragraph{Guard Buffer}
+$g_t$ is the released guard buffer currently held by the controller. It provides the continuity budget that keeps motion ongoing while the next hidden sense-and-inference pass runs in the background.
+
+\paragraph{Revisable Tail}
+$r_t$ is the unreleased tail still held by the background inference thread. Because it has not been released to the controller, it can be replaced by a refreshed inference result from newer observations. The boundary between $g_t$ and $r_t$ separates committed actions from revisable actions.
+
+At round $t$, Thread A keeps executing the released guard buffer $g_t$ without interruption, while Thread B uses the newest sensed observation $o_{t+1}$ to refresh the continuation for the next handoff. The next handoff succeeds only if this Thread-B sense-and-inference pass finishes before the current guard buffer is exhausted. Thread B computes the refreshed continuation as
+\begin{equation}
+\hat{u}_{t+1}=\mathcal{D}_{\mathcal{B}}(o_{t+1}, g_t ; r_t),
+\end{equation}
+where $\mathcal{D}_{\mathcal{B}}$ denotes the backbone-specific continuation generator. The length $H_{t+1}$ may be fixed or round-dependent. Here $g_t$ is the committed context that must survive the handoff, whereas $r_t$ is the revisable tail and may be overwritten by the refresh. The released guard buffer $g_t$ keeps the controller in execution while the background inference thread completes the next sense-and-inference pass.
+
+At handoff, the current guard buffer is fully executed, so $e_{t+1}=g_t$ and the refreshed continuation is split into $q_{t+1}=[e_{t+1} \mid g_{t+1} \mid r_{t+1}]$. The guard buffer in round $t$ becomes executed actions in round $t+1$, the refreshed prefix becomes the next guard buffer, and the remaining tail stays revisable until the following refresh.
+
+
+
+\begin{algorithm}[t]
+\caption{Core pipeline of \methodname}
+\label{alg:handoff}
+\small
+\begin{algorithmic}[1]
+\Require $q_t=[e_t \mid g_t \mid r_t]$, $o_{t+1}$, $\tilde{\ell}_{t,\mathrm{SI}}$, $\alpha$, $\delta$, and $T_t^{\mathrm{guard}}$
+\Ensure candidate split $\hat{u}_{t+1}=[\hat{g}_{t+1}\mid \hat{r}_{t+1}]$
+\Statex \textcolor{blue!70!black}{$\triangleright$ \textbf{[Sec.~III-A] Background refresh}}
+\State Keep executing $g_t$ while running $\hat{u}_{t+1} \gets \mathcal{D}_{\mathcal{B}}(o_{t+1}, g_t ; r_t)$
+\State Measure the resulting sense-and-inference latency $\ell_{t,\mathrm{SI}}$
+\Statex \textcolor{blue!70!black}{$\triangleright$ \textbf{[Sec.~III-B] Real-time adaptation}}
+\State $\tilde{\ell}_{t+1,\mathrm{SI}} \gets (1-\alpha)\tilde{\ell}_{t,\mathrm{SI}} + \alpha \ell_{t,\mathrm{SI}}$
+\State $\psi_{t+1} \gets \tilde{\ell}_{t+1,\mathrm{SI}} + \delta$
+\State Choose $k_{t+1}^{\star} = \min \{k : T_{t+1}^{(k)} \ge \psi_{t+1}\}$
+\State Split $\hat{u}_{t+1}$ into $\hat{g}_{t+1}$ and $\hat{r}_{t+1}=\hat{u}_{t+1}^{(>k_{t+1}^{\star})}$
+\Statex \textcolor{blue!70!black}{$\triangleright$ \textbf{[Sec.~III-B] Release and backup action}}
+\State Check whether $\ell_{t,\mathrm{SI}} \le T_t^{\mathrm{guard}}$
+\State If true, release $\hat{g}_{t+1}$ and keep $\hat{r}_{t+1}$ revisable; otherwise trigger a backup action or \stopaction
+\end{algorithmic}
+\end{algorithm}
+
+
+\subsection{Real-Time Adaptation and Transferability}
+\label{subsec:adaptive-guard}
+
+
+
+\input{tables/task_main_results}
+
+The controller must retain executable actions while the next sense-and-inference pass runs in the background. Because primitive actions and macro-actions can occupy the controller for very different durations, the guard is sized in wall-clock time rather than in action counts. The scheduler therefore seeks the shortest released prefix whose predicted execution can cover the next hidden refresh.
+
+Given the refreshed continuation $\hat{u}_{t+1}$, each action unit $a$ has an estimated controller-side execution time $\tau(a)$. The predicted total execution time for the first $k$ actions in $\hat{u}_{t+1}$ is
+% For the first $k$ actions in $\hat{u}_{t+1}$, the cumulative predicted execution time is
+\begin{equation}
+T_{t+1}^{(k)} = \sum_{i=1}^{k} \tau(\hat{a}_{t+1}^{(i)}).
+\end{equation}
+If the next hidden sense-and-inference pass is expected to require a time budget $\psi_{t+1}$, the next guard is the shortest prefix whose cumulative execution time can cover that budget:
+\begin{equation}
+k_{t+1}^{\star}
+=
+\min
+\left\{
+k \in \{1,\dots,H_{t+1}\}
+\mid
+T_{t+1}^{(k)} \ge \psi_{t+1}
+\right\},
+\end{equation}
+with $k_{t+1}^{\star}=H_{t+1}$ if no shorter prefix satisfies the condition. The resulting split is $\hat{u}_{t+1}=[\hat{g}_{t+1}\mid \hat{r}_{t+1}]$, where $\hat{g}_{t+1}$ is the next guard buffer and $\hat{r}_{t+1}$ is the revisable tail. Only the shortest future prefix needed to preserve continuity is exposed, while the remaining tail stays available for correction from newer observations.
+
+Real-time adaptation comes from updating $\psi_{t+1}$ according to recent sense-and-inference latency. After round $t$, we update a running latency estimate and the next guard budget as
+\begin{equation}
+\tilde{\ell}_{t+1,\mathrm{SI}}
+=(1-\alpha)\tilde{\ell}_{t,\mathrm{SI}}+\alpha \ell_{t,\mathrm{SI}},
+\qquad
+\psi_{t+1}=\tilde{\ell}_{t+1,\mathrm{SI}}+\delta,
+\end{equation}
+where $\alpha \in (0,1]$ is the update factor and $\delta \ge 0$ is a safety margin. The exponential average follows latency drift while smoothing single-round noise.
+
+
+The adaptive scheduler sizes the round-$(t+1)$ guard buffer for the \emph{next} hidden sense-and-inference pass. For the \emph{current} round, continuity depends on whether the ongoing background inference finishes before the already released guard buffer is exhausted. Let $\ell_{t,\mathrm{SI}}$ be the latency of the current background sense-and-inference pass and let $T_t^{\mathrm{guard}}$ be the predicted execution time of the currently released guard buffer. Seamless handoff requires
+\begin{equation}
+\ell_{t,\mathrm{SI}} \le T_t^{\mathrm{guard}}.
+\end{equation}
+When the condition holds, the system releases $\hat{g}_{t+1}$ and retains $\hat{r}_{t+1}$ as the revisable tail. If the background pass misses the guard deadline but a previously validated one-step backup action still covers the overrun, the controller emits that backup action; otherwise it emits \stopaction. Continuity is therefore adjusted online rather than by a fixed offline horizon.
+
+
+The same rule transfers across compatible pretrained VLM navigators and robot platforms. The runtime estimates the next sense-and-inference latency, releases the shortest prefix as the next guard buffer whose execution time covers that delay, and keeps the remainder as the revisable tail using only continuation output and action-timing estimates. No backbone-specific retraining, architectural change, or fixed action horizon is required beyond the interface in Sec.~\ref{subsec:dual-thread}. Moving to another compatible navigator or embodiment mainly requires re-estimating $\tau(\cdot)$ and measuring the local sense-and-inference latency; the guarded-handoff and adaptive-release logic remains unchanged.

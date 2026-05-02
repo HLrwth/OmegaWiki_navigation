@@ -11,3 +11,4 @@
 ## [2026-05-02] ingest | where-did-go-wrong-failure-attribution
 ## [2026-05-02] ingest | freqcache-accelerating-embodied-vln
 ## [2026-05-02] ingest | asyncshield-edge-adapter-vla
+## [2026-05-02] ingest | livevln-breaking-stop-go-loop

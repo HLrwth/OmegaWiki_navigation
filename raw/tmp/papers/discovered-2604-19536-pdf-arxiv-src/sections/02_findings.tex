@@ -1,0 +1,57 @@
+\section{Problem Formulation}
+Blocking VLN deployment follows a serialized three-stage cycle of \emph{sense}, \emph{inference}, and \emph{execution}; real-robot measurements confirm that this interface induces stop-and-go behavior.
+
+\subsection{Temporal Analysis of Blocking Deployment}
+
+Given a language instruction $x$ and an online observation stream $\{o_r\}$, blocking deployment repeats three serialized stages in inference round $r$: \emph{sense} captures the newest observation, \emph{inference} maps it to the next action continuation, and \emph{execution} consumes the released actions on the controller. Let
+\begin{equation}
+b_r = [a_r^{(1)}, a_r^{(2)}, \dots, a_r^{(H_r)}],
+\end{equation}
+denote the continuation released after the round-$r$ sense-and-inference pass, where $H_r$ is its length and $a_r^{(i)}$ is its $i$-th action unit. If the controller has already issued or executed the first $p_r$ actions, with $p_r \in \{0,\dots,H_r\}$, then the remaining executable suffix is
+\begin{equation}
+b_r^{\mathrm{rem}} = [a_r^{(p_r+1)}, \dots, a_r^{(H_r)}].
+\end{equation}
+During the next round's sense-and-inference stage, this suffix is the controller's only executable buffer. Continuous motion requires the next continuation to arrive before the current execution buffer is exhausted; otherwise, the controller idles. Stop-and-go behavior reflects a timing mismatch between serialized sense-and-inference latency and the remaining execution budget.
+
+For each episode, the wall-clock duration is decomposed as
+\begin{equation}
+\begin{aligned}
+    T_{\mathrm{episode}} &= T_{\mathrm{execution}} + T_{\mathrm{wait}}, \\
+    \eta_{\mathrm{wait}} &= \frac{T_{\mathrm{wait}}}{T_{\mathrm{episode}}},
+\end{aligned}
+\end{equation}
+where $T_{\mathrm{execution}}$ is the cumulative \emph{execution} time and $T_{\mathrm{wait}}$ is the exposed \emph{sense} and \emph{inference} time during which no executable action is available. Each round is timestamped on the robot client at five events: sending the newest sensed observation $(t_{\mathrm{send}})$, receiving the server response $(t_{\mathrm{recv}})$, exhausting the current execution queue $(t_{\mathrm{empty}})$, issuing the first action from the refreshed queue $(t_{\mathrm{issue}})$, and finishing that control step $(t_{\mathrm{done}})$. These timestamps define the continuity metrics: inference latency $\ell_{\mathrm{infer}} = t_{\mathrm{recv}} - t_{\mathrm{send}}$, visible gap $\ell_{\mathrm{gap}} = t_{\mathrm{issue}} - t_{\mathrm{empty}}$, first resumed execution-step duration $\ell_{\mathrm{execution}} = t_{\mathrm{done}} - t_{\mathrm{issue}}$, and interrupted-round duration $\ell_{\mathrm{total}} = t_{\mathrm{done}} - t_{\mathrm{empty}} = \ell_{\mathrm{gap}} + \ell_{\mathrm{execution}}$. 
+% The gap ratio within an interrupted round is given by
+% \begin{equation}
+% \rho_{\mathrm{gap}} = \frac{\ell_{\mathrm{gap}}}{\ell_{\mathrm{total}}}.
+% \end{equation}
+$N_{\mathrm{pause}}$ counts rounds with $\ell_{\mathrm{gap}} > 0.5\,\mathrm{s}$. Applying these definitions to the diagnostic study reveals a $30.5\%$ waiting ratio and frequent stop-and-go interruptions.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\columnwidth]{fig/livenav_snapshot.pdf}
+\caption{Native blocking NaVIDA diagnosis on Unitree G1. 
+% Exposed waiting occupies $30.5\%$ of wall-clock time, $94.9\%$ of reasoning rounds remain stop-and-go.
+The waiting ratio reaches $30.5\%$, while $94.9\%$ of inference rounds exhibit stop-and-go behavior.
+}
+\label{fig:findings_snapshot}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.88\textwidth]{fig/livenav_overview.pdf}
+\caption{Overview of \methodname\ when the next update arrives before the current guard buffer is exhausted. The short-horizon action state contains executed actions, a guard buffer, and a revisable tail. Thread A keeps the current guard buffer in \emph{execution}, while Thread B uses the newest sensed observation to run \emph{inference} for the next continuation. At handoff, the current guard buffer becomes executed actions, the refreshed prefix becomes the next guard buffer, and the trailing tail remains revisable for correction after the next observation arrives.}
+\label{fig:framework}
+\end{figure*}
+
+\subsection{Real-Robot Diagnostic Study}
+The diagnostic study uses a controlled NaVIDA deployment on a Unitree G1 robot with a front-facing Intel RealSense D455f camera and monocular RGB input. The robot performs \emph{sense} and low-level \emph{execution}, while a remote server with an NVIDIA RTX 5090 GPU performs high-level \emph{inference} and returns the next action continuation through the motion-control API. Episode-level waiting and per-round discontinuity are measured on this system.
+
+\paragraph{Episode-Level Evidence}
+Average waiting is $10.64$\,s per episode, corresponding to a $30.5\%$ waiting ratio. The controller experiences $9.25$ pauses over $9.75$ inference rounds on average, so $94.9\%$ of rounds are stop-and-go. Native blocking NaVIDA spends nearly one third of a typical episode in waiting time instead of continuous execution.
+
+\paragraph{Per-Round Discontinuity Evidence}
+After the current queue is exhausted, the controller waits $1.09$\,s on average before motion resumes. This visible gap is close to the $0.97$\,s inference round trip, so most of the sense-and-inference pass remains visible to the robot. Once the refreshed action arrives, the first resumed execution step lasts $2.49$\,s on average. Native blocking deployment therefore produces frequent, roughly one-second stalls. StreamVLN exhibits the same qualitative pattern under the same deployment protocol (Table~\ref{tab:continuity_main_results}).
+
+
+These results motivate a dual-thread runtime that overlaps sense and inference with execution while preserving a short-horizon action state composed of executed actions, a guard buffer, and a revisable tail for online revision.
