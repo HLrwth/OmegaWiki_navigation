@@ -1,0 +1,112 @@
+================================================================================
+                    YOUR VLN READING JOURNEY: At a Glance
+================================================================================
+
+PHASE 1: FOUNDATION (Days 1-2, 5.5 hours)
+══════════════════════════════════════════════════════════════════════════════
+Goal: Understand the field's anchors, current frontier, and key concepts
+Papers: 22 (Importance 4-5)
+
+  2 Seminal Works (read very carefully — 20 mins each)
+    ✓ ViNT: Foundation Model for Visual Navigation (2023)
+    ✓ Do As I Can, Not As I Say (2022)
+
+  20 Influential Works (read thoroughly — 15 mins each)
+    - Foundation Models: NavFoM, GNM, VLingNav, Navigation World Models
+    - Scene Graphs: ConceptGraphs, HOV-SG, SG-Nav
+    - LLM Reasoning: NavGPT, NavGPT-2, SayPlan
+    - Classic Papers: LM-Nav, Think Global Act Local, HAMT, ObjNav-SE
+
+By end of Phase 1, you'll understand:
+  • What are foundation models? (ViNT, GNM, NavFoM)
+  • What are scene graphs and why they matter? (ConceptGraphs, HOV-SG)
+  • How do LLMs help navigation? (NavGPT, SayPlan)
+  • What's the current state-of-the-art?
+
+──────────────────────────────────────────────────────────────────────────────
+PHASE 2: DEEP DIVES BY TOPIC (Days 3-8, 13.5 hours)
+══════════════════════════════════════════════════════════════════════════════
+Goal: Understand each research direction in depth
+Papers: 54 (Importance 3)
+
+  ┌─ Topic A: Foundation Models & Cross-Embodiment (6 papers, 1.5 hrs)
+  │   → How do FMs differ? What about adaptation? Multi-embodiment?
+  │
+  ├─ Topic B: Scene Graphs & Memory (8 papers, 2 hrs)
+  │   → Static vs dynamic vs hierarchical. Trade-offs? Real environments?
+  │
+  ├─ Topic C: LLM-Based Reasoning (9 papers, 2.25 hrs)
+  │   → How do LLMs help? Reasoning? Planning? Memory?
+  │
+  ├─ Topic D: Zero-Shot Navigation (8 papers, 2 hrs)
+  │   → What makes zero-shot work? How different from FMs?
+  │
+  ├─ Topic E: Long-Horizon Navigation (6 papers, 1.5 hrs)
+  │   → Memory mechanisms? Planning? Multi-step?
+  │
+  ├─ Topic F: Multi-Robot Navigation (4 papers, 1 hr)
+  │   → New challenges with multiple robots? How to share state?
+  │
+  ├─ Topic G: Robustness & Failure Analysis (4 papers, 1 hr)
+  │   → Detect and recover from failures? Robustness state?
+  │
+  └─ Topic H: Manipulation & Task Planning (7 papers, 1.75 hrs)
+      → Navigation + manipulation connection? SG role?
+
+By end of Phase 2, you'll know:
+  • What works for each problem
+  • Which approaches are converging
+  • What's still diverging (unsolved)
+  • Where your research fits
+
+──────────────────────────────────────────────────────────────────────────────
+PHASE 3: SPECIALIZED & EMERGING (Days 9-15, 5.8 hours)
+══════════════════════════════════════════════════════════════════════════════
+Goal: Understand specialized domains and future directions
+Papers: 35 (Importance 1-2 + remaining Importance 3)
+
+  ┌─ Topic I: Aerial/Embodiment-Specific (8 papers, 2 hrs)
+  │   → Drones? Autonomous driving? Differences from ground robots?
+  │
+  ├─ Topic J: Benchmarks & Evaluation (15 papers, 3.75 hrs)
+  │   → How are systems evaluated? What benchmarks matter?
+  │
+  └─ Topic K: Emerging & Niche Areas (12 papers, 3 hrs)
+      → Social navigation? Real-world deployment? Edge computing?
+
+By end of Phase 3, you'll have:
+  • Complete map of the field
+  • Understanding of specialized domains
+  • Knowledge of evaluation landscape
+  • Clear picture of future directions
+
+================================================================================
+TOTAL INVESTMENT
+═══════════════════════════════════════════════════════════════════════════════
+
+  111 papers
+  25-30 hours (skim pace)
+  1.5-2 months (2-3 papers/day)
+
+  Phase 1: 22 papers  → 5.5 hours  (2 days)
+  Phase 2: 54 papers  → 13.5 hours (6 days)
+  Phase 3: 35 papers  → 5.8 hours  (7 days)
+
+Expected outputs:
+  ✓ Can explain VLN field to someone else
+  ✓ Know where your research fits
+  ✓ Can spot combinations others haven't tried
+  ✓ Ready to start deep research work
+
+================================================================================
+QUICK START
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Read wiki/ideas/complete-reading-plan.md (this file explains everything)
+2. Full annotated list: wiki/outputs/complete-reading-guide.txt
+3. Start Phase 1: Open the papers listed, aim for 2/day
+4. Track: Create a simple log as you read
+
+Don't start research until after Phase 2. Phase 1-2 = deep domain knowledge.
+
+================================================================================
