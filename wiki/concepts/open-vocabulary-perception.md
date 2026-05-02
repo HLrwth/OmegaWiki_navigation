@@ -3,7 +3,8 @@ title: "Open-Vocabulary Perception"
 aliases: ["open-vocabulary object detection", "open-world perception"]
 tags: [VLM, CLIP, zero-shot, perception, embodied-ai]
 maturity: active
-key_papers: []
+key_papers:
+  - conceptgraphs-open-vocabulary-3d-scene-graphs
 first_introduced: "CLIP (Radford et al., 2021)"
 date_updated: 2026-04-25
 related_concepts:
