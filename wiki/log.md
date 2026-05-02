@@ -23,3 +23,4 @@
 ## [2026-05-02] ingest | drive-nav-directional-reasoning
 ## [2026-05-02] ingest | language-conditioned-world-modeling
 ## [2026-05-02] ingest | omnivln-omnidirectional-3d-perception
+## [2026-05-02] ingest | agentvln-agentic-vln
