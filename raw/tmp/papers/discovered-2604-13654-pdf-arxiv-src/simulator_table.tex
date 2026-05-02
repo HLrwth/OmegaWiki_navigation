@@ -1,0 +1,22 @@
+
+\begin{table*}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccl}
+\toprule
+\textbf{Platform} & \textbf{Rendering Engine} & \textbf{Physics} & \textbf{ROS} & \textbf{Multi-Engine} & \textbf{3DGS} & \textbf{Primary Use in UAV-VLN} \\
+\midrule
+AirSim \cite{autonomous_uav_navigation2022} & Unreal Engine 4 & Fast Physics & \checkmark & \ding{55} & \ding{55} & High-fidelity visual training; AerialVLN testbed \\
+Gazebo + ROS \cite{spar2025} & OGRE / SDF & ODE / Bullet & \checkmark & \ding{55} & \ding{55} & Digital twins; physics-accurate robotics integration \\
+CARLA \cite{logisticsvln2025} & Unreal Engine 4 & PhysX & \checkmark & \ding{55} & \ding{55} & Urban driving scenes; logistics VLN \\
+Unity ML-Agents \cite{morphonavi2025} & Unity HDRP & PhysX & \checkmark & \ding{55} & \ding{55} & Morphing vehicle simulation; indoor scenes \\
+AerialVLN Sim \cite{aerialvln2023} & Unreal Engine 4 & AirSim & \ding{55} & \ding{55} & \ding{55} & First dedicated city-scale UAV-VLN benchmark \\
+OpenFly \cite{openfly2025} & UE + GTA V + Google Earth & Mixed & \ding{55} & \checkmark & \checkmark & Large-scale diverse data generation (100K trajectories) \\
+NVIDIA Isaac Sim \cite{raven2025} & RTX (Omniverse) & PhysX 5 & \checkmark & \ding{55} & \ding{55} & Photorealistic rendering; parallelized RL training \\
+3DGS Environments \cite{grad_nav2025} & 3D Gaussian Splatting & Differentiable & \ding{55} & \ding{55} & \checkmark & End-to-end differentiable sim-to-real transfer \\
+CARLA-Air \cite{zeng2026carla} & Unreal Engine 4 & PhysX + AirSim & \checkmark & \checkmark & \ding{55} & Unified air-ground embodied sim; dual native API; 18 synced sensor streams \\
+\bottomrule
+\end{tabular}}
+\caption{Comparison of high-fidelity simulation platforms used in UAV-VLN research. Platforms are categorized by their rendering engine, physics fidelity, and primary contribution to the field. 3DGS = 3D Gaussian Splatting; UE = Unreal Engine; ROS = Robot Operating System. CARLA-Air uniquely integrates CARLA and AirSim within a single UE4 process, providing both ground and aerial native APIs with shared physics tick and rendering pipeline.}
+\label{tab:simulators}
+\end{table*}

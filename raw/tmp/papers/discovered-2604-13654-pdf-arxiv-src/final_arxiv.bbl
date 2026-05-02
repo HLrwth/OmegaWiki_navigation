@@ -1,0 +1,2122 @@
+\begin{thebibliography}{100}
+
+\bibitem{embodied_ai2024T}
+T.~Feng et~al.
+\newblock Embodied {AI}: From {LLMs} to world models.
+\newblock {\em IEEE Circuits and Systems Magazine}, 2025.
+
+\bibitem{large_model_embodied_ai2025}
+W.~Liang et~al.
+\newblock Large model empowered embodied ai: A survey on decision-making and
+  embodied learning.
+\newblock {\em arXiv preprint arXiv:2508.10399}, 2025.
+
+\bibitem{embodied_ai2024Y2024}
+Y.~Liu et~al.
+\newblock Aligning cyber space with physical world: A comprehensive survey on
+  embodied {AI}.
+\newblock {\em arXiv preprint arXiv:2407.06886}, 2024.
+
+\bibitem{large_language_models2025K2025}
+K.~Choutri et~al.
+\newblock Leveraging large language models for real-time uav control.
+\newblock {\em Electronics}, 14(21):4312, 2025.
+
+\bibitem{human_drone2025}
+S.~A. Salunkhe et~al.
+\newblock Intuitive human-drone collaborative navigation in unknown
+  environments through mixed reality.
+\newblock In {\em 2025 International Conference on Unmanned Aircraft Systems
+  (ICUAS)}, 2025.
+
+\bibitem{companion_uavs2020}
+C.~F. Liew and T.~Yairi.
+\newblock Companion unmanned aerial vehicles: A survey.
+\newblock {\em arXiv preprint arXiv:2001.04637}, 2020.
+
+\bibitem{air_ground_robots2025}
+Y.~Zhang et~al.
+\newblock Air-ground collaborative robots for fire and rescue missions: Towards
+  mapping and navigation perspective.
+\newblock {\em arXiv preprint arXiv:2412.20699}, 2024.
+
+\bibitem{flightgpt2024}
+H.~Cai et~al.
+\newblock {F}light{GPT}: Towards generalizable and interpretable {UAV}
+  vision-and-{L}anguage {N}avigation with vision-{L}anguage {M}odels.
+\newblock In {\em Proceedings of the 2025 Conference on Empirical Methods in
+  Natural Language Processing}, pp. 6659--6676, Suzhou, China, november 2025.
+  Association for Computational Linguistics.
+
+\bibitem{navigation_gps2026}
+L.~Feng.
+\newblock Invited speaker 1: Navigation without {GPS} for unmanned aerial
+  vehicles.
+\newblock In {\em 2019 International Conference on Computer and Drone
+  Applications (IConDA)}, pp.~1, 2019.
+
+\bibitem{wildfire_detection2025}
+L.~Seidel et~al.
+\newblock Advancing early wildfire detection: Integration of vision language
+  models with unmanned aerial vehicle remote sensing for enhanced situational
+  awareness.
+\newblock {\em Drones}, 9(5):347, 2025.
+
+\bibitem{waypoint_planning2026}
+E.~Salahat et~al.
+\newblock Waypoint planning for autonomous aerial inspection of large-scale
+  solar farms.
+\newblock In {\em IECON 2019 - 45th Annual Conference of the IEEE Industrial
+  Electronics Society}, pp. 763--769, 2019.
+
+\bibitem{lightweight_drone2024}
+Z.~Zhou et~al.
+\newblock A lightweight drone vision system for autonomous inspection with
+  real-time processing.
+\newblock {\em Drones}, 10(2):126, 2026.
+
+\bibitem{logisticsvln2025}
+X.~Zhang et~al.
+\newblock Logisticsvln: Vision-language navigation for low-altitude terminal
+  delivery based on agentic uavs.
+\newblock In {\em 2025 IEEE 28th International Conference on Intelligent
+  Transportation Systems (ITSC)}, 2025.
+
+\bibitem{semantic_segmentation2024}
+D.~H. Lee et~al.
+\newblock A review on recent deep learning-based semantic segmentation for
+  urban greenness measurement.
+\newblock {\em Sensors}, 24(7):2245, 2024.
+
+\bibitem{uav_agentic2025}
+R.~Sapkota et~al.
+\newblock Uavs meet agentic ai: A multidomain survey of autonomous aerial
+  intelligence and agentic uavs.
+\newblock {\em arXiv preprint arXiv:2506.08045}, 2025.
+
+\bibitem{spatial_assisted2024}
+L.~Morando and G.~Loianno.
+\newblock Spatial assisted human-drone collaborative navigation and interaction
+  through immersive mixed reality.
+\newblock In {\em 2024 IEEE International Conference on Robotics and Automation
+  (ICRA)}, 2024.
+
+\bibitem{spatial_intelligence2025}
+J.~Feng et~al.
+\newblock A survey of large language model-powered spatial intelligence across
+  scales: Advances in embodied agents, smart cities, and earth science.
+\newblock {\em arXiv preprint arXiv:2504.09848}, 2025.
+
+\bibitem{vision_language_navigation2024}
+Y.~Zhang et~al.
+\newblock Vision-and-language navigation today and tomorrow: A survey in the
+  era of foundation models.
+\newblock {\em Transactions on Machine Learning Research}, 2024.
+\newblock Survey Certification.
+
+\bibitem{foundation_models2023}
+R.~Firoozi et~al.
+\newblock Foundation models in robotics: Applications, challenges, and the
+  future.
+\newblock {\em The International Journal of Robotics Research}, 44(5):701--739,
+  2024.
+
+\bibitem{embodied_multimodal2025}
+S.~Chen et~al.
+\newblock Exploring embodied multimodal large models: Development, datasets,
+  and future directions.
+\newblock {\em Information Fusion}, 122:103198, 2025.
+
+\bibitem{pure_vla2025}
+D.~Zhang et~al.
+\newblock Pure vision language action (vla) models: A comprehensive survey.
+\newblock {\em arXiv preprint arXiv:2509.19012}, 2025.
+
+\bibitem{vision_language_action_models}
+R.~Sapkota et~al.
+\newblock Vision-language-action (vla) models: Concepts, progress, applications
+  and challenges.
+\newblock {\em arXiv preprint arXiv:2505.04769}, 2025.
+
+\bibitem{embodied_navigation_foundation_model2024}
+J.~Zhang et~al.
+\newblock {E}mbodied {N}avigation {F}oundation {M}odel.
+\newblock {\em arXiv preprint arXiv:2509.12129}, 2025.
+
+\bibitem{pi0_2024}
+K.~Black et~al.
+\newblock $\pi_0$: A vision-language-action flow model for general robot
+  control.
+\newblock {\em arXiv preprint arXiv:2410.24164}, 2024.
+
+\bibitem{groot_n1_2025}
+J.~Bjorck et~al.
+\newblock {GR00T N1}: An open foundation model for generalist humanoid robots.
+\newblock {\em arXiv preprint arXiv:2503.14734}, 2025.
+
+\bibitem{cosmos_reason1_2025}
+NVIDIA.
+\newblock {Cosmos-Reason1}: From physical common sense to embodied reasoning.
+\newblock {\em arXiv preprint arXiv:2503.15558}, 2025.
+
+\bibitem{vision_language_navigation2018}
+P.~Anderson et~al.
+\newblock Vision-and-language navigation: Interpreting visually-grounded
+  navigation instructions in real environments.
+\newblock In {\em Proceedings of the IEEE Conference on Computer Vision and
+  Pattern Recognition}, pp. 3674--3683, 2018.
+
+\bibitem{vision_language_navigation2021}
+W.~Wu et~al.
+\newblock Vision-language navigation: a survey and taxonomy.
+\newblock {\em Neural Computing and Applications}, 36(7):3291--3316, 2024.
+
+\bibitem{aerialvln2023}
+S.~Liu et~al.
+\newblock Aerialvln: Vision-and-language navigation for uavs.
+\newblock In {\em Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV)}, pp. 15384--15394, 2023.
+
+\bibitem{openfly2024}
+Y.~Gao et~al.
+\newblock Openfly: A versatile toolchain and large-scale benchmark for aerial
+  vision-language navigation.
+\newblock In {\em International Conference on Learning Representations}, 2026.
+
+\bibitem{aeroduo2025}
+R.~Wu et~al.
+\newblock Aeroduo: Aerial duo for uav-based vision and language navigation.
+\newblock In {\em Proceedings of the 33rd ACM International Conference on
+  Multimedia}, 2025.
+
+\bibitem{citynavagent2025}
+W.~Zhang et~al.
+\newblock {C}ity{N}av{A}gent: {A}erial {V}ision-and-{L}anguage {N}avigation
+  with {H}ierarchical {S}emantic {P}lanning and {G}lobal {M}emory.
+\newblock In {\em Proceedings of the 63rd Annual Meeting of the Association for
+  Computational Linguistics (Volume 1: Long Papers)}, pp. 31292--31309, Vienna,
+  Austria, jul 2025. Association for Computational Linguistics.
+
+\bibitem{citynav2025}
+J.~Lee et~al.
+\newblock Citynav: A large-scale dataset for real-world aerial navigation.
+\newblock In {\em Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV)}, pp. 5912--5922, October 2025.
+
+\bibitem{robotic_navigation2025}
+L.~H.~K. Wong et~al.
+\newblock A survey of robotic navigation and manipulation with physics
+  simulators in the era of embodied ai.
+\newblock {\em arXiv preprint arXiv:2505.01458}, 2025.
+
+\bibitem{openfly2025}
+Y.~Gao et~al.
+\newblock Openfly: A comprehensive platform for aerial vision-language
+  navigation.
+\newblock In {\em International Conference on Learning Representations}, 2026.
+
+\bibitem{indooruav2025}
+X.~Liu et~al.
+\newblock Indooruav: Benchmarking vision-language uav navigation in continuous
+  indoor environments.
+\newblock In {\em Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~40, pp. 23864--23872, 2026.
+
+\bibitem{uavs_llms2025}
+Y.~Tian et~al.
+\newblock {UAVs Meet LLMs: Overviews and Perspectives Toward Agentic
+  Low-Altitude Mobility}.
+\newblock {\em Information Fusion}, 122:103158, 2025.
+
+\bibitem{large_language_models2024}
+S.~Javaid et~al.
+\newblock Large language models for uavs: Current state and pathways to the
+  future.
+\newblock {\em arXiv preprint arXiv:2405.01745}, 2024.
+
+\bibitem{agrivln2024}
+X.~Zhao et~al.
+\newblock Agrivln: Vision-and-language navigation for agricultural robots.
+\newblock {\em arXiv preprint arXiv:2508.07406}, 2025.
+
+\bibitem{urban_monitoring2025}
+A.~Torneiro et~al.
+\newblock Towards general urban monitoring with vision-language models: A
+  review, evaluation, and a research agenda.
+\newblock {\em arXiv preprint arXiv:2510.12400}, 2025.
+
+\bibitem{uavs_avionics2024}
+K.~Osmani and D.~Schulz.
+\newblock Comprehensive investigation of unmanned aerial vehicles (uavs): An
+  in-depth analysis of avionics systems.
+\newblock {\em Sensors}, 24(10):3064, 2024.
+
+\bibitem{foundation_models_survey}
+A.~Xiao et~al.
+\newblock Foundation models for remote sensing and earth observation: A survey.
+\newblock {\em IEEE Geoscience and Remote Sensing Magazine}, 2024.
+
+\bibitem{vision_language_modeling2025}
+X.~Weng et~al.
+\newblock Vision-language modeling meets remote sensing: Models, datasets and
+  perspectives.
+\newblock {\em IEEE Geoscience and Remote Sensing Magazine}, 2025.
+
+\bibitem{uav_swarm2024}
+Y.~Bu et~al.
+\newblock Advancement challenges in uav swarm formation control: A
+  comprehensive review.
+\newblock {\em Drones}, 8(7):320, 2024.
+
+\bibitem{intelligent_optimization2025}
+L.~Zhai et~al.
+\newblock Intelligent optimization algorithms for multi-uav path planning: A
+  comprehensive review.
+\newblock {\em IEEE Access}, 13:1--1, 2025.
+
+\bibitem{multi_uav_systems}
+W.~Y.~H. Adoni et~al.
+\newblock Investigation of autonomous multi-uav systems for target detection in
+  distributed environment: Current developments and open challenges.
+\newblock {\em Drones}, 7(4):263, 2023.
+
+\bibitem{safe_uav2025}
+Y.~Gong et~al.
+\newblock Safe and economical uav trajectory planning in low-altitude airspace:
+  A hybrid drl-llm approach with compliance awareness.
+\newblock {\em arXiv preprint arXiv:2506.08532}, 2025.
+
+\bibitem{on_device_learning2024}
+E.~Cereda et~al.
+\newblock On-device self-supervised learning of visual perception tasks aboard
+  hardware-limited nano-quadrotors.
+\newblock {\em arXiv preprint arXiv:2403.04071}, 2024.
+
+\bibitem{vision_based2024}
+J.~Wang et~al.
+\newblock Vision-based deep reinforcement learning of unmanned aerial vehicle
+  (uav) autonomous navigation using privileged information.
+\newblock {\em Drones}, 8(12):782, 2024.
+
+\bibitem{autonomous_navigation2025}
+M.~Sartori et~al.
+\newblock {AI} and vision based autonomous navigation of nano-drones in
+  partially-known environments.
+\newblock In {\em 2025 21st International Conference on Distributed Computing
+  in Smart Systems and the Internet of Things (DCOSS-IoT)}, 2025.
+
+\bibitem{llm_enhanced_path2025}
+P.~Doma et~al.
+\newblock {LLM-Enhanced Path Planning: Safe and Efficient Autonomous Navigation
+  with Instructional Inputs}.
+\newblock {\em arXiv preprint arXiv:2412.02655}, 2024.
+
+\bibitem{scalable_cooperative2023}
+F.~Frattolillo et~al.
+\newblock Scalable and cooperative deep reinforcement learning approaches for
+  multi-uav systems: A systematic review.
+\newblock {\em Drones}, 7(4):236, 2023.
+
+\bibitem{multi_agent_drl_uav}
+K.~I. Qureshi et~al.
+\newblock Multi-agent drl for air-to-ground communication planning in
+  uav-enabled iot networks.
+\newblock {\em Sensors}, 24(20):6535, 2024.
+
+\bibitem{memory_based_deep2018}
+A.~Singla et~al.
+\newblock Memory-based deep reinforcement learning for obstacle avoidance in
+  {UAV} with limited environment knowledge.
+\newblock {\em {IEEE} Transactions on Intelligent Transportation Systems},
+  22(1):107--118, 2021.
+
+\bibitem{aerial_vision_dialog2024}
+Y.~Fan et~al.
+\newblock Aerial vision-and-dialog navigation.
+\newblock In {\em Findings of the Association for Computational Linguistics:
+  ACL 2023}, pp. 3043--3061, Toronto, Canada, July 2023. Association for
+  Computational Linguistics.
+
+\bibitem{vision_language2024}
+H.~Hong et~al.
+\newblock Why only text: Empowering vision-and-language navigation with
+  multi-modal prompts.
+\newblock In {\em Proceedings of the Thirty-Third International Joint
+  Conference on Artificial Intelligence, {IJCAI-24}}, pp. 839--847, 8 2024.
+
+\bibitem{reasongrounder2025}
+Z.~Liu et~al.
+\newblock {ReasonGrounder: LVLM-Guided Hierarchical Feature Splatting for
+  Open-Vocabulary 3D Visual Grounding and Reasoning}.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, 2025.
+
+\bibitem{visual_language_maps2023}
+C.~Huang et~al.
+\newblock Visual language maps for robot navigation.
+\newblock In {\em 2023 IEEE International Conference on Robotics and Automation
+  (ICRA)}, pp. 9947--9954, 2023.
+
+\bibitem{semantic_octree_mapping}
+X.~Liang et~al.
+\newblock Real-time semantic octree mapping under aerial-ground cooperative
+  system.
+\newblock {\em Intelligent Service Robotics}, 18(3):567--578, 2025.
+
+\bibitem{dagger_diffusion2021}
+H.~Shi et~al.
+\newblock {DA}gger {D}iffusion {N}avigation: {DA}gger {B}oosted {D}iffusion
+  {P}olicy for {V}ision-{L}anguage {N}avigation.
+\newblock {\em arXiv preprint arXiv:2508.09444}, 2025.
+
+\bibitem{model_free_uav2024}
+H.~Wu et~al.
+\newblock Model-free uav navigation in unknown complex environments using
+  vision-based reinforcement learning.
+\newblock {\em Drones}, 9(8):566, 2025.
+
+\bibitem{uav_flow2025}
+X.~Wang et~al.
+\newblock {UAV-Flow Colosseo: A Real-World Benchmark for Flying-on-a-Word UAV
+  Imitation Learning}.
+\newblock In {\em Thirty-ninth Conference on Neural Information Processing
+  Systems Datasets and Benchmarks Track}, 2025.
+
+\bibitem{long_horizon_vln2025}
+X.~Song et~al.
+\newblock Towards long-horizon vision-language navigation: Platform, benchmark
+  and method.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, pp. 12078--12088, 2025.
+
+\bibitem{uav_vln2025}
+P.~Saxena et~al.
+\newblock {UAV-VLN}: End-to-end vision language guided navigation for {UAVs}.
+\newblock In {\em 2025 European Conference on Mobile Robots (ECMR)}, pp. 1--6,
+  2025.
+
+\bibitem{waypoint_models2021}
+J.~Krantz et~al.
+\newblock Waypoint models for instruction-guided navigation in continuous
+  environments.
+\newblock In {\em Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV)}, pp. 15162--15171, 2021.
+
+\bibitem{uav_vla2025}
+O.~Sautenkov et~al.
+\newblock {UAV-VLA}: Vision-language-action system for large scale aerial
+  mission generation.
+\newblock {\em arXiv preprint arXiv:2501.05014}, 2025.
+
+\bibitem{reprohrl2023}
+T.~Manjunath et~al.
+\newblock Reprohrl: Towards multi-goal navigation in the real world using
+  hierarchical agents.
+\newblock In {\em AAAI Conference on Artificial Intelligence, RL Ready for
+  Production Workshop}, 2023.
+
+\bibitem{path_planning_algorithm}
+F.~Zhao et~al.
+\newblock Autonomous localized path planning algorithm for {UAVs} based on
+  {TD3} strategy.
+\newblock {\em Scientific Reports}, 14(1):763, 2024.
+
+\bibitem{multi_uav_cooperative_path2024}
+L.~Jiang et~al.
+\newblock {Improving multi-UAV cooperative path-finding through multiagent
+  experience learning}.
+\newblock {\em Applied Intelligence}, 54:11103--11119, 2024.
+
+\bibitem{prompt_informed_reinforcement2025}
+V.~Margapuri.
+\newblock Prompt informed reinforcement learning for visual coverage path
+  planning.
+\newblock {\em arXiv preprint arXiv:2507.10284}, 2025.
+
+\bibitem{asma2026}
+S.~Sanyal and K.~Roy.
+\newblock Asma: An adaptive safety margin algorithm for vision-language drone
+  navigation via scene-aware control barrier functions.
+\newblock {\em IEEE Robotics and Automation Letters}, 10(8):7536--7543, 2025.
+
+\bibitem{human_centric_uav2024}
+M.~Ramezani and J.~L. Sanchez-Lopez.
+\newblock {Human-Centric Aware UAV Trajectory Planning in Search and Rescue
+  Missions Employing Multi-Objective Reinforcement Learning with AHP and
+  Similarity-Based Experience Replay}.
+\newblock {\em arXiv preprint arXiv:2402.18487}, 2024.
+
+\bibitem{uav_path2023}
+C.~Wang et~al.
+\newblock Uav path planning in multi-task environments with risks through
+  natural language understanding.
+\newblock {\em Drones}, 7(3):147, 2023.
+
+\bibitem{gps_denied_ibvs2025}
+X.~Wang et~al.
+\newblock {GPS} denied {IBVS}-based navigation and collision avoidance of {UAV}
+  using a low-cost {RGB} camera.
+\newblock {\em arXiv preprint arXiv:2509.17435}, 2025.
+
+\bibitem{drone_obstacle_avoidance}
+Z.~Xue and T.~Gonsalves.
+\newblock Vision based drone obstacle avoidance by deep reinforcement learning.
+\newblock {\em AI}, 2(3):366--380, 2021.
+
+\bibitem{history_aware2023}
+S.~Chen et~al.
+\newblock History aware multimodal transformer for vision-and-language
+  navigation.
+\newblock In {\em Advances in Neural Information Processing Systems}, 2021.
+
+\bibitem{geonav2025}
+H.~Xu et~al.
+\newblock {GeoNav: Empowering MLLMs with dual-scale geospatial reasoning for
+  language-goal aerial navigation}.
+\newblock {\em Pattern Recognition}, 177:113365, 2026.
+
+\bibitem{target_grounded2023}
+Y.~Su et~al.
+\newblock Target-grounded graph-aware transformer for aerial vision-and-dialog
+  navigation.
+\newblock {\em arXiv preprint arXiv:2308.11561}, 2023.
+
+\bibitem{trivla2025}
+Z.~Liu et~al.
+\newblock Trivla: A triple-system-based unified vision-language-action model
+  with episodic world modeling for general robot control.
+\newblock {\em arXiv preprint arXiv:2507.01424}, 2025.
+
+\bibitem{skyvln2025}
+T.~Li et~al.
+\newblock Skyvln: Vision-and-language navigation and nmpc control for uavs in
+  urban environments.
+\newblock In {\em 2025 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems (IROS)}, pp. 17199--17206, 2025.
+
+\bibitem{lm_nav2022}
+D.~Shah et~al.
+\newblock {LM-Nav: Robotic Navigation with Large Pre-Trained Models of
+  Language, Vision, and Action}.
+\newblock In {\em Proceedings of The 6th Conference on Robot Learning}, volume
+  205 of {\em Proceedings of Machine Learning Research}, pp. 492--504. PMLR,
+  2023.
+
+\bibitem{openvla2024}
+M.~J. Kim et~al.
+\newblock Openvla: An open-source vision-language-action model.
+\newblock {\em arXiv preprint arXiv:2406.09246}, 2024.
+
+\bibitem{nwm2025}
+A.~Bar et~al.
+\newblock Navigation world models.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, 2025.
+
+\bibitem{grad_nav2025}
+Q.~Chen et~al.
+\newblock Grad-nav++: Vision-language model enabled visual drone navigation
+  with gaussian radiance fields and differentiable dynamics.
+\newblock {\em arXiv preprint arXiv:2506.14009}, 2025.
+
+\bibitem{racevla2025}
+V.~Serpiva et~al.
+\newblock Racevla: Vla-based racing drone navigation with human-like behaviour.
+\newblock {\em arXiv preprint arXiv:2503.02572}, 2025.
+
+\bibitem{trackvla2025}
+S.~Wang et~al.
+\newblock Trackvla: Embodied visual tracking in the wild.
+\newblock {\em arXiv preprint arXiv:2505.23189}, 2025.
+
+\bibitem{navila2025}
+A.-C. Cheng et~al.
+\newblock Navila: Legged robot vision-language-action model for navigation.
+\newblock {\em arXiv preprint arXiv:2412.04453}, 2024.
+
+\bibitem{swarm_gpt2023}
+A.~Jiao et~al.
+\newblock Swarm-gpt: Combining large language models with safe motion planning
+  for robot choreography design.
+\newblock {\em arXiv preprint arXiv:2312.01059}, 2023.
+
+\bibitem{tacos2025}
+A.~Nazzari et~al.
+\newblock {TACOS}: {T}ask {A}gnostic {CO}ordinator of a multi-drone {S}ystem.
+\newblock {\em arXiv preprint arXiv:2510.01869}, 2025.
+
+\bibitem{swarmvlm2025}
+M.~Zafar et~al.
+\newblock Swarmvlm: Vlm-guided impedance control for autonomous navigation of
+  heterogeneous robots in dynamic warehousing.
+\newblock {\em arXiv preprint arXiv:2508.07814}, 2025.
+
+\bibitem{hierarchical_language_models2025}
+H.~Liu et~al.
+\newblock Hierarchical language models for semantic navigation and manipulation
+  in an aerial-ground robotic system.
+\newblock {\em Advanced Intelligent Systems}, 8(2):e202500640, 2026.
+
+\bibitem{foundation_model2025}
+M.~T. Khan and A.~Waheed.
+\newblock Foundation model driven robotics: A comprehensive review.
+\newblock {\em arXiv preprint arXiv:2507.10087}, 2025.
+
+\bibitem{rt2_2023}
+A.~Brohan et~al.
+\newblock {RT-2}: Vision-language-action models transfer web knowledge to
+  robotic control.
+\newblock {\em arXiv preprint arXiv:2307.15818}, 2023.
+
+\bibitem{video_prediction_policy2025}
+Y.~Hu et~al.
+\newblock Video prediction policy: A generalist robot policy with predictive
+  visual representations.
+\newblock {\em arXiv preprint arXiv:2412.14803}, 2025.
+\newblock ICML 2025 Spotlight.
+
+\bibitem{cot_vla2025}
+Q.~Zhao et~al.
+\newblock {CoT-VLA}: Visual chain-of-thought reasoning for
+  vision-language-action models.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, 2025.
+
+\bibitem{uav_navigation2019}
+F.~Vanegas et~al.
+\newblock A framework for uav navigation and exploration in gps-denied
+  environments.
+\newblock In {\em 2019 IEEE Aerospace Conference}, pp. 1--6, 2019.
+
+\bibitem{onboard_slam2023}
+C.~Friess et~al.
+\newblock Fully onboard slam for distributed mapping with a swarm of
+  nano-drones.
+\newblock {\em IEEE Internet of Things Journal}, 11(20):32363--32380, 2024.
+
+\bibitem{simultaneous_control_uavs2024}
+R.~Munguia et~al.
+\newblock A simultaneous control, localization, and mapping system for {UAVs}
+  in {GPS}-denied environments.
+\newblock {\em Drones}, 9(1):69, 2025.
+
+\bibitem{goal_oriented_semantic_exploration2020}
+D.~S. Chaplot et~al.
+\newblock Object goal navigation using goal-oriented semantic exploration.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~33, 2020.
+
+\bibitem{visual_features2024}
+R.~Liu et~al.
+\newblock Multiple visual features in topological map for vision-and-language
+  navigation.
+\newblock In {\em 2024 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems (IROS)}, pp. 7742--7749, 2024.
+
+\bibitem{semantic_mapping2025}
+S.~Raychaudhuri and A.~X. Chang.
+\newblock Semantic mapping in indoor embodied ai -- a survey on advances,
+  challenges, and future directions.
+\newblock {\em arXiv preprint arXiv:2501.05750}, 2025.
+
+\bibitem{optimizing_uav2024}
+P.~Suanpang and P.~Jamjuntr.
+\newblock Optimizing autonomous uav navigation with d* algorithm for
+  sustainable development.
+\newblock {\em Sustainability}, 16(17):7867, 2024.
+
+\bibitem{unmanned_aerial_vehicle_path_planning}
+Y.~He et~al.
+\newblock A new method for unmanned aerial vehicle path planning in complex
+  environments.
+\newblock {\em Scientific Reports}, 14(1):9257, 2024.
+
+\bibitem{uav_trajectory2025}
+M.~Shao et~al.
+\newblock Research on uav trajectory planning algorithm based on adaptive
+  potential field.
+\newblock {\em Drones}, 9(2):79, 2025.
+
+\bibitem{hierarchical_multi_uav2024}
+C.~Gao et~al.
+\newblock A hierarchical multi-uav cooperative framework for infrastructure
+  inspection and reconstruction.
+\newblock {\em Control Theory and Technology}, 22(3):394--405, 2024.
+
+\bibitem{multi_uav_formation2024}
+T.~Sun et~al.
+\newblock Multi-uav formation path planning based on compensation look-ahead
+  algorithm.
+\newblock {\em Drones}, 8(6):251, 2024.
+
+\bibitem{path_planning2022}
+W.~Shi et~al.
+\newblock Path planning of unmanned aerial vehicle based on supervised
+  learning.
+\newblock In {\em 2022 IEEE 8th International Conference on Computer and
+  Communications (ICCC)}, pp. 747--751, 2022.
+
+\bibitem{uav_recognition2024}
+J.~Zhu et~al.
+\newblock Accurate recognition of uavs on multi-scenario perception with
+  yolov9-cag.
+\newblock {\em Scientific Reports}, 15(1):27755, 2025.
+
+\bibitem{deep_multimodal_fusion2024}
+I.~Dimitrovski et~al.
+\newblock Deep multimodal fusion for semantic segmentation of remote sensing
+  earth observation data.
+\newblock {\em arXiv preprint arXiv:2410.00469}, 2024.
+
+\bibitem{mapping_instructions2024}
+D.~Misra et~al.
+\newblock Mapping instructions to actions in 3d environments with visual goal
+  prediction.
+\newblock In {\em Proceedings of the 2018 Conference on Empirical Methods in
+  Natural Language Processing}, pp. 2667--2678, Brussels, Belgium,
+  october-november 2018. Association for Computational Linguistics.
+
+\bibitem{vlca2026}
+T.~Wei et~al.
+\newblock Vlca: vision-language aligning model with cross-modal attention for
+  bilingual remote sensing image captioning.
+\newblock {\em Journal of Systems Engineering and Electronics}, 34(1):9--18,
+  2023.
+
+\bibitem{real_time_multi_modal2022}
+S.~Bultmann et~al.
+\newblock Real-time multi-modal semantic fusion on unmanned aerial vehicles
+  with label propagation for cross-domain adaptation.
+\newblock {\em Robotics and Autonomous Systems}, 159:104286, 2023.
+
+\bibitem{common_practices2026}
+F.~Mena et~al.
+\newblock Common practices and taxonomy in deep multiview fusion for remote
+  sensing applications.
+\newblock {\em IEEE Journal of Selected Topics in Applied Earth Observations
+  and Remote Sensing}, 17:4797--4818, 2024.
+
+\bibitem{vl_nav2025}
+Y.~Du et~al.
+\newblock Vl-nav: A neuro-symbolic approach for reasoning-based vision-language
+  navigation.
+\newblock {\em arXiv preprint arXiv:2502.00931}, 2025.
+
+\bibitem{explainable_deep_reinforcement2021}
+L.~He et~al.
+\newblock Explainable deep reinforcement learning for uav autonomous path
+  planning.
+\newblock {\em Aerospace Science and Technology}, 118:107052, 2021.
+
+\bibitem{reinforcement_learning_uav2023}
+G.~A. Jiménez et~al.
+\newblock Reinforcement learning algorithms for autonomous mission
+  accomplishment by unmanned aerial vehicles: A comparative view with dqn,
+  sarsa and a2c.
+\newblock {\em Sensors}, 23(21):9013, 2023.
+
+\bibitem{vision_based_2d_navigation}
+P.~Wei et~al.
+\newblock Vision-based 2d navigation of unmanned aerial vehicles in riverine
+  environments with imitation learning.
+\newblock {\em Journal of Intelligent \& Robotic Systems}, 104(3):47, 2022.
+
+\bibitem{vision_transformers2025}
+A.~Bhattacharya et~al.
+\newblock Vision transformers for end-to-end vision-based quadrotor obstacle
+  avoidance.
+\newblock In {\em 2025 IEEE International Conference on Robotics and Automation
+  (ICRA)}, pp. 1--8, 2025.
+
+\bibitem{reasoning_unseen2024}
+Q.~Xie et~al.
+\newblock Reasoning about the unseen for efficient outdoor object navigation.
+\newblock {\em arXiv preprint arXiv:2309.10103}, 2023.
+
+\bibitem{foundation_models2025}
+Y.~Ji et~al.
+\newblock Foundation models for geospatial reasoning: Assessing capabilities of
+  large language models in understanding geometries and topological spatial
+  relations.
+\newblock {\em International Journal of Geographical Information Science},
+  39(9):1866--1903, 2025.
+
+\bibitem{navagent_urban2024}
+Y.~Liu et~al.
+\newblock Navagent: Multi-scale urban street view fusion for uav embodied
+  vision-and-language navigation.
+\newblock {\em arXiv preprint arXiv:2411.08579}, 2024.
+
+\bibitem{dual_branch2025}
+Z.~Wang.
+\newblock Dual-branch dynamic perception and interaction framework for aerial
+  vision-and-language navigation.
+\newblock In {\em 2025 4th International Conference on Artificial Intelligence,
+  Internet and Digital Economy (ICAID)}, 2025.
+
+\bibitem{multimodal_pretrained_knowledge2023}
+H.~Yuan et~al.
+\newblock Multimodal pretrained knowledge for real-world object navigation.
+\newblock {\em Machine Intelligence Research}, 22(4):713--729, 2025.
+
+\bibitem{vision_language_models2025}
+D.~Schwartz et~al.
+\newblock Efficient navigation in unknown indoor environments with
+  vision-language models.
+\newblock {\em arXiv preprint arXiv:2510.04991}, 2025.
+
+\bibitem{sim_to_real2024}
+Z.~Wang et~al.
+\newblock Sim-to-real transfer via 3d feature fields for vision-and-language
+  navigation.
+\newblock In {\em 8th Annual Conference on Robot Learning, CoRL 2024, London,
+  United Kingdom, November 11-14, 2024, Proceedings}, 2024.
+
+\bibitem{open_vocabulary_object_grounding}
+S.~Linok et~al.
+\newblock Beyond bare queries: Open-vocabulary object grounding with 3d scene
+  graph.
+\newblock {\em arXiv preprint arXiv:2406.07113}, 2025.
+
+\bibitem{open_vocabulary_indoor2024}
+S.~Linok and G.~Naumov.
+\newblock Open-vocabulary indoor object grounding with 3d hierarchical scene
+  graph.
+\newblock {\em Optical Memory and Neural Networks}, 34(3):323--333, 2025.
+
+\bibitem{executable_3d_gaussian2024}
+B.~Miao et~al.
+\newblock Towards physically executable 3d gaussian for embodied navigation.
+\newblock {\em arXiv preprint arXiv:2510.21307}, 2025.
+
+\bibitem{morphonavi2025}
+S.~Karaf et~al.
+\newblock Morphonavi: Aerial-ground robot navigation with object oriented
+  mapping in digital twin.
+\newblock {\em arXiv preprint arXiv:2504.16914}, 2025.
+
+\bibitem{navigating_beyond2024}
+H.~Hong et~al.
+\newblock Navigating beyond instructions: Vision-and-language navigation in
+  obstructed environments.
+\newblock In {\em Proceedings of the 32nd ACM International Conference on
+  Multimedia}, 2024.
+
+\bibitem{multimodal_spatial_reasoning2025}
+X.~Zheng et~al.
+\newblock Multimodal spatial reasoning in the large model era: A survey and
+  benchmarks.
+\newblock {\em arXiv preprint arXiv:2510.25760}, 2025.
+
+\bibitem{embodied_ai2024}
+M.~Lisondra et~al.
+\newblock Embodied ai with foundation models for mobile service robots: A
+  systematic review.
+\newblock {\em Robotics}, 15(3):55, 2026.
+
+\bibitem{geospatial_reasoning2023}
+G.~I. Dorobantu and A.~C. Badea.
+\newblock Geospatial reasoning and awareness in large language models: a
+  systematic review.
+\newblock {\em Artificial Intelligence Review}, 59(111), 2026.
+
+\bibitem{satellite_image2025}
+T.-D. Le et~al.
+\newblock Onboard satellite image classification for earth observation: A
+  comparative study of vit models.
+\newblock {\em arXiv preprint arXiv:2409.03901}, 2024.
+
+\bibitem{nuplanqa2025}
+S.-Y. Park et~al.
+\newblock Nuplanqa: A large-scale dataset and benchmark for multi-view driving
+  scene understanding in multi-modal large language models.
+\newblock In {\em Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV)}, pp. 8066--8076, 2025.
+
+\bibitem{embodied_navigation2024}
+J.~Lin et~al.
+\newblock Advances in embodied navigation using large language models: A
+  survey.
+\newblock {\em arXiv preprint arXiv:2311.00530}, 2023.
+
+\bibitem{llm_robotic_autonomy2025}
+Y.~Liu et~al.
+\newblock Integrating large language models into robotic autonomy: A review of
+  motion, voice, and training pipelines.
+\newblock {\em AI}, 6(7):158, 2025.
+
+\bibitem{open3d_vqa2024}
+W.~Zhang et~al.
+\newblock Open3d-vqa: A benchmark for comprehensive spatial reasoning with
+  multimodal large language model in open space.
+\newblock {\em arXiv preprint arXiv:2503.11094}, 2025.
+
+\bibitem{rs_gpt4v2024}
+L.~Xu et~al.
+\newblock Rs-gpt4v: A unified multimodal instruction-following dataset for
+  remote sensing image understanding.
+\newblock {\em arXiv preprint arXiv:2406.12479}, 2024.
+
+\bibitem{geospatial_foundation2025}
+L.~Yang et~al.
+\newblock Survey of multimodal geospatial foundation models: Techniques,
+  applications, and challenges.
+\newblock {\em arXiv preprint arXiv:2510.22964}, 2025.
+
+\bibitem{vision_language_models2024K2024}
+K.~Cha et~al.
+\newblock Pushing the limits of vision-language models in remote sensing
+  without human annotations.
+\newblock In {\em The International Archives of the Photogrammetry, Remote
+  Sensing and Spatial Information Sciences}, volume XLVIII-G-2025, pp.
+  249--255, 2025.
+
+\bibitem{vision_language_models2023}
+M.~M. Al~Rahhal et~al.
+\newblock Vision-language models for zero-shot classification of remote sensing
+  images.
+\newblock {\em Applied Sciences}, 13(22):12462, 2023.
+
+\bibitem{geomag2025}
+X.~Ma et~al.
+\newblock {GeoMag: A Vision-Language Model for Pixel-level Fine-Grained Remote
+  Sensing Image Parsing}.
+\newblock {\em arXiv preprint arXiv:2507.05887}, 2025.
+
+\bibitem{vision_language_model2025}
+J.~Luo et~al.
+\newblock When large vision-language model meets large remote sensing imagery:
+  Coarse-to-fine text-guided token pruning.
+\newblock In {\em Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV)}, pp. 9206--9217, 2025.
+
+\bibitem{falcon2025}
+K.~Yao et~al.
+\newblock Falcon: A remote sensing vision-language foundation model (technical
+  report).
+\newblock {\em arXiv preprint arXiv:2503.11070}, 2025.
+
+\bibitem{omnigeo2025}
+L.~Yuan et~al.
+\newblock Omnigeo: Towards a multimodal large language models for geospatial
+  artificial intelligence.
+\newblock {\em arXiv preprint arXiv:2503.16326}, 2025.
+
+\bibitem{remote_sensing_vision_language2025}
+C.~Liu et~al.
+\newblock Remote sensing spatiotemporal vision-language models: A comprehensive
+  survey.
+\newblock {\em IEEE Geoscience and Remote Sensing Magazine}, 2025.
+
+\bibitem{remote_sensing_lvlm2025}
+S.~Park et~al.
+\newblock Remote sensing large vision-language model: Semantic-augmented
+  multi-level alignment and semantic-aware expert modeling.
+\newblock {\em arXiv preprint arXiv:2506.21863}, 2025.
+
+\bibitem{remote_sensing2023}
+U.~Mall et~al.
+\newblock Remote sensing vision-language foundation models without annotations
+  via ground remote alignment.
+\newblock {\em arXiv preprint arXiv:2312.06960}, 2023.
+
+\bibitem{vision_language_models2024S2024}
+S.~Siripong et~al.
+\newblock Large vision-language models for remote sensing visual question
+  answering.
+\newblock {\em arXiv preprint arXiv:2411.10857}, 2024.
+
+\bibitem{semantic_scene2024}
+J.~de~Curtò et~al.
+\newblock Semantic scene understanding with large language models on unmanned
+  aerial vehicles.
+\newblock {\em Drones}, 7(2):114, 2023.
+
+\bibitem{zeng2025ezreal}
+T.~Zeng et~al.
+\newblock Ezreal: Enhancing zero-shot outdoor robot navigation toward distant
+  targets under varying visibility.
+\newblock In {\em IEEE International Conference on Robotics and Automation
+  (ICRA)}, 2026.
+
+\bibitem{contextualized_drone2025}
+H.~Chen et~al.
+\newblock Contextualized autonomous drone navigation using llms deployed in
+  edge-cloud computing.
+\newblock {\em arXiv preprint arXiv:2504.00607}, 2025.
+
+\bibitem{soranav2025}
+H.~Song et~al.
+\newblock Soranav: Adaptive uav task-centric navigation via zeroshot vlm
+  reasoning.
+\newblock {\em arXiv preprint arXiv:2510.25191}, 2026.
+
+\bibitem{neuro_symbolic2026}
+W.~Qian et~al.
+\newblock Human-inspired neuro-symbolic world modeling and logic reasoning for
+  interpretable safe uav landing site assessment.
+\newblock {\em arXiv preprint arXiv:2510.22204}, 2025.
+
+\bibitem{vision_based_learning2024}
+J.~Xiao et~al.
+\newblock Vision-based learning for drones: A survey.
+\newblock {\em IEEE Transactions on Neural Networks and Learning Systems},
+  36(9), 2025.
+
+\bibitem{language_driven_representation2023}
+S.~Karamcheti et~al.
+\newblock Language-driven representation learning for robotics.
+\newblock In {\em Robotics: Science and Systems}, 2023.
+
+\bibitem{pi0_fast2025}
+K.~Pertsch et~al.
+\newblock {FAST}: Efficient action tokenization for vision-language-action
+  models.
+\newblock {\em arXiv preprint arXiv:2501.09747}, 2025.
+
+\bibitem{openvla_oft2025}
+M.~J. Kim et~al.
+\newblock Fine-tuning vision-language-action models: Optimizing speed and
+  success.
+\newblock {\em arXiv preprint arXiv:2502.19645}, 2025.
+
+\bibitem{rdt1b2025}
+S.~Liu et~al.
+\newblock {RDT-1B}: A diffusion foundation model for bimanual manipulation.
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2025.
+
+\bibitem{tinyvla2025}
+J.~Wen et~al.
+\newblock {TinyVLA}: Towards fast, data-efficient vision-language-action models
+  for robotic manipulation.
+\newblock {\em IEEE Robotics and Automation Letters}, 2025.
+
+\bibitem{hybridvla2025}
+J.~Liu et~al.
+\newblock {HybridVLA}: Collaborative diffusion and autoregression in a unified
+  vision-language-action model.
+\newblock {\em arXiv preprint arXiv:2503.10631}, 2025.
+
+\bibitem{wall_oss2025}
+A.~Zhai et~al.
+\newblock Igniting vlms toward the embodied space.
+\newblock {\em arXiv preprint arXiv:2509.11766}, 2025.
+
+\bibitem{vision_language_action2024}
+M.~U. Din et~al.
+\newblock Vision language action models in robotic manipulation: A systematic
+  review.
+\newblock {\em arXiv preprint arXiv:2507.10672}, 2025.
+
+\bibitem{aerial_vision2025}
+H.~Xu et~al.
+\newblock Aerial vision-language navigation with a unified framework for
+  spatial, temporal and embodied reasoning.
+\newblock {\em arXiv preprint arXiv:2512.08639}, 2025.
+
+\bibitem{vlh2025}
+L.~F.~M. Fuentes et~al.
+\newblock Vlh: Vision-language-haptics foundation model.
+\newblock {\em arXiv preprint arXiv:2508.01361}, 2025.
+
+\bibitem{singer2025}
+M.~Adang et~al.
+\newblock {SINGER}: An onboard generalist vision-language navigation policy for
+  drones.
+\newblock {\em arXiv preprint arXiv:2509.18610}, 2025.
+
+\bibitem{resilient_uav2025}
+E.~Eldeeb and H.~Alves.
+\newblock Resilient uav trajectory planning via few-shot meta-offline
+  reinforcement learning.
+\newblock {\em arXiv preprint arXiv:2502.01268}, 2025.
+
+\bibitem{irl_vla2025}
+A.~Jiang et~al.
+\newblock {IRL-VLA}: Training an vision-language-action policy via reward world
+  model.
+\newblock {\em arXiv preprint arXiv:2508.06571}, 2025.
+
+\bibitem{embodied_llm_wm2025}
+T.~Feng et~al.
+\newblock Embodied {AI}: From {LLMs} to world models.
+\newblock {\em arXiv preprint arXiv:2509.20021}, 2025.
+
+\bibitem{wm_vla_survey2026}
+W.~Tan et~al.
+\newblock Towards generalist embodied {AI}: A survey on world models for {VLA}
+  agents.
+\newblock {\em TechRxiv preprint}, 2026.
+
+\bibitem{cosmos2025}
+NVIDIA.
+\newblock {Cosmos World Foundation Model}: Technical report.
+\newblock {\em arXiv preprint arXiv:2501.03575}, 2025.
+
+\bibitem{3dvla2024}
+H.~Zhen et~al.
+\newblock {3D-VLA}: A 3d vision-language-action generative world model.
+\newblock In {\em International Conference on Machine Learning (ICML)}, 2024.
+
+\bibitem{flip2025}
+J.~Yang et~al.
+\newblock {FLIP}: Flow-centric generative planning as general-purpose
+  manipulation world model.
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2025.
+
+\bibitem{upvla2025}
+J.~Zhang et~al.
+\newblock {UP-VLA}: A unified understanding and prediction model for embodied
+  world models.
+\newblock {\em arXiv preprint}, 2025.
+\newblock OpenReview: V7JPraxi5j.
+
+\bibitem{gevrm2025}
+H.~Chen et~al.
+\newblock {GEVRM}: Goal-expressive video generation model for robust visual
+  manipulation.
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2025.
+
+\bibitem{robobrain2025}
+Y.~Li et~al.
+\newblock {RoboBrain}: A unified brain model for robotic manipulation from
+  abstract to concrete.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, 2025.
+
+\bibitem{gr2_2024}
+C.-L. Cheang et~al.
+\newblock {GR-2}: A generative video-language-action model with web-scale
+  knowledge for robot manipulation.
+\newblock {\em arXiv preprint arXiv:2410.06158}, 2024.
+
+\bibitem{real-time_cooperative2024}
+S.~C. Barakou et~al.
+\newblock A review of real-time implementable cooperative aerial manipulation
+  systems.
+\newblock {\em Drones}, 8(5):196, 2024.
+
+\bibitem{agentic_uavs2025}
+A.~Koubaa and K.~Gabr.
+\newblock Agentic uavs: Llm-driven autonomy with integrated tool-calling and
+  cognitive reasoning.
+\newblock {\em arXiv preprint arXiv:2509.13352}, 2025.
+
+\bibitem{agent_controller2023}
+H.~Zhao et~al.
+\newblock Agent as cerebrum, controller as cerebellum: Implementing an embodied
+  lmm-based agent on drones.
+\newblock {\em arXiv preprint arXiv:2311.15033}, 2023.
+
+\bibitem{aerial_agents2025}
+J.~Zhao and X.~Lin.
+\newblock General-purpose aerial intelligent agents empowered by large language
+  models.
+\newblock {\em arXiv preprint arXiv:2503.08302}, 2025.
+
+\bibitem{aermani_vlm2025}
+S.~Mishra et~al.
+\newblock Aermani-vlm: Structured prompting and reasoning for aerial
+  manipulation with vision language models.
+\newblock {\em arXiv preprint arXiv:2511.01472}, 2025.
+
+\bibitem{ok_robot2024}
+P.~Liu et~al.
+\newblock Ok-robot: What really matters in integrating open-knowledge models
+  for robotics.
+\newblock In {\em Robotics: Science and Systems}, 2024.
+
+\bibitem{agentic_robot2025}
+Z.~Yang et~al.
+\newblock Agentic robot: A brain-inspired framework for vision-language-action
+  models in embodied agents.
+\newblock {\em arXiv preprint arXiv:2505.23450}, 2025.
+
+\bibitem{explainable_ai2026}
+D.~Dissanayaka et~al.
+\newblock Explainable artificial intelligence for autonomous uav navigation.
+\newblock In {\em 2024 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems (IROS)}, pp. 10439--10446, 2024.
+
+\bibitem{uav_navigation_xai2024}
+S.~Javaid et~al.
+\newblock Explainable ai and monocular vision for enhanced uav navigation in
+  smart cities: prospects and challenges.
+\newblock {\em Frontiers in Sustainable Cities}, 7:1561404, 2025.
+
+\bibitem{uav_swarms2024}
+Y.~Alqudsi and M.~Makaraci.
+\newblock {UAV} swarms: research, challenges, and future directions.
+\newblock {\em Journal of Engineering and Applied Science}, 72(1):12, 2025.
+
+\bibitem{multimodal_uav2025}
+Y.~Ping et~al.
+\newblock Multimodal large language models-enabled uav swarm: Towards efficient
+  and intelligent autonomous aerial systems.
+\newblock {\em arXiv preprint arXiv:2506.12710}, 2025.
+
+\bibitem{swarms_uavs2022}
+I.~L.~H. Alsammak et~al.
+\newblock The use of swarms of unmanned aerial vehicles in mitigating area
+  coverage challenges of forest-fire-extinguishing activities: A systematic
+  literature review.
+\newblock {\em Forests}, 13(5):811, 2022.
+
+\bibitem{distributed_machine_learning2023}
+Y.~Ding et~al.
+\newblock Distributed machine learning for uav swarms: Computing, sensing, and
+  semantics.
+\newblock {\em IEEE Internet of Things Journal}, 11(5):7447--7473, 2024.
+
+\bibitem{llm_mars2023}
+A.~Lykov et~al.
+\newblock {LLM-MARS}: Large language model for behavior tree generation and
+  {NLP-enhanced} dialogue in multi-agent robot systems.
+\newblock {\em arXiv preprint arXiv:2312.09348}, 2023.
+
+\bibitem{uav_control2025}
+C.~C. Ekechi et~al.
+\newblock A survey on uav control with multi-agent reinforcement learning.
+\newblock {\em Drones}, 9(7):484, 2025.
+
+\bibitem{llm_meets_sky2021}
+L.~Zheng et~al.
+\newblock {LLM} meets the sky: Heuristic multi-agent reinforcement learning for
+  secure heterogeneous {UAV} networks.
+\newblock {\em arXiv preprint arXiv:2507.17188}, 2025.
+
+\bibitem{scalable_uav2021}
+Y.~Xu et~al.
+\newblock Scalable uav multi-hop networking via multi-agent reinforcement
+  learning with large language models.
+\newblock {\em arXiv preprint arXiv:2505.08448}, 2025.
+
+\bibitem{task_offloading2024}
+F.~Zhu et~al.
+\newblock Task offloading with {LLM-Enhanced} multi-agent reinforcement
+  learning in {UAV-Assisted} edge computing.
+\newblock {\em Sensors}, 25(1):175, 2024.
+
+\bibitem{scaleable_communication2024}
+J.~Ponniah and O.~D. Dantsker.
+\newblock Strategies for scaleable communication and coordination in
+  multi-agent (uav) systems.
+\newblock {\em Aerospace}, 9(9):488, 2022.
+
+\bibitem{co_evolutionary_algorithm2023}
+Y.~Wu et~al.
+\newblock Co-evolutionary algorithm-based multi-unmanned aerial vehicle
+  cooperative path planning.
+\newblock {\em Drones}, 7(10):606, 2023.
+
+\bibitem{benchmarking_deep_reinforcement2024}
+M.~Wisniewski et~al.
+\newblock Benchmarking deep reinforcement learning for navigation in denied
+  sensor environments.
+\newblock {\em Journal of Intelligent \& Robotic Systems}, 111(3):103, 2025.
+
+\bibitem{sim_to_real2020}
+P.~Anderson et~al.
+\newblock Sim-to-real transfer for vision-and-language navigation.
+\newblock In {\em Proceedings of the 2020 Conference on Robot Learning}, volume
+  155 of {\em Proceedings of Machine Learning Research}, pp. 671--681. PMLR,
+  2020.
+
+\bibitem{task_oriented_flying2025}
+K.~Huang et~al.
+\newblock A general infrastructure and workflow for quadrotor deep
+  reinforcement learning and reality deployment.
+\newblock {\em arXiv preprint arXiv:2504.15129}, 2025.
+
+\bibitem{navrl2025}
+Z.~Xu et~al.
+\newblock Navrl: Learning safe flight in dynamic environments.
+\newblock {\em IEEE Robotics and Automation Letters}, 10(4):1--8, 2025.
+
+\bibitem{visual_semantic_navigation2025}
+C.~Guti{\'e}rrez-{\'A}lvarez et~al.
+\newblock Visual semantic navigation with real robots.
+\newblock {\em Applied Intelligence}, 55(206), 2025.
+
+\bibitem{autonomous_uav_navigation2022}
+F.~AlMahamid and K.~Grolinger.
+\newblock Autonomous unmanned aerial vehicle navigation using reinforcement
+  learning: A systematic review.
+\newblock {\em Engineering Applications of Artificial Intelligence},
+  115:105321, 2022.
+
+\bibitem{spar2025}
+S.~Huang et~al.
+\newblock Spar: Scalable llm-based pddl domain generation for aerial robotics.
+\newblock {\em arXiv preprint arXiv:2509.13691}, 2025.
+
+\bibitem{raven2025}
+S.~Kim et~al.
+\newblock Raven: Resilient aerial navigation via open-set semantic memory and
+  behavior adaptation.
+\newblock In {\em 2026 IEEE International Conference on Robotics and Automation
+  (ICRA)}, 2026.
+
+\bibitem{zeng2026carla}
+T.~Zeng et~al.
+\newblock Carla-air: Fly drones inside a carla world--a unified infrastructure
+  for air-ground embodied intelligence.
+\newblock {\em arXiv preprint arXiv:2603.28032}, 2026.
+
+\bibitem{l3mvn2023}
+B.~Yu et~al.
+\newblock L3mvn: Leveraging large language models for visual target navigation.
+\newblock In {\em 2023 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems (IROS)}, pp. 3554--3561. IEEE, Oct 2023.
+
+\bibitem{octonav2025}
+C.~Gao et~al.
+\newblock Octonav: Towards generalist embodied navigation.
+\newblock {\em arXiv preprint arXiv:2506.09839}, 2025.
+
+\bibitem{drone_simulators2019}
+J.~H. Chan et~al.
+\newblock Reinforcement learning-based drone simulators: survey, practice, and
+  challenge.
+\newblock {\em Artificial Intelligence Review}, 57(281), 2024.
+
+\bibitem{fm_planner2025}
+J.~Xiao et~al.
+\newblock Fm-planner: Foundation model guided path planning for autonomous
+  drone navigation.
+\newblock {\em arXiv preprint arXiv:2505.20783}, 2025.
+
+\bibitem{ground_aerial_transportation2025}
+L.~Crupi et~al.
+\newblock An efficient ground-aerial transportation system for pest control
+  enabled by {AI-based} autonomous {Nano-UAVs}.
+\newblock {\em ACM Journal on Autonomous Transportation Systems}, 2(4):1--25,
+  2025.
+
+\bibitem{urbanvideo_bench}
+B.~Zhao et~al.
+\newblock Urbanvideo-bench: Benchmarking vision-language models on embodied
+  intelligence with video data in urban spaces.
+\newblock In {\em Proceedings of the 63rd Annual Meeting of the Association for
+  Computational Linguistics (Volume 1: Long Papers)}, pp. 32400--32423, Vienna,
+  Austria, July 2025. Association for Computational Linguistics.
+
+\bibitem{synthetic_urban2026}
+Q.~Gao et~al.
+\newblock Large-scale synthetic urban dataset for aerial scene understanding.
+\newblock {\em IEEE Access}, 8:42131--42140, 2020.
+
+\bibitem{aerialmegadepth2025}
+K.~Vuong et~al.
+\newblock Aerialmegadepth: Learning aerial-ground reconstruction and view
+  synthesis.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, pp. 21674--21684, 2025.
+
+\bibitem{uav_vlpa2025}
+O.~Sautenkov et~al.
+\newblock Uav-vlpa*: A vision-language-path-action system for optimal route
+  generation on a large scales.
+\newblock {\em arXiv preprint arXiv:2503.02454}, 2025.
+
+\bibitem{dialogue_px42025}
+S.~K. Lim et~al.
+\newblock {Taking Flight with Dialogue: Enabling Natural Language Control for
+  PX4-based Drone Agent}.
+\newblock {\em arXiv preprint arXiv:2506.07509}, 2025.
+
+\bibitem{embodied_gap2025}
+L.~Wang et~al.
+\newblock Rethinking the embodied gap in vision-and-language navigation: A
+  holistic study of physical and visual disparities.
+\newblock In {\em Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV)}, pp. 9455--9465, 2025.
+
+\bibitem{bedi_benchmark}
+M.~Guo et~al.
+\newblock Bedi: a comprehensive benchmark for evaluating embodied agents on
+  uavs.
+\newblock {\em ISPRS Journal of Photogrammetry and Remote Sensing},
+  232:910--936, 2026.
+
+\bibitem{remote_sensing_foundation_models2024}
+Z.~Huang et~al.
+\newblock A survey on remote sensing foundation models: From vision to
+  multimodality.
+\newblock {\em arXiv preprint arXiv:2503.22081}, 2025.
+
+\bibitem{aerial_vision2025G2025}
+G.~Zhao et~al.
+\newblock Aerial vision-and-language navigation with grid-based view selection
+  and map construction.
+\newblock {\em arXiv preprint arXiv:2503.11091}, 2025.
+
+\bibitem{spatial_representation2025}
+Y.~Gao et~al.
+\newblock Exploring spatial representation to enhance llm reasoning in aerial
+  vision-language navigation.
+\newblock {\em arXiv preprint arXiv:2410.08500}, 2024.
+
+\bibitem{enhancing_visual2025}
+G.~Qiao et~al.
+\newblock Enhancing visual aligning and grounding for aerial vision-and-dialog
+  navigation.
+\newblock {\em IEEE Signal Processing Letters}, pp. 1--5, 2025.
+
+\bibitem{ha_vln2025}
+Y.~Dong et~al.
+\newblock {HA-VLN} 2.0: An open benchmark and leaderboard for human-aware
+  navigation in discrete and continuous environments with dynamic multi-human
+  interactions.
+\newblock {\em arXiv preprint arXiv:2503.14229}, 2025.
+
+\bibitem{uav_vision_language2024}
+X.~Wang et~al.
+\newblock Towards realistic uav vision-language navigation: Platform,
+  benchmark, and methodology.
+\newblock {\em arXiv preprint arXiv:2410.07087}, 2024.
+
+\bibitem{zero_shot_object_centric2025}
+S.~Raychaudhuri et~al.
+\newblock Zero-shot object-centric instruction following: Integrating
+  foundation models with traditional navigation.
+\newblock {\em arXiv preprint arXiv:2411.07848}, 2024.
+
+\bibitem{vision_language_action2025}
+K.~Kawaharazuka et~al.
+\newblock Vision-language-action models for robotics: A review towards
+  real-world applications.
+\newblock {\em IEEE Access}, 13, 2025.
+
+\bibitem{sa_gcs2024}
+H.~Cai et~al.
+\newblock {SA-GCS}: Semantic-aware gaussian curriculum scheduling for {UAV}
+  vision-language navigation.
+\newblock {\em arXiv preprint arXiv:2508.00390}, 2025.
+
+\bibitem{uemm_air2021}
+L.~Yao et~al.
+\newblock {UEMM-Air: Make Unmanned Aerial Vehicles Perform More Multi-modal
+  Tasks}.
+\newblock {\em arXiv preprint arXiv:2406.06230}, 2025.
+
+\bibitem{disasterm3_2025}
+J.~Wang et~al.
+\newblock Disasterm3: A remote sensing vision-language dataset for disaster
+  damage assessment and response.
+\newblock In {\em Advances in Neural Information Processing Systems}, 2025.
+
+\bibitem{uav_on2025}
+J.~Xiao et~al.
+\newblock {UAV-ON}: A benchmark for open-world object goal navigation with
+  aerial agents.
+\newblock In {\em Proceedings of the 33rd ACM International Conference on
+  Multimedia}, 2025.
+
+\bibitem{uav_human2021}
+T.~Li et~al.
+\newblock Uav-human: A large benchmark for human behavior understanding with
+  unmanned aerial vehicles.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, pp. 16266--16275, 2021.
+
+\bibitem{geochat2023}
+K.~Kuckreja et~al.
+\newblock Geochat: Grounded large vision-language model for remote sensing.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, pp. 27831--27840, 2024.
+
+\bibitem{rsvg2022}
+Y.~Zhan et~al.
+\newblock {RSVG}: Exploring data and models for visual grounding on remote
+  sensing data.
+\newblock {\em IEEE Transactions on Geoscience and Remote Sensing}, 61:50471,
+  2023.
+
+\bibitem{skysensegpt2024}
+J.~Luo et~al.
+\newblock Skysensegpt: A fine-grained instruction tuning dataset and model for
+  remote sensing vision-language understanding.
+\newblock {\em arXiv preprint arXiv:2406.10100}, 2024.
+
+\bibitem{rsgpt2023}
+Y.~Hu et~al.
+\newblock Rsgpt: A remote sensing vision language model and benchmark.
+\newblock {\em ISPRS Journal of Photogrammetry and Remote Sensing},
+  224:272--286, 2025.
+
+\bibitem{sarlang-1m_benchmark}
+Y.~Wei et~al.
+\newblock Sarlang-1m: A benchmark for vision-language modeling in sar image
+  understanding.
+\newblock {\em arXiv preprint arXiv:2504.03254}, 2025.
+
+\bibitem{xlrs_bench2025}
+F.~Wang et~al.
+\newblock Xlrs-bench: Could your multimodal llms understand extremely large
+  ultra-high-resolution remote sensing imagery?
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, pp. 14325--14336, 2025.
+
+\bibitem{dynamicvl2025}
+W.~Xuan et~al.
+\newblock {DynamicVL}: Benchmarking multimodal large language models for
+  dynamic city understanding.
+\newblock In {\em Thirty-ninth Conference on Neural Information Processing
+  Systems}, 2025.
+
+\bibitem{postdisaster_evaluation2026}
+D.~Zhao et~al.
+\newblock See, perceive, and answer: A unified benchmark for high-resolution
+  postdisaster evaluation in remote sensing images.
+\newblock {\em IEEE Transactions on Geoscience and Remote Sensing}, 62, 2024.
+
+\bibitem{aeroreformer2025}
+R.~Li and X.~Zhao.
+\newblock Aeroreformer: Aerial referring transformer for uav-based referring
+  image segmentation.
+\newblock {\em International Journal of Applied Earth Observation and
+  Geoinformation}, 143:104817, 2025.
+
+\bibitem{vision_language_navigation}
+Z.~Wang et~al.
+\newblock Navigating the nuances: A fine-grained evaluation of vision-language
+  navigation.
+\newblock In {\em Findings of the Association for Computational Linguistics:
+  EMNLP 2024}, pp. 4681--4704, Miami, Florida, USA, November 2024. Association
+  for Computational Linguistics.
+
+\bibitem{Liu_2025_ICCV}
+J.~Liu et~al.
+\newblock Aerialvg: A challenging benchmark for aerial visual grounding by
+  exploring positional relations.
+\newblock In {\em Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV)}, pp. 5177--5187, October 2025.
+
+\bibitem{geotext1652_2024}
+M.~Chu et~al.
+\newblock Towards natural language-guided drones: Geotext-1652 benchmark with
+  spatial relation matching.
+\newblock In {\em European Conference on Computer Vision}, 2024.
+
+\bibitem{vrsbench2024}
+X.~Li et~al.
+\newblock Vrsbench: A versatile vision-language benchmark dataset for remote
+  sensing image understanding.
+\newblock In {\em Advances in Neural Information Processing Systems 37}, 2024.
+
+\bibitem{grounded_vision2025}
+Y.~Zhang et~al.
+\newblock Grounded vision-language navigation for uavs with open-vocabulary
+  goal understanding.
+\newblock {\em arXiv preprint arXiv:2506.10756}, 2025.
+
+\bibitem{fine_grained_alignment2024}
+Y.~Song et~al.
+\newblock Fine-grained alignment in vision-and-language navigation through
+  bayesian optimization.
+\newblock {\em arXiv preprint arXiv:2411.14811}, 2024.
+
+\bibitem{multi_modality_ground_to_air}
+X.~Yuan et~al.
+\newblock A multi-modality ground-to-air cross-view pose estimation dataset for
+  field robots.
+\newblock {\em Scientific Data}, 12(754), 2025.
+
+\bibitem{pixels_prose2025}
+X.~Sun et~al.
+\newblock From pixels to prose: Advancing multi-modal language models for
+  remote sensing.
+\newblock {\em arXiv preprint arXiv:2411.05826}, 2024.
+
+\bibitem{trust_based_assured2024}
+R.~S. Hallyburton and M.~Pajic.
+\newblock Trusted data fusion, multi-agent autonomy, autonomous vehicles.
+\newblock {\em arXiv preprint arXiv:2507.17875}, 2025.
+
+\bibitem{cognitivedrone2025}
+A.~Lykov et~al.
+\newblock Cognitivedrone: A vla model and evaluation benchmark for real-time
+  cognitive task solving and reasoning in uavs.
+\newblock {\em arXiv preprint arXiv:2503.01378}, 2025.
+
+\bibitem{learning_based_navigation2026}
+R.~Azzam et~al.
+\newblock Learning-based navigation and collision avoidance through
+  reinforcement for uavs.
+\newblock {\em IEEE Transactions on Aerospace and Electronic Systems},
+  60:2614--2628, 2024.
+
+\bibitem{drl_uav_navigation}
+B.~Lei et~al.
+\newblock Drl-based uav autonomous navigation and obstacle avoidance with lidar
+  and depth camera fusion.
+\newblock {\em Aerospace}, 12(9):848, 2025.
+
+\bibitem{visuomotor_policies2026}
+Y.~Zhang et~al.
+\newblock Learning cross-modal visuomotor policies for autonomous drone
+  navigation.
+\newblock {\em IEEE Robotics and Automation Letters}, 10:5425--5432, 2025.
+
+\bibitem{multimodal_registration2024}
+R.~He et~al.
+\newblock A multimodal image registration method for {UAV} visual navigation
+  based on feature fusion and {Transformers}.
+\newblock {\em Drones}, 8(11):651, 2024.
+
+\bibitem{hierarchical_image_matching}
+X.~Zhang et~al.
+\newblock Hierarchical image matching for uav absolute visual localization via
+  semantic and structural constraints.
+\newblock {\em arXiv preprint arXiv:2506.09748}, 2025.
+
+\bibitem{search_tta2025}
+D.~M.~S. Tan et~al.
+\newblock {Search-TTA: A Multimodal Test-Time Adaptation Framework for Visual
+  Search in the Wild}.
+\newblock In J.~Lim et~al., editors, {\em Proceedings of The 9th Conference on
+  Robot Learning}, volume 305 of {\em Proceedings of Machine Learning
+  Research}, pp. 2093--2120. PMLR, 27--30 Sep 2025.
+
+\bibitem{lavira2025}
+H.~Ding et~al.
+\newblock {LaViRA}: Language-vision-robot actions translation for zero-shot
+  vision language navigation in continuous environments.
+\newblock In {\em Proceedings of the IEEE International Conference on Robotics
+  and Automation (ICRA)}, 2026.
+
+\bibitem{vision_based_navigation2023}
+M.~Y. Arafat et~al.
+\newblock Vision-based navigation techniques for unmanned aerial vehicles:
+  Review and challenges.
+\newblock {\em Drones}, 7(2):89, 2023.
+
+\bibitem{autonomous_decision2025}
+T.~Hickling et~al.
+\newblock Deep reinforcement learning based autonomous decision-making for
+  cooperative uavs: A search and rescue real world application.
+\newblock {\em arXiv preprint arXiv:2502.20326}, 2025.
+
+\bibitem{trajectory_planning_drone_landing}
+H.~Xiong et~al.
+\newblock Trajectory planning for drone landing, incorporating wind-sensing
+  capabilities, operational and safety objectives, and reinforcement learning.
+\newblock {\em Communications Engineering}, 4(1):199, 2025.
+
+\bibitem{drone_landing2026}
+J.~Amendola et~al.
+\newblock Drone landing and reinforcement learning: State-of-art, challenges
+  and opportunities.
+\newblock {\em IEEE Open Journal of Intelligent Transportation Systems},
+  5:693--720, 2024.
+
+\bibitem{roofline_model2022}
+S.~Krishnan et~al.
+\newblock Roofline model for uavs: A bottleneck analysis tool for onboard
+  compute characterization of autonomous unmanned aerial vehicles.
+\newblock In {\em 2022 IEEE International Symposium on Performance Analysis of
+  Systems and Software (ISPASS)}, pp. 162--174, 2022.
+
+\bibitem{control_method_uavs}
+T.~Dong et~al.
+\newblock The control method of autonomous flight avoidance barriers of {UAVs}
+  in confined environments.
+\newblock {\em Sensors}, 23(13):5896, 2023.
+
+\bibitem{short_distance_uavs2025}
+L.~Kramarić et~al.
+\newblock A comprehensive survey on short-distance localization of uavs.
+\newblock {\em Drones}, 9(3):188, 2025.
+
+\bibitem{collaborative_mapping2026}
+J.~He et~al.
+\newblock Ground and aerial collaborative mapping in urban environments.
+\newblock {\em IEEE Robotics and Automation Letters}, 6(1):95--102, 2021.
+
+\bibitem{heightmap_gradients}
+M.~Werner et~al.
+\newblock Kilometer-scale gnss-denied uav navigation via heightmap gradients: A
+  winning system from the sprin-d challenge.
+\newblock {\em arXiv preprint arXiv:2510.01348}, 2025.
+
+\bibitem{uav_positioning_gps_denial}
+J.~Pu et~al.
+\newblock A summary of uav positioning technology in gps denial environment.
+\newblock In {\em Artificial Intelligence for Communications and Networks}, pp.
+  283--294. Springer, 2021.
+
+\bibitem{zeng2025yoco}
+T.~Zeng et~al.
+\newblock Yoco: You only calibrate once for accurate extrinsic parameter in
+  lidar-camera systems.
+\newblock {\em Measurement Science and Technology}, 36(7):075009, 2025.
+
+\bibitem{pareto_optimal2026}
+J.~Wu et~al.
+\newblock Llm-driven pareto-optimal multi-mode reinforcement learning for
+  adaptive uav navigation in urban wind environments.
+\newblock {\em IEEE Access}, 2025.
+
+\bibitem{decision_network2026}
+V.~A. da~Silva~Marques et~al.
+\newblock Decision network for interpretable uav decision making under human
+  supervision.
+\newblock {\em International Journal of Computational Science and Engineering},
+  29(1):81--95, 2026.
+
+\bibitem{uav_search_rescue2023}
+M.~Lyu et~al.
+\newblock Unmanned aerial vehicles for search and rescue: A survey.
+\newblock {\em Remote Sensing}, 15(13):3266, 2023.
+
+\bibitem{uxv_swarms2025}
+A.~Dimos et~al.
+\newblock A survey on uxv swarms and the role of artificial intelligence as a
+  technological enabler.
+\newblock {\em Drones}, 9(10):700, 2025.
+
+\bibitem{vision_language_attention_distillation}
+M.~Elnoor et~al.
+\newblock Vi-lad: Vision-language attention distillation for socially-aware
+  robot navigation in dynamic environments.
+\newblock {\em arXiv preprint arXiv:2503.09820}, 2025.
+
+\bibitem{autonomous_drone_testing2025}
+Y.~Jiang et~al.
+\newblock A step-by-step guide to creating a robust autonomous drone testing
+  pipeline.
+\newblock {\em arXiv preprint arXiv:2506.11400}, 2025.
+
+\bibitem{anti_jamming2025}
+J.~Yang et~al.
+\newblock Agent-based anti-jamming techniques for uav communications in
+  adversarial environments: A comprehensive survey.
+\newblock {\em arXiv preprint arXiv:2508.11687}, 2025.
+
+\bibitem{multi_modal_uav2024}
+T.~Deng et~al.
+\newblock Multi-modal uav detection, classification and tracking algorithm --
+  technical report for {CVPR} 2024 {UG2} challenge.
+\newblock In {\em Proceedings of the {IEEE/CVF} Conference on Computer Vision
+  and Pattern Recognition Workshops ({CVPRW})}, 2024.
+
+\bibitem{safe_uav_operation}
+A.~Alharbi et~al.
+\newblock Assuring safe and efficient operation of uav using explainable
+  machine learning.
+\newblock {\em Drones}, 7(5):327, 2023.
+
+\bibitem{multi_uav_adaptive2024}
+X.~Xing et~al.
+\newblock Multi-uav adaptive cooperative formation trajectory planning based on
+  an improved matd3 algorithm of deep reinforcement learning.
+\newblock {\em IEEE Transactions on Vehicular Technology}, 2024.
+
+\bibitem{low_cost2024}
+Z.~Liu et~al.
+\newblock A low-cost and lightweight real-time object-detection method based on
+  uav remote sensing in transportation systems.
+\newblock {\em Remote Sensing}, 16(19):3712, 2024.
+
+\bibitem{visual_language_models2025}
+L.~Tao et~al.
+\newblock Advancements in vision--language models for remote sensing: Datasets,
+  capabilities, and enhancement techniques.
+\newblock {\em Remote Sensing}, 17(1):162, 2025.
+
+\bibitem{multi_uav2026}
+J.~Zhang et~al.
+\newblock Multi-uav collaborative surveillance network recovery via deep
+  reinforcement learning.
+\newblock {\em IEEE Internet of Things Journal}, 11(21):34528--34540, 2024.
+
+\bibitem{coordfield2025}
+T.~Zhang et~al.
+\newblock {C}oord{F}ield: {C}oordination {F}ield for {A}gentic {UAV} {T}ask
+  {A}llocation in {L}ow-altitude {U}rban {S}cenarios.
+\newblock {\em arXiv preprint arXiv:2505.00091}, 2025.
+
+\bibitem{dnn_task2024}
+X.~Tang et~al.
+\newblock Dnn task assignment in uav networks: A generative ai enhanced
+  multi-agent reinforcement learning approach.
+\newblock {\em arXiv preprint arXiv:2411.08299}, 2024.
+
+\bibitem{streetviewllm2024}
+Z.~Li et~al.
+\newblock Streetviewllm: Extracting geographic information using a
+  chain-of-thought multimodal large language model.
+\newblock {\em arXiv preprint arXiv:2411.14476}, 2024.
+
+\bibitem{nextgen_llm_uav2025}
+L.~Yuan et~al.
+\newblock Next-generation llm for uav: From natural language to autonomous
+  flight.
+\newblock {\em arXiv preprint arXiv:2510.21739}, 2025.
+
+\bibitem{large_language_models2025P2025}
+P.~Li et~al.
+\newblock Large language models for multi-robot systems: A survey.
+\newblock {\em arXiv preprint arXiv:2502.03814}, 2025.
+
+\bibitem{convoi_context_aware}
+A.~J. Sathyamoorthy et~al.
+\newblock Convoi: Context-aware navigation using vision language models in
+  outdoor and indoor environments.
+\newblock {\em arXiv preprint arXiv:2403.15637}, 2024.
+
+\bibitem{leviosa_trajectory_generation}
+G.~Aikins et~al.
+\newblock {LEVIOSA}: Natural language-based uncrewed aerial vehicle trajectory
+  generation.
+\newblock {\em Electronics}, 13(22):4508, 2024.
+
+\bibitem{aquila_visual_language_model}
+K.~Lu et~al.
+\newblock Aquila: A hierarchically aligned vision-language model for enhanced
+  remote sensing image comprehension.
+\newblock {\em Journal of Remote Sensing}, 6(1041), 2024.
+
+\bibitem{imaia_assistant}
+J.~Deng et~al.
+\newblock Imaia: Interactive maps ai assistant for travel planning and
+  geo-spatial intelligence.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, 2026.
+
+\bibitem{tina2024}
+D.~Li et~al.
+\newblock Tina: Think, interaction, and action framework for zero-shot vision
+  language navigation.
+\newblock In {\em 2024 IEEE International Conference on Multimedia and Expo
+  (ICME)}, pp. 1--6, 2024.
+
+\bibitem{trackvla2025J2025}
+J.~Liu et~al.
+\newblock Trackvla++: Unleashing reasoning and memory capabilities in vla
+  models for embodied visual tracking.
+\newblock {\em arXiv preprint arXiv:2510.07134}, 2025.
+
+\bibitem{spatial_representation2024}
+Y.~Gao et~al.
+\newblock Aerial vision-and-language navigation via semantic-topo-metric
+  representation guided llm reasoning.
+\newblock {\em arXiv preprint arXiv:2410.08500}, 2024.
+
+\bibitem{multi_uav_cooperative_search}
+Y.~Liu et~al.
+\newblock Reinforcement-learning-based multi-uav cooperative search for moving
+  targets in 3d scenarios.
+\newblock {\em Drones}, 8(8):378, 2024.
+
+\bibitem{multi_uav_cooperative2024}
+A.~Aminzadeh and A.~M. Khoshnood.
+\newblock Multi-uav cooperative search and coverage control in post-disaster
+  assessment: experimental implementation.
+\newblock {\em Intelligent Service Robotics}, 16(4):415--430, 2023.
+
+\bibitem{multi_uav_planning2022}
+E.~Seraj et~al.
+\newblock Multi-uav planning for cooperative wildfire coverage and tracking
+  with quality-of-service guarantees.
+\newblock {\em Autonomous Agents and Multi-Agent Systems}, 36(2):23, 2022.
+
+\bibitem{visual_spatial_geometric2023}
+P.~Gao et~al.
+\newblock Visual, spatial, geometric-preserved place recognition for cross-view
+  and cross-modal collaborative perception.
+\newblock In {\em 2023 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems (IROS)}, pp. 11079--11086, 2023.
+
+\bibitem{aerial_ground2022}
+H.~Xu et~al.
+\newblock An aerial and ground multi-agent cooperative location framework in
+  gnss-challenged environments.
+\newblock {\em Remote Sensing}, 14(19):5055, 2022.
+
+\bibitem{teleoperation_system2023}
+W.~A. Isop et~al.
+\newblock High-level teleoperation system for aerial exploration of indoor
+  environments.
+\newblock {\em Frontiers in Robotics and AI}, 6:95, 2019.
+
+\bibitem{exploration_soft_constraints2023}
+K.~Zhou et~al.
+\newblock {ESC}: Exploration with soft commonsense constraints for zero-shot
+  object navigation.
+\newblock In {\em Proceedings of the 40th International Conference on Machine
+  Learning}, volume 202 of {\em Proceedings of Machine Learning Research}, pp.
+  42829--42842. PMLR, 2023.
+
+\bibitem{virtual_view2025}
+Y.~Bai et~al.
+\newblock Learning to see and act: Task-aware virtual view exploration for
+  robotic manipulation.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, 2026.
+
+\bibitem{distributed_localization2024}
+B.~Ou et~al.
+\newblock Distributed localization for uav–ugv cooperative systems using
+  information consensus filter.
+\newblock {\em Drones}, 8(4):166, 2024.
+
+\bibitem{uav_cluster_reinforcement_learning}
+D.~Xu and G.~Chen.
+\newblock Autonomous and cooperative control of uav cluster with multi-agent
+  reinforcement learning.
+\newblock {\em The Aeronautical Journal}, 126(1300):932--951, 2022.
+
+\bibitem{autonomous_emergency_landing2026}
+L.~Bartolomei et~al.
+\newblock Autonomous emergency landing for multicopters using deep
+  reinforcement learning.
+\newblock In {\em 2022 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems (IROS)}, pp. 3392--3399, 2022.
+
+\bibitem{language_as_cost2025}
+M.~Oh et~al.
+\newblock Language as cost: Proactive hazard mapping using vlm for robot
+  navigation.
+\newblock In {\em 2025 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems (IROS)}, 2025.
+
+\bibitem{trajectory_optimization2024}
+Y.~Quan et~al.
+\newblock Interpretable and secure trajectory optimization for uav-assisted
+  communication.
+\newblock {\em IEEE Transactions on Vehicular Technology}, 72(12):16246--16259,
+  2023.
+
+\bibitem{rule_based_verification}
+C.~Sieber et~al.
+\newblock Rule-based verification of autonomous unmanned aerial vehicles.
+\newblock {\em Drones}, 8(1):26, 2024.
+
+\bibitem{vision_language_action2026}
+Y.~Ma et~al.
+\newblock A survey on vision-language-action models for embodied {AI}.
+\newblock {\em arXiv preprint arXiv:2405.14093}, 2024.
+
+\bibitem{securing_skies2025}
+Y.~Dong et~al.
+\newblock Securing the skies: A comprehensive survey on anti-uav methods,
+  benchmarking, and future directions.
+\newblock In {\em 2025 IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition Workshops (CVPRW)}, pp. 6661--6675, 2025.
+
+\bibitem{airvista_ii2025}
+F.~Lin et~al.
+\newblock Airvista-ii: An agentic system for embodied uavs toward dynamic scene
+  semantic understanding.
+\newblock In {\em 2025 IEEE International Conference on Systems, Man, and
+  Cybernetics (SMC)}, 2025.
+
+\bibitem{swarm_intelligence2024}
+X.~Han et~al.
+\newblock Swarm intelligence in geo-localization: A multi-agent large
+  vision-language model collaborative framework.
+\newblock In {\em Proceedings of the 31st ACM SIGKDD Conference on Knowledge
+  Discovery and Data Mining}, 2025.
+
+\bibitem{collaborative_decision_making2026}
+S.~Li et~al.
+\newblock Collaborative decision-making method for multi-uav based on
+  multiagent reinforcement learning.
+\newblock {\em IEEE Access}, 10:91385--91396, 2022.
+
+\bibitem{vision_language_action2025Y2025}
+Y.~Zhong et~al.
+\newblock A survey on vision-language-action models: An action tokenization
+  perspective.
+\newblock {\em arXiv preprint arXiv:2507.01925}, 2025.
+
+\bibitem{transformers_remote_sensing2022}
+A.~A. Aleissaee et~al.
+\newblock Transformers in remote sensing: A survey.
+\newblock {\em Remote Sensing}, 15(7):1860, 2023.
+
+\bibitem{bench_2advlm2025}
+T.~Zhang et~al.
+\newblock Bench2advlm: A closed-loop benchmark for vision-language models in
+  autonomous driving.
+\newblock {\em arXiv preprint arXiv:2508.02028}, 2025.
+
+\bibitem{uav_codeagents2025}
+O.~Sautenkov et~al.
+\newblock {UAV-CodeAgents: Scalable UAV Mission Planning via Multi-Agent ReAct
+  and Vision-Language Reasoning}.
+\newblock {\em arXiv preprint arXiv:2505.07236}, 2025.
+
+\bibitem{vlmpc_robotic_manipulation}
+W.~Zhao et~al.
+\newblock {VLMPC}: Vision-language model predictive control for robotic
+  manipulation.
+\newblock In {\em Robotics: Science and Systems}, 2024.
+
+\bibitem{aero_llm2025}
+B.~Dharmalingam et~al.
+\newblock Aero-llm: A distributed framework for secure uav communication and
+  intelligent decision-making.
+\newblock {\em arXiv preprint arXiv:2502.05220}, 2025.
+
+\bibitem{prompts_protection2025}
+Y.~Emami et~al.
+\newblock From prompts to protection: Large language model-enabled in-context
+  learning for smart public safety uav.
+\newblock {\em arXiv preprint arXiv:2506.02649}, 2025.
+
+\bibitem{geollava_efficient}
+H.~Elgendy et~al.
+\newblock {GeoLLaVA}: Efficient fine-tuned vision-language models for temporal
+  change detection in remote sensing.
+\newblock {\em arXiv preprint arXiv:2410.19552}, 2024.
+
+\bibitem{large_language_models2025}
+Y.~Chen et~al.
+\newblock When large language models meet uavs: How far are we?
+\newblock {\em arXiv preprint arXiv:2509.12795}, 2025.
+
+\bibitem{distributed_machine_learning2026}
+X.~Hou et~al.
+\newblock Distributed machine learning for autonomous agent swarm: A survey.
+\newblock {\em IEEE Communications Surveys \& Tutorials}, 28:1597--1636, 2026.
+
+\bibitem{intelligent_swarm2024}
+W.~Y.~H. Adoni et~al.
+\newblock Intelligent swarm: Concept, design and validation of self-organized
+  uavs based on leader--followers paradigm for autonomous mission planning.
+\newblock {\em Drones}, 8(10):575, 2024.
+
+\bibitem{collaborative_trajectory2024}
+L.~Wang et~al.
+\newblock A review of collaborative trajectory planning for multiple unmanned
+  aerial vehicles.
+\newblock {\em Processes}, 12(6):1272, 2024.
+
+\bibitem{automated_inspection2024}
+A.~Anastasiou et~al.
+\newblock Automated real-time inspection in indoor and outdoor 3d environments
+  with cooperative aerial robots.
+\newblock In {\em 2024 International Conference on Unmanned Aircraft Systems
+  (ICUAS)}. IEEE, 2024.
+
+\bibitem{multi_uav_trajectory2024}
+S.~Ivi{\'c} et~al.
+\newblock Multi-uav trajectory planning for 3d visual inspection of complex
+  structures.
+\newblock {\em Automation in Construction}, 147:104709, 2023.
+
+\bibitem{vlm_rrt2025}
+J.~Ye et~al.
+\newblock {VLM-RRT}: Vision language model guided {RRT} search for autonomous
+  {UAV} navigation.
+\newblock In {\em 2025 International Conference on Unmanned Aircraft Systems
+  (ICUAS)}, 2025.
+
+\bibitem{evolutionary_task2022}
+J.~Wang et~al.
+\newblock Evolutionary task allocation and cooperative control of unmanned
+  aerial vehicles in air combat applications.
+\newblock {\em Robotics}, 11(6):124, 2022.
+
+\bibitem{efficient_coverage2024}
+W.~Wu et~al.
+\newblock An efficient coverage path planning method for uav in complex concave
+  regions.
+\newblock {\em Scientific Reports}, 15(1):37227, 2025.
+
+\bibitem{distributed_collaborative2026}
+X.~Zhao and H.~Zhou.
+\newblock Distributed collaborative control technology in multiple unmanned
+  aerial vehicle operations.
+\newblock In {\em 2023 5th International Conference on Robotics, Intelligent
+  Control and Artificial Intelligence (RICAI)}, pp. 393--396, 2023.
+
+\bibitem{uav_swarms2026}
+I.~Karampelia et~al.
+\newblock {UAV} swarms \& task allocation: the way ahead in precision
+  agriculture.
+\newblock In {\em 2023 14th International Conference on Information,
+  Intelligence, Systems and Applications (IISA)}, 2023.
+
+\bibitem{distributed_vision2024}
+Y.~Wan et~al.
+\newblock Distributed vision-only cooperative flight of multiple quadrotors in
+  unknown cramped environments.
+\newblock {\em IEEE Transactions on Intelligent Vehicles}, pp. 1--15, 2024.
+
+\bibitem{cooperative_area_coverage2020}
+M.~Zhang et~al.
+\newblock Integrated design of cooperative area coverage and target tracking
+  with multi-uav system.
+\newblock {\em Journal of Intelligent \& Robotic Systems}, 108(3):53, 2023.
+
+\bibitem{path_planning_formation_control}
+K.~Choutri et~al.
+\newblock Path planning and formation control for uav-enabled mobile edge
+  computing network.
+\newblock {\em Sensors}, 22(19):7243, 2022.
+
+\bibitem{rally2025}
+Z.~Wang et~al.
+\newblock Rally: Role-adaptive llm-driven yoked navigation for agentic uav
+  swarms.
+\newblock {\em arXiv preprint arXiv:2507.01378}, 2025.
+
+\bibitem{uav_swarm_confrontation}
+X.~Nian et~al.
+\newblock Large-scale uav swarm confrontation based on hierarchical attention
+  actor-critic algorithm.
+\newblock {\em Applied Intelligence}, 54(4):3279--3294, 2024.
+
+\bibitem{uav_navigation2025}
+P.~Yue et~al.
+\newblock Uav autonomous navigation system based on air-ground collaboration in
+  gps-denied environments.
+\newblock {\em Drones}, 9(6):442, 2025.
+
+\bibitem{large_models2024}
+S.~Zhang et~al.
+\newblock Large models for aerial edges: An edge-cloud model evolution and
+  communication paradigm.
+\newblock {\em arXiv preprint arXiv:2408.04927}, 2024.
+
+\bibitem{distributed_collaborative2023}
+H.~Deng et~al.
+\newblock A distributed collaborative allocation method of reconnaissance and
+  strike tasks for heterogeneous uavs.
+\newblock {\em Drones}, 7(2):138, 2023.
+
+\bibitem{cooperative_multi_agent}
+M.~S. Mondal et~al.
+\newblock Cooperative multi-agent planning framework for fuel constrained
+  uav-ugv routing problem.
+\newblock {\em Journal of Intelligent \& Robotic Systems}, 111(1):12, 2025.
+
+\bibitem{data_retrieving_heterogeneous2002}
+J.~A. Cobano et~al.
+\newblock Data retrieving from heterogeneous wireless sensor network nodes
+  using uavs.
+\newblock {\em Journal of Intelligent \& Robotic Systems}, 60(1):133--151,
+  2010.
+
+\bibitem{earthdial2025}
+S.~Soni et~al.
+\newblock Earthdial: Turning multi-sensory earth observations to interactive
+  dialogues.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, pp. 14303--14313, 2025.
+
+\bibitem{llm_grounder2023}
+J.~Yang et~al.
+\newblock Llm-grounder: Open-vocabulary 3d visual grounding with large language
+  model as an agent.
+\newblock In {\em 2024 IEEE International Conference on Robotics and Automation
+  (ICRA)}, pp. 7694--7701, 2024.
+
+\end{thebibliography}

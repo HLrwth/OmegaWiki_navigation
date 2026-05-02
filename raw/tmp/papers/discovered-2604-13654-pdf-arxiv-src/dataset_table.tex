@@ -1,0 +1,22 @@
+\begin{table*}[!htb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrlllll}
+\toprule
+\textbf{Dataset} & \textbf{Year} & \textbf{\#Traj.} & \textbf{\#Instr.} & \textbf{Environment} & \textbf{Interaction} & \textbf{Action} & \textbf{Data Source} & \textbf{Distinguishing Feature} \\
+\midrule
+AerialVLN \cite{aerialvln2023} & 2023 & 8,446 & 25,024 & Outdoor urban/rural & Single instruction & C, 4-DoF & UE4 + AirSim & First city-scale UAV-VLN benchmark \\
+AVDN \cite{aerial_vision_dialog2024} & 2023 & 3,064 & Multi-turn & Outdoor urban & Human-human dialog & C & xView imagery & Multi-turn dialog for ambiguity resolution \\
+CityNav \cite{citynav2025} & 2025 & 32,637 & 32,637 & Real-world cities & Single instruction & C, 4-DoF & Google Earth & Largest real-world aerial navigation dataset \\
+OpenFly \cite{openfly2025} & 2025 & 100,000+ & 100,000+ & Diverse outdoor & Single instruction & C & UE + GTA V + 3DGS & Multi-engine data generation; 18 scenes \\
+UAV-Flow \cite{uav_flow2025} & 2025 & 30,000+ & --- & Real-world flight & Trajectory replay & C, 6-DoF & Real flight logs & Fine-grained continuous control evaluation \\
+IndoorUAV \cite{indooruav2025} & 2025 & --- & --- & Indoor environments & Single instruction & C & Simulation & Complex indoor aerial navigation \\
+LogisticsVLN \cite{logisticsvln2025} & 2025 & --- & --- & Terminal logistics & Task-specific & C & CARLA & Application-oriented delivery tasks \\
+AgriVLN (A2A) \cite{agrivln2024} & 2024 & --- & --- & Agricultural fields & Single instruction & C & Custom sim & Domain-specific agricultural navigation \\
+BEDI \cite{bedi_benchmark} & 2025 & --- & --- & Mixed (sim + real) & Chain-of-task & C & Hybrid & Decomposed sub-skill evaluation \\
+SAGE-Bench \cite{executable_3d_gaussian2024} & 2025 & 2,000,000 & 2,000,000 & 3DGS environments & Single instruction & C & 3DGS & Physically valid executable 3D worlds \\
+\bottomrule
+\end{tabular}}
+\caption{Comparison of major benchmark datasets for UAV-based Vision-and-Language Navigation. Datasets are organized chronologically and characterized by their scale, environment type, interaction modality, and action space. Traj.\ = Trajectories; Instr.\ = Instructions; DoF = Degrees of Freedom; C = Continuous; D = Discrete.}
+\label{tab:datasets}
+\end{table*}

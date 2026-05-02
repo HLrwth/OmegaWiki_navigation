@@ -1,0 +1,86 @@
+\begin{figure*}[h]
+    \centering
+    \begin{adjustbox}{max width=\textwidth, center}
+    \begin{tikzpicture}[very thick, black]
+        \small
+        
+        % Color definitions
+        \definecolor{c0}{HTML}{7fc96b}
+\definecolor{c1}{HTML}{66418a}
+\definecolor{c2}{HTML}{3b498e}
+\definecolor{c3}{HTML}{f8961e}
+\definecolor{c4}{HTML}{e63946}
+\definecolor{c5}{HTML}{2a9d8f}
+
+
+        % Style definitions
+        \tikzstyle{descript} = [text = black,align=center, minimum height=1.8cm, align=center, outer sep=0pt,font = \footnotesize]
+        
+        %% Axis Coordinates
+        \coordinate (start_axis) at (0,0);
+        \coordinate (break_left) at (4.20,0);
+        \coordinate (break_right) at (5.30,0);
+        \coordinate (end_axis) at (20.0,0);
+        
+        %% Paper points on timeline
+        %% Use an axis break to compress the long inactive gap between 2017.11 and 2022.10.
+        %% The remaining positions are spaced by milestones instead of by raw month distance.
+        \coordinate (P0) at (1.20,0);
+\coordinate (P1) at (6.40,0);
+\coordinate (P2) at (9.20,0);
+\coordinate (P3) at (12.20,0);
+\coordinate (P4) at (15.40,0);
+\coordinate (P5) at (18.20,0);
+
+        
+        %% Description Nodes
+        \node[descript, fill=c0!15, text=c0](D0) at (1.80, 2.8) {
+    \begin{minipage}{0.22\textwidth}
+        \centering \textbf{Pioneer Modular Deep Learning in VLN} \\ (2017-11) \\ \small Early approaches began integrating deep learning into robotics, preserving a modular design where neural networks for vision and language replaced classical components \cite{vision_language_navigation2018}.
+    \end{minipage} };
+\node[descript, fill=c1!15, text=c1](D1) at (6.10, -2.8) {
+    \begin{minipage}{0.22\textwidth}
+        \centering \textbf{VLM-Powered Explicit World Models} \\ (2022-10) \\ \small Building explicit, queryable world representations by projecting VLM features onto geometric maps, enabling robust spatial reasoning for navigation \cite{visual_language_maps2023}.
+    \end{minipage} };
+\node[descript, fill=c2!15, text=c2](D2) at (9.20, 2.8) {
+    \begin{minipage}{0.22\textwidth}
+        \centering \textbf{Vision-Language-Action (VLA) Models Emerge} \\ (2023-07) \\ \small VLA models treat robot actions as language tokens, enabling pre-trained web knowledge to be transferred directly to end-to-end control policies \cite{rt2_2023}.
+    \end{minipage} };
+\node[descript, fill=c3!15, text=c3](D3) at (12.30, -2.8) {
+    \begin{minipage}{0.22\textwidth}
+        \centering \textbf{General-Purpose Open-Source VLA Models} \\ (2024-06) \\ \small Open-source models like OpenVLA provided a generalizable foundation for both manipulation and navigation, accelerating end-to-end sensorimotor policies \cite{openvla2024}.
+    \end{minipage} };
+\node[descript, fill=c4!15, text=c4](D4) at (15.40, 2.8) {
+    \begin{minipage}{0.22\textwidth}
+        \centering \textbf{Flow-Based VLA and Generative World Models} \\ (2024-10) \\ \small $\pi_0$ introduced flow matching for VLA, while Navigation World Models and video prediction policies established world models as core planning components \cite{pi0_2024, nwm2025, video_prediction_policy2025}.
+    \end{minipage} };
+\node[descript, fill=c5!15, text=c5](D5) at (18.10, -2.8) {
+    \begin{minipage}{0.22\textwidth}
+        \centering \textbf{World Model + VLA Integration Era} \\ (2025-03) \\ \small GR00T N1, Cosmos-Reason1, and CoT-VLA mark the convergence of world models with VLA, enabling physically-grounded reasoning for generalist embodied agents \cite{groot_n1_2025, cosmos_reason1_2025, cot_vla2025}.
+    \end{minipage} };
+
+        
+        %% Arrows from timeline to description boxes
+        \path[->, color=c0] (P0) edge [out=90, in=-90, looseness=0.8] (D0);
+\path[->, color=c1] (P1) edge [out=-90, in=90, looseness=0.8] (D1);
+\path[->, color=c2] (P2) edge [out=90, in=-90, looseness=0.8] (D2);
+\path[->, color=c3] (P3) edge [out=-90, in=90, looseness=0.8] (D3);
+\path[->, color=c4] (P4) edge [out=90, in=-90, looseness=0.8] (D4);
+\path[->, color=c5] (P5) edge [out=-90, in=90, looseness=0.8] (D5);
+
+        
+        %% Draw axis with a break to avoid wasting space on years without milestones
+        \draw[thick] (start_axis) -- (break_left);
+        \draw[thick] (break_right) -- (19.3,0);
+        \draw[->, thick] (19.3,0) -- (end_axis);
+        \draw[thick] ($(break_left)+(0.12,0.16)$) -- ($(break_left)+(0.42,-0.16)$);
+        \draw[thick] ($(break_left)+(0.46,0.16)$) -- ($(break_left)+(0.76,-0.16)$);
+        
+        %% Axis Labels and Ticks
+        \foreach \i/\j in {1.20/2017.11,6.40/2022.10,9.20/2023.07,12.20/2024.06,15.40/2024.10,18.20/2025.03,20.00/2026.04} {\draw (\i cm,3pt) -- (\i cm,-3pt) node[below=3pt] {\j};}
+
+    \end{tikzpicture}
+    \end{adjustbox}
+    \caption{A timeline of the methodological evolution in UAV Vision-and-Language Navigation (UAV-VLN). The figure charts the progression from early modular deep learning systems to VLM-powered world models, the emergence of VLA models, the development of open-source VLA foundations, the rise of flow-based VLA and generative world models, and culminating in the current era of world model and VLA integration for physically-grounded embodied reasoning.}
+    \label{fig:timeline_fig_2}
+\end{figure*}

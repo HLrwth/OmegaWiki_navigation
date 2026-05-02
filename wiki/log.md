@@ -14,3 +14,4 @@
 ## [2026-05-02] ingest | livevln-breaking-stop-go-loop
 ## [2026-05-02] ingest | deployable-embodied-vln-system
 ## [2026-05-02] ingest | instruction-state-semantic-understanding
+## [2026-05-02] ingest | vision-language-navigation-uavs

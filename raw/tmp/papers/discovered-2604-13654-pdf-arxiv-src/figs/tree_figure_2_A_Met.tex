@@ -1,0 +1,36 @@
+\begin{table*}[!htb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{3.8cm}p{4.5cm}p{6cm}p{5cm}}
+\toprule
+\textbf{Paradigm} & \textbf{Sub-Category} & \textbf{Core Approach} & \textbf{Characteristics \& Limitations} \\
+\midrule
+\multirow{3}{*}{\parbox{3.8cm}{\textbf{Modular \& Early\\Learning Approaches}}}
+ & Classical Decomposed Robotics Pipelines & Decomposes navigation into discrete stages: perception (SLAM), planning (A*, RRT), and control (sense-think-act). & High interpretability; suffers from brittleness and cascading error propagation. \\
+\cmidrule(l){2-4}
+ & Modular Deep Learning Architectures & Replaces classical modules with CNNs (vision) and RNNs (language); uses cross-modal attention for fusion. & More robust perception; creates information bottlenecks and struggles with complex reasoning. \\
+\cmidrule(l){2-4}
+ & Emergence of End-to-End Learning Policies & Learns direct sensor-to-action mapping via DRL or Imitation Learning, bypassing explicit intermediate representations. & Conceptually simpler; challenged by sample inefficiency and long-term credit assignment. \\
+\midrule
+\multirow{3}{*}{\parbox{3.8cm}{\textbf{Architectures for\\Long-Horizon\\Spatiotemporal\\Understanding}}}
+ & Temporal Transformers & Treats navigation as a sequence modeling problem; uses transformer self-attention to encode full trajectory history. & Enables direct access to past events and improves long-term memory over recurrent models. \\
+\cmidrule(l){2-4}
+ & Visual Language Maps & Reframes navigation as spatial reasoning; fuses VLM features with geometric reconstructions for queryable maps. & Grounds language in the physical environment; high computational cost and sensitivity to odometry errors. \\
+\cmidrule(l){2-4}
+ & Cognitive Maps \& Scene Graphs & Employs multi-scale spatial memories with global cognitive maps and local scene graphs for coarse-to-fine reasoning. & Mimics human navigation strategies; computationally complex in large-scale environments. \\
+\midrule
+\multirow{5}{*}{\parbox{3.8cm}{\textbf{Foundation Model-\\Driven Agentic\\Systems}}}
+ & VLMs as Cognitive Core & Leverages VLMs as deliberative planners using Chain-of-Thought (CoT) to decompose commands into executable sub-goals. & Interpretable planning; latency overhead and susceptibility to hallucination. \\
+\cmidrule(l){2-4}
+ & VLA Models as End-to-End Policies & Maps multimodal perception directly to low-level motor commands; treats actions as tokens in a VLM vocabulary. & Generalizable end-to-end control; computationally expensive and brittle for long-horizon tasks. \\
+\cmidrule(l){2-4}
+ & World Model + VLA Integration & Combines generative world models (e.g., video prediction) with VLA policies for physically-grounded reasoning. & Enables robust planning and open-world generalization; requires massive training data and compute. \\
+\cmidrule(l){2-4}
+ & Hierarchical \& Hybrid Agentic Systems & Combines a deliberative VLM planner (``cerebrum'') with a reactive low-level controller (``cerebellum''). & Balances reasoning and real-time demands; improves safety and transparency. \\
+\cmidrule(l){2-4}
+ & Multi-UAV Swarm Coordination & Uses MLLMs as a centralized ``swarm brain'' to interpret missions and coordinate collaborative multi-agent behaviors. & Integrates strategic MLLM planning with MARL-based tactical execution. \\
+\bottomrule
+\end{tabular}}
+\caption{A methodological taxonomy of UAV Vision-and-Language Navigation (UAV-VLN) agents, organized into three main paradigms: Modular and Early Learning Approaches, Architectures for Long-Horizon Spatiotemporal Understanding, and Foundation Model-Driven Agentic Systems. Each paradigm is further decomposed into its constituent sub-categories with their core approaches and key characteristics.}
+\label{tab:taxonomy_tree}
+\end{table*}

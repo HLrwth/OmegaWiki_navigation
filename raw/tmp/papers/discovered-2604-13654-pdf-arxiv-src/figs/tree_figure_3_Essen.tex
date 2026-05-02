@@ -1,0 +1,34 @@
+\begin{table*}[!htb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{3.8cm}p{4.2cm}p{10.5cm}}
+\toprule
+\textbf{Pillar} & \textbf{Evolution Stage} & \textbf{Key Developments} \\
+\midrule
+\multirow{3}{*}{\parbox{3.8cm}{\textbf{High-Fidelity\\Simulation\\Environments}}}
+ & Foundational Simulators & Shifted from ground-based platforms (Matterport3D) to dedicated aerial environments. Utilized UE4 + AirSim and Gazebo + ROS for photorealistic rendering and physics. The AerialVLN simulator established the first large-scale benchmark and quantified the sim-to-real challenge. \\
+\cmidrule(l){2-3}
+ & Multi-Engine Platforms & Developed to overcome data diversity bottlenecks of single-engine simulators. OpenFly integrates UE, GTA V, Google Earth, and 3DGS through automated pipelines, enabling creation of 100K+ diverse training trajectories. \\
+\cmidrule(l){2-3}
+ & Photorealistic \& Differentiable Worlds & Leverages 3D Gaussian Splatting (3DGS) and NVIDIA Isaac Sim for photorealistic, differentiable environments. Enables direct end-to-end training of low-level control policies and closes both perceptual and dynamics portions of the sim-to-real gap. \\
+\midrule
+\multirow{4}{*}{\parbox{3.8cm}{\textbf{Benchmark Datasets\\and Task Variations}}}
+ & City-Scale Navigation & Pioneering benchmarks (AerialVLN: 8,446 trajectories, 25K instructions) with long-horizon trajectories and continuous 4-DoF action spaces. Revealed a 5.1\% (model) vs.\ 80.8\% (human) success rate gap. \\
+\cmidrule(l){2-3}
+ & Interactive \& Fine-Grained Tasks & AVDN introduced multi-turn human-human dialog for ambiguity resolution. Expanded to delivery logistics, social navigation, and fine-grained control evaluation (UAV-Flow: 30K+ real-world trajectories). \\
+\cmidrule(l){2-3}
+ & Large-Scale for Generalization & CityNav (32,637 real-world trajectories), OpenFly (100K+), and SAGE-Bench (2M pairs in 3DGS worlds). Specialized domains: agriculture (A2A), disaster response (DisasterM3), indoor (IndoorUAV), and remote sensing. \\
+\cmidrule(l){2-3}
+ & Decomposed Skill Evaluation & BEDI benchmark decomposes missions into perception, planning, and control sub-skills. NAV-NUANCES tests atomic instructions. Richer annotations for visual grounding (AerialVG), landmarks (NavAgent-Landmark2K), and 3D QA (Open3D-VQA). \\
+\midrule
+\multirow{3}{*}{\parbox{3.8cm}{\textbf{Evaluation Protocols\\and Embodied Skill\\Assessment}}}
+ & Holistic Task-Completion Metrics & SR, NE, OSR for goal achievement; SPL for path efficiency; nDTW, SDTW, CLS for trajectory fidelity. Effective for benchmarking end-to-end performance but obscure specific failure reasons. \\
+\cmidrule(l){2-3}
+ & Granular Decomposed Skills & BEDI: Dynamic Chain-of-Embodied-Task evaluating six sub-skills (semantic/spatial perception, motion control, tool use, planning, action generation). Skill-specific metrics: mIoU, mAP, BLEU/ROUGE, and GPT-4 automated assessment. \\
+\cmidrule(l){2-3}
+ & Sim-to-Real Context & Performance degrades significantly from simulation to reality (e.g., SR drops from 46.8\% with map to 22.5\% without; 33.2\% seen to 10.7\% unseen in OpenFly). Motivates diverse benchmarks and testing across broad scenario distributions. \\
+\bottomrule
+\end{tabular}}
+\caption{A hierarchical overview of the essential resources for UAV-based Vision-and-Language Navigation research, organized into three pillars: High-Fidelity Simulation Environments, Benchmark Datasets and Task Variations, and Evaluation Protocols and Embodied Skill Assessment. Each pillar traces the evolution from foundational tools to advanced systems designed to improve model generalization and bridge the sim-to-real gap.}
+\label{tab:resources_tree}
+\end{table*}

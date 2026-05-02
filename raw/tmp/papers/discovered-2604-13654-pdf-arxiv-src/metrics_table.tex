@@ -1,0 +1,33 @@
+\begin{table*}[!htb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllll}
+\toprule
+\textbf{Category} & \textbf{Metric} & \textbf{Abbreviation} & \textbf{Measures} & \textbf{Representative Benchmarks} \\
+\midrule
+\multirow{7}{*}{\parbox{2.8cm}{\textbf{Holistic\\Task-Completion}}}
+ & Success Rate & SR & Binary goal arrival within threshold & AerialVLN, CityNav, OpenFly \\
+ & Oracle Success Rate & OSR & Any waypoint within goal radius & AerialVLN, AeroDuo \\
+ & Navigation Error & NE & Euclidean distance to goal at stop & AerialVLN, CityNav \\
+ & Success weighted by Path Length & SPL & Goal success penalized by path efficiency & AerialVLN, CityNav, OpenFly \\
+ & Normalized Dynamic Time Warping & nDTW & Path alignment with reference trajectory & AerialVLN, UAV-Flow \\
+ & Success weighted by nDTW & SDTW & Path fidelity combined with task success & AerialVLN \\
+ & Coverage weighted by Length Score & CLS & Path coverage and length efficiency & HAMT, AerialVLN \\
+\midrule
+\multirow{6}{*}{\parbox{2.8cm}{\textbf{Decomposed\\Sub-Skill}}}
+ & Semantic Perception Accuracy & --- & Object recognition and scene understanding & BEDI, VRSBench \\
+ & Spatial Perception Accuracy & --- & Distance estimation, spatial reasoning & BEDI, NAV-NUANCES \\
+ & Motion Control Completeness & --- & Precise execution of movement commands & BEDI \\
+ & Mean Intersection over Union & mIoU & Semantic segmentation quality & DisasterM3, UEMM-Air \\
+ & Mean Average Precision & mAP & Object detection accuracy & UAV-Human, UEMM-Air \\
+ & BLEU / METEOR / CIDEr & --- & Language generation quality & VRSBench, RSGPT \\
+\midrule
+\multirow{3}{*}{\parbox{2.8cm}{\textbf{Operational\\Robustness}}}
+ & Collision Rate & CR & Frequency of obstacle collisions & HA-VLN, ASMA \\
+ & Sim-to-Real SR Drop & $\Delta$SR & Performance degradation from sim to real & Sim-to-Real studies \\
+ & Inference Frequency & Hz & Real-time control capability & GRaD-Nav++ (25\,Hz), RaceVLA \\
+\bottomrule
+\end{tabular}}
+\caption{Taxonomy of evaluation metrics for UAV-VLN, categorized into holistic task-completion metrics and granular decomposed-skill assessments. Holistic metrics evaluate overall navigation performance, while decomposed metrics diagnose specific sub-skill competencies to guide targeted model improvement.}
+\label{tab:metrics}
+\end{table*}

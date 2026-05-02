@@ -1,0 +1,45 @@
+\begin{table*}[!htb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{2.5cm}p{4cm}p{6cm}p{6cm}}
+\toprule
+\textbf{Aspect} & \textbf{Challenge / Solution} & \textbf{Description} & \textbf{Key Issues / Techniques} \\
+\midrule
+\multicolumn{4}{l}{\textbf{\textit{Characterizing the Reality Gap (The Problem)}}} \\
+\midrule
+\multirow{2}{*}{\parbox{2.5cm}{Visual Domain\\Shift}}
+ & Rendering \& lighting discrepancies & Differences in rendering fidelity, textures, and lighting between simulators and real-world sensor data cause perception failures. & Real-world variations (motion blur, viewpoint, scale); partial observability from limited FoV; failures on reflective surfaces and adverse lighting. \\
+\cmidrule(l){2-4}
+ & Semantic understanding errors & Flawed environmental understanding from noisy depth, segmentation errors, and sensor noise profiles. & High cost of real-time semantic map maintenance; geographical and sensor resolution biases in datasets. \\
+\midrule
+\multirow{2}{*}{\parbox{2.5cm}{Dynamics\\Mismatch}}
+ & Action space abstraction & Simplified discrete actions in simulation fail to capture continuous real-world physics (aerodynamics, actuator latency, wind). & Overestimation of safe velocities; mismatch between high-level decisions and low-level controller execution. \\
+\cmidrule(l){2-4}
+ & State estimation drift & Imperfect localization in GPS-denied environments using visual-inertial odometry or LiDAR; accumulated EKF and SLAM errors. & Sensor noise at high speed; processing latency; inaccurate calibration; single-policy controllers failing beyond training distribution. \\
+\midrule
+\multirow{2}{*}{\parbox{2.5cm}{Environmental\\Complexity Gap}}
+ & Dynamic elements \& long-horizon & Simulators lack semantic richness and unpredictable real-world dynamics; cascading errors over long trajectories. & High collision rates; navigation deadlocks; 5.1\% (AI) vs.\ 80.8\% (human) SR in AerialVLN. \\
+\cmidrule(l){2-4}
+ & Operational constraints & Extreme environments (smoke, weather) and regulatory constraints (battery, airspace rules) invalidate simulation assumptions. & Multi-agent coordination introduces additional complexities: communication delays, security vulnerabilities. \\
+\midrule
+\multicolumn{4}{l}{\textbf{\textit{Bridging the Gap (The Solutions)}}} \\
+\midrule
+\multirow{2}{*}{\parbox{2.5cm}{Photorealistic\\Simulation}}
+ & Neural rendering (3DGS) & Creates visually indistinguishable-from-reality environments from real-world captures for sample-efficient training. & GRaD-Nav, SINGER achieve direct sim-to-real policy transfer; OpenFly integrates 3DGS as one of multiple engines. \\
+\cmidrule(l){2-4}
+ & Advanced simulation platforms & NVIDIA Isaac Sim provides RTX rendering + PhysX 5 for parallelized RL training in photorealistic environments. & Executable 3DGS environments with object-level semantics and physics for realistic agent interaction. \\
+\midrule
+\multirow{2}{*}{\parbox{2.5cm}{Domain\\Adaptation}}
+ & Domain randomization & Exposes agents to diverse visual and physical conditions during training to learn domain-invariant features. & Varied textures, lighting, dynamics; complements photorealistic simulation for additional robustness. \\
+\cmidrule(l){2-4}
+ & Action space abstraction & Subgoal models predict reachable waypoints; online self-supervised fine-tuning on robot using consistency losses. & Attention-level distillation aligns model focus with real-world cues; robust controllers enable direct transfer. \\
+\midrule
+\multirow{2}{*}{\parbox{2.5cm}{Deployment\\Frameworks}}
+ & ROS-based integration & Model-agnostic frameworks (e.g., ROS4VSN) decouple navigation policy from hardware-specific drivers. & Standardized sensor integration, state estimation, and motion control; plug-and-play model comparison. \\
+\cmidrule(l){2-4}
+ & Multi-stage validation & Progressive SIL $\rightarrow$ HIL $\rightarrow$ real-world deployment pipeline for systematic verification before flight. & Safety-critical module integration; edge server offloading for real-time performance on resource-constrained drones. \\
+\bottomrule
+\end{tabular}}
+\caption{A structured breakdown of the simulation-to-reality (sim-to-real) gap in UAV vision-language navigation. The upper section deconstructs the problem into three core components: visual domain shift, dynamics mismatch, and environmental complexity gap. The lower section outlines the corresponding solution strategies: photorealistic simulation via neural rendering, domain adaptation techniques, and systematic deployment frameworks.}
+\label{tab:sim2real_tree}
+\end{table*}

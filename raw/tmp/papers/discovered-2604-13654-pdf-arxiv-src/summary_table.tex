@@ -1,0 +1,45 @@
+\begin{table*}[!htb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllll}
+\toprule
+\textbf{Paradigm} & \textbf{Method} & \textbf{Year} & \textbf{Model Type} & \textbf{Core Technique} & \textbf{Key Contribution} \\
+\midrule
+\multirow{6}{*}{\parbox{3.2cm}{\textbf{Modular \& Early\\Learning}}}
+ & CMA / LAG baselines \cite{aerialvln2023} & 2023 & CNN-RNN & Cross-modal attention & First large-scale UAV-VLN benchmark baselines \\
+ & RRT + NLU pipeline \cite{uav_path2023} & 2023 & Hybrid & RNN parser + RRT planner & NLU-guided classical planning for UAVs \\
+ & SLAM + Visual Servoing \cite{gps_denied_ibvs2025} & 2025 & Classical & SLAM + IBVS control & GPS-denied navigation with decoupled perception-control \\
+ & DRL Obstacle Avoidance \cite{drone_obstacle_avoidance} & 2021 & DRL & DQN / A2C policies & End-to-end visuomotor learning for collision avoidance \\
+ & Memory-based DRL \cite{memory_based_deep2018} & 2018 & DRQN & CNN-RNN + RL & Recurrent memory for sequential navigation at 60\,Hz \\
+ & DAGGer + Diffusion \cite{dagger_diffusion2021} & 2021 & IL + Diffusion & Imitation + diffusion policy & Multimodal action distributions for VLN-CE \\
+\midrule
+\multirow{6}{*}{\parbox{3.2cm}{\textbf{Long-Horizon\\Spatiotemporal}}}
+ & HAMT \cite{history_aware2023} & 2023 & Transformer & History-aware self-attention & Full trajectory encoding via transformer sequence model \\
+ & VLMaps \cite{visual_language_maps2023} & 2023 & VLM + Map & VLM embeddings on 3D map & Open-vocabulary spatial querying via language-grounded maps \\
+ & GeoNav \cite{geonav2025} & 2025 & Hierarchical & Cognitive map + scene graph & Coarse-to-fine reasoning with dual spatial memory \\
+ & TGDN \cite{target_grounded2023} & 2023 & Graph-Attn & Graph-attention on dialog & Dialog-grounded landmark navigation via structured history \\
+ & TriVLA \cite{trivla2025} & 2025 & VLM + Diffusion & Video diffusion world model & Episodic prediction of future visual experiences \\
+ & ReasonGrounder \cite{reasongrounder2025} & 2025 & 3DGS + VLM & Hierarchical 3D Gaussians & Adaptive multi-scale instruction grounding in 3D scenes \\
+\midrule
+\multirow{16}{*}{\parbox{3.2cm}{\textbf{Foundation Model-\\Driven Agentic}}}
+ & FlightGPT \cite{flightgpt2024} & 2024 & VLM & CoT + GRPO & Interpretable CoT reasoning for city-scale target prediction \\
+ & SkyVLN \cite{skyvln2025} & 2025 & LLM & Hierarchical semantic planning & LLM-driven sub-goal decomposition for aerial navigation \\
+ & CityNavAgent \cite{citynavagent2025} & 2025 & VLM & Multi-scale scene reasoning & VLM cognitive core with topological map construction \\
+ & LM-Nav \cite{lm_nav2022} & 2022 & VLM + LLM & Zero-shot composition & Training-free navigation combining VLM and LLM \\
+ & OpenVLA \cite{openvla2024} & 2024 & VLA (7B) & Action tokenization + LoRA & Open-source generalizable VLA with efficient fine-tuning \\
+ & $\pi_0$ \cite{pi0_2024} & 2024 & VLA Flow & Flow matching on VLM & Vision-Language-Action flow model for general robot control \\
+ & GR00T N1 \cite{groot_n1_2025} & 2025 & VLA & Dual-system architecture & Open foundation model for generalist humanoid robots \\
+ & NWM \cite{nwm2025} & 2025 & World Model & Controllable video generation & Navigation World Models predicting future visual observations \\
+ & Cosmos-Reason1 \cite{cosmos_reason1_2025} & 2025 & WM + Reasoning & Physical common sense & Combining world models with embodied reasoning \\
+ & GRaD-Nav++ \cite{grad_nav2025} & 2025 & VLA & MoE + Diff.\ RL in 3DGS & Lightweight onboard VLA at 25\,Hz real-time control \\
+ & RaceVLA \cite{racevla2025} & 2025 & VLA & End-to-end FPV control & First VLA for high-speed autonomous drone racing \\
+ & TrackVLA \cite{trackvla2025} & 2025 & VLA & Unified LLM backbone & Integrated target recognition and trajectory planning \\
+ & NaVILA \cite{navila2025} & 2025 & Hierarchical & VLM planner + RL executor & Mid-level language actions bridging reasoning and control \\
+ & Swarm-GPT \cite{swarm_gpt2023} & 2023 & LLM + Safety & LLM planner + safety filter & Language-based multi-UAV swarm coordination \\
+ & TACOS \cite{tacos2025} & 2025 & LLM + MARL & LLM decomposition + RL exec & Hierarchical planning with safety-constrained execution \\
+ & SwarmVLM \cite{swarmvlm2025} & 2025 & VLM-RAG & Real-time parameter tuning & VLM-RAG orchestration of heterogeneous UAV-AGV swarms \\
+\bottomrule
+\end{tabular}}
+\caption{A comprehensive summary of representative UAV-VLN methods organized by methodological paradigm. For each method, we detail the core technical approach, the model type, and the key contribution to the field. VLM = Vision-Language Model; VLA = Vision-Language-Action Model; LLM = Large Language Model; RL = Reinforcement Learning; IL = Imitation Learning.}
+\label{tab:summary_table}
+\end{table*}

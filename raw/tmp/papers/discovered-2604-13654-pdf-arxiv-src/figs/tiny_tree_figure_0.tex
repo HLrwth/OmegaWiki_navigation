@@ -1,0 +1,119 @@
+
+\definecolor{color_root}{HTML}{bebada}
+\definecolor{color_node}{HTML}{b3de69}
+\definecolor{color_list}{HTML}{fccde5}
+
+
+
+\begin{figure*}[h]
+   \centering
+   \begin{adjustbox}{max width=\textwidth, max height=0.5\textheight, center}
+      \begin{tikzpicture}[
+         start chain = going below,
+         node distance=1mm,
+         sibling distance=40mm,
+         edge from parent/.style={->,draw},
+         >=latex,
+         basic/.style  = {
+            draw, text width=1cm, drop shadow, rectangle
+         },
+         root/.style   = {
+            basic, rounded corners=2pt, 
+            thin, align=center,text width=15em, 
+            font=\small\bfseries,
+            fill=blue!20
+         },
+         nodeB/.style = {
+            basic, rounded corners=5pt, 
+            thin,align=center, fill=green!20,
+            font=\scriptsize,
+            text width=8em
+         },
+         nodeL/.style = {
+            basic, thin, 
+            align=center, 
+            font=\scriptsize\itshape, fill=pink!20, text width=9em
+         }
+      ]
+   
+\node[root, fill=color_root!60] {Evolution of Modular and Early Learning Approaches} child {node[nodeB, fill=color_node!40] (leaf_3) {Classical Decomposed Robotics Pipelines}}child {node[nodeB, fill=color_node!40] (leaf_4) {Modular Deep Learning Architectures}}child {node[nodeB, fill=color_node!40] (leaf_5) {Emergence of End-to-End Learning Policies}} ;
+\begin{scope}[start chain=3 going below]
+\chainin (leaf_3) [on chain, join];
+\node[nodeL, on chain, fill=color_list!15, xshift=6mm, yshift=-5mm] (l30) {Sense-think-act paradigm\cite{uav_agentic2025}};
+\node[nodeL, on chain, fill=color_list!15] (l31) {Explicit world models};
+\node[nodeL, on chain, fill=color_list!15] (l32) {SLAM for mapping\cite{uav_navigation2019, simultaneous_control_uavs2024}};
+\node[nodeL, on chain, fill=color_list!15] (l33) {Semantic maps\cite{goal_oriented_semantic_exploration2020, semantic_mapping2025}};
+\node[nodeL, on chain, fill=color_list!15] (l34) {Algorithmic path planning};
+\node[nodeL, on chain, fill=color_list!15] (l35) {Graph-based search\cite{optimizing_uav2024}};
+\node[nodeL, on chain, fill=color_list!15] (l36) {Sampling-based RRT\cite{uav_path2023}};
+\node[nodeL, on chain, fill=color_list!15] (l37) {High interpretability};
+\node[nodeL, on chain, fill=color_list!15] (l38) {Error propagation issues\cite{path_planning2022, visual_features2024}};
+
+\end{scope}
+\draw[->] ($(leaf_3.south west) + (2mm, 0)$) |- (l30.west);
+\draw[->] ($(leaf_3.south west) + (2mm, 0)$) |- (l31.west);
+\draw[->] ($(leaf_3.south west) + (2mm, 0)$) |- (l32.west);
+\draw[->] ($(leaf_3.south west) + (2mm, 0)$) |- (l33.west);
+\draw[->] ($(leaf_3.south west) + (2mm, 0)$) |- (l34.west);
+\draw[->] ($(leaf_3.south west) + (2mm, 0)$) |- (l35.west);
+\draw[->] ($(leaf_3.south west) + (2mm, 0)$) |- (l36.west);
+\draw[->] ($(leaf_3.south west) + (2mm, 0)$) |- (l37.west);
+\draw[->] ($(leaf_3.south west) + (2mm, 0)$) |- (l38.west);
+
+
+
+\begin{scope}[start chain=4 going below]
+\chainin (leaf_4) [on chain, join];
+\node[nodeL, on chain, fill=color_list!15, xshift=6mm, yshift=-5mm] (l40) {Neural network modules};
+\node[nodeL, on chain, fill=color_list!15] (l41) {Specialized encoders\cite{uav_recognition2024}};
+\node[nodeL, on chain, fill=color_list!15] (l42) {Cross-modal fusion\cite{deep_multimodal_fusion2024}};
+\node[nodeL, on chain, fill=color_list!15] (l43) {Attention mechanisms\cite{vision_language_navigation2018, real_time_multi_modal2022}};
+\node[nodeL, on chain, fill=color_list!15] (l44) {Hybrid fusion types\cite{common_practices2026}};
+\node[nodeL, on chain, fill=color_list!15] (l45) {Goal prediction modules\cite{mapping_instructions2024}};
+\node[nodeL, on chain, fill=color_list!15] (l46) {AerialVLN baselines\cite{aerialvln2023}};
+\node[nodeL, on chain, fill=color_list!15] (l47) {Information bottlenecks\cite{vl_nav2025}};
+
+\end{scope}
+\draw[->] ($(leaf_4.south west) + (2mm, 0)$) |- (l40.west);
+\draw[->] ($(leaf_4.south west) + (2mm, 0)$) |- (l41.west);
+\draw[->] ($(leaf_4.south west) + (2mm, 0)$) |- (l42.west);
+\draw[->] ($(leaf_4.south west) + (2mm, 0)$) |- (l43.west);
+\draw[->] ($(leaf_4.south west) + (2mm, 0)$) |- (l44.west);
+\draw[->] ($(leaf_4.south west) + (2mm, 0)$) |- (l45.west);
+\draw[->] ($(leaf_4.south west) + (2mm, 0)$) |- (l46.west);
+\draw[->] ($(leaf_4.south west) + (2mm, 0)$) |- (l47.west);
+
+
+
+\begin{scope}[start chain=5 going below]
+\chainin (leaf_5) [on chain, join];
+\node[nodeL, on chain, fill=color_list!15, xshift=6mm, yshift=-5mm] (l50) {Direct sensor-to-action mapping\cite{model_free_uav2024}};
+\node[nodeL, on chain, fill=color_list!15] (l51) {Bypass intermediate representations};
+\node[nodeL, on chain, fill=color_list!15] (l52) {Deep Reinforcement Learning (DRL)\cite{drone_obstacle_avoidance}};
+\node[nodeL, on chain, fill=color_list!15] (l53) {Imitation Learning (IL)\cite{vision_based_2d_navigation}};
+\node[nodeL, on chain, fill=color_list!15] (l54) {CNN-RNN architectures\cite{memory_based_deep2018}};
+\node[nodeL, on chain, fill=color_list!15] (l55) {Sample efficiency challenges};
+\node[nodeL, on chain, fill=color_list!15] (l56) {Paved way for ViTs\cite{vision_transformers2025}};
+\node[nodeL, on chain, fill=color_list!15] (l57) {Waypoint generation\cite{path_planning_algorithm}};
+
+\end{scope}
+\draw[->] ($(leaf_5.south west) + (2mm, 0)$) |- (l50.west);
+\draw[->] ($(leaf_5.south west) + (2mm, 0)$) |- (l51.west);
+\draw[->] ($(leaf_5.south west) + (2mm, 0)$) |- (l52.west);
+\draw[->] ($(leaf_5.south west) + (2mm, 0)$) |- (l53.west);
+\draw[->] ($(leaf_5.south west) + (2mm, 0)$) |- (l54.west);
+\draw[->] ($(leaf_5.south west) + (2mm, 0)$) |- (l55.west);
+\draw[->] ($(leaf_5.south west) + (2mm, 0)$) |- (l56.west);
+\draw[->] ($(leaf_5.south west) + (2mm, 0)$) |- (l57.west);
+
+
+
+
+
+\end{tikzpicture}
+\end{adjustbox}
+
+\caption{This figure illustrates the evolution of early learning approaches in UAV-VLN, categorized into three primary paradigms. It begins with Classical Decomposed Robotics Pipelines that separate tasks into discrete stages, progresses to Modular Deep Learning Architectures where classical components are replaced by neural networks, and culminates in the Emergence of End-to-End Learning Policies that learn direct sensor-to-action mappings.}
+\label{fig:tiny_tree_figure_0}
+
+\end{figure*}
