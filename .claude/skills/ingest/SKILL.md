@@ -127,6 +127,21 @@ The shape check is intentionally narrow. Backlink symmetry, dangling-node detect
 
 Body sections to populate: Problem, Key idea, Method, Results, Limitations, Open questions, My take, Related.
 
+Self-contained paper-summary requirement: every `wiki/papers/{slug}.md` page must be readable as a standalone technical summary. A reader should be able to understand the paper's problem, core mechanism, training/inference flow, data assumptions, important objectives/losses, evaluation setup, main results, and limitations without opening the original paper or needing the chat history. Prefer concise but method-level detail over headline summaries. For complex methods, include the data flow and supervision flow explicitly; define symbols or variables used in equations; explain where labels/targets come from; and call out any non-obvious implementation constraints such as embodiment normalization, action spaces, annotation pipelines, or controller assumptions. Use tables, compact equations, and short code-block flow diagrams when they make the summary clearer.
+
+Unusual-method note: when a paper uses a nonstandard objective, supervision target, architecture trick, data annotation step, or evaluation protocol, explicitly flag why it is unusual and how to interpret it. Do this especially when the math could be mistaken for a more common pattern, such as a running cost that looks like trajectory tracking, pseudo-labels that are not human annotations, or clean data that is used differently across training stages.
+
+Comparison formatting rule: whenever a summary needs to compare multiple papers, baselines, datasets, modalities, model variants, annotation sources, or ablations, prefer a Markdown table when the same attributes can be aligned across rows. Use prose only for one-off contrasts or when a table would force awkward columns.
+
+Paper-to-paper summary requirement: when the source paper explicitly mentions, cites, extends, compares against, or critiques another paper that already exists in `wiki/papers/`, the new paper page must include a human-readable connection note. Put it under `## Related` as a compact bullet or under a `### Connections to existing wiki papers` subsection when there are multiple such papers. For each matched paper, state:
+
+- the existing paper wikilink
+- the relationship (`extends`, `inspired_by`, `supersedes`, `contradicts`, or baseline/comparison when no graph edge is warranted)
+- the concrete difference in method/task/data/assumption/result
+- the paper-grounded cue, such as "builds on", "follows", "compares to", "uses X's dataset", or "unlike X"
+
+Do not list vague bibliography neighbors just because they are cited. Only add this summary note when the paper text supports an actual conceptual or methodological relationship.
+
 ### Step 4: Concepts, claims, people
 
 Follow `references/dedup-policy.md`. In short:
@@ -145,7 +160,8 @@ Skip this whole step in INIT MODE — the parent `/init` handles it at fan-in.
 "$PYTHON_BIN" tools/fetch_s2.py citations <arxiv-id>
 ```
 
-- For each reference whose arXiv ID or title resolves to an existing `wiki/papers/{slug}.md`, add a single paper-to-paper edge. Edge-type selection is in `references/cross-references.md`. If no existing wiki paper matches, **do not speculate** — skip.
+- For each reference whose arXiv ID or title resolves to an existing `wiki/papers/{slug}.md`, add a single paper-to-paper edge when the paper text supports a meaningful relationship. Edge-type selection is in `references/cross-references.md`. If the paper only cites the work as background with no clear relationship, add a `## Related` comparison note only if useful and skip the graph edge. If no existing wiki paper matches, **do not speculate** — skip.
+- For every paper-to-paper edge you add, ensure the paper page also contains the human-readable connection/difference note described in Step 3. The graph says *that* papers relate; the page summary should say *how* and *why it matters*.
 - For each citation already in the wiki, append the citer's slug to this paper's `cited_by`.
 - Surface unmatched high-citation references in the final report so the user can decide whether to follow up with another `/ingest`.
 
@@ -173,7 +189,7 @@ Unless in INIT MODE:
 
 ### Step 8: Report
 
-Emit one compact summary covering: pages created, pages updated, graph edges added, contradictions surfaced (if any), and high-citation references not yet in the wiki (suggested follow-up ingests). Close with:
+Emit one compact summary covering: pages created, pages updated, graph edges added, paper-to-paper connection/difference notes added, contradictions surfaced (if any), and high-citation references not yet in the wiki (suggested follow-up ingests). Close with:
 
 ```
 Wiki: +1 paper, +{N} claims, +{M} concepts, +{K} edges

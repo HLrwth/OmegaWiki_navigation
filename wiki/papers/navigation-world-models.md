@@ -9,6 +9,9 @@ importance: 4
 date_added: 2026-05-01
 source_type: tex
 s2_id: "9ca72cef4487494cd835e7abca65794407db62ee"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 206
 keywords: [NWM, navigation world model, CDiT, conditional diffusion transformer, egocentric video, trajectory planning]
 domain: Robotics
 code_url: "https://amirbar.net/nwm"

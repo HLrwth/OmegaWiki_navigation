@@ -8,7 +8,10 @@ tags: [vision-language-navigation, LLM, topological-map, reasoning-chains, memor
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "de0f7a600d12d80f9e123bddc0085622eeddfa53"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 3
 keywords: [MC-GPT, VLN, topological map, navigation chain of thought, memory, LLM]
 domain: Robotics
 code_url: ""

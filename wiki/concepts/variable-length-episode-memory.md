@@ -5,8 +5,10 @@ tags: [VLN, memory, transformer, temporal-context, navigation]
 maturity: active
 key_papers:
   - multimodal-transformer-variable-length-memory-vision
+  - history-aware-multimodal-transformer-vision-language
+  - towards-long-horizon-vln
 first_introduced: "Lin et al. 2022 (MTVM, ECCV)"
-date_updated: 2026-05-01
+date_updated: 2026-05-06
 related_concepts:
   - topological-map
   - scene-graph
@@ -14,7 +16,7 @@ related_concepts:
 
 ## Definition
 
-A variable-length episode memory stores cross-attention activations or representations from all previous time steps in a growing buffer (memory bank), enabling a navigation agent to access its full history without the fixed-capacity bottleneck of LSTMs or fixed-size state vectors.
+A variable-length episode memory stores cross-attention activations, panoramic history summaries, or other per-step representations from previous time steps in a growing buffer, enabling a navigation agent to access its history without the fixed-capacity bottleneck of LSTMs or fixed-size state vectors.
 
 ## Intuition
 
@@ -23,8 +25,10 @@ Instead of compressing past observations into a fixed hidden vector, the agent k
 ## Variants
 
 - **Cross-attention activation memory** (MTVM): stores per-step attention outputs
+- **Hierarchical panoramic history** (HAMT): compresses each panorama, then encodes temporal relations across the full observation-action history
 - **Key-value memory** (Transformer-XL style): cached KV pairs from previous segments
 - **Episodic replay memory** (RL agents): raw observation-action pairs for offline replay
+- **Adaptive memory blurring** ([[towards-long-horizon-vln]]): merges adjacent short-term memories when the sequence grows too long, while long-term memory retrieves relevant observation-action examples from the dataset
 
 ## Known limitations
 
@@ -39,3 +43,5 @@ Instead of compressing past observations into a fixed hidden vector, the agent k
 ## Key papers
 
 - [[multimodal-transformer-variable-length-memory-vision]]
+- [[history-aware-multimodal-transformer-vision-language]]
+- [[towards-long-horizon-vln]]

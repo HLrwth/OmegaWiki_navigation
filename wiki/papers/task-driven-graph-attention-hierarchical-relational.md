@@ -8,7 +8,10 @@ tags: [scene-graph, object-navigation, graph-neural-networks, hierarchical-reaso
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "3e8efd43ba6682fbbff7de46b01b6c58c507ecf2"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 2
 keywords: [hierarchical relational navigation, scene graph, GNN, task-driven attention, HRON]
 domain: Robotics
 code_url: ""

@@ -8,7 +8,10 @@ tags: [zero-shot-navigation, object-navigation, LLM, Voronoi, semantic-map, embo
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "2653cf21108048bdc9300e7c8daf27461b91f98c"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 86
 keywords: [VoroNav, Voronoi graph, zero-shot object navigation, ZSON, LLM, semantic map, HM3D, HSSD]
 domain: Robotics
 code_url: "https://voro-nav.github.io"

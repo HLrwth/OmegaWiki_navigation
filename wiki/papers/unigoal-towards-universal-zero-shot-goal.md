@@ -8,11 +8,15 @@ tags: [zero-shot-navigation, scene-graph, object-navigation, LLM, graph-matching
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "01bde49e75eaa46baa2619fb239fdcde9dc47a31"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 64
 keywords: [UniGoal, universal navigation, graph matching, scene graph, goal graph, zero-shot, multi-task navigation]
 domain: Robotics
 code_url: ""
-cited_by: []
+cited_by:
+  - gc-vln-instruction-graph-constraints-training
 ---
 
 ## Problem
@@ -59,3 +63,5 @@ A strong unification paper for goal-oriented navigation. The insight that differ
 - [[scene-graph-memory]] — related research area
 - [[zero-shot-navigation]] — primary task domain
 - [[object-goal-navigation]] — one of the unified navigation tasks
+- [[sg-nav-online-3d-scene-graph]] — direct predecessor from same group; UniGoal generalizes SG-Nav from ObjectNav to universal goal-oriented navigation
+- [[gc-vln-instruction-graph-constraints-training]] — direct successor from same group; GC-VLN extends UniGoal's graph-based zero-shot navigation paradigm to instruction-following VLN

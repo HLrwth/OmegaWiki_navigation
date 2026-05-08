@@ -8,7 +8,10 @@ tags: [zero-shot-navigation, object-navigation, CLIP, open-vocabulary, benchmark
 importance: 4
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "742b195fb4c2868a4e60012c8e0bf7db43bb5650"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 285
 keywords: [CoW, CLIP on Wheels, language-driven ZSON, L-ZSON, Pasture benchmark, open-vocabulary navigation]
 domain: Robotics
 code_url: "https://cow.cs.columbia.edu/"

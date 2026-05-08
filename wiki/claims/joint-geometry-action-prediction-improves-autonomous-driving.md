@@ -10,10 +10,10 @@ evidence:
   - source: "zuo-et-al-2026-dvgt"
     type: supports
     strength: moderate
-    detail: "DVGT-2 achieves SOTA on nuScenes open-loop and competitive Bench2Drive closed-loop performance by jointly predicting geometry and trajectory."
-conditions: "Evaluated on autonomous driving benchmarks with multi-view cameras."
+    detail: "DVGT-2 jointly predicts dense pointmaps, relative ego pose, and trajectory, reaching NAVSIM v2 EPDMS 88.9 and DVGT-2-NAVSIM 89.6, with around 260ms per-frame streaming latency."
+conditions: "Evaluated on autonomous driving benchmarks with synchronized multi-view cameras and pseudo-depth geometry supervision."
 date_proposed: 2026-04-30
-date_updated: 2026-04-30
+date_updated: 2026-05-06
 ---
 
 ## Statement
@@ -22,7 +22,7 @@ Joint geometry-action prediction in a unified streaming model improves autonomou
 
 ## Evidence summary
 
-DVGT-2 results on nuScenes and Bench2Drive demonstrate benefits of unified VGA prediction.
+DVGT-2 results on NAVSIM, nuScenes, and geometry reconstruction benchmarks support the value of dense geometry-action prediction. The strongest evidence is that the same model predicts pointmaps, ego pose, and trajectory online while maintaining constant memory/latency via a fixed cache.
 
 ## Conditions and scope
 

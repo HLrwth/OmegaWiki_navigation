@@ -18,6 +18,9 @@ date_updated: 2026-05-01
 
 - [[say-grounding-language-robotic-affordances]]
 - [[vint-foundation-model-visual-navigation]]
+- [[rapid-exploration-open-world-navigation-latent]]
+- [[ving-learning-open-world-navigation-visual]]
+- [[viking-vision-based-kilometer-scale-navigation]]
 
 ## Recent work
 

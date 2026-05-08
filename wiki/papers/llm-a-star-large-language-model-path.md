@@ -8,7 +8,10 @@ tags: [LLM, path-planning, A-star, heuristic-search, embodied-ai, navigation, ro
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "8bb5b517012530244497beb4d1b7257d3c76661c"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 79
 keywords: [LLM-A-star, LLM, A-star, path planning, heuristic search, time complexity, space complexity]
 domain: Robotics
 code_url: ""

@@ -8,7 +8,10 @@ tags: [open-vocabulary, manipulation, VLM, zero-shot, object-grounding, mobile-m
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "9976672fd95dd1b7579117a01957f5a0c46e9d01"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 221
 keywords: [MOO, open-world manipulation, VLM, novel object, finger pointing, object grounding, Google DeepMind]
 domain: Robotics
 code_url: "https://robot-moo.github.io/"

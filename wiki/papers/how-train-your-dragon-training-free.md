@@ -8,7 +8,10 @@ tags: [object-navigation, training-free, semantic-frontiers, scene-graph, V-SLAM
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "d2bf230a0229a98066b47f8635ec0b45e26b86e1"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 96
 keywords: [object goal navigation, training-free, semantic frontiers, scene graph, spatial reasoning]
 domain: Robotics
 code_url: ""

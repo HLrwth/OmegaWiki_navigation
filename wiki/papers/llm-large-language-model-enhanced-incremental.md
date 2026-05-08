@@ -8,7 +8,10 @@ tags: [path-planning, LLM, heuristic-search, A-star, hybrid-planning]
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "22879541488b8e27c8a2fc7110e468cd698f2249"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 62
 keywords: [LLM, A*, path planning, heuristic search, hybrid, route planning]
 domain: Robotics
 code_url: ""

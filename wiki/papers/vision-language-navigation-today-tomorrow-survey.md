@@ -8,7 +8,10 @@ tags: [VLN, vision-language-navigation, survey, foundation-models, LLM, VLM, emb
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "03c0a606b8f9bdbc4832cb061ad524fb5d16287b"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 81
 keywords: [VLN survey, foundation models, embodied planning, reasoning, zero-shot navigation, VLM, LLM navigation]
 domain: CV
 code_url: ""

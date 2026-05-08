@@ -27,6 +27,8 @@ cited_by: []
 
 Body sections: `## Problem` / `## Key idea` / `## Method` / `## Results` / `## Limitations` / `## Open questions` / `## My take` / `## Related`
 
+Paper-page content standard: each paper page should be self-contained. A reader should understand the paper's problem, mechanism, data/training/inference flow, objectives/losses, label sources, evaluation setup, main results, limitations, and relationships to existing wiki papers without opening the original paper or relying on chat history. Use compact tables, equations, and flow diagrams when they clarify the method.
+
 ### concepts/{concept-name}.md
 
 ```yaml

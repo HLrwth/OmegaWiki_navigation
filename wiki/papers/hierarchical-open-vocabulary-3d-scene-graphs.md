@@ -8,7 +8,10 @@ tags: [scene-graph, 3D-scene-graph, open-vocabulary, hierarchical, robot-navigat
 importance: 4
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "fe2a745db1cc37dfb9f8dbe9106e702a75766379"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 222
 keywords: [HOV-SG, hierarchical open-vocabulary, 3DSG, floor-room-object hierarchy, Voronoi graph, multi-story, language-grounded navigation]
 domain: Robotics
 code_url: "https://hovsg.github.io"
@@ -57,3 +60,4 @@ One of the strongest 3DSG papers for navigation. The floor-room-object hierarchy
 - [[open-vocabulary-perception]] — uses open-vocabulary foundation model features
 - [[topological-map]] — cross-floor Voronoi graph for navigation
 - [[scene-graph-memory]] — primary research topic
+- [[cross-layer-consistency-between-topological-semantic]] — claim weakly supported by HOV-SG's hierarchical layer structure

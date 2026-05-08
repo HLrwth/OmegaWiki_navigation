@@ -8,7 +8,10 @@ tags: [LLM, scene-graph, navigation, task-planning, multi-object-navigation, gro
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "5a9d4bcffa9989cac4139b2844358884ae023e8d"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 102
 keywords: [SayNav, LLM, scene graph, dynamic planning, MultiON, multi-object navigation, ProcTHOR]
 domain: Robotics
 code_url: ""

@@ -8,7 +8,10 @@ tags: [VLM, navigation, benchmark, evaluation, embodied-ai, spatial-reasoning, r
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "e18ea737a9ff7b39e200d58702370e33ac171736"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 9
 keywords: [NaviTrace, VQA benchmark, navigation trace, semantic-aware trace score, DTW, embodiment-conditioned, VLM evaluation]
 domain: Robotics
 code_url: "https://leggedrobotics.github.io/navitrace_webpage/"

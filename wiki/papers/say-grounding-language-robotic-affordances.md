@@ -8,7 +8,10 @@ tags: [LLM, robot-planning, affordance, embodied-ai, skill-grounding, long-horiz
 importance: 5
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "cb5e3f085caefd1f3d5e08637ab55d39e61234fc"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 3032
 keywords: [SayCan, LLM planning, affordance, value function, robot, grounding, skill]
 domain: Robotics
 code_url: "https://say-can.github.io"

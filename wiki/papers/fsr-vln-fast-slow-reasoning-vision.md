@@ -8,7 +8,10 @@ tags: [VLN, scene-graph, fast-slow-reasoning, humanoid-robot, hierarchical, mult
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "c1c7f3eb815c3ed026baa11a188cc5e5fb41c9cd"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 11
 keywords: [FSR-VLN, fast-slow reasoning, HMSG, hierarchical scene graph, humanoid robot, VLN, UNITREE-G1]
 domain: Robotics
 code_url: "https://horizonrobotics.github.io/robot_lab/fsr-vln/"

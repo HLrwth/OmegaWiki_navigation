@@ -87,6 +87,7 @@ Set `WIKI_ROOT=wiki/`.
 2. Answer requirements:
    - **Cited**: every key claim must include a `[[slug]]` wikilink pointing to its source page
    - **Structured**: organize output according to `--format` parameter (markdown / table / timeline / bullets)
+   - **Tables for comparisons**: if the question asks for differences, tradeoffs, connections, baselines, datasets, modalities, model variants, or other aligned comparisons, prefer a Markdown table when stable columns are available, even when `--format` is omitted
    - **Acknowledge uncertainty**: clearly flag "insufficient evidence in wiki" for parts with weak support
    - **Flag knowledge gaps**: if the question touches a known gap in open_questions.md, call it out explicitly
    - **Cite claim confidence**: when referencing claims, note their confidence and status

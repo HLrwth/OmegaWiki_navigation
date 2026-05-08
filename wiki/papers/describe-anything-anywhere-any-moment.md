@@ -8,7 +8,10 @@ tags: [scene-graph, spatio-temporal, 4D-understanding, VLM, memory, open-vocabul
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "3f1b0487cf5b94fcb3000b95335fe6b058fb4538"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 5
 keywords: [DAAAM, 4D scene graph, spatio-temporal memory, hierarchical SG, localized captioning, tool-calling agent, SQA, NaVQA]
 domain: CV
 code_url: ""

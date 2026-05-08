@@ -8,7 +8,10 @@ tags: [VLN, lookahead, NeRF, continuous-environment, future-prediction, path-tre
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "9dbd917f17390811a7d0895ad4b4e4c8276ad87e"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 68
 keywords: [HNR-VLN, lookahead, neural radiance representation, VLN-CE, path tree, future environment]
 domain: Robotics
 code_url: "https://github.com/MrZihan/HNR-VLN"

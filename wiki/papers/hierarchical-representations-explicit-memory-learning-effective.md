@@ -8,7 +8,10 @@ tags: [scene-graph, navigation, reinforcement-learning, GNN, hierarchical-memory
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "a448f2c17b0607a13eabcf5be433c366f759af88"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 89
 keywords: [3D scene graph, navigation policy, GNN, hierarchical representation, RL, multi-object search]
 domain: Robotics
 code_url: ""

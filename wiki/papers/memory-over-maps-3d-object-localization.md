@@ -8,7 +8,10 @@ tags: [object-localization, map-free, visual-memory, VLM, object-goal-navigation
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "1472bb787d0e935b1e8fbe199b20b7ff548bcabf"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 0
 keywords: [Memory Over Maps, map-free, keyframe memory, VLM re-ranking, object localization, on-demand 3D, ObjectNav]
 domain: Robotics
 code_url: "https://ruizhou-cn.github.io/memory-over-maps/"

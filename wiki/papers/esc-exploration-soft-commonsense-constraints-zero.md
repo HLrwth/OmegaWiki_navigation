@@ -8,7 +8,10 @@ tags: [zero-shot-navigation, object-navigation, commonsense-reasoning, VLM, LLM,
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "6710e66648fe6846397ccecf72478effb44d7bc1"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 221
 keywords: [ESC, zero-shot object navigation, soft commonsense constraints, soft logic predicates, MP3D, HM3D, RoboTHOR]
 domain: Robotics
 code_url: ""

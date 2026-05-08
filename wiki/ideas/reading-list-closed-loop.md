@@ -3,6 +3,8 @@ title: "Essential Reading: Foundation Models, Scene Graphs, and Reasoning"
 type: research-reading-list
 date_created: 2026-05-02
 research_area: Closed-Loop FM ↔ SG Reasoning
+tags: []
+priority: 3
 ---
 
 # Essential Reading for Your Research

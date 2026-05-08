@@ -8,7 +8,10 @@ tags: [object-goal-navigation, semantic-map, modular-navigation, exploration, em
 importance: 4
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "62516303058a1322450b58e4cd778ab873b5e531"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 716
 keywords: [Goal-Oriented Semantic Exploration, ObjectNav, semantic map, episodic memory, semantic prior, Habitat]
 domain: Robotics
 code_url: "https://devendrachaplot.github.io/projects/semantic-exploration"

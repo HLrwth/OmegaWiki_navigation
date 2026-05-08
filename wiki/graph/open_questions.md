@@ -2,8 +2,21 @@
 
 _Auto-generated open questions. Do not edit._
 
+- [paper/agentvln-agentic-vln] How portable is the skill library across robots with different sensing, locomotion, and SLAM failure modes?
+- [paper/agentvln-agentic-vln] Can the QD-PCoT query mechanism be learned from real robot interventions rather than generated Habitat supervision?
+- [paper/agentvln-agentic-vln] Where is the boundary between useful explicit modularity and brittle hand-engineered perception/planning dependencies?
+- [paper/asyncshield-edge-adapter-vla] How far does the SE(2) realignment idea extend to aerial robots or legged robots on uneven terrain?
+- [paper/asyncshield-edge-adapter-vla] Can a lightweight local multimodal perception model catch semantic mistakes, not only geometric collision risks?
+- [paper/asyncshield-edge-adapter-vla] How should AsyncShield coordinate with topological/global planners that issue discrete subgoals rather than local waypoints?
 - [paper/causalnav-long-term-embodied-navigation-system] How does Embodied Graph scale to city-wide navigation?
 - [paper/causalnav-long-term-embodied-navigation-system] Can it be integrated with GNSS and HD maps for autonomous driving applications?
+- [paper/chen-et-al-2024-mapgpt] Can a noisy robot-built topological map preserve the same benefit without simulator-perfect candidate viewpoints?
+- [paper/chen-et-al-2024-mapgpt] Can map prompting be combined with learned reachability/distance models from the SPTM/ViNG/GNM lineage?
+- [paper/chen-et-al-2024-mapgpt] What is the right compression strategy when the online linguistic map becomes too large for the context window?
+- [paper/citywalker-learning-embodied-urban-navigation-web] How much more does performance improve beyond 2,000 hours of web video?
+- [paper/citywalker-learning-embodied-urban-navigation-web] Can VO pseudo-labeling be combined with MBRA/NoMaD-style action relabeling to reduce embodiment mismatch further?
+- [paper/citywalker-learning-embodied-urban-navigation-web] How should web-video pipelines filter out unsafe social behavior rather than merely imitating common behavior?
+- [paper/citywalker-learning-embodied-urban-navigation-web] Can CityWalker-style point-goal urban navigation be combined with language and topological memory for longer routes?
 - [paper/clip-nav-using-clip-zero-shot] Can CLIP-Nav be improved with memory over the visited trajectory?
 - [paper/clip-nav-using-clip-zero-shot] How does it compare with more recent VLM-based navigation agents?
 - [paper/co-navgpt-multi-robot-cooperative-visual] How does Co-NavGPT scale to larger robot teams (>4 robots)?
@@ -15,8 +28,21 @@ _Auto-generated open questions. Do not edit._
 - [paper/conceptgraphs-open-vocabulary-3d-scene-graphs] Can spatial relationships be learned rather than LLM-prompted?
 - [paper/cows-pasture-baselines-benchmarks-language-driven] How to better ground spatial language descriptions in navigation?
 - [paper/cows-pasture-baselines-benchmarks-language-driven] Can LLM commonsense augment CoW's exploration strategy? (cf. ESC)
+- [paper/deployable-embodied-vln-system] Can the CMG and planner be extended to 3D/multi-floor exploration without losing deployability?
+- [paper/deployable-embodied-vln-system] How does the system behave when the online VLM API is unavailable or delayed?
+- [paper/deployable-embodied-vln-system] Can vibration-robust perception close the small-object real-world gap?
 - [paper/describe-anything-anywhere-any-moment] Can 4D SG be built incrementally online during robot operation?
 - [paper/describe-anything-anywhere-any-moment] How does it handle highly dynamic scenes with rapidly changing objects?
+- [paper/diffusion-based-planning-autonomous-driving-flexible] How would this compare directly to [[zuo-et-al-2026-dvgt]]-style dense-geometry action models under the same driving benchmark?
+- [paper/diffusion-based-planning-autonomous-driving-flexible] Can diffusion guidance be adapted to robot navigation constraints, such as social distance, keep-right rules, or sidewalk preference, without relying on HD maps?
+- [paper/diffusion-based-planning-autonomous-driving-flexible] Does guidance remain stable under poor detection/tracking, since collision and drivable energies depend on structured inputs?
+- [paper/diffusion-based-planning-autonomous-driving-flexible] Is the 10-step sampling budget acceptable on lower-power onboard hardware?
+- [paper/div-nav-spatial-relationships] How should the system represent and reason about unsatisfiable spatial constraints?
+- [paper/div-nav-spatial-relationships] Can the intersection idea be extended to directional and non-proximity relations without needing full 3D scene graphs?
+- [paper/div-nav-spatial-relationships] Would a stronger local LVLM reduce false rejections enough for fully onboard deployment?
+- [paper/dual-anchoring-state-drift-vln] Can progress and landmark anchoring be made online, rather than relying on large offline generated datasets?
+- [paper/dual-anchoring-state-drift-vln] Would the landmark reconstruction target work better with 3D scene-graph memory or object permanence signals instead of SAM image features alone?
+- [paper/dual-anchoring-state-drift-vln] Can the same state-drift formulation apply to open-world robot navigation policies such as GNM/ViNT/OmniVLA, where goals may be images, poses, or language rather than step-by-step VLN instructions?
 - [paper/dynamic-open-vocabulary-3d-scene-graphs] How does DovSG handle simultaneous multiple changes (e.g., multi-human environments)?
 - [paper/dynamic-open-vocabulary-3d-scene-graphs] What is the computational overhead of the local update vs. full reconstruction?
 - [paper/dynavlm-zero-shot-vision-language-navigation] How does cross-robot memory sharing scale with fleet size?
@@ -25,20 +51,36 @@ _Auto-generated open questions. Do not edit._
 - [paper/embodied-navigation-foundation-model] How does it scale with additional embodiment types?
 - [paper/esc-exploration-soft-commonsense-constraints-zero] Can richer commonsense knowledge (e.g., scene graphs) further improve ZSON?
 - [paper/esc-exploration-soft-commonsense-constraints-zero] How does ESC perform in outdoor or industrial settings with different room structures?
+- [paper/film-nav-efficient-vlm-adaptation] Would a 3D frontier representation close the floor-transition failure cases without losing the method's efficiency?
+- [paper/film-nav-efficient-vlm-adaptation] Can the same fine-tuning recipe handle relational or multi-object language goals?
+- [paper/film-nav-efficient-vlm-adaptation] How much does OWLViTv2/MobileSAM termination limit the final success rate relative to the VLM frontier policy?
 - [paper/fsr-vln-fast-slow-reasoning-vision] How does the fast-slow threshold affect the quality-latency tradeoff?
 - [paper/fsr-vln-fast-slow-reasoning-vision] Can HMSG be constructed incrementally without pose sensors?
+- [paper/fsunav-fast-safe-universal-navigation] How much of the gain comes from VLM semantic waypointing versus the rule-layer verification logic?
+- [paper/fsunav-fast-safe-universal-navigation] Can the trained local planner truly remain universal as robot morphology and dynamics move farther from the curriculum?
+- [paper/fsunav-fast-safe-universal-navigation] What is the end-to-end latency of the full Cerebrum stack under onboard-only compute?
 - [paper/gc-vln-instruction-graph-constraints-training] How does GC-VLN handle novel spatial relation types not in the constraint library?
 - [paper/gc-vln-instruction-graph-constraints-training] Can the constraint framework be extended to long-horizon instructions with >10 waypoints?
-- [paper/gnm-general-navigation-model-drive-any] How does GNM scale to more diverse embodiments (e.g., aerial + ground + legged in one model)?
-- [paper/gnm-general-navigation-model-drive-any] Can GNM be extended to language-conditioned goals?
+- [paper/gnm-general-navigation-model-drive-any] How far can temporal context go as implicit embodiment identification before explicit robot descriptors become necessary?
+- [paper/gnm-general-navigation-model-drive-any] Can the normalized waypoint action abstraction cover legged, aerial, and articulated robots without special cases?
+- [paper/gnm-general-navigation-model-drive-any] What is the right scale law for navigation data diversity: more hours, more robots, more environments, or more behaviors?
+- [paper/gnm-general-navigation-model-drive-any] Can GNM-style heterogeneous pretraining be combined cleanly with ViNT-style prompt tuning for language, GPS, and route commands?
+- [paper/gnm-general-navigation-model-drive-any] Does the cross-trajectory negative-pair distance objective remain useful once the graph is built online with generated subgoals, as in ViNT?
 - [paper/grid-scene-graph-based-instruction-driven] How does performance scale with more complex multi-step instructions?
 - [paper/grid-scene-graph-based-instruction-driven] Can GRID be extended to open-vocabulary object categories?
 - [paper/hierarchical-open-vocabulary-3d-scene-graphs] Can HOV-SG be built incrementally online during navigation?
 - [paper/hierarchical-open-vocabulary-3d-scene-graphs] How does performance degrade with noisy segmentation?
 - [paper/hierarchical-representations-explicit-memory-learning-effective] Can this approach scale to open-vocabulary 3D scene graphs (e.g., from ConceptGraphs)?
 - [paper/hierarchical-representations-explicit-memory-learning-effective] How does policy performance degrade as scene graph size grows?
-- [paper/history-aware-multimodal-transformer-vision-language] How does HAMT compare to more recent VLM-based VLN agents that process images directly?
+- [paper/hirose-et-al-2025-omnivla] Can the VLA-scale model be made reactive enough without a separate edge architecture like [[hirose-et-al-2026-asyncvla]]?
+- [paper/hirose-et-al-2025-omnivla] How much of the language performance gap is due to dataset quality versus model architecture?
+- [paper/hirose-et-al-2025-omnivla] Can the same omni-modal recipe absorb topological memory or scene-graph state, rather than only goal modalities?
+- [paper/hirose-et-al-2026-asyncvla] Can the Edge Adapter be trained without end-to-end fine-tuning of the large base VLA?
+- [paper/hirose-et-al-2026-asyncvla] What happens under intermittent connectivity rather than fixed or smoothly varying latency?
+- [paper/hirose-et-al-2026-asyncvla] Can the same asynchronous split be combined with safety-constrained adapters such as [[asyncshield-edge-adapter-vla]]?
+- [paper/history-aware-multimodal-transformer-vision-language] How does HAMT compare to more recent Video-LLM VLN agents that process image streams directly?
 - [paper/history-aware-multimodal-transformer-vision-language] Can HAMT's hierarchical history be applied to non-panoramic observation setups?
+- [paper/history-aware-multimodal-transformer-vision-language] Can the hierarchical history be combined with explicit state-drift supervision?
 - [paper/how-not-train-dragon-training-free] Can semantic propagation be extended to handle multi-level room hierarchies?
 - [paper/how-not-train-dragon-training-free] How to update priors based on observations (Bayesian update)?
 - [paper/how-train-your-dragon-training-free] How does language prior quality affect success rate in unusual scenes?
@@ -46,38 +88,45 @@ _Auto-generated open questions. Do not edit._
 - [paper/kurenkov-et-al-2021-semantic] Can HMS generalize to real-world robot deployments with noisy perception?
 - [paper/kurenkov-et-al-2021-semantic] How does performance scale as the scene graph grows (more rooms, containers, objects)?
 - [paper/kurenkov-et-al-2021-semantic] Can the approach be extended to handle dynamic environments where objects move?
-- [paper/language-grounded-dynamic-scene-graphs-interactive] How does the dynamic scene graph handle rapidly changing environments (e.g., objects moved by humans)?
-- [paper/language-grounded-dynamic-scene-graphs-interactive] What is the performance ceiling on more abstract semantic tasks?
 - [paper/language-grounded-dynamic-scene-graphs-mobile] How does open-vocabulary scene graph quality affect downstream task success?
 - [paper/language-grounded-dynamic-scene-graphs-mobile] Can this approach handle manipulation of articulated objects (drawers, doors)?
 - [paper/learning-reason-over-scene-graphs-case] How does this approach scale with larger LLMs and more complex environments?
 - [paper/learning-reason-over-scene-graphs-case] How to handle dynamic scene changes during task execution?
 - [paper/learning-reason-over-scene-graphs-case] Can scene graph grounding improve zero-shot planning with LLMs?
+- [paper/li-et-al-2025-spacedrive] Can 3D coordinate PE help indoor VLN agents reason about metric constraints without forcing them into full metric-map planning?
+- [paper/li-et-al-2025-spacedrive] Would uncertainty-aware PE decoding reduce brittle trajectory outputs under bad depth estimates?
+- [paper/li-et-al-2025-spacedrive] How does this interact with topological-memory approaches that intentionally avoid metric coordinates?
 - [paper/llm-a-star-large-language-model-path] Can LLM-A* be used for multi-agent path planning?
 - [paper/llm-a-star-large-language-model-path] How does it handle environments with changing obstacles?
+- [paper/llm-grounder] Can the same decomposition-and-tool loop work with faster local VLMs rather than GPT-4?
+- [paper/llm-grounder] How should a robot recover when the visual grounder misses the true object entirely?
+- [paper/llm-grounder] Can 3D grounding be integrated into online navigation memory, instead of running as a standalone query solver?
 - [paper/llm-large-language-model-enhanced-incremental] How does LLM-A* scale to 3D environments with continuous action spaces?
 - [paper/llm-large-language-model-enhanced-incremental] Can the LLM be finetuned specifically for heuristic generation?
 - [paper/llm-planner-few-shot-grounded-planning] Can LLM-Planner generalize to real robot tasks beyond ALFRED?
 - [paper/llm-planner-few-shot-grounded-planning] How does dynamic replanning interact with partially observable environments?
 - [paper/lm-nav-robotic-navigation-large-pre] How does LM-Nav fail in environments not covered by the pre-exploration map?
 - [paper/lm-nav-robotic-navigation-large-pre] Can the system be extended to handle instructions with spatial reasoning ("turn left after the tree")?
-- [paper/lm-nav-robotic-navigation-large] Can LM-Nav be extended to online topological map construction?
-- [paper/lm-nav-robotic-navigation-large] How to handle instruction ambiguity or landmark not found?
 - [paper/lookahead-exploration-neural-radiance-representation-continuous] Can HNR predictions generalize to real-world environments without domain adaptation?
 - [paper/lookahead-exploration-neural-radiance-representation-continuous] How far ahead can lookahead features be predicted reliably?
 - [paper/mc-gpt-empowering-vision-language-navigation] How does the topological map handle loop closures and perceptual aliasing?
 - [paper/mc-gpt-empowering-vision-language-navigation] Can NCoT generalize to navigation styles not present in the human examples?
 - [paper/memonav-working-memory-model-visual-navigation] How does the forgetting threshold affect performance across different scene complexities?
 - [paper/memonav-working-memory-model-visual-navigation] Can the three-tier memory system be applied to object-goal navigation?
-- [paper/memonav-working-memory-model-visual] Can the STM/LTM/WM framework be extended to scene graph-based memory?
-- [paper/memonav-working-memory-model-visual] How does forgetting policy interact with loop closure in large environments?
 - [paper/memory-over-maps-3d-object-localization] How does performance scale with keyframe density vs. reconstruction quality?
 - [paper/memory-over-maps-3d-object-localization] Can on-demand 3D estimates support manipulation in addition to navigation?
 - [paper/modeling-dynamic-environments-scene-graph] How to build reliable SGM from noisy perception in real environments?
 - [paper/modeling-dynamic-environments-scene-graph] Can temporal link prediction generalize to open-vocabulary object categories?
 - [paper/modeling-dynamic-environments-scene-graph] How to handle objects being added/removed (not just relocated)?
-- [paper/multimodal-transformer-variable-length-memory-vision] How does MTVM compare to more recent memory architectures (e.g., state space models)?
+- [paper/motionscape-dynamic-uav-dataset] Does training or fine-tuning a world model on MotionScape improve controllable UAV prediction beyond the no-post-training Cosmos diagnostic?
+- [paper/motionscape-dynamic-uav-dataset] How robust are DROID-SLAM poses under the most aggressive UAV maneuvers?
+- [paper/motionscape-dynamic-uav-dataset] Can the dataset support planning for UAV navigation, not just video continuation?
+- [paper/msgnav-3d-scene-graphs] Can image-edge M3DSG be built at robot control rates in real homes, not just benchmark simulators?
+- [paper/msgnav-3d-scene-graphs] How should old edge images be pruned when graph size grows over long deployments?
+- [paper/msgnav-3d-scene-graphs] Can the last-mile viewpoint policy be learned from active perception data rather than hand-scored visibility?
+- [paper/multimodal-transformer-variable-length-memory-vision] How does MTVM compare to more recent memory architectures such as state-space models?
 - [paper/multimodal-transformer-variable-length-memory-vision] Can variable-length memory be applied to object navigation tasks beyond VLN?
+- [paper/multimodal-transformer-variable-length-memory-vision] Could a memory bank store explicit progress/landmark tokens rather than opaque activations?
 - [paper/navgpt-explicit-reasoning-vision-language-navigation] How does NavGPT scale with multi-modal LLM input (direct image tokens)?
 - [paper/navgpt-explicit-reasoning-vision-language-navigation] Can the explicit reasoning be distilled into a smaller model?
 - [paper/navgpt-unleashing-navigational-reasoning-capability-large] Does NavGPT-2 reasoning generalize to out-of-domain VLN environments?
@@ -92,14 +141,29 @@ _Auto-generated open questions. Do not edit._
 - [paper/object-goal-navigation-using-goal-oriented] How does real-world mapping noise affect long-horizon performance?
 - [paper/omninav-unified-framework-prospective-exploration-visual] How does OmniNav's waypoint prediction compare to action-chunk methods in complex environments?
 - [paper/omninav-unified-framework-prospective-exploration-visual] Can the captioning/grounding training paradigm be scaled further for even better generalization?
+- [paper/one-map-find-them-all] How does OneMap scale in memory and latency as the explored environment grows far beyond HM3D-scale scenes?
+- [paper/one-map-find-them-all] Can the probabilistic semantic map be made dynamic when objects move between queries?
+- [paper/one-map-find-them-all] Would a 3D map improve object confirmation enough to justify its extra computational cost?
 - [paper/open-world-object-manipulation-using-pre] How does MOO scale to instruction-following that requires multi-step reasoning about novel objects?
 - [paper/open-world-object-manipulation-using-pre] Can the finger-pointing modality generalize to socially natural HRI scenarios?
+- [paper/openmap-visual-language-mapping] Can the structural-semantic consensus update online at robot navigation speed?
+- [paper/openmap-visual-language-mapping] How robust is instruction-to-instance grounding when the scene is only partially observed?
+- [paper/openmap-visual-language-mapping] Can the LLM candidate-selection step be made local and deterministic enough for onboard robot use?
+- [paper/pokegym-long-horizon-benchmark] Can explicit spatial recovery policies solve Aware Deadlocks without sacrificing long-horizon plan consistency?
+- [paper/pokegym-long-horizon-benchmark] How well do PokeGym deadlock metrics predict failures in physical robot navigation?
+- [paper/pokegym-long-horizon-benchmark] What visual context compression avoids overload while preserving useful temporal and peripheral cues?
 - [paper/poni-potential-functions-objectgoal-navigation-interaction] Can potential functions encode richer semantic priors (object co-occurrence statistics)?
 - [paper/poni-potential-functions-objectgoal-navigation-interaction] Does the approach transfer to real robots without sim-to-real adaptation?
-- [paper/pushing-limits-cross-embodiment-learning-manipulation] Can language conditioning extend cross-embodiment transfer to instruction-following tasks?
-- [paper/pushing-limits-cross-embodiment-learning-manipulation] Does transfer scale with more diverse navigation datasets?
+- [paper/pushing-limits-cross-embodiment-learning-manipulation] Can the action-coordinate alignment be learned automatically from data rather than manually specified?
+- [paper/pushing-limits-cross-embodiment-learning-manipulation] Would language-conditioned goals preserve the navigation-to-manipulation transfer effect, or is the effect specific to goal images?
+- [paper/pushing-limits-cross-embodiment-learning-manipulation] Can a unified policy control different degrees of freedom directly instead of mapping everything into a fixed 7D action space?
+- [paper/pushing-limits-cross-embodiment-learning-manipulation] Does mobile manipulation improve more if the training set contains actual mobile-manipulation trajectories rather than separate static manipulation and navigation data?
+- [paper/pushing-limits-cross-embodiment-learning-manipulation] Which property of indoor navigation data matters most for manipulation transfer: object boundaries, sharper turns, clutter, or goal-relative geometry?
 - [paper/rag-3dsg-enhancing-3d-scene-graphs] Can uncertainty estimation be done without explicit re-shots (e.g., using predicted uncertainty from VLMs)?
 - [paper/rag-3dsg-enhancing-3d-scene-graphs] How does the approach handle highly dynamic scenes where re-shot semantics change?
+- [paper/rapid-exploration-open-world-navigation-latent] Can the VIB latent goal sampler be replaced with a higher-capacity generative model to improve subgoal diversity? (Answered by ViNT 2023 — image diffusion is strictly better.)
+- [paper/rapid-exploration-open-world-navigation-latent] How does this approach scale to indoor environments with denser obstacle structure?
+- [paper/rapid-exploration-open-world-navigation-latent] Can the latent goal model be made cross-embodiment without retraining? (Answered by GNM 2023.)
 - [paper/say-grounding-language-robotic-affordances] Can the skill library be extended online without retraining value functions?
 - [paper/say-grounding-language-robotic-affordances] How does SayCan behave in environments very different from the training kitchen?
 - [paper/say-grounding-language-robotic-affordances] Can vision-language models replace or augment the affordance value functions?
@@ -108,12 +172,23 @@ _Auto-generated open questions. Do not edit._
 - [paper/sayplan-grounding-large-language-models-using] Can SayPlan work with dynamically updated scene graphs?
 - [paper/sayplan-grounding-large-language-models-using] How does performance degrade when 3DSG is built from noisy perception?
 - [paper/sayplan-grounding-large-language-models-using] Can online 3DSG construction (like ConceptGraphs) be integrated?
+- [paper/sceneteract-agentic-affordances] Can SceneTeract become a closed-loop critic for 3D scene generation, where failed checks trigger layout repair?
+- [paper/sceneteract-agentic-affordances] How should dynamic actions like moving furniture or opening articulated objects be represented?
+- [paper/sceneteract-agentic-affordances] Can affordance verification be integrated with navigation planning rather than used only as an offline evaluator?
+- [paper/semi-parametric-topological-memory-navigation] Can the reachability network be replaced by a pre-trained visual foundation model (e.g., DINOv2 features + cosine similarity) to eliminate environment-specific training?
+- [paper/semi-parametric-topological-memory-navigation] How does SPTM scale to large, multi-floor buildings where exploration coverage is incomplete?
+- [paper/semi-parametric-topological-memory-navigation] Can the exploration phase be replaced by passive observation (e.g., a video walkthrough) rather than active random walks?
+- [paper/semi-parametric-topological-memory-navigation] How to handle dynamic environments where edges become invalid over time?
 - [paper/sg-nav-online-3d-scene-graph] Can SG-Nav work with open-vocabulary queries beyond object categories?
 - [paper/sg-nav-online-3d-scene-graph] How does performance change with different LLMs (smaller vs. larger)?
+- [paper/simworld-robotics] Can reinforcement learning or corrective demonstrations turn SimWorld-20K into policies that recover from off-oracle states?
+- [paper/simworld-robotics] How much do segmentation and active perception help once agents are trained end-to-end rather than prompted through ReAct?
+- [paper/simworld-robotics] Can SWR become a sim-to-real training source for outdoor language-guided robots, or is it mainly a diagnostic benchmark?
+- [paper/singer-onboard-vln-drones] Can SINGER be combined with a high-level planner that emits sequential semantic queries?
+- [paper/singer-onboard-vln-drones] Can obstacle avoidance be added without losing the speed and onboard-only deployment properties?
+- [paper/singer-onboard-vln-drones] How robust is the semantic 3DGS data engine for outdoor scenes with moving objects, lighting changes, and poor reconstruction?
 - [paper/task-driven-graph-attention-hierarchical-relational] Can task-driven attention generalize to novel hierarchical goal structures unseen at training time?
 - [paper/task-driven-graph-attention-hierarchical-relational] How does the approach scale to very large graphs?
-- [paper/task-driven-graph-attention-hierarchical] Can task-driven attention scale to open-vocabulary predicates?
-- [paper/task-driven-graph-attention-hierarchical] How does the approach handle ambiguous predicate matches?
 - [paper/taskography-evaluating-robot-task-planning-over] How does SCRUB interact with LLM-based task planners like SayPlan?
 - [paper/taskography-evaluating-robot-task-planning-over] Can sparsification be done on the fly for dynamic environments?
 - [paper/think-global-act-local-dual-scale] Can online topological map construction be applied to continuous real-world robot navigation?
@@ -121,10 +196,21 @@ _Auto-generated open questions. Do not edit._
 - [paper/think-global-act-local-dual-scale] Can the approach be extended to handle dynamic obstacles or articulated objects?
 - [paper/towards-learning-generalist-model-embodied-navigation] Does NaviLLM's schema-based approach scale to open-world physical deployment?
 - [paper/towards-learning-generalist-model-embodied-navigation] Can it handle simultaneous multi-task inference rather than serial task execution?
+- [paper/towards-long-horizon-vln] Can long-horizon VLN models achieve nonzero full-task SR without privileged decomposition or oracle-like feedback?
+- [paper/towards-long-horizon-vln] What stopping/verification mechanism would turn MGDM's low NE into actual success?
+- [paper/towards-long-horizon-vln] Are ISR/CSR/CGT predictive of real robot long-horizon task completion?
 - [paper/uni-navid-video-based-vision-language] How much of the benefit comes from multi-task training vs. model scale?
 - [paper/uni-navid-video-based-vision-language] Does Uni-NaVid handle zero-shot generalization to novel instruction types?
 - [paper/unigoal-towards-universal-zero-shot-goal] Can the approach extend to navigation goals specified by demonstration (video/trajectory)?
 - [paper/unigoal-towards-universal-zero-shot-goal] How does performance scale with increasingly complex environments?
+- [paper/urbannav] How far can the web-video scaling curve go once the plateau around 1,200 hours is reached?
+- [paper/urbannav] Can the local policy be combined with topological memory or map-level planning for targets outside the current visual neighborhood?
+- [paper/urbannav] How much of the gain comes from web-scale appearance diversity versus the explicit language-landmark annotation?
+- [paper/viking-vision-based-kilometer-scale-navigation] Can the geographic-hint heuristic be replaced by a foundation-model-derived heuristic (CLIP, satellite-image VLM) without per-environment training? (ViNT 2023 partially answers — uses learned heuristic from same authors but with diffusion subgoals; later work uses CLIP.)
+- [paper/viking-vision-based-kilometer-scale-navigation] How does the visitation-count novelty bonus interact with diffusion-based subgoal proposals? (ViNT drops this term; whether that's optimal is not directly tested.)
+- [paper/viking-vision-based-kilometer-scale-navigation] Can the latent goal model be made cross-embodiment? (Answered by GNM 2023.)
+- [paper/ving-learning-open-world-navigation-visual] Can graph pruning thresholds be learned rather than hand-tuned?
+- [paper/ving-learning-open-world-navigation-visual] How to extend ViNG to environments where the offline data does not cover the full goal region? (Answered by RECON 2021 — VIB-based exploration extends ViNG's topological-graph framework to discover new regions.)
 - [paper/vint-foundation-model-visual-navigation] Can ViNT be extended to language-conditioned goal specification without separate fine-tuning?
 - [paper/vint-foundation-model-visual-navigation] How does ViNT compare to more recent VLA models on open-world navigation?
 - [paper/vision-language-navigation-survey-taxonomy] How to transfer VLN policies from simulation to real robots?
@@ -136,8 +222,6 @@ _Auto-generated open questions. Do not edit._
 - [paper/visual-language-maps-robot-navigation] Can VLMaps be extended to encode temporal information?
 - [paper/vl-nav-neuro-symbolic-approach-reasoning] How does the system handle failures in scene graph construction?
 - [paper/vl-nav-neuro-symbolic-approach-reasoning] Can the symbolic heuristic function be learned rather than hand-designed?
-- [paper/vl-nav-neuro-symbolic-vision-language] How does the 3D scene graph quality affect neuro-symbolic reasoning?
-- [paper/vl-nav-neuro-symbolic-vision-language] Can VL-Nav handle open-vocabulary objects not in the initial scene graph?
 - [paper/vlfm-vision-language-frontier-maps-zero] Can VLFM be extended to multi-step navigation with language instructions?
 - [paper/vlfm-vision-language-frontier-maps-zero] How does it perform under dynamic object placement (objects moved between episodes)?
 - [paper/vlingnav-embodied-navigation-adaptive-reasoning-visual] Can AdaCoT be applied to other embodied tasks (manipulation, QA)?
@@ -151,48 +235,28 @@ _Auto-generated open questions. Do not edit._
 - [paper/vln-game-vision-language-equilibrium-search] How does VLN-Game handle novel attribute types not seen during VLM pretraining?
 - [paper/voronav-voronoi-based-zero-shot-object] Can Voronoi-based exploration be combined with scene graph memory for better object tracking?
 - [paper/voronav-voronoi-based-zero-shot-object] How does performance scale with more complex multi-room environments?
-- [topic/object-goal-navigation] Structured long-term memory (scene graphs) as explicit ObjectNav policy components
-- [topic/object-goal-navigation] Language-compositional object goals ("the mug next to the laptop")
-- [topic/scene-graph-memory] Lightweight scene graph construction without depth sensors
-- [topic/scene-graph-memory] Cross-session graph reuse and incremental merging
-- [topic/scene-graph-memory] Integration of scene graph memory with VLA action prediction heads
-- [topic/vision-language-navigation] Scene graph construction that is fast enough for real-time navigation
-- [topic/vision-language-navigation] Efficient graph querying under partial observability
-- [topic/vision-language-navigation] Bridging instruction-conditioned navigation and manipulation through shared scene graph memory
-- [topic/zero-shot-navigation] Combining zero-shot VLM reasoning with structured (scene graph) memory
-- [topic/zero-shot-navigation] Efficient online replanning with structured world state
-- [topic/object-goal-navigation] Multi-object and relational goal navigation
-- [topic/object-goal-navigation] Navigation in dynamic environments
-- [topic/object-goal-navigation] Sample-efficient learning for new object categories
-- [topic/scene-graph-memory] Real-time online scene graph construction from monocular or RGB-D streams
-- [topic/scene-graph-memory] Handling dynamic objects (people, moved furniture) in the graph
-- [topic/scene-graph-memory] Efficient graph diffing and partial updates
-- [topic/scene-graph-memory] Graph-conditioned instruction following without explicit re-construction
-- [topic/vision-language-navigation] Persistent long-term memory for multi-room and multi-step navigation
-- [topic/vision-language-navigation] Closed-loop error recovery during execution
-- [topic/vision-language-navigation] Instruction ambiguity resolution
-- [topic/vision-language-navigation] Transfer from simulation to real robots
-- [topic/zero-shot-navigation] Hallucination and error propagation in LLM-based navigation plans
-- [topic/zero-shot-navigation] Closed-loop re-planning on observation mismatch
-- [topic/zero-shot-navigation] Grounding language plans to metric waypoints
-- [concept/3d-scene-graph-navigation] Online scene graph construction during navigation without pre-given layouts
-- [concept/3d-scene-graph-navigation] Handling uncertainty and partial observability in the graph
-- [concept/3d-scene-graph-navigation] Scaling to building-scale environments
+- [paper/world2minecraft-occupancy-driven-scene-construction] How far can occupancy-driven reconstruction scale before manual refinement becomes the bottleneck again?
+- [paper/world2minecraft-occupancy-driven-scene-construction] Can the MinecraftVLN tasks be extended from local next-action/view prediction to full closed-loop instruction following?
+- [paper/world2minecraft-occupancy-driven-scene-construction] Does training on MinecraftOcc improve real robotic navigation, or mainly occupancy prediction on indoor benchmarks?
+- [paper/zuo-et-al-2026-dvgt] Can dense pointmap prediction serve as a navigation-memory target for robot VLN, not just driving?
+- [paper/zuo-et-al-2026-dvgt] Would adding language goals to VGA help with open-vocabulary navigation, or would that reintroduce the coarse-language bottleneck the paper is trying to avoid?
+- [paper/zuo-et-al-2026-dvgt] How much temporal context is needed before the sliding-window cache starts losing long-term geometry useful for planning?
+- [concept/diffusion-based-driving-planning] How to keep diffusion planning real-time on embedded hardware?
+- [concept/diffusion-based-driving-planning] How to design guidance energies for social, semantic, or rule-specific preferences that are not naturally differentiable?
+- [concept/diffusion-based-driving-planning] How to transfer the guidance pattern to small-robot navigation without HD-map inputs?
 - [concept/llm-skill-affordance-grounding] Online skill library expansion
 - [concept/llm-skill-affordance-grounding] Open-vocabulary affordance estimation from VLMs
 - [concept/llm-skill-affordance-grounding] Cross-environment generalization without retraining value functions
-- [concept/open-vocabulary-perception] Reliable compositional spatial grounding
-- [concept/open-vocabulary-perception] Efficient inference for real-time navigation use cases
-- [concept/scene-graph] Real-time incremental construction from monocular cameras
-- [concept/scene-graph] Differentiable graph querying for end-to-end gradient flow
-- [concept/scene-graph] Handling object re-identification across revisits
-- [concept/topological-map] Online topological map construction in unseen environments
-- [concept/topological-map] Merging topological maps across navigation sessions
+- [concept/semi-parametric-topological-memory] Can the parametric reachability function be replaced by frozen foundation model features (DINOv2, CLIP) without any fine-tuning?
+- [concept/semi-parametric-topological-memory] How to handle incremental graph updates when the environment changes?
+- [concept/semi-parametric-topological-memory] How to fuse the topological backbone with semantic (scene graph) memory for language-goal navigation?
 - [concept/variable-length-episode-memory] Efficient attention over long memory sequences (sparse, hierarchical)
 - [concept/variable-length-episode-memory] Learned forgetting or memory consolidation for very long navigation sessions
 - [claim/3d-positional-encoding-improves-vlm-trajectory-planning] 3D positional encodings improve VLM trajectory planning accuracy over textual digit tokens (status: weakly_supported)
 - [claim/async-hierarchical-vla-overcomes-latency-for-navigation] Asynchronous hierarchical VLA control achieves robust real-time navigation despite high-latency remote inference (status: weakly_supported)
+- [claim/cross-layer-consistency-between-topological-semantic] Cross-layer consistency between topological and semantic scene graph layers detects navigation failures (status: proposed)
 - [claim/global-map-prompting-improves-zero-shot-vln] Providing GPT-4 with a structured online map significantly improves zero-shot VLN performance (status: weakly_supported)
 - [claim/joint-geometry-action-prediction-improves-autonomous-driving] Joint geometry and action prediction in a unified model improves autonomous driving (status: weakly_supported)
 - [claim/multimodal-goal-conditioning-improves-navigation-generalization] Training with multiple goal modalities improves navigation policy generalization (status: weakly_supported)
+- [claim/random-subgoal-sampling-inefficient-structured-environments] Random subgoal sampling is sample-inefficient in structured environments where named affordances dominate optimal paths (status: proposed)
 - [claim/scene-graph-relation-prediction-aids-object-localization] 3D scene graph relation prediction aids unobserved object localization (status: weakly_supported)

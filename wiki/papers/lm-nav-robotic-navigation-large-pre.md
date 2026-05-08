@@ -8,7 +8,10 @@ tags: [vision-language-navigation, LLM, zero-shot, outdoor-navigation, CLIP, GPT
 importance: 4
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "cdf54c147434c83a4a380916b6c1279b0ca19fc2"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 680
 keywords: [LM-Nav, navigation, GPT-3, CLIP, ViNG, zero-shot, unannotated data]
 domain: Robotics
 code_url: ""
@@ -49,3 +52,4 @@ A landmark paper (high citations) that demonstrated zero-shot language-condition
 - [[vision-language-navigation]]
 - [[zero-shot-navigation]]
 - [[open-vocabulary-perception]]
+- [[rapid-exploration-open-world-navigation-latent]] — earlier paper establishing the topological-graph navigation framework LM-Nav adds language grounding to

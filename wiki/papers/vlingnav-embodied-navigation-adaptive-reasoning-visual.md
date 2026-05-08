@@ -2,13 +2,16 @@
 title: "VLingNav: Embodied Navigation with Adaptive Reasoning and Visual-Assisted Linguistic Memory"
 slug: vlingnav-embodied-navigation-adaptive-reasoning-visual
 arxiv: "2601.08665"
-venue: "CVPR"
+venue: "arXiv"
 year: 2026
 tags: [VLN, VLA, chain-of-thought, memory, adaptive-reasoning, embodied-ai, navigation, reinforcement-learning]
-importance: 4
+importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "7b61a01be52dd94abf87751df2e8762e019e28a4"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 3
 keywords: [VLingNav, VLA, AdaCoT, VLingMem, dual-process theory, adaptive chain-of-thought, visual-assisted linguistic memory, Nav-AdaCoT-2.9M]
 domain: CV
 code_url: "https://wsakobe.github.io/VLingNav-web/"

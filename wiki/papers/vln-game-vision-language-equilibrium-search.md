@@ -8,7 +8,10 @@ tags: [VLN, zero-shot, game-theory, object-goal-navigation, language-description
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "099ff9388e3d5a1d5bd552e7f41023a23e5ba5f5"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 13
 keywords: [VLN-Game, game-theoretic, zero-shot, semantic navigation, 3D object map, equilibrium search, HM3D]
 domain: Robotics
 code_url: "https://sites.google.com/view/vln-game"

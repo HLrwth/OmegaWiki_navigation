@@ -8,7 +8,10 @@ tags: [VLN, vision-language-navigation, topological-map, graph-transformer, embo
 importance: 4
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "0f01088765729402e903ec560f3246f884d324f8"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 243
 keywords: [DUET, dual-scale, graph transformer, topological map, vision-and-language navigation, REVERIE, SOON, R2R]
 domain: CV
 code_url: "https://cshizhe.github.io/projects/vln_duet.html"

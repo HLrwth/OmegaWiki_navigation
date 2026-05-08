@@ -8,7 +8,10 @@ tags: [scene-graph, task-planning, robotics, benchmark, 3D-scene-graph, classica
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "f32d6119b8d8f86249f96937a683ec8f37e5cce5"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 108
 keywords: [TASKOGRAPHY, 3DSG, task planning, SCRUB, SEEK, graph sparsification, robot planning benchmark]
 domain: Robotics
 code_url: "https://taskography.github.io"

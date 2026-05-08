@@ -5,10 +5,13 @@ arxiv: "2407.12366"
 venue: "ECCV"
 year: 2024
 tags: [VLN, LLM, VLM, vision-language, navigational-reasoning, alignment]
-importance: 4
+importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "c2d858527df96e269f072e3dee37ec7bae281c0f"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 98
 keywords: [NavGPT-2, VLN, LLM, vision alignment, navigational reasoning, data efficiency, VLN specialist]
 domain: Robotics
 code_url: "https://github.com/GengzeZhou/NavGPT-2"

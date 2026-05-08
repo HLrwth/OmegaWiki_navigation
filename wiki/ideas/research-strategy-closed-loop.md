@@ -2,6 +2,8 @@
 title: "Your Research Direction: Closed-Loop Reasoning in VLN"
 type: research-strategy
 date_created: 2026-05-02
+tags: []
+priority: 3
 ---
 
 # Your Research Direction: Closed-Loop FM ↔ SG Reasoning

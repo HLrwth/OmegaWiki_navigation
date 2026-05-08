@@ -8,7 +8,10 @@ tags: [vision-language-navigation, neuro-symbolic, scene-graph, VLM, exploration
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "c4273442629077bcdac8150655795b4267224124"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 11
 keywords: [neuro-symbolic, scene graph, VLM reasoning, exploration, TIAMAT challenge]
 domain: Robotics
 code_url: "https://sairlab.org/vlnav/"

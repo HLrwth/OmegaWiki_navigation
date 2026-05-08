@@ -5,6 +5,7 @@ tags: [LLM, robot-planning, affordance, embodied-ai, grounding, skill]
 maturity: stable
 key_papers:
   - say-grounding-language-robotic-affordances
+  - llm-grounder
 first_introduced: "Ahn et al. 2022 (SayCan, CoRL)"
 date_updated: 2026-05-01
 related_concepts:
@@ -29,6 +30,7 @@ Action score = P(skill | instruction, history) × P(success | state, skill)
 - **SayCan** (Ahn et al.): product of LLM logprob and RL value function
 - **Inner Monologue** (Huang et al.): natural language environmental feedback injected back into LLM
 - **Code-as-policies** (Liang et al.): LLM writes code that queries affordance APIs
+- **LLM-Grounder** (Yang et al.): LLM decomposes compositional 3D grounding queries and calls target/landmark finder tools rather than robot action skills
 
 ## Known limitations
 

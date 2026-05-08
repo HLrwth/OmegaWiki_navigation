@@ -8,7 +8,10 @@ tags: [scene-graph, object-navigation, spatial-reasoning, graph-neural-network, 
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "d3a5f9417d3c0f977c6d09b34909cfcb71d6f364"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 3
 keywords: ["3D scene graph", "relation prediction", "unobserved object localization", "GNN", "imbalanced loss"]
 domain: Robotics
 code_url: ""

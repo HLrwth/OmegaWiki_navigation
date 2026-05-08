@@ -8,7 +8,10 @@ tags: [objectnav, modular-navigation, potential-function, semantic-map, interact
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "0c6af0a9da38e4af39f54d5a1455a76e38f008c9"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 243
 keywords: [PONI, potential function, objectgoal navigation, semantic map, modular, interaction-free learning, 1600x less compute]
 domain: Robotics
 code_url: "https://vision.cs.utexas.edu/projects/poni/"

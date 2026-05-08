@@ -8,7 +8,10 @@ tags: [scene-graph, LLM, task-planning, robotics, grounding, 3D-scene-graph, lon
 importance: 4
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "3843469976bd895851bfa08c8208350745bf649f"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 410
 keywords: [SayPlan, 3DSG, LLM grounding, hierarchical scene graph, semantic search, replanning, mobile manipulator]
 domain: Robotics
 code_url: "http://sayplan.github.io"

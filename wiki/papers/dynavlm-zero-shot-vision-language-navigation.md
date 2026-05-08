@@ -8,7 +8,10 @@ tags: [VLM, navigation, scene-graph, zero-shot, graph-memory, embodied-ai, multi
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "d7f69aabc6d579935cf67f5ab27edf971d9daff6"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 7
 keywords: [DyNaVLM, dynamic action space, self-refining graph, collaborative graph memory, RAG, GOAT, ObjectNav]
 domain: Robotics
 code_url: ""

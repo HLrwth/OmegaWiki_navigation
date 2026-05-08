@@ -8,7 +8,10 @@ tags: [VLN, LLM, zero-shot, explicit-reasoning, chain-of-thought, GPT]
 importance: 4
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "8199c9d55dd998f69f703e0ad250ca0697e3ad27"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 360
 keywords: [NavGPT, VLN, LLM, zero-shot, explicit reasoning, GPT, R2R, navigation planning]
 domain: Robotics
 code_url: "https://github.com/GengzeZhou/NavGPT"

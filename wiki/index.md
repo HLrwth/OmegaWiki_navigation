@@ -1,6 +1,24 @@
 # Wiki Index
 
 papers:
+  - slug: agentvln-agentic-vln
+    title: "AgentVLN: Towards Agentic Vision-and-Language Navigation"
+    tags: [VLN, VLM-agent, edge-deployment, skill-library, spatial-reasoning]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: asgardbench-interactive-planning
+    title: "AsgardBench: Interactive Planning"
+    tags: [benchmark, interactive-planning, visual-grounding, AI2-THOR, embodied-ai, state-tracking]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: asyncshield-edge-adapter-vla
+    title: "AsyncShield: A Plug-and-Play Edge Adapter for Asynchronous Cloud-based VLA Navigation"
+    tags: [VLA, asynchronous-control, edge-computing, robot-navigation, safety, latency]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: causalnav-long-term-embodied-navigation-system
     title: "CausalNav: A Long-term Embodied Navigation System for Autonomous Mobile Robots in Dynamic Outdoor Scenarios"
     tags: [scene-graph, RAG, outdoor-navigation, dynamic-environments, LLM, embodied-ai, autonomous-vehicles]
@@ -11,6 +29,11 @@ papers:
     tags: [vln, vision-language-navigation, llm, zero-shot, map-guided, gpt4]
     importance: 3
     domain: NLP
+  - slug: citywalker-learning-embodied-urban-navigation-web
+    title: "CityWalker: Learning Embodied Urban Navigation from Web-Scale Videos"
+    tags: [urban-navigation, web-scale-data, visual-navigation, imitation-learning, point-goal-navigation, real-world-navigation]
+    importance: 4
+    domain: Robotics
   - slug: clip-nav-using-clip-zero-shot
     title: "CLIP-Nav: Using CLIP for Zero-Shot Vision-and-Language Navigation"
     tags: [VLN, CLIP, zero-shot, vision-language, generalization, REVERIE]
@@ -36,11 +59,40 @@ papers:
     tags: [zero-shot-navigation, object-navigation, CLIP, open-vocabulary, benchmark, embodied-ai, L-ZSON]
     importance: 4
     domain: Robotics
+  - slug: deployable-embodied-vln-system
+    title: "HiCo-Nav: A Deployable Embodied Vision-Language Navigation System with Hierarchical Cognition and Context-Aware Exploration"
+    tags: [vln, deployable-robotics, cognitive-memory-graph, frontier-exploration, open-vocabulary, real-world-robot]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: describe-anything-anywhere-any-moment
     title: "Describe Anything, Anywhere, at Any Moment (DAAAM)"
     tags: [scene-graph, spatio-temporal, 4D-understanding, VLM, memory, open-vocabulary, embodied-ai, CV]
     importance: 3
     domain: CV
+  - slug: diffusion-based-planning-autonomous-driving-flexible
+    title: "Diffusion-Based Planning for Autonomous Driving with Flexible Guidance"
+    tags: [autonomous-driving, diffusion-planning, trajectory-planning, classifier-guidance, closed-loop-planning, nuplan]
+    importance: 3
+    domain: Robotics
+  - slug: div-nav-spatial-relationships
+    title: "DIV-Nav: Open-Vocabulary Spatial Relationships for Multi-Object Navigation"
+    tags: [objectnav, zero-shot-navigation, spatial-relationships, open-vocabulary, multi-object-navigation]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: drive-nav-directional-reasoning
+    title: "DRIVE-Nav: Directional Reasoning"
+    tags: [objectnav, open-vocabulary, frontier-exploration, directional-reasoning, SAM3, Qwen3-VL, real-robot]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: dual-anchoring-state-drift-vln
+    title: "Dual-Anchoring: Addressing State Drift in Vision-Language Navigation"
+    tags: [vision-language-navigation, state-drift, video-llm, long-horizon-vln]
+    status: landmark
+    importance: 3
+    maturity: 3
   - slug: dynamic-open-vocabulary-3d-scene-graphs
     title: "Dynamic Open-Vocabulary 3D Scene Graphs for Long-Term Language-Guided Mobile Manipulation"
     tags: [scene-graph, dynamic-environment, open-vocabulary, mobile-manipulation, long-term-tasks, VLM]
@@ -54,18 +106,36 @@ papers:
   - slug: embodied-navigation-foundation-model
     title: "Embodied Navigation Foundation Model (NavFoM)"
     tags: [foundation-model, cross-embodiment, navigation, multi-task, VLM, quadruped, drone, autonomous-driving]
-    importance: 4
+    importance: 3
     domain: Robotics
   - slug: esc-exploration-soft-commonsense-constraints-zero
     title: "ESC: Exploration with Soft Commonsense Constraints for Zero-shot Object Navigation"
     tags: [zero-shot-navigation, object-navigation, commonsense-reasoning, VLM, LLM, soft-logic, embodied-ai]
     importance: 3
     domain: Robotics
+  - slug: film-nav-efficient-vlm-adaptation
+    title: "FiLM-Nav: Efficient and Generalizable Navigation via VLM Fine-tuning"
+    tags: [objectnav, open-vocabulary, vlm-finetuning, frontier-exploration, spatial-reasoning]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: freqcache-accelerating-embodied-vln
+    title: "FreqCache: Accelerating Embodied VLN"
+    tags: [VLN, inference-acceleration, token-caching, frequency-domain, R2R-CE, VLA]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: fsr-vln-fast-slow-reasoning-vision
     title: "FSR-VLN: Fast and Slow Reasoning for Vision-Language Navigation with Hierarchical Multi-modal Scene Graph"
     tags: [VLN, scene-graph, fast-slow-reasoning, humanoid-robot, hierarchical, multi-modal]
     importance: 3
     domain: Robotics
+  - slug: fsunav-fast-safe-universal-navigation
+    title: "FSUNav: A Cerebrum-Cerebellum Architecture for Fast, Safe, and Universal Zero-Shot Goal-Oriented Navigation"
+    tags: [zero-shot-navigation, objectnav, open-vocabulary, vlm, local-planning, cross-embodiment]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: gc-vln-instruction-graph-constraints-training
     title: "GC-VLN: Instruction as Graph Constraints for Training-free Vision-and-Language Navigation"
     tags: [VLN, zero-shot, graph-constraints, training-free, continuous-environments, spatial-reasoning]
@@ -116,36 +186,65 @@ papers:
     tags: [object-navigation, training-free, semantic-frontiers, scene-graph, V-SLAM]
     importance: 3
     domain: Robotics
+  - slug: instruction-state-semantic-understanding
+    title: "Instruction-as-State: Semantic Understanding"
+    tags: [VLN, instruction-grounding, semantic-understanding, DUET, REVERIE, SOON, R2R]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: kurenkov-et-al-2021-semantic
     title: "Semantic and Geometric Modeling with Neural Message Passing in 3D Scene Graphs for Hierarchical Mechanical Search"
     tags: [scene-graph, object-search, neural-message-passing, hierarchical-navigation, robotics]
     importance: 3
     domain: Robotics
-  - slug: language-grounded-dynamic-scene-graphs-interactive
-    title: "Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation"
-    tags: [scene-graph, mobile-manipulation, open-vocabulary, LLM, interactive-search]
-    importance: 3
-    domain: Robotics
+  - slug: language-conditioned-world-modeling
+    title: "Language-Conditioned World Modeling"
+    tags: [world-model, language-conditioned-navigation, diffusion, dataset, open-loop]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: language-grounded-dynamic-scene-graphs-mobile
     title: "Language-Grounded Dynamic Scene Graphs for Interactive Object Search with Mobile Manipulation"
     tags: [scene-graph, mobile-manipulation, LLM, zero-shot, open-vocabulary, object-search, dynamic-scene-graph, embodied-ai]
     importance: 3
+    domain: Robotics
+  - slug: learning-drive-anywhere-model-based-reannotation
+    title: "Learning to Drive Anywhere with Model-Based Reannotation"
+    tags: [visual-navigation, reannotation, imitation-learning, passive-data, cross-embodiment, topological-map]
+    importance: 4
     domain: Robotics
   - slug: learning-reason-over-scene-graphs-case
     title: "Learning to Reason over Scene Graphs: A Case Study of Finetuning GPT-2 into a Robot Language Model for Grounded Task Planning"
     tags: [scene-graph, LLM, task-planning, robotics, grounding, GPT-2, embodied-ai]
     importance: 3
     domain: Robotics
+  - slug: lelan-learning-language-conditioned-navigation-policy
+    title: "LeLaN: Learning A Language-Conditioned Navigation Policy from In-the-Wild Videos"
+    tags: [language-conditioned-navigation, object-navigation, in-the-wild-video, data-augmentation, foundation-model, visual-navigation]
+    importance: 4
+    domain: Robotics
   - slug: li-et-al-2025-spacedrive
     title: "SpaceDrive: Infusing Spatial Awareness into VLM-based Autonomous Driving"
     tags: [autonomous-driving, spatial-reasoning, vlm, 3d-positional-encoding, trajectory-planning, end-to-end]
     importance: 3
     domain: CV
+  - slug: livevln-breaking-stop-go-loop
+    title: "LiveVLN: Breaking Stop-and-Go Loop"
+    tags: [vln-ce, runtime, streaming, real-robot, latency]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: llm-a-star-large-language-model-path
     title: "LLM-A*: Large Language Model Enhanced Incremental Heuristic Search on Path Planning"
     tags: [LLM, path-planning, A-star, heuristic-search, embodied-ai, navigation, robotics]
     importance: 3
     domain: Robotics
+  - slug: llm-grounder
+    title: "LLM-Grounder: Open-Vocabulary 3D Visual Grounding with Large Language Model as an Agent"
+    tags: [3d-visual-grounding, open-vocabulary, LLM-agent, tool-use, spatial-reasoning]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: llm-large-language-model-enhanced-incremental
     title: "LLM-A*: Large Language Model Enhanced Incremental Heuristic Search on Path Planning"
     tags: [path-planning, LLM, heuristic-search, A-star, hybrid-planning]
@@ -159,11 +258,6 @@ papers:
   - slug: lm-nav-robotic-navigation-large-pre
     title: "LM-Nav: Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action"
     tags: [vision-language-navigation, LLM, zero-shot, outdoor-navigation, CLIP, GPT-3]
-    importance: 4
-    domain: Robotics
-  - slug: lm-nav-robotic-navigation-large
-    title: "LM-Nav: Robotic Navigation with Large Pre-Trained Models of Language, Vision, and Action"
-    tags: [navigation, LLM, CLIP, zero-shot, robotic-navigation, VLN, foundation-models, embodied-ai]
     importance: 4
     domain: Robotics
   - slug: lookahead-exploration-neural-radiance-representation-continuous
@@ -181,11 +275,6 @@ papers:
     tags: [visual-navigation, memory, topological-map, graph-attention, image-goal-navigation]
     importance: 3
     domain: Robotics
-  - slug: memonav-working-memory-model-visual
-    title: "MemoNav: Working Memory Model for Visual Navigation"
-    tags: [navigation, memory, image-goal, working-memory, graph-attention, topological-map, embodied-ai]
-    importance: 3
-    domain: Robotics
   - slug: memory-over-maps-3d-object-localization
     title: "Memory Over Maps: 3D Object Localization Without Reconstruction"
     tags: [object-localization, map-free, visual-memory, VLM, object-goal-navigation, keyframe]
@@ -194,8 +283,20 @@ papers:
   - slug: modeling-dynamic-environments-scene-graph
     title: "Modeling Dynamic Environments with Scene Graph Memory"
     tags: [scene-graph, dynamic-environments, object-navigation, graph-neural-network, embodied-ai, temporal-reasoning]
-    importance: 4
+    importance: 3
     domain: Robotics
+  - slug: motionscape-dynamic-uav-dataset
+    title: "MotionScape: A Large-Scale Real-World Highly Dynamic UAV Video Dataset for World Models"
+    tags: [uav, world-model, video-dataset, 6dof-motion, aerial-video, controllable-generation]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: msgnav-3d-scene-graphs
+    title: "MSGNav: Unleashing the Power of Multi-modal 3D Scene Graph for Zero-Shot Embodied Navigation"
+    tags: [zero-shot-navigation, scene-graph, open-vocabulary, objectnav, multimodal-goals]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: multimodal-transformer-variable-length-memory-vision
     title: "Multimodal Transformer with Variable-length Memory for Vision-and-Language Navigation"
     tags: [vision-language-navigation, transformer, memory, temporal-context, VLN]
@@ -209,7 +310,7 @@ papers:
   - slug: navgpt-unleashing-navigational-reasoning-capability-large
     title: "NavGPT-2: Unleashing Navigational Reasoning Capability for Large Vision-Language Models"
     tags: [VLN, LLM, VLM, vision-language, navigational-reasoning, alignment]
-    importance: 4
+    importance: 3
     domain: Robotics
   - slug: navigation-large-language-models-semantic-guesswork
     title: "Navigation with Large Language Models: Semantic Guesswork as a Heuristic for Planning"
@@ -226,6 +327,11 @@ papers:
     tags: [VLM, navigation, benchmark, evaluation, embodied-ai, spatial-reasoning, robotics]
     importance: 3
     domain: Robotics
+  - slug: nomad-goal-masked-diffusion-policies-navigation
+    title: "NoMaD: Goal Masked Diffusion Policies for Navigation and Exploration"
+    tags: [visual-navigation, diffusion-policy, exploration, goal-conditioned, topological-map, foundation-model]
+    importance: 4
+    domain: Robotics
   - slug: object-goal-navigation-using-goal-oriented
     title: "Object Goal Navigation using Goal-Oriented Semantic Exploration"
     tags: [object-goal-navigation, semantic-map, modular-navigation, exploration, embodied-ai]
@@ -236,11 +342,35 @@ papers:
     tags: [embodied-navigation, unified-framework, fast-slow, multi-task, waypoint-prediction, VLN, ObjectNav]
     importance: 3
     domain: Robotics
+  - slug: omnivln-omnidirectional-3d-perception
+    title: "OmniVLN: Omnidirectional 3D Perception"
+    tags: [zero-shot-navigation, omnidirectional-perception, dynamic-scene-graph, LLM, aerial-robot, ground-robot]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: one-map-find-them-all
+    title: "One Map to Find Them All: Real-time Open-Vocabulary Mapping for Zero-shot Multi-Object Navigation"
+    tags: [objectnav, zero-shot-navigation, open-vocabulary, semantic-map, multi-object-navigation, real-robot]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: open-world-object-manipulation-using-pre
     title: "Open-World Object Manipulation using Pre-Trained Vision-Language Models"
     tags: [open-vocabulary, manipulation, VLM, zero-shot, object-grounding, mobile-manipulator]
     importance: 3
     domain: Robotics
+  - slug: openmap-visual-language-mapping
+    title: "OpenMap: Instruction Grounding via Open-Vocabulary Visual-Language Mapping"
+    tags: [open-vocabulary, visual-language-mapping, instruction-grounding, 3d-semantic-mapping, embodied-navigation]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: pokegym-long-horizon-benchmark
+    title: "PokeGym: Visually-Driven Long-Horizon Benchmark"
+    tags: [benchmark, embodied-vlm, game-environment, long-horizon, visual-grounding, deadlock-recovery]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: poni-potential-functions-objectgoal-navigation-interaction
     title: "PONI: Potential Functions for ObjectGoal Navigation with Interaction-free Learning"
     tags: [objectnav, modular-navigation, potential-function, semantic-map, interaction-free, sample-efficiency]
@@ -256,6 +386,23 @@ papers:
     tags: [scene-graph, 3D-scene-graph, RAG, VLM, robotics, open-vocabulary, uncertainty-estimation, embodied-ai]
     importance: 3
     domain: Robotics
+  - slug: rapid-exploration-open-world-navigation-latent
+    title: "RECON: Rapid Exploration for Open-World Navigation with Latent Goal Models"
+    tags: [topological-map, exploration, latent-goal-model, information-bottleneck, image-goal-navigation, semi-parametric, open-world, robot-learning]
+    importance: 4
+    domain: Robotics
+  - slug: reasonnavi-global-map-reasoning
+    title: "ReasonNavi: Global Map Reasoning"
+    tags: [zero-shot-navigation, global-map-reasoning, objectnav, imagenav, textnav, MLLM, deterministic-planning]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: robohop-topological-navigation
+    title: "RoboHop: Topological Navigation"
+    tags: [topological-map, open-vocabulary, segment-map, objectnav, zero-shot]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: say-grounding-language-robotic-affordances
     title: "Do As I Can, Not As I Say: Grounding Language in Robotic Affordances"
     tags: [LLM, robot-planning, affordance, embodied-ai, skill-grounding, long-horizon-planning]
@@ -271,19 +418,49 @@ papers:
     tags: [scene-graph, LLM, task-planning, robotics, grounding, 3D-scene-graph, long-horizon-planning, scalable]
     importance: 4
     domain: Robotics
+  - slug: sceneteract-agentic-affordances
+    title: "SceneTeract: Agentic Affordances"
+    tags: [affordance, embodied-ai, 3d-scenes, vlm, geometric-verification, accessibility]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: semi-parametric-topological-memory-navigation
+    title: "Semi-parametric Topological Memory for Navigation"
+    tags: [topological-map, memory, graph-navigation, image-goal-navigation, embodied-ai, semi-parametric, reachability, unseen-environments]
+    importance: 4
+    domain: Robotics / CV
   - slug: sg-nav-online-3d-scene-graph
     title: "SG-Nav: Online 3D Scene Graph Prompting for LLM-based Zero-shot Object Navigation"
     tags: [scene-graph, zero-shot-navigation, object-navigation, LLM, chain-of-thought, 3D-scene-graph, embodied-ai]
     importance: 4
     domain: Robotics
+  - slug: simworld-robotics
+    title: "SimWorld-Robotics: Synthesizing Photorealistic and Dynamic Urban Environments for Multimodal Robot Navigation and Collaboration"
+    tags: [VLN, simulation, urban-navigation, multimodal-navigation, multi-robot-collaboration]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: singer-onboard-vln-drones
+    title: "SINGER: An Onboard Generalist Vision-Language Navigation Policy for Drones"
+    tags: [uav, drone-navigation, VLA, open-vocabulary, gaussian-splatting, onboard-control]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: spaact-spatially-activated-transition-learning
+    title: "SpaAct: Spatially-Activated Transition Learning"
+    tags: [VLN-CE, VLM, curriculum-learning, transition-learning, R2R-CE, RxR-CE]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: sysnav-multi-level-cooperation
+    title: "SysNav: Multi-Level Cooperation"
+    tags: [objectnav, vlm, scene-graph, hierarchical-planning, real-robot]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: task-driven-graph-attention-hierarchical-relational
     title: "Task-Driven Graph Attention for Hierarchical Relational Object Navigation"
     tags: [scene-graph, object-navigation, graph-neural-networks, hierarchical-reasoning, reinforcement-learning]
-    importance: 3
-    domain: Robotics
-  - slug: task-driven-graph-attention-hierarchical
-    title: "Task-Driven Graph Attention for Hierarchical Relational Object Navigation"
-    tags: [scene-graph, GNN, object-navigation, hierarchical, graph-attention, embodied-ai, navigation]
     importance: 3
     domain: Robotics
   - slug: taskography-evaluating-robot-task-planning-over
@@ -296,11 +473,23 @@ papers:
     tags: [VLN, vision-language-navigation, topological-map, graph-transformer, embodied-ai, navigation, CV]
     importance: 4
     domain: CV
+  - slug: three-step-nav-hierarchical-global-local
+    title: "Three-Step Nav: Hierarchical Global-Local Planner"
+    tags: [vln-ce, zero-shot, mllm, global-local-planning, trajectory-verification]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: towards-learning-generalist-model-embodied-navigation
     title: "Towards Learning a Generalist Model for Embodied Navigation"
     tags: [llm, generalist, navigation, multi-task, schema-based-instruction, embodied-navigation, VLN]
     importance: 3
     domain: Robotics
+  - slug: towards-long-horizon-vln
+    title: "Towards Long-Horizon VLN"
+    tags: [vln, long-horizon, benchmark, memory, habitat, multi-stage-navigation]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: uni-navid-video-based-vision-language
     title: "Uni-NaVid: A Video-based Vision-Language-Action Model for Unifying Embodied Navigation Tasks"
     tags: [VLA, embodied-navigation, video-input, multi-task, end-to-end, online-token-merge]
@@ -310,6 +499,22 @@ papers:
     title: "UniGoal: Towards Universal Zero-shot Goal-oriented Navigation"
     tags: [zero-shot-navigation, scene-graph, object-navigation, LLM, graph-matching, embodied-ai, goal-oriented]
     importance: 3
+    domain: Robotics
+  - slug: urbannav
+    title: "UrbanNav: Learning Language-Guided Urban Navigation from Web-Scale Human Trajectories"
+    tags: [VLN, urban-navigation, web-scale-data, language-guided-navigation, real-world-navigation]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: viking-vision-based-kilometer-scale-navigation
+    title: "ViKiNG: Vision-Based Kilometer-Scale Navigation with Geographic Hints"
+    tags: [topological-map, exploration, latent-goal-model, VIB, geographic-hints, satellite-image, GPS, A-star, physical-search, contrastive-learning, robot-learning]
+    importance: 4
+    domain: Robotics
+  - slug: ving-learning-open-world-navigation-visual
+    title: "ViNG: Learning Open-World Navigation with Visual Goals"
+    tags: [topological-map, image-goal-navigation, semi-parametric, traversability, offline-learning, dynamical-distance, open-world, robot-learning]
+    importance: 4
     domain: Robotics
   - slug: vint-foundation-model-visual-navigation
     title: "ViNT: A Foundation Model for Visual Navigation"
@@ -326,6 +531,12 @@ papers:
     tags: [VLN, vision-language-navigation, survey, foundation-models, LLM, VLM, embodied-ai]
     importance: 3
     domain: CV
+  - slug: vision-language-navigation-uavs
+    title: "Vision-Language Navigation for UAVs"
+    tags: [survey, UAV, drone-navigation, VLN, VLA, world-models, sim-to-real]
+    status: survey
+    importance: 1
+    maturity: 3
   - slug: visual-language-maps-robot-navigation
     title: "Visual Language Maps for Robot Navigation"
     tags: [vision-language, spatial-map, open-vocabulary, robot-navigation, CLIP]
@@ -336,11 +547,6 @@ papers:
     tags: [vision-language-navigation, neuro-symbolic, scene-graph, VLM, exploration]
     importance: 3
     domain: Robotics
-  - slug: vl-nav-neuro-symbolic-vision-language
-    title: "VL-Nav: A Neuro-Symbolic Approach for Reasoning-based Vision-Language Navigation"
-    tags: [VLN, neuro-symbolic, scene-graph, VLM, task-planning, embodied-ai, navigation, robotics]
-    importance: 3
-    domain: Robotics
   - slug: vlfm-vision-language-frontier-maps-zero
     title: "VLFM: Vision-Language Frontier Maps for Zero-Shot Semantic Navigation"
     tags: [zero-shot, objectnav, frontier-exploration, vision-language-model, semantic-navigation, frontier-map]
@@ -349,7 +555,7 @@ papers:
   - slug: vlingnav-embodied-navigation-adaptive-reasoning-visual
     title: "VLingNav: Embodied Navigation with Adaptive Reasoning and Visual-Assisted Linguistic Memory"
     tags: [VLN, VLA, chain-of-thought, memory, adaptive-reasoning, embodied-ai, navigation, reinforcement-learning]
-    importance: 4
+    importance: 3
     domain: CV
   - slug: vlm-loc-localization-point-cloud-maps
     title: "VLM-Loc: Localization in Point Cloud Maps via Vision-Language Models"
@@ -371,6 +577,30 @@ papers:
     tags: [zero-shot-navigation, object-navigation, LLM, Voronoi, semantic-map, embodied-ai, navigation]
     importance: 3
     domain: Robotics
+  - slug: walk-me-long-horizon-social-navigation
+    title: "Walk With Me: Long-Horizon Social Navigation"
+    tags: [social-navigation, outdoor-navigation, long-horizon, VLM, VLA, map-free, real-robot]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: where-did-go-wrong-failure-attribution
+    title: "Where Did It Go Wrong? Capability-Oriented Failure Attribution for Vision-and-Language Navigation Agents"
+    tags: [testing, failure-attribution, vln, embodied-agent, safety]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: world2minecraft-occupancy-driven-scene-construction
+    title: "World2Minecraft: Occupancy-Driven Simulated Scenes Construction"
+    tags: [simulation, minecraft, occupancy-prediction, vln, dataset, embodied-ai]
+    status: landmark
+    importance: 1
+    maturity: 3
+  - slug: worldmap-bootstrapping-world-models
+    title: "WorldMAP: Bootstrapping with World Models"
+    tags: [world-model, vln, trajectory-prediction, teacher-student, open-loop]
+    status: landmark
+    importance: 1
+    maturity: 3
   - slug: ying-et-al-2024-rp
     title: "RP-SG: Relation Prediction in 3D Scene Graphs for Unobserved Objects Localization"
     tags: [scene-graph, object-navigation, spatial-reasoning, graph-neural-network, robotics]
@@ -383,36 +613,155 @@ papers:
     domain: CV
 
 concepts:
-  - slug: 3d-scene-graph-navigation
-    title: "3D Scene Graph for Navigation"
-    tags: [scene-graph, navigation, spatial-reasoning, hierarchical]
-    maturity: active
+  - slug: 3d-positional-encoding-vlm-planning
+    title: "3D Positional Encoding for VLM Planning"
+    tags: [vlm, autonomous-driving, spatial-reasoning, trajectory-planning]
+    maturity: emerging
+  - slug: action-conditioned-spatial-transition-learning
+    title: "Action-Conditioned Spatial Transition Learning"
+    tags: [VLN, VLM, transition-learning, curriculum-learning]
+    maturity: emerging
+  - slug: agent-aware-affordance-verification
+    title: "Agent-Aware Affordance Verification"
+    tags: [affordance, embodied-ai, 3d-scenes, geometric-reasoning]
+    maturity: emerging
+  - slug: capability-oriented-failure-attribution
+    tags: [testing, failure-attribution, vln, safety]
+    maturity: emerging
+  - slug: cognitive-memory-graph
+    title: "Cognitive Memory Graph"
+    tags: [memory, scene-graph, VLM, navigation, open-vocabulary]
+    maturity: emerging
+  - slug: continuous-vln-runtime
+    tags: [vln-ce, runtime, latency, streaming, real-robot]
+    maturity: emerging
+  - slug: diffusion-based-driving-planning
+    title: "Diffusion-Based Driving Planning"
+    tags: [autonomous-driving, diffusion-planning, trajectory-planning, classifier-guidance]
+    maturity: emerging
+  - slug: direction-level-frontier-reasoning
+    title: "Direction-Level Frontier Reasoning"
+    tags: [ObjectNav, frontier-exploration, open-vocabulary-navigation, geometric-abstraction]
+    maturity: emerging
+  - slug: frequency-guided-token-caching
+    title: "Frequency-Guided Token Caching"
+    tags: [VLN, acceleration, token-caching, frequency-domain, deployment]
+    maturity: emerging
+  - slug: global-map-reasoning
+    title: "Global Map Reasoning"
+    tags: [navigation, MLLM, planning, zero-shot, map]
+    maturity: emerging
+  - slug: goal-masked-action-diffusion-navigation
+    tags: [visual-navigation, diffusion-policy, exploration, goal-conditioned-navigation]
+    maturity: emerging
+  - slug: high-dynamic-uav-world-model-data
+    title: "High-Dynamic UAV World Model Data"
+    tags: [world-model, uav, video, dataset, 6dof-motion]
+    maturity: emerging
+  - slug: instruction-to-instance-grounding
+    title: "Instruction-to-Instance Grounding"
+    tags: [navigation, open-vocabulary, VLM, LLM, semantic-map]
+    maturity: emerging
+  - slug: language-conditioned-open-loop-navigation
+    tags: [language-conditioned-navigation, world-model, trajectory-prediction, dataset]
+    maturity: emerging
   - slug: llm-skill-affordance-grounding
     title: "LLM Skill Affordance Grounding"
     tags: [LLM, robot-planning, affordance, embodied-ai, grounding, skill]
     maturity: stable
+  - slug: long-horizon-vln
+    title: "Long-Horizon Vision-Language Navigation"
+    tags: [VLN, benchmark, memory, planning, embodied-ai]
+    maturity: emerging
+  - slug: map-free-social-navigation
+    title: "Map-Free Long-Horizon Social Navigation"
+    tags: [social-navigation, outdoor-navigation, VLM, VLA, human-robot-interaction]
+    maturity: emerging
+  - slug: model-based-reannotation
+    tags: [visual-navigation, imitation-learning, passive-data, action-labeling, cross-embodiment]
+    maturity: emerging
+  - slug: multi-level-objectnav-system
+    tags: [objectnav, hierarchical-planning, vlm, real-robot]
+    maturity: emerging
   - slug: navigation-world-model
+    maturity: emerging
+  - slug: occupancy-driven-scene-construction
+    title: "Occupancy-Driven Scene Construction"
+    tags: [simulation, occupancy-prediction, embodied-ai, dataset-generation]
     maturity: emerging
   - slug: omni-modal-goal-conditioning
     title: "Omni-Modal Goal Conditioning"
     tags: [vla, robot-navigation, multi-modal, goal-conditioned]
     maturity: active
+  - slug: omnidirectional-dsg-reasoning
+    title: "Omnidirectional DSG Reasoning"
+    tags: [scene-graph, LLM, omnidirectional-perception, navigation]
+    maturity: emerging
   - slug: open-vocabulary-perception
     title: "Open-Vocabulary Perception"
-    tags: [VLM, CLIP, zero-shot, perception, embodied-ai]
+    tags: [VLM, CLIP, zero-shot, perception, embodied-ai, open-vocabulary]
     maturity: active
+  - slug: photorealistic-urban-simulation
+    title: "Photorealistic Urban Simulation"
+    tags: [simulation, urban-navigation, embodied-ai, multi-agent, benchmark]
+    maturity: emerging
+  - slug: pure-visual-game-benchmark
+    title: "Pure-Visual Game Benchmark"
+    tags: [benchmark, embodied-vlm, game-environment, visual-control]
+    maturity: emerging
   - slug: scene-graph
     title: "Scene Graph"
-    tags: [scene-graph, 3D-representation, knowledge-graph, embodied-ai]
+    tags: [scene-graph, 3D-representation, knowledge-graph, embodied-ai, navigation, spatial-reasoning, hierarchical]
     maturity: active
+  - slug: segment-level-topological-map
+    tags: [topological-map, open-vocabulary, segmentation, objectnav]
+    maturity: emerging
+  - slug: semi-parametric-topological-memory
+    title: "Semi-parametric Topological Memory"
+    tags: [navigation, memory, topological-map, graph, semi-parametric, reachability, embodied-ai]
+    maturity: stable
+  - slug: state-conditioned-instruction-understanding
+    title: "State-Conditioned Instruction Understanding"
+    tags: [VLN, instruction-grounding, semantic-state]
+    maturity: emerging
+  - slug: state-drift-vln
+    title: "State Drift in Vision-Language Navigation"
+    tags: [vision-language-navigation, video-llm, memory, long-horizon-vln]
+    maturity: emerging
   - slug: topological-map
     title: "Topological Map"
-    tags: [navigation, map, embodied-ai, graph]
+    tags: [navigation, map, embodied-ai, graph, waypoint]
     maturity: stable
+  - slug: trajectory-level-vln-verification
+    tags: [vln-ce, mllm, verification, backtracking]
+    maturity: emerging
+  - slug: uav-vln
+    title: "UAV Vision-Language Navigation"
+    tags: [UAV, VLN, drone-navigation, embodied-ai]
+    maturity: emerging
   - slug: variable-length-episode-memory
     title: "Variable-Length Episode Memory"
     tags: [VLN, memory, transformer, temporal-context, navigation]
     maturity: active
+  - slug: vision-geometry-action
+    title: "Vision-Geometry-Action"
+    tags: [autonomous-driving, geometry, trajectory-planning, world-model]
+    maturity: emerging
+  - slug: visually-grounded-interactive-planning
+    title: "Visually Grounded Interactive Planning"
+    tags: [embodied-ai, planning, visual-grounding, benchmarks, state-tracking]
+    maturity: emerging
+  - slug: vlm-as-brain
+    title: "VLM-as-Brain"
+    tags: [VLM, embodied-ai, navigation, skill-library, tool-use]
+    maturity: emerging
+  - slug: web-scale-human-trajectory-learning
+    title: "Web-Scale Human Trajectory Learning"
+    tags: [robot-learning, navigation, data-scaling, imitation-learning, web-data]
+    maturity: emerging
+  - slug: world-model-supervision-for-navigation
+    tags: [world-model, teacher-student, trajectory-prediction, vln]
+    maturity: emerging
 
 topics:
   - slug: object-goal-navigation
@@ -429,17 +778,36 @@ topics:
     tags: [zero-shot, foundation-models, VLM, LLM, navigation, embodied-ai]
 
 people:
+  - slug: dhruv-shah
+    tags: [robotics, navigation, foundation-models, topological-memory, embodied-ai]
+    affiliation: "UC Berkeley → Princeton (faculty)"
   - slug: sergey-levine
     tags: [robotics, reinforcement-learning, embodied-ai, robot-learning, LLM-planning, foundation-models]
     affiliation: "UC Berkeley"
 
 ideas:
-  - slug: scene-graph-long-term-memory-for-vln
-    title: "Scene Graph as Long-Term Memory for Vision-Language Navigation"
-    tags: [scene-graph, memory, vision-language-navigation, embodied-ai]
+  - slug: closed-loop-fm-sg-reasoning
+    title: "Closed-Loop Reasoning: Foundation Models ↔ Scene Graphs"
+    status: open
+    priority: 3
+  - slug: goal-aware-unified-subgoal-proposal-beyond
+    title: "Goal-aware unified subgoal proposal — beyond random sampling in physical-search navigation"
+    tags: [scene-graph, topological-map, foundation-model, subgoal-proposal, closed-loop, navigation, embodied-ai]
+    status: open
+    domain: Robotics / CV
+    priority: 4
+  - slug: multi-resolution-scene-graph-unifying-topological
+    title: "Multi-Resolution Scene Graph Unifying Topological and Semantic Layers"
+    tags: [scene-graph, topological-map, hierarchical, multi-resolution, closed-loop, failure-detection, embodied-ai]
     status: proposed
-    domain: CV/Robotics
-    priority: 5
+    domain: Robotics / CV
+    priority: 4
+  - slug: reading-list-closed-loop
+    title: "Essential Reading: Foundation Models, Scene Graphs, and Reasoning"
+    priority: 3
+  - slug: research-strategy-closed-loop
+    title: "Your Research Direction: Closed-Loop Reasoning in VLN"
+    priority: 3
 
 experiments:
 
@@ -467,9 +835,16 @@ claims:
     status: supported
     confidence: 0.76
   - slug: cross-embodiment-navigation-foundation-model-feasible
+    title: "Cross-Embodiment Navigation Foundation Models Are Feasible"
     tags: [foundation-model, cross-embodiment, navigation, multi-task]
     status: supported
     confidence: 0.8
+  - slug: cross-layer-consistency-between-topological-semantic
+    title: "Cross-layer consistency between topological and semantic scene graph layers detects navigation failures"
+    tags: [scene-graph, topological-map, failure-detection, closed-loop, hierarchical, multi-resolution, embodied-ai]
+    status: proposed
+    confidence: 0.45
+    domain: Robotics / CV
   - slug: dual-scale-graph-encoding-improves-vln
     title: "Dual-scale graph encoding combining coarse global maps and fine local observations outperforms single-scale VLN agents"
     tags: [VLN, topological-map, graph-transformer, dual-scale, embodied-ai]
@@ -578,6 +953,12 @@ claims:
     tags: [scene-graph, open-vocabulary, LLM, robot-planning, spatial-reasoning]
     status: supported
     confidence: 0.85
+  - slug: random-subgoal-sampling-inefficient-structured-environments
+    title: "Random subgoal sampling is sample-inefficient in structured environments where named affordances dominate optimal paths"
+    tags: [subgoal-proposal, scene-graph, navigation, sample-efficiency, physical-search, foundation-model, embodied-ai]
+    status: proposed
+    confidence: 0.5
+    domain: Robotics / CV
   - slug: scene-graph-relation-prediction-aids-object-localization
     title: "3D scene graph relation prediction aids unobserved object localization"
     tags: [scene-graph, object-navigation, spatial-reasoning]
@@ -594,6 +975,12 @@ claims:
     tags: [VLN, topological-map, LLM, memory, navigation]
     status: supported
     confidence: 0.72
+  - slug: topological-memory-without-metric-coordinates-enables
+    title: "Topological memory without metric coordinates enables scalable navigation in unseen environments"
+    tags: [topological-map, navigation, memory, semi-parametric, unseen-environments, embodied-ai]
+    status: supported
+    confidence: 0.9
+    domain: Robotics / CV
   - slug: variable-length-memory-bank-improves-vln
     title: "Variable-length memory banks outperform fixed-capacity LSTM hidden states for VLN temporal context"
     tags: [VLN, memory, transformer, LSTM, temporal-context]
@@ -626,7 +1013,5 @@ claims:
     confidence: 0.72
 
 Summary:
-  - slug: vision-language-navigation
-    title: "Vision-Language Navigation"
 
 foundations:

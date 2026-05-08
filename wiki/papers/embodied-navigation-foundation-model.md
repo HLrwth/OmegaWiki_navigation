@@ -5,7 +5,7 @@ arxiv: ""
 venue: "ICLR"
 year: 2025
 tags: [foundation-model, cross-embodiment, navigation, multi-task, VLM, quadruped, drone, autonomous-driving]
-importance: 4
+importance: 3
 date_added: 2026-05-01
 source_type: tex
 s2_id: ""

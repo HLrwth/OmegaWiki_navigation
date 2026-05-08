@@ -2,54 +2,78 @@
 title: "Scene Graph Memory for Navigation"
 tags: [scene-graph, memory, embodied-ai, 3D-representation, robotics]
 my_involvement: main-focus
-sota_updated: 2026-04-25
-key_venues: [CVPR, ICCV, CoRL, IROS, RSS]
+sota_updated: 2026-05-02
+key_venues: [CVPR, ICCV, CoRL, IROS, RSS, ICRA]
 related_topics:
   - vision-language-navigation
   - object-goal-navigation
-key_people: []
+key_concepts:
+  - scene-graph
+  - open-vocabulary-perception
+  - topological-map
 ---
 
 ## Overview
 
-Scene graphs represent environments as graphs where nodes are objects (or regions) and edges are spatial or semantic relations. Used as long-term memory during navigation, they allow agents to query "where is the chair near the table?" without revisiting locations, support LLM-based reasoning over structured representations, and enable incremental updates as new observations arrive.
+Scene graph memory is the use of a **dynamically maintained 3D scene graph** as a persistent, queryable long-term memory for a navigating agent. Unlike attention over observation history (which scales poorly) or dense 3D maps (which don't support symbolic queries), scene graphs encode *what objects exist, where they are, and how they relate* in a compact, structured form.
 
-3D scene graphs extend 2D scene graphs by grounding nodes in metric 3D space, enabling spatial reasoning (proximity, containment, viewpoint). Online construction from posed RGB-D streams is an active research challenge.
+The central insight is that navigation instructions are fundamentally about objects and their spatial relations: "go to the kitchen and find the coffee mug on the counter." A scene graph directly represents this structure in a form that supports both geometric reasoning and language-level queries.
+
+## Why Long-Term Memory Matters
+
+Most VLN agents use recurrent hidden states or attended history tokens. These fail on long-horizon tasks because:
+- Recurrent states dilute older observations as trajectory length grows
+- Attention over long token sequences is expensive and often misses distant landmarks
+- There is no mechanism to **revisit past observations** without replaying the entire trajectory
+
+Scene graph memory solves this: the graph accumulates the entire trajectory's semantic content in O(objects) space, independent of trajectory length.
 
 ## Timeline
 
-- **2020–2021**: Hierarchical 3D scene graphs for robot task planning (Armeni et al., 2019); semantic message passing (Kurenkov et al., 2021)
-- **2022–2023**: Task-driven scene graphs for navigation; ConceptGraphs open-vocabulary construction
-- **2023–2024**: SayPlan (LLM planning over 3D scene graphs); SG-Nav (online prompting); language-grounded dynamic graphs
-- **2025–2026**: RAG-augmented 3D scene graphs; memory-free map approaches; scene graph memory for manipulation
+| Period | Development |
+|--------|-------------|
+| **2019–2021** | Hierarchical 3D scene graphs for buildings (Armeni et al.); semantic message passing for object navigation |
+| **2022–2023** | ConceptGraphs: open-vocabulary 3D SGs from CLIP+SAM; task-driven graph attention; scene graph memory for dynamic environments |
+| **2023–2024** | SayPlan: LLM planning over 3D SGs; SG-Nav: online SG prompting; language-grounded dynamic SGs for mobile manipulation |
+| **2024–2025** | RAG-3DSG: retrieval-augmented SG querying; HOV-SG: hierarchical scene graphs; FSR-VLN: fast-slow reasoning with scene graph memory |
+| **2025–2026** | Closed-loop FM↔SG: bidirectional interaction; memory-free approaches emerge as alternative baseline |
 
-## Seminal works
+## Key Papers in This Corpus
 
-- Armeni et al. (2019) — 3D scene graph definition for buildings
-- [[conceptgraphs-open-vocabulary-3d-scene-graphs]] (Gu et al., 2023) — open-vocabulary 3D scene graphs from CLIP+SAM
-- SayPlan (Iyer et al., 2023) — LLM task planning over 3D scene graphs
-- SG-Nav (Li et al., 2024) — online 3D scene graph prompting for zero-shot object navigation
-- Scene Graph Memory (Kurenkov et al., 2023) — dynamic scene graph as agent memory
+| Paper | Contribution |
+|-------|-------------|
+| [[conceptgraphs-open-vocabulary-3d-scene-graphs]] | Open-vocabulary 3D SG via CLIP+SAM; most connected paper in corpus (9 edges) |
+| [[hierarchical-open-vocabulary-3d-scene-graphs]] | Multi-level hierarchy (object→room→floor); language-grounded robot navigation |
+| [[modeling-dynamic-environments-scene-graph]] | Scene graph with temporal updates for dynamic environments |
+| [[sg-nav-online-3d-scene-graph]] | Online SG construction prompting LLMs for zero-shot ObjectNav |
+| [[sayplan-grounding-large-language-models-using]] | LLM hierarchical task planning grounded in 3D SGs |
+| [[fsr-vln-fast-slow-reasoning-vision]] | Fast-slow reasoning: SG for slow deliberate planning, learned policy for fast execution |
+| [[language-grounded-dynamic-scene-graphs-mobile]] | Dynamic SGs that update on change detection for mobile manipulation |
+| [[rag-3dsg-enhancing-3d-scene-graphs]] | Retrieval-augmented generation over SG nodes for richer LLM context |
 
-## SOTA tracker
+## Scene Graph vs. Other Memory Forms
 
-Best results on ObjectNav benchmarks now achieved by methods combining open-vocabulary scene graphs with LLM-based spatial reasoning.
+| Memory type | Strengths | Weaknesses |
+|------------|-----------|-----------|
+| **Recurrent hidden state** | Compact; no explicit structure needed | Dilutes over long trajectories; not queryable |
+| **Observation history (tokens)** | Flexible; captures raw appearance | Quadratic attention cost; no spatial indexing |
+| **Topological map** | Lightweight; good for routing | No object-level semantics; hard to query by object type |
+| **Semantic/BEV map** | Dense; good for obstacle avoidance | No relational structure; LLM-incompatible |
+| **3D scene graph** | Queryable; relational; LLM-compatible | Construction latency; sensor requirements; dynamic scenes |
 
-## Open problems
+## Current Open Challenges
 
-- Real-time online scene graph construction from monocular or RGB-D streams
-- Handling dynamic objects (people, moved furniture) in the graph
-- Efficient graph diffing and partial updates
-- Graph-conditioned instruction following without explicit re-construction
+1. **Real-time online construction**: SAM+CLIP pipelines run at 1–2 Hz; navigation requires ~10 Hz; gap must be closed through faster models or asynchronous construction
+2. **Handling dynamic objects**: most SG methods assume a static world; moving objects (humans, chairs) invalidate edges without explicit change detection
+3. **Graph-to-LLM interface**: serializing large graphs to text exceeds LLM context windows; hierarchical retrieval or graph summarization is needed
+4. **Metric accuracy from monocular input**: RGB-D assumptions limit deployment; monocular depth adds significant noise to 3D node positions
+5. **Relation quality**: LLM-extracted spatial relations are brittle; few labeled datasets exist for training robust relation predictors
 
-## My position
+## Connection to Your Research
 
-Scene graphs provide the right inductive bias for long-term navigation memory: they are compact, queryable, and naturally aligned with language. The key open challenge is construction speed and robustness under partial observation.
+This topic is the **direct foundation** of your closed-loop FM↔SG reasoning direction. The key open question your work addresses: *how should a foundation model interact with the scene graph bidirectionally*, not just read from it one-directionally?
 
-## Research gaps
-
-- Lightweight scene graph construction without depth sensors
-- Cross-session graph reuse and incremental merging
-- Integration of scene graph memory with VLA action prediction heads
-
-## Key people
+Relevant opportunities:
+- SG as **disambiguation oracle** when FM prediction confidence is low
+- SG as **failure detector** when observed scene contradicts predicted state
+- FM as **active observer** that directs which new regions SG should prioritize reconstructing

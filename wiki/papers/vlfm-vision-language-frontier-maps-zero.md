@@ -8,7 +8,10 @@ tags: [zero-shot, objectnav, frontier-exploration, vision-language-model, semant
 importance: 4
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "996fd7229e4aba2c9c33a6f2861e8020b8a2702e"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 284
 keywords: [VLFM, frontier map, VLM, zero-shot objectnav, language-grounded value map, occupancy map, Boston Dynamics Spot]
 domain: Robotics
 code_url: "https://naoki.io/vlfm"

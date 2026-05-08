@@ -8,7 +8,10 @@ tags: [visual-navigation, memory, topological-map, graph-attention, image-goal-n
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "d04b78eaa37e31023f931eb737ada261c13815c3"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 16
 keywords: [working memory, short-term memory, long-term memory, topological map, graph attention, image-goal navigation]
 domain: Robotics
 code_url: ""

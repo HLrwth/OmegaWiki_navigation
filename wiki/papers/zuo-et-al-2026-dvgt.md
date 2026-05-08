@@ -2,14 +2,21 @@
 title: "DVGT-2: Vision-Geometry-Action Model for Autonomous Driving at Scale"
 slug: "zuo-et-al-2026-dvgt"
 arxiv: "2604.00813"
-venue: "ECCV"
+venue: "arXiv"
 year: 2026
 tags: [autonomous-driving, vision-geometry-action, trajectory-planning, 3d-reconstruction, streaming]
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "f73a657f03c411b1c7f6dbf26538140d91c5a460"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 2
 keywords: ["DVGT-2", "streaming visual geometry transformer", "pointmap prediction", "ego pose", "trajectory planning", "multi-view"]
+key_concepts: [vision-geometry-action, world-model-supervision-for-navigation]
+related_papers:
+  - li-et-al-2025-spacedrive
+  - navigation-world-models
 domain: CV
 code_url: "https://wzzheng.net/DVGT-2"
 cited_by: []
@@ -17,32 +24,50 @@ cited_by: []
 
 ## Problem
 
-End-to-end autonomous driving requires jointly predicting 3D geometry (pointmaps), ego poses, and future trajectories from multi-view images. Existing methods process these tasks sequentially or independently, losing cross-task synergies.
+Autonomous driving planners need fine-grained geometry for safe action, but recent VLA-style driving models often route driving through language descriptions. DVGT-2 argues that natural language is too coarse for precise spatial control, while conventional sparse perception or occupancy pipelines discard dense scene structure. The paper proposes dense 3D geometry as the bridge between vision and action.
 
 ## Key idea
 
-DVGT-2 is a streaming visual geometry transformer that jointly and autoregressively predicts 3D pointmaps, ego poses, and future trajectory waypoints from multi-view images in an online manner.
+DVGT-2 introduces a **Vision-Geometry-Action (VGA)** paradigm: from multi-view camera streams, jointly predict dense 3D pointmaps, relative ego poses, and future trajectories. The distinctive engineering move is a sliding-window streaming transformer that keeps a fixed-size historical cache, so geometry/action prediction stays online instead of recomputing all past frames.
 
 ## Method
 
-A streaming transformer architecture processes multi-view images and autoregressively generates: (1) 3D pointmaps for geometric reconstruction, (2) ego poses for localization, and (3) trajectory waypoints for planning. The three prediction heads share a unified transformer backbone, enabling joint learning.
+- **Inputs:** current multi-view images plus a cache of past-frame features from a fixed window.
+- **Outputs:** per-view dense 3D pointmaps in the current ego-coordinate system, a 7D relative ego pose, and an N-step future driving trajectory with x, y, and yaw.
+- **Architecture:** DINOv3 ViT-L visual features feed a geometry transformer with intra-view local attention, cross-view spatial attention, and temporal causal attention.
+- **Streaming cache:** unlike batch DVGT with O(T^2) sequence cost or full-history streaming with O(T) cost, DVGT-2 maintains a fixed cache of length W and uses relative temporal positional encoding, giving constant per-frame overhead.
+- **Heads:** a DPT visual head predicts pointmaps; anchor-based truncated diffusion heads predict relative pose and trajectory.
+- **Training data:** nuScenes, OpenScene, Waymo, KITTI, and DDAD sampled at 2 Hz. Dense depth supervision is produced with MoGe-2 followed by threshold filtering.
+- **Training schedule:** geometry reconstruction pre-training first, then Vision-Geometry-Action training with streaming and trajectory supervision. A NAVSIM-specialized variant is fine-tuned on fixed 8-view, 4-frame sequences.
 
 ## Results
 
-State-of-the-art among VLM-based methods on nuScenes open-loop evaluation and Bench2Drive closed-loop benchmark. Joint training on geometry and planning tasks provides mutual benefit.
+- On OpenScene geometry, DVGT-2 reaches Abs Rel 0.040 and runs at about 0.27s per frame, close to full-sequence DVGT geometry quality while being much faster than DVGT's about 1.88s.
+- On nuScenes geometry, DVGT-2 reports Abs Rel 0.055 and delta<1.25 of 0.965, outperforming the listed streaming baselines on depth accuracy.
+- On NAVSIM v1, DVGT-2 achieves PDMS 88.6; DVGT-2-NAVSIM reaches 90.3, slightly above DriveVLA-W0 at 90.2 in the table.
+- On NAVSIM v2, DVGT-2 reaches EPDMS 88.9 and DVGT-2-NAVSIM reaches 89.6, above the listed SOTA methods in that table.
+- On nuScenes open-loop planning, DVGT-2 reports average L2 0.78 and collision rate 0.19; with the previous-frame averaging protocol it reports average L2 0.41 and collision rate 0.22.
+- The efficiency analysis reports stable memory and around 260ms per-frame latency even across hundreds of frames, while VGGT/DVGT hit out-of-memory around 10 frames and StreamVGGT around 30 frames.
 
 ## Limitations
 
-Designed for autonomous driving; applicability to indoor robot navigation is unclear. Requires synchronized multi-view cameras. Streaming design may struggle with sudden scene changes.
+- The method is camera-driving specific and assumes synchronized multi-view camera inputs.
+- Global ego-pose estimation is less competitive because relative poses must be accumulated, causing drift; the paper explicitly notes this trade-off.
+- Dense supervision is generated by a depth foundation model, so geometry quality depends on pseudo-depth quality and threshold filtering.
+- It is unclear whether the VGA paradigm transfers to indoor mobile robots with fewer cameras, lower speed, and more object-level interaction.
 
 ## Open questions
 
-Can the streaming VGA architecture extend to indoor robots? How does it handle severe occlusions or adverse weather?
+- Can dense pointmap prediction serve as a navigation-memory target for robot VLN, not just driving?
+- Would adding language goals to VGA help with open-vocabulary navigation, or would that reintroduce the coarse-language bottleneck the paper is trying to avoid?
+- How much temporal context is needed before the sliding-window cache starts losing long-term geometry useful for planning?
 
 ## My take
 
-Interesting unification of geometry, localization, and planning in one model. The streaming/online design is practical for real deployment. Relevant as a reference for unified action-geometry models in embodied navigation.
+DVGT-2 is valuable for this wiki less as a VLN paper and more as a counterpoint to VLA navigation. It says: maybe the missing middle layer is not language or a scene graph, but dense metric geometry trained jointly with action. For indoor robots, the interesting question is whether a lighter "geometry-action" auxiliary target could stabilize navigation foundation models without requiring a full driving camera rig.
 
 ## Related
 
-- [[scene-graph]] (concept)
+- [[li-et-al-2025-spacedrive]]: both criticize text-token coordinate handling in VLM driving. SpaceDrive keeps a VLM and replaces coordinate tokens with 3D positional encodings; DVGT-2 replaces the language bridge with dense pointmaps and relative poses.
+- [[navigation-world-models]]: both use learned predictive structure for action, but DVGT-2 predicts metric geometry and trajectories directly, while Navigation World Models learn action-conditioned future videos.
+- [[vision-geometry-action]] (concept)

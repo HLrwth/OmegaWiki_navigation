@@ -8,7 +8,10 @@ tags: [object-goal-navigation, LLM, cognitive-modeling, finite-state-machine, em
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "6b3890df023d2b63108dcc33d28b087faa77f416"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 36
 keywords: [CogNav, ObjectNav, cognitive map, finite state machine, LLM, HM3D, RoboTHOR]
 domain: Robotics
 code_url: "https://yhancao.github.io/CogNav/"

@@ -8,7 +8,10 @@ tags: [VLN, zero-shot, graph-constraints, training-free, continuous-environments
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "ad3d2d5036724a642974ef8eec74410914b1a921"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 3
 keywords: [GC-VLN, graph constraints, training-free, VLN, zero-shot, continuous environment, spatial constraint]
 domain: Robotics
 code_url: ""
@@ -49,6 +52,8 @@ A principled neurosymbolic approach to zero-shot VLN: decompose language to cons
 - [[vision-language-navigation]]
 - [[scene-graph]]
 - [[zero-shot-navigation]]
+- [[unigoal-towards-universal-zero-shot-goal]] — direct predecessor from same group; GC-VLN extends UniGoal's graph-based zero-shot navigation from goal-oriented to instruction-following VLN
+- [[sg-nav-online-3d-scene-graph]] — earlier paper in the same group's lineage
 
 ## Claims
 

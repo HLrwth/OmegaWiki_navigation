@@ -5,10 +5,13 @@ arxiv: "2305.17537"
 venue: ICML
 year: 2023
 tags: [scene-graph, dynamic-environments, object-navigation, graph-neural-network, embodied-ai, temporal-reasoning]
-importance: 4
+importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "0278202debed0ddf74a17eedeaa6100eee042242"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 21
 keywords: [Scene Graph Memory, SGM, Node Edge Predictor, NEP, dynamic household, link prediction, partial observability]
 domain: Robotics
 code_url: "http://www.scenegraphmemory.com"

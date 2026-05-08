@@ -8,7 +8,10 @@ tags: [scene-graph, dynamic-environment, open-vocabulary, mobile-manipulation, l
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "915bea15d4ea75b234792b54bfb290928fe64677"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 37
 keywords: [DovSG, dynamic scene graph, open-vocabulary, mobile manipulation, local update, RGB-D]
 domain: Robotics
 code_url: "https://bjhyzj.github.io/dovsg-web"

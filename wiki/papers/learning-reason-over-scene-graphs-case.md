@@ -8,7 +8,10 @@ tags: [scene-graph, LLM, task-planning, robotics, grounding, GPT-2, embodied-ai]
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "ac47bd3b512301371fc87c68416befce6589912e"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 44
 keywords: [GPT-2, scene graph, long-horizon planning, ALFRED, robot language model, neuro-symbolic planning]
 domain: Robotics
 code_url: ""

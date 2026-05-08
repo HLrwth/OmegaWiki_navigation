@@ -8,7 +8,10 @@ tags: ["scene-graph", "object-search", "neural-message-passing", "hierarchical-n
 importance: 3
 date_added: "2026-04-30"
 source_type: tex
-s2_id: ""
+s2_id: "905f9536e1ed6dd3f9e94aab6a44bc7c8c2445a1"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 113
 keywords: ["3D scene graph", "neural message passing", "hierarchical mechanical search", "semantic reasoning", "geometric reasoning", "object search"]
 domain: "Robotics"
 code_url: "https://ai.stanford.edu/mech-search/hms"

@@ -8,7 +8,10 @@ tags: [scene-graph, 3D-scene-graph, RAG, VLM, robotics, open-vocabulary, uncerta
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "e3acfc6baf6b6fcbcb63ab2c53042fb94bcf67f6"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 1
 keywords: [RAG-3DSG, 3D scene graph, re-shot, retrieval-augmented generation, uncertainty estimation, semantic consistency]
 domain: Robotics
 code_url: ""

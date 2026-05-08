@@ -4,6 +4,8 @@ type: research-opportunity
 date_created: 2026-05-02
 status: open
 research_area: Vision-Language Navigation
+tags: []
+priority: 3
 ---
 
 # Closed-Loop Reasoning: Foundation Models ↔ Scene Graphs
@@ -458,3 +460,8 @@ These will drive your research:
 | Testing in simulation only (not real robots) | Start with sim; identify key results to validate on real robots later |
 
 ---
+
+## Linked Ideas
+
+- [[multi-resolution-scene-graph-unifying-topological]] — concrete instantiation: unify topological and semantic scene graph layers, use cross-layer consistency as the failure-detection signal that this direction calls for
+- [[goal-aware-unified-subgoal-proposal-beyond]] — concrete instantiation: replace ViNT/ViKiNG's goal-agnostic random subgoal sampler with a goal-aware unified proposer that exploits structural understanding (doors, junctions) at proposal time, not just at scoring time

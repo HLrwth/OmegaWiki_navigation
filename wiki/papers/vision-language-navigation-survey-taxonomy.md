@@ -8,7 +8,10 @@ tags: [VLN, vision-language-navigation, survey, taxonomy, embodied-ai, NLP, CV]
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "c5936c7a2c3d6e5df105ccfccb8c94227d08de0d"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 62
 keywords: [VLN, survey, taxonomy, single-turn, multi-turn, goal-oriented, route-oriented, interactive navigation]
 domain: CV
 code_url: ""

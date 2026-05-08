@@ -8,7 +8,10 @@ tags: [llm, generalist, navigation, multi-task, schema-based-instruction, embodi
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "d8aca097ddc0062828948655d3a97e4204881582"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 151
 keywords: [NaviLLM, generalist navigation, schema-based instruction, CVDN, SOON, ScanQA, embodied QA]
 domain: Robotics
 code_url: "https://github.com/LaVi-Lab/NaviLLM"

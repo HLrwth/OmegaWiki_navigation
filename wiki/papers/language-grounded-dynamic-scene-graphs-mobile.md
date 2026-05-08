@@ -8,7 +8,10 @@ tags: [scene-graph, mobile-manipulation, LLM, zero-shot, open-vocabulary, object
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "e0cbbf3460ca16d27269966fefcb9f4954cc293c"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 106
 keywords: [language-grounded scene graph, dynamic scene graph, interactive object search, mobile manipulation, zero-shot, open-vocabulary]
 domain: Robotics
 code_url: ""

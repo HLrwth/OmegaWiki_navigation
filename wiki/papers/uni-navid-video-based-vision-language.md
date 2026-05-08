@@ -8,7 +8,10 @@ tags: [VLA, embodied-navigation, video-input, multi-task, end-to-end, online-tok
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "532b2c9cce4bb707be5595d2e2df8828889b572d"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 113
 keywords: [Uni-NaVid, VLA, embodied navigation, multi-task, video, token merge, VLN, ObjectNav, EQA, human-following]
 domain: Robotics
 code_url: "https://pku-epic.github.io/Uni-NaVid"

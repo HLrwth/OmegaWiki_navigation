@@ -8,7 +8,10 @@ tags: [scene-graph, open-vocabulary, 3D-representation, embodied-ai, perception,
 importance: 4
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "174a3290ff0040e0f6a7a0b43bcd752c456350a0"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 402
 keywords: [ConceptGraphs, open-vocabulary, 3D scene graph, object-centric mapping, VLM, LLM, CLIP, SAM, robot planning]
 domain: Robotics
 code_url: "https://concept-graphs.github.io/"

@@ -8,7 +8,10 @@ tags: [scene-graph, RAG, outdoor-navigation, dynamic-environments, LLM, embodied
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "62b1f3af1f716e132070d147c6483530762e6b54"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 3
 keywords: [CausalNav, Embodied Graph, multi-level scene graph, RAG, outdoor navigation, dynamic objects, temporal window update]
 domain: Robotics
 code_url: ""

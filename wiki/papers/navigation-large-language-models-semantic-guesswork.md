@@ -8,7 +8,10 @@ tags: [navigation, LLM, frontier-exploration, heuristic, semantic-knowledge, pla
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "e7f2818d27829232f71628b70849826910b1fe16"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 158
 keywords: [LFG, Language Frontier Guide, semantic guesswork, frontier exploration, LLM heuristic, navigation]
 domain: Robotics
 code_url: "https://sites.google.com/view/lfg-nav/"

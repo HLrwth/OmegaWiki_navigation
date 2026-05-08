@@ -8,11 +8,15 @@ tags: [scene-graph, zero-shot-navigation, object-navigation, LLM, chain-of-thoug
 importance: 4
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "a497b668dce81d6850af1371fdaf6a4a03eafb06"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 122
 keywords: [SG-Nav, online 3DSG, LLM prompting, hierarchical chain-of-thought, re-perception, zero-shot object navigation, MP3D]
 domain: Robotics
 code_url: "https://bagh2178.github.io/SG-Nav/"
-cited_by: []
+cited_by:
+  - unigoal-towards-universal-zero-shot-goal
 ---
 
 ## Problem
@@ -58,3 +62,4 @@ Strong result: first zero-shot method to beat supervised baselines on MP3D is a 
 - [[zero-shot-navigation]] — primary task domain
 - [[object-goal-navigation]] — navigation task
 - [[hierarchical-open-vocabulary-3d-scene-graphs]] — related hierarchical 3DSG approach
+- [[unigoal-towards-universal-zero-shot-goal]] — direct successor from same group; UniGoal generalizes SG-Nav from ObjectNav to universal goal-oriented navigation

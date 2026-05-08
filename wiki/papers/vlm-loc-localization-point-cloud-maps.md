@@ -8,7 +8,10 @@ tags: [point-cloud, localization, VLM, scene-graph, BEV, spatial-reasoning, embo
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "cb3b3367090777a0642201bb2213c492429fd5be"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 1
 keywords: [VLM-Loc, text-to-point-cloud, T2P localization, BEV, scene graph, partial node assignment, CityLoc]
 domain: CV
 code_url: ""

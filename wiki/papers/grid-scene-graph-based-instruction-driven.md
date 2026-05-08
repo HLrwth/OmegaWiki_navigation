@@ -8,7 +8,10 @@ tags: [scene-graph, task-planning, robotics, LLM, GNN, instruction-following, em
 importance: 3
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "b05d5ae30174f9c9a4b51660d15370f113dc9c40"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 45
 keywords: [GRID, scene graph, instruction-driven, GAT, GNN, robot task planning, bi-cross-attention]
 domain: Robotics
 code_url: ""

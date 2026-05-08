@@ -8,7 +8,10 @@ tags: [VLM, navigation, semantic-map, open-vocabulary, CLIP, robotics, embodied-
 importance: 4
 date_added: 2026-04-30
 source_type: tex
-s2_id: ""
+s2_id: "c305ab1bdba79442bec72ec7f5c5ee7c49c2a566"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 566
 keywords: [VLMaps, visual-language map, CLIP features, 3D reconstruction, spatial language indexing, multi-robot, obstacle map]
 domain: Robotics
 code_url: ""

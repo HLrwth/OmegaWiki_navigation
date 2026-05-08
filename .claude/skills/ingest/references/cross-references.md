@@ -31,6 +31,14 @@ Foundations are created only by `/prefill`. `/ingest` never creates foundations,
 
 Emit a paper-to-paper edge only when the cited paper already has a page under `wiki/papers/`. Do not speculate: if the reference is not yet in the wiki, skip the edge and surface the reference in the final report as a follow-up suggestion.
 
+When you emit a paper-to-paper edge, also write a human-readable connection/difference note on the originating paper page. The graph edge records the relationship type; the page should explain the substance:
+
+- **Connection**: how the current paper uses, extends, contrasts with, or evaluates the existing paper.
+- **Difference**: what changed in method, task, data, assumptions, embodiment, goal modality, or result.
+- **Grounding cue**: the phrase or section-level evidence in the source paper that justifies the relationship.
+
+Preferred place: under `## Related`, either as a rich bullet next to the wikilink or as a `### Connections to existing wiki papers` subsection when there are multiple existing-paper links. Do not add a graph edge for flat related-work citations where the source paper does not make a meaningful relationship claim.
+
 Edge-type selection, by cue:
 
 - **`extends`** — the paper explicitly builds its method on top of the cited paper's method. Phrases in the paper like "we extend", "building on", "we follow X but".

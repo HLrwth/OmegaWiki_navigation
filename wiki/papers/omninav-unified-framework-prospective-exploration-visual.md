@@ -8,7 +8,10 @@ tags: [embodied-navigation, unified-framework, fast-slow, multi-task, waypoint-p
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "64f11fc3862be57229d31a6b44cfb9f55a287854"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 18
 keywords: [OmniNav, unified navigation, fast-slow, waypoint prediction, instruct-goal, object-goal, point-goal, frontier exploration]
 domain: Robotics
 code_url: "https://github.com/amap-cvlab/OmniNav/"

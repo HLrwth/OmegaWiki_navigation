@@ -8,7 +8,10 @@ tags: [VLN, CLIP, zero-shot, vision-language, generalization, REVERIE]
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "a2746d9c3445885b18e8204c96199e98a3e0232a"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 88
 keywords: [CLIP-Nav, VLN, zero-shot, CLIP, language grounding, REVERIE]
 domain: Robotics
 code_url: ""

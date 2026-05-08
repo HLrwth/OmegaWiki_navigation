@@ -8,7 +8,10 @@ tags: [LLM, few-shot, embodied-ai, task-planning, grounding, ALFRED]
 importance: 3
 date_added: 2026-05-01
 source_type: tex
-s2_id: ""
+s2_id: "8ee45aeb7c97e3346cc62f216f673b91277ac718"
+citation_checked: 2026-05-08
+citation_source: "Semantic Scholar"
+citation_count: 685
 keywords: [LLM-Planner, few-shot planning, embodied agent, grounding, ALFRED, LLM]
 domain: Robotics
 code_url: "https://dki-lab.github.io/LLM-Planner/"
